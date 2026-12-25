@@ -1,0 +1,95 @@
+version: '1.1'
+layer: gold
+runtime:
+  run_id: a2852b8f-98fe-5d00-b7a1-b7335255f9e3
+  manifest_id: 386fae4e-4d4a-5ff3-b173-2b0da8937a88
+  run_type: incremental
+  started_at_utc: '2026-12-25T09:23:04.200828Z'
+  completed_at_utc: '2026-12-25T00:00:00Z'
+  duration_seconds: 0.0
+  exact_replay: false
+  replay_of_run_id: null
+  replay_of_manifest_id: null
+  input_snapshot_fingerprint: null
+pipeline:
+  name: composite_target
+  provider: composite
+  entity: merged
+  version: 1.0.0
+  git_commit: null
+  dependency_lock_hash: null
+  config_hash: 5299e2500dc8e03010a2926976579959ac9087c369c07e4647933b8053520103
+  resolved_config_hash: 5299e2500dc8e03010a2926976579959ac9087c369c07e4647933b8053520103
+  effective_config_hash: 2c1c2a234fad9c8ed16180daeae9996cb646b4a907e07cce64c7f20d6d8b64f4
+  effective_config_artifact_id: effective-config-8042c77feee48a17
+  execution_fingerprint: 588ebf0ff0eb05879e5dd96c0a3c387afe9e8614bbeeb3ce2c039021b49f68bc
+  contract_ref: null
+  contract_version: null
+  contract_schema_hash: null
+  dq_policy_ref: null
+  rule_bundle_version: null
+  normalization_profile_ref: null
+  normalization_profile_version: null
+  normalization_profile_hash: null
+  dq_contract_compatibility_hash: no_dq_policies
+lineage:
+  source_batch_ids: []
+  bronze_paths: []
+  transform_version: ''
+  transform_steps: []
+  source_tables: {}
+schema:
+  contract_path: null
+  version: '1.0'
+  validation: strict
+  columns: []
+dq_summary:
+  total_records: 10714
+  valid_records: 10714
+  error_records: 0
+  warning_records: 0
+  error_rate: 0.0
+  column_metrics: {}
+  schema_drift: null
+  validation_passed: true
+  data_freshness_hours: null
+  rule_provenance: []
+output:
+  artifact_id: gold:composite/target
+  record_count: 10714
+  total_bytes: 0
+  content_hash: 2d78211140119f7c4f2bc355072fc89519b5408aafb2e717872822a1b555a7c2
+  lineage_fragment_id: gold:c5df6d25c79f
+  write_started_at: null
+  write_completed_at: '2026-12-25T00:00:00Z'
+  composite_run_id: a2852b8f-98fe-5d00-b7a1-b7335255f9e3
+  write_duration_ms: null
+output_ext:
+  partition_count: 0
+  format: delta
+  composite_run_id: a2852b8f-98fe-5d00-b7a1-b7335255f9e3
+  source_providers:
+  - seed
+  - chembl_target_component
+  - chembl_protein_class
+  - chembl_target_protein_classification
+  - uniprot_idmapping
+  - uniprot_protein
+  enrichment_status:
+    chembl_protein_class: success
+    chembl_target_component: success
+    chembl_target_protein_classification: success
+    uniprot_idmapping: success
+    uniprot_protein: success
+  lineage_created_at: '2026-12-25T00:00:00Z'
+  schema_validation:
+    enabled: true
+    strict: true
+    status: passed
+scd: null
+environment:
+  hostname: cursor
+  python_version: 3.13.16
+  bioetl_version: 6.1.0
+dq_report_path: null
+governance: null

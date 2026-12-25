@@ -1,0 +1,82 @@
+version: '1.1'
+layer: silver
+runtime:
+  run_id: a2852b8f-98fe-5d00-b7a1-b7335255f9e3
+  manifest_id: 386fae4e-4d4a-5ff3-b173-2b0da8937a88
+  run_type: incremental
+  started_at_utc: '2026-12-25T00:00:00Z'
+  completed_at_utc: '2026-12-25T00:00:00Z'
+  duration_seconds: 0.0
+  exact_replay: false
+  replay_of_run_id: null
+  replay_of_manifest_id: null
+  input_snapshot_fingerprint: null
+pipeline:
+  name: composite_target
+  provider: composite
+  entity: merged
+  version: 1.0.0
+  git_commit: null
+  dependency_lock_hash: null
+  config_hash: 5299e2500dc8e03010a2926976579959ac9087c369c07e4647933b8053520103
+  resolved_config_hash: 5299e2500dc8e03010a2926976579959ac9087c369c07e4647933b8053520103
+  effective_config_hash: 2c1c2a234fad9c8ed16180daeae9996cb646b4a907e07cce64c7f20d6d8b64f4
+  effective_config_artifact_id: effective-config-8042c77feee48a17
+  execution_fingerprint: 588ebf0ff0eb05879e5dd96c0a3c387afe9e8614bbeeb3ce2c039021b49f68bc
+  contract_ref: null
+  contract_version: null
+  contract_schema_hash: null
+  dq_policy_ref: null
+  rule_bundle_version: null
+  normalization_profile_ref: null
+  normalization_profile_version: null
+  normalization_profile_hash: null
+  dq_contract_compatibility_hash: no_dq_policies
+lineage:
+  source_batch_ids: []
+  bronze_paths: []
+  transform_version: ''
+  transform_steps: []
+  source_tables: {}
+delta:
+  table_path: /agent/repos/BioactivityDataAcquisition/reports/local/15159-qual-v40-composite-r7/data/output/silver/composite/target
+  operation: overwrite
+  primary_key: []
+  partition_by: []
+  version_before: null
+  version_after: 0
+  files_added: 0
+  files_removed: 0
+  rows_inserted: 10714
+  rows_updated: 0
+  rows_deleted: 0
+dq_summary:
+  total_records: 10714
+  valid_records: 10714
+  error_records: 0
+  warning_records: 0
+  error_rate: 0.0
+  column_metrics: {}
+  schema_drift: null
+  validation_passed: true
+  data_freshness_hours: null
+  rule_provenance: []
+output:
+  artifact_id: silver:composite.merged@0
+  record_count: 10714
+  total_bytes: 0
+  content_hash: d13362e81bc047b0838647daa9e64df6b1fb9dd36aa3156a261e45fc5e1f3b15
+  lineage_fragment_id: silver:26c2b0822e86
+  write_started_at: '2026-12-25T00:00:00Z'
+  write_completed_at: '2026-12-25T00:00:00Z'
+  composite_run_id: null
+  write_duration_ms: 0
+output_ext:
+  delta_version_before: null
+  delta_version_after: 0
+environment:
+  hostname: cursor
+  python_version: 3.13.16
+  bioetl_version: 6.1.0
+dq_report_path: null
+governance: null

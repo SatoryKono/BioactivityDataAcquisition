@@ -1,0 +1,900 @@
+{
+  "checks": {
+    "deduplication_stats": {
+      "duplicates_by_business_key": 0,
+      "duplicates_by_content_hash": 0,
+      "input_before_dedupe": 10714,
+      "output_after_dedupe": 10714,
+      "status": "pass"
+    },
+    "key_nullability": {
+      "rules_checked": 2,
+      "status": "pass",
+      "violations": []
+    },
+    "null_rate": {
+      "columns": {
+        "_dq_error": {
+          "column_name": "_dq_error",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "_dq_warn": {
+          "column_name": "_dq_warn",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "_index": {
+          "column_name": "_index",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "_ingestion_ts": {
+          "column_name": "_ingestion_ts",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "_run_id": {
+          "column_name": "_run_id",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "_run_type": {
+          "column_name": "_run_type",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "_source_batch_id": {
+          "column_name": "_source_batch_id",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "classification_evidence_refs": {
+          "column_name": "classification_evidence_refs",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "component_accessions": {
+          "column_name": "component_accessions",
+          "note": null,
+          "null_rate": 0.0002,
+          "status": "pass"
+        },
+        "component_descriptions": {
+          "column_name": "component_descriptions",
+          "note": null,
+          "null_rate": 0.0002,
+          "status": "pass"
+        },
+        "component_ids": {
+          "column_name": "component_ids",
+          "note": null,
+          "null_rate": 0.0002,
+          "status": "pass"
+        },
+        "component_relationships": {
+          "column_name": "component_relationships",
+          "note": null,
+          "null_rate": 0.0002,
+          "status": "pass"
+        },
+        "component_types": {
+          "column_name": "component_types",
+          "note": null,
+          "null_rate": 0.0002,
+          "status": "pass"
+        },
+        "conflict_codes": {
+          "column_name": "conflict_codes",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "content_hash": {
+          "column_name": "content_hash",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "cross_references": {
+          "column_name": "cross_references",
+          "note": null,
+          "null_rate": 0.0002,
+          "status": "pass"
+        },
+        "decision_status": {
+          "column_name": "decision_status",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "ec_assignment_status": {
+          "column_name": "ec_assignment_status",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "ec_evidence": {
+          "column_name": "ec_evidence",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "ec_top_level_categories": {
+          "column_name": "ec_top_level_categories",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "effective_class": {
+          "column_name": "effective_class",
+          "note": null,
+          "null_rate": 0.0225,
+          "status": "pass"
+        },
+        "effective_source": {
+          "column_name": "effective_source",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "effective_subclass_projection_version": {
+          "column_name": "effective_subclass_projection_version",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "effective_subclasses": {
+          "column_name": "effective_subclasses",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "entity_id": {
+          "column_name": "entity_id",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "iuphar_annotation_status": {
+          "column_name": "iuphar_annotation_status",
+          "note": null,
+          "null_rate": 0.6412,
+          "status": "warn"
+        },
+        "iuphar_class": {
+          "column_name": "iuphar_class",
+          "note": null,
+          "null_rate": 0.6416,
+          "status": "warn"
+        },
+        "iuphar_family_id": {
+          "column_name": "iuphar_family_id",
+          "note": null,
+          "null_rate": 1.0,
+          "status": "warn"
+        },
+        "iuphar_family_ids": {
+          "column_name": "iuphar_family_ids",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "iuphar_family_name": {
+          "column_name": "iuphar_family_name",
+          "note": null,
+          "null_rate": 1.0,
+          "status": "warn"
+        },
+        "iuphar_family_paths": {
+          "column_name": "iuphar_family_paths",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "iuphar_match_status": {
+          "column_name": "iuphar_match_status",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "iuphar_source_completeness": {
+          "column_name": "iuphar_source_completeness",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "iuphar_subclasses": {
+          "column_name": "iuphar_subclasses",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "iuphar_target_id": {
+          "column_name": "iuphar_target_id",
+          "note": null,
+          "null_rate": 0.6412,
+          "status": "warn"
+        },
+        "iuphar_type_index": {
+          "column_name": "iuphar_type_index",
+          "note": null,
+          "null_rate": 1.0,
+          "status": "warn"
+        },
+        "iuphar_type_name": {
+          "column_name": "iuphar_type_name",
+          "note": null,
+          "null_rate": 1.0,
+          "status": "warn"
+        },
+        "iuphar_type_raw": {
+          "column_name": "iuphar_type_raw",
+          "note": null,
+          "null_rate": 1.0,
+          "status": "warn"
+        },
+        "local_class": {
+          "column_name": "local_class",
+          "note": null,
+          "null_rate": 0.3015,
+          "status": "pass"
+        },
+        "local_rule_ids": {
+          "column_name": "local_rule_ids",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "local_status": {
+          "column_name": "local_status",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "local_subclasses": {
+          "column_name": "local_subclasses",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "organism": {
+          "column_name": "organism",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "organism_class": {
+          "column_name": "organism_class",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "pref_name": {
+          "column_name": "pref_name",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "primary_component_id": {
+          "column_name": "primary_component_id",
+          "note": null,
+          "null_rate": 0.0002,
+          "status": "pass"
+        },
+        "species_group_flag": {
+          "column_name": "species_group_flag",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_class_profile_sha256": {
+          "column_name": "target_class_profile_sha256",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_component_synonyms": {
+          "column_name": "target_component_synonyms",
+          "note": null,
+          "null_rate": 0.0002,
+          "status": "pass"
+        },
+        "target_components": {
+          "column_name": "target_components",
+          "note": null,
+          "null_rate": 0.0002,
+          "status": "pass"
+        },
+        "target_description": {
+          "column_name": "target_description",
+          "note": null,
+          "null_rate": 1.0,
+          "status": "warn"
+        },
+        "target_ec_numbers": {
+          "column_name": "target_ec_numbers",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_gene_synonyms": {
+          "column_name": "target_gene_synonyms",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_id": {
+          "column_name": "target_id",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_protein_synonyms": {
+          "column_name": "target_protein_synonyms",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_subclass_evidence": {
+          "column_name": "target_subclass_evidence",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_subclass_family_catalog_sha256": {
+          "column_name": "target_subclass_family_catalog_sha256",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_subclass_status": {
+          "column_name": "target_subclass_status",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_subgroup": {
+          "column_name": "target_subgroup",
+          "note": null,
+          "null_rate": 0.9209,
+          "status": "warn"
+        },
+        "target_type": {
+          "column_name": "target_type",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_working_subclass": {
+          "column_name": "target_working_subclass",
+          "note": null,
+          "null_rate": 0.0797,
+          "status": "pass"
+        },
+        "target_xref_go_component": {
+          "column_name": "target_xref_go_component",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_xref_go_function": {
+          "column_name": "target_xref_go_function",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_xref_go_process": {
+          "column_name": "target_xref_go_process",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_xref_hgnc_ids": {
+          "column_name": "target_xref_hgnc_ids",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_xref_pdb_ids": {
+          "column_name": "target_xref_pdb_ids",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_xref_reactome_ids": {
+          "column_name": "target_xref_reactome_ids",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "target_xref_uniprot_ids": {
+          "column_name": "target_xref_uniprot_ids",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        },
+        "taxonomy_id": {
+          "column_name": "taxonomy_id",
+          "note": null,
+          "null_rate": 0.0,
+          "status": "pass"
+        }
+      },
+      "overall_null_rate": 0.1341,
+      "status": "warn"
+    },
+    "record_count": {
+      "delta_from_last_run": null,
+      "input_records": 11055,
+      "output_records": 10714,
+      "quarantine_rate": 0.0308,
+      "quarantined_records": 341,
+      "status": "pass",
+      "value": 10714
+    },
+    "schema_drift": {
+      "drift_level": "INFO",
+      "missing_fields": [],
+      "new_fields": [],
+      "status": "pass",
+      "type_changes": []
+    },
+    "type_conformance": {
+      "errors": [],
+      "pandera_passed": true,
+      "schema_version": null,
+      "status": "pass",
+      "type_coercions": {}
+    },
+    "uniqueness": {
+      "column_stats": {
+        "_dq_error": {
+          "cardinality": 1,
+          "uniqueness_ratio": 0.0001
+        },
+        "_dq_warn": {
+          "cardinality": 1,
+          "uniqueness_ratio": 0.0001
+        },
+        "_index": {
+          "cardinality": 10714,
+          "uniqueness_ratio": 1.0
+        },
+        "_ingestion_ts": {
+          "cardinality": 1,
+          "uniqueness_ratio": 0.0001
+        },
+        "_run_id": {
+          "cardinality": 1,
+          "uniqueness_ratio": 0.0001
+        },
+        "_run_type": {
+          "cardinality": 1,
+          "uniqueness_ratio": 0.0001
+        },
+        "_source_batch_id": {
+          "cardinality": 12,
+          "uniqueness_ratio": 0.0011
+        },
+        "content_hash": {
+          "cardinality": 10714,
+          "uniqueness_ratio": 1.0
+        },
+        "entity_id": {
+          "cardinality": 10714,
+          "uniqueness_ratio": 1.0
+        },
+        "target_id": {
+          "cardinality": 10714,
+          "uniqueness_ratio": 1.0
+        }
+      },
+      "duplicate_rate": 0.0,
+      "primary_key": "target_id",
+      "status": "pass",
+      "total_count": 10714,
+      "unique_count": 10714
+    },
+    "value_distribution": {
+      "categorical_columns": {
+        "_ingestion_ts": {
+          "cardinality": 1,
+          "top_values": [
+            {
+              "count": 10714,
+              "pct": 1.0,
+              "value": "2026-12-25T09:23:06.119310+00:00"
+            }
+          ]
+        },
+        "_run_id": {
+          "cardinality": 1,
+          "top_values": [
+            {
+              "count": 10714,
+              "pct": 1.0,
+              "value": "d93dffda-73f5-5d38-a8dd-197a3d93f26c"
+            }
+          ]
+        },
+        "_run_type": {
+          "cardinality": 1,
+          "top_values": [
+            {
+              "count": 10714,
+              "pct": 1.0,
+              "value": "incremental"
+            }
+          ]
+        },
+        "_source_batch_id": {
+          "cardinality": 12,
+          "top_values": [
+            {
+              "count": 970,
+              "pct": 0.0905,
+              "value": "9f5409bb-1e19-5d2e-95b2-f1fad21ff84d"
+            },
+            {
+              "count": 976,
+              "pct": 0.0911,
+              "value": "56de1704-54f4-57ab-82d1-1ab08e47a40a"
+            },
+            {
+              "count": 995,
+              "pct": 0.0929,
+              "value": "28d01b9e-df3f-5b36-bb20-270acd5638d2"
+            },
+            {
+              "count": 999,
+              "pct": 0.0932,
+              "value": "99cfec31-3181-507b-8893-fbba5d2939af"
+            },
+            {
+              "count": 921,
+              "pct": 0.086,
+              "value": "5f4b71cb-f235-546a-95ba-eb9c84c928c1"
+            }
+          ]
+        },
+        "content_hash": {
+          "cardinality": 10714,
+          "top_values": [
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "eb17e0a077f2e4030e8069ef2618c5d08247003c94932956842cfc6f25846d59"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "64e9420e61e49b14ffe1221d491f152be6f39a9b8aa1c97bf204e2c43ae0c14e"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "406a5a8b1875ef4849235105753757f1513317a02308ac659505b118445adfdc"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "353663fd203ca0192bf5c87eb13a895abf3cc5c981818dbe8b59bc0848cb0321"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "61fd2f8deab52ad21fb0ea55ee8d5dc13e05760e261f12bde9a73760905f4259"
+            }
+          ]
+        },
+        "entity_id": {
+          "cardinality": 10714,
+          "top_values": [
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "chembl:CHEMBL1741167"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "chembl:CHEMBL4105802"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "chembl:CHEMBL2390"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "chembl:CHEMBL5169182"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "chembl:CHEMBL2079850"
+            }
+          ]
+        },
+        "organism": {
+          "cardinality": 402,
+          "top_values": [
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "Pneumocystis jirovecii"
+            },
+            {
+              "count": 2,
+              "pct": 0.0002,
+              "value": "Streptococcus pneumoniae R6"
+            },
+            {
+              "count": 2,
+              "pct": 0.0002,
+              "value": "Hepacivirus hominis"
+            },
+            {
+              "count": 8,
+              "pct": 0.0007,
+              "value": "Streptococcus pneumoniae"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "Mycobacterium smegmatis"
+            }
+          ]
+        },
+        "organism_class": {
+          "cardinality": 3,
+          "top_values": [
+            {
+              "count": 9143,
+              "pct": 0.8534,
+              "value": "multicellular"
+            },
+            {
+              "count": 245,
+              "pct": 0.0229,
+              "value": "acellular"
+            },
+            {
+              "count": 1326,
+              "pct": 0.1238,
+              "value": "unicellular"
+            }
+          ]
+        },
+        "pref_name": {
+          "cardinality": 7520,
+          "top_values": [
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "Lanosterol synthase ERG7"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "Superoxide dismutase [Mn], mitochondrial"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "ER membrane protein complex subunit 3"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "NADH dehydrogenase [ubiquinone] iron-sulfur protein 3, mitochondrial"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "Ribonuclease H1"
+            }
+          ]
+        },
+        "target_component_synonyms": {
+          "cardinality": 10077,
+          "top_values": [
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "[{\"component_synonym\":\"Calmodulin\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"CaM\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"CMD1\",\"syn_type\":\"GENE_SYMBOL\"}]"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "[{\"component_synonym\":\"1.5.1.3\",\"syn_type\":\"EC_NUMBER\"},{\"component_synonym\":\"dfr \",\"syn_type\":\"GENE_SYMBOL_OTHER\"},{\"component_synonym\":\"dhfR\",\"syn_type\":\"GENE_SYMBOL\"},{\"component_synonym\":\"Dihydrofolate reductase\",\"syn_type\":\"UNIPROT\"}]"
+            },
+            {
+              "count": 3,
+              "pct": 0.0003,
+              "value": "[{\"component_synonym\":\"1.5.1.3\",\"syn_type\":\"EC_NUMBER\"},{\"component_synonym\":\"Dihydrofolate reductase\",\"syn_type\":\"UNIPROT\"}]"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "[{\"component_synonym\":\"Cytoplasmic dynein 1 light intermediate chain 2\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"DNCLI2\",\"syn_type\":\"GENE_SYMBOL_OTHER\"},{\"component_synonym\":\"DYNC1LI2\",\"syn_type\":\"GENE_SYMBOL\"},{\"component_synonym\":\"Dynein light intermediate chain 2, cytosolic\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"LIC-2\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"LIC2\",\"syn_type\":\"GENE_SYMBOL_OTHER\"},{\"component_synonym\":\"LIC53/55\",\"syn_type\":\"UNIPROT\"}]"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "[{\"component_synonym\":\"eIF-4E\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"eIF4E\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"EIF4E\",\"syn_type\":\"GENE_SYMBOL\"},{\"component_synonym\":\"EIF4EL1\",\"syn_type\":\"GENE_SYMBOL_OTHER\"},{\"component_synonym\":\"EIF4F\",\"syn_type\":\"GENE_SYMBOL_OTHER\"},{\"component_synonym\":\"eIF-4F 25 kDa subunit\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Eukaryotic translation initiation factor 4E\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"mRNA cap-binding protein\",\"syn_type\":\"UNIPROT\"}]"
+            }
+          ]
+        },
+        "target_components": {
+          "cardinality": 10703,
+          "top_values": [
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "{\"accession\":\"O95180\",\"component_description\":\"Voltage-dependent T-type calcium channel subunit alpha-1H\",\"component_id\":167,\"component_type\":\"PROTEIN\",\"relationship\":\"SINGLE PROTEIN\",\"target_component_synonyms\":[{\"component_synonym\":\"CACNA1H\",\"syn_type\":\"GENE_SYMBOL\"},{\"component_synonym\":\"Low-voltage-activated calcium channel alpha1 3.2 subunit\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Voltage-dependent T-type calcium channel subunit alpha-1H\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Voltage-gated calcium channel subunit alpha Cav3.2\",\"syn_type\":\"UNIPROT\"}],\"target_component_xrefs\":[{\"xref_id\":\"O95180\",\"xref_name\":null,\"xref_src_db\":\"AlphaFoldDB\"},{\"xref_id\":\"O95180\",\"xref_name\":null,\"xref_src_db\":\"ExpressionAtlas\"},{\"xref_id\":\"GO:0005886\",\"xref_name\":\"plasma membrane\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0005891\",\"xref_name\":\"voltage-gated calcium channel complex\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0016020\",\"xref_name\":\"membrane\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0034702\",\"xref_name\":\"monoatomic ion channel complex\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0005244\",\"xref_name\":\"voltage-gated monoatomic ion channel activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0005245\",\"xref_name\":\"voltage-gated calcium channel activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0005261\",\"xref_name\":\"monoatomic cation channel activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0005262\",\"xref_name\":\"calcium channel activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0005515\",\"xref_name\":\"protein binding\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0008331\",\"xref_name\":\"high voltage-gated calcium channel activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0008332\",\"xref_name\":\"low voltage-gated calcium channel activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0046872\",\"xref_name\":\"metal ion binding\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0046873\",\"xref_name\":\"metal ion transmembrane transporter activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0097110\",\"xref_name\":\"scaffold protein binding\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0007517\",\"xref_name\":\"muscle organ development\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0007520\",\"xref_name\":\"myoblast fusion\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0008016\",\"xref_name\":\"regulation of heart contraction\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0032342\",\"xref_name\":\"aldosterone biosynthetic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0032870\",\"xref_name\":\"cellular response to hormone stimulus\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0034651\",\"xref_name\":\"cortisol biosynthetic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0035865\",\"xref_name\":\"cellular response to potassium ion\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0042391\",\"xref_name\":\"regulation of membrane potential\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0070509\",\"xref_name\":\"calcium ion import\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0070588\",\"xref_name\":\"calcium ion transmembrane transport\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0098662\",\"xref_name\":\"inorganic cation transmembrane transport\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0098703\",\"xref_name\":\"calcium ion import across plasma membrane\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:2000344\",\"xref_name\":\"positive regulation of acrosome reaction\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"HGNC:1395\",\"xref_name\":\"CACNA1H\",\"xref_src_db\":\"HGNC\"},{\"xref_id\":\"O95180\",\"xref_name\":null,\"xref_src_db\":\"IntAct\"},{\"xref_id\":\"IPR005445\",\"xref_name\":\"VDCC_T_a1\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR005821\",\"xref_name\":\"Ion_trans_dom\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR027359\",\"xref_name\":\"Volt_channel_dom_sf\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR050599\",\"xref_name\":\"VDCC_alpha-1_subunit\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"PTHR45628\",\"xref_name\":\"VOLTAGE-DEPENDENT CALCIUM CHANNEL TYPE A SUBUNIT ALPHA-1\",\"xref_src_db\":\"PANTHER\"},{\"xref_id\":\"PTHR45628:SF37\",\"xref_name\":\"VOLTAGE-DEPENDENT T-TYPE CALCIUM CHANNEL SUBUNIT ALPHA-1H\",\"xref_src_db\":\"PANTHER\"},{\"xref_id\":\"9AYG\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"9AYH\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"9AYJ\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"9AYK\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"9AYL\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"PF00520\",\"xref_name\":\"Ion_trans\",\"xref_src_db\":\"Pfam\"},{\"xref_id\":\"PA380\",\"xref_name\":\"calcium voltage-gated channel subunit alpha1 H\",\"xref_src_db\":\"PharmGKB\"},{\"xref_id\":\"O95180\",\"xref_name\":null,\"xref_src_db\":\"Pharos\"},{\"xref_id\":\"R-HSA-419037\",\"xref_name\":\"NCAM1 interactions\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-HSA-445355\",\"xref_name\":\"Smooth Muscle Contraction\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-HSA-9856532\",\"xref_name\":\"Mechanical load activates signaling by PIEZO1 and integrins in osteocytes\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"B5ME00\",\"xref_name\":\"Voltage-dependent T-type calcium channel subunit alpha-1H\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"F8WFD1\",\"xref_name\":\"Voltage-dependent T-type calcium channel subunit alpha-1H\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"O95180\",\"xref_name\":\"Voltage-dependent T-type calcium channel subunit alpha-1H\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"O95802\",\"xref_name\":\"Voltage-dependent T-type calcium channel subunit alpha-1H\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q8WWI6\",\"xref_name\":\"Voltage-dependent T-type calcium channel subunit alpha-1H\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q96QI6\",\"xref_name\":\"Voltage-dependent T-type calcium channel subunit alpha-1H\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q96RZ9\",\"xref_name\":\"Voltage-dependent T-type calcium channel subunit alpha-1H\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q9NYY4\",\"xref_name\":\"Voltage-dependent T-type calcium channel subunit alpha-1H\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q9NYY5\",\"xref_name\":\"Voltage-dependent T-type calcium channel subunit alpha-1H\",\"xref_src_db\":\"UniProt\"}]}"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "{\"accession\":\"P30099\",\"component_description\":\"Cytochrome P450 11B2, mitochondrial\",\"component_id\":1558,\"component_type\":\"PROTEIN\",\"relationship\":\"SINGLE PROTEIN\",\"target_component_synonyms\":[{\"component_synonym\":\"1.14.15.4\",\"syn_type\":\"EC_NUMBER\"},{\"component_synonym\":\"1.14.15.5\",\"syn_type\":\"EC_NUMBER\"},{\"component_synonym\":\"ALDOS\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Aldosterone synthase\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Aldosterone-synthesizing enzyme\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Corticosterone 18-monooxygenase, CYP11B2\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Cyp11b-2\",\"syn_type\":\"GENE_SYMBOL_OTHER\"},{\"component_synonym\":\"Cyp11b2\",\"syn_type\":\"GENE_SYMBOL\"},{\"component_synonym\":\"CYPXIB2\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Cytochrome P450 11B2, mitochondrial\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Cytochrome P450(11beta,aldo)\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Cytochrome P-450Aldo\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Cytochrome P450-Aldo-1\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Cytochrome P-450C18\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"P450(11beta,aldo)\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Steroid 11-beta-hydroxylase, CYP11B2\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Steroid 18-hydroxylase\",\"syn_type\":\"UNIPROT\"}],\"target_component_xrefs\":[{\"xref_id\":\"P30099\",\"xref_name\":null,\"xref_src_db\":\"AlphaFoldDB\"},{\"xref_id\":\"GO:0005739\",\"xref_name\":\"mitochondrion\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0005743\",\"xref_name\":\"mitochondrial inner membrane\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0030425\",\"xref_name\":\"dendrite\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0004497\",\"xref_name\":\"monooxygenase activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0004507\",\"xref_name\":\"steroid 11-beta-monooxygenase activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0005506\",\"xref_name\":\"iron ion binding\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0016705\",\"xref_name\":\"oxidoreductase activity, acting on paired donors, with incorporation or reduction of molecular oxygen\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0046872\",\"xref_name\":\"metal ion binding\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0047783\",\"xref_name\":\"corticosterone 18-monooxygenase activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0006694\",\"xref_name\":\"steroid biosynthetic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0006700\",\"xref_name\":\"C21-steroid hormone biosynthetic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0006704\",\"xref_name\":\"glucocorticoid biosynthetic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0008202\",\"xref_name\":\"steroid metabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0008203\",\"xref_name\":\"cholesterol metabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0008217\",\"xref_name\":\"regulation of blood pressure\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0009651\",\"xref_name\":\"response to salt stress\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0031670\",\"xref_name\":\"cellular response to nutrient\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0032342\",\"xref_name\":\"aldosterone biosynthetic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0032870\",\"xref_name\":\"cellular response to hormone stimulus\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0034650\",\"xref_name\":\"cortisol metabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0034651\",\"xref_name\":\"cortisol biosynthetic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0035865\",\"xref_name\":\"cellular response to potassium ion\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0045777\",\"xref_name\":\"positive regulation of blood pressure\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0051365\",\"xref_name\":\"cellular response to potassium ion starvation\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0071260\",\"xref_name\":\"cellular response to mechanical stimulus\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0071375\",\"xref_name\":\"cellular response to peptide hormone stimulus\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"IPR001128\",\"xref_name\":\"Cyt_P450\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR002399\",\"xref_name\":\"Cyt_P450_mitochondrial\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR017972\",\"xref_name\":\"Cyt_P450_CS\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR036396\",\"xref_name\":\"Cyt_P450_sf\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR050479\",\"xref_name\":\"CYP11_CYP27_families\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"PTHR24279\",\"xref_name\":\"CYTOCHROME P450\",\"xref_src_db\":\"PANTHER\"},{\"xref_id\":\"PTHR24279:SF1\",\"xref_name\":\"CYTOCHROME P450 11B2, MITOCHONDRIAL\",\"xref_src_db\":\"PANTHER\"},{\"xref_id\":\"PF00067\",\"xref_name\":\"p450\",\"xref_src_db\":\"Pfam\"},{\"xref_id\":\"R-RNO-193993\",\"xref_name\":\"Mineralocorticoid biosynthesis\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-RNO-194002\",\"xref_name\":\"Glucocorticoid biosynthesis\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-RNO-211976\",\"xref_name\":\"Endogenous sterols\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"P30099\",\"xref_name\":\"Cytochrome P450 11B2, mitochondrial\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q64540\",\"xref_name\":\"Cytochrome P450 11B2, mitochondrial\",\"xref_src_db\":\"UniProt\"}]}"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "{\"accession\":\"P08263\",\"component_description\":\"Glutathione S-transferase A1\",\"component_id\":1731,\"component_type\":\"PROTEIN\",\"relationship\":\"SINGLE PROTEIN\",\"target_component_synonyms\":[{\"component_synonym\":\"1.11.1.-\",\"syn_type\":\"EC_NUMBER\"},{\"component_synonym\":\"13-hydroperoxyoctadecadienoate peroxidase\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"2.5.1.18\",\"syn_type\":\"EC_NUMBER\"},{\"component_synonym\":\"5.3.3.-\",\"syn_type\":\"EC_NUMBER\"},{\"component_synonym\":\"Androst-5-ene-3,17-dione isomerase\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Glutathione S-transferase A1\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Glutathione S-transferase A1, N-terminally processed\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"GSTA1\",\"syn_type\":\"GENE_SYMBOL\"},{\"component_synonym\":\"GSTA1-1\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"GST class-alpha member 1\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"GST-epsilon\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"GST HA subunit 1\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"GTH1\",\"syn_type\":\"UNIPROT\"}],\"target_component_xrefs\":[{\"xref_id\":\"P08263\",\"xref_name\":null,\"xref_src_db\":\"AlphaFoldDB\"},{\"xref_id\":\"P08263\",\"xref_name\":null,\"xref_src_db\":\"ExpressionAtlas\"},{\"xref_id\":\"GO:0005737\",\"xref_name\":\"cytoplasm\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0005829\",\"xref_name\":\"cytosol\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0070062\",\"xref_name\":\"extracellular exosome\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0004364\",\"xref_name\":\"glutathione transferase activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0004601\",\"xref_name\":\"peroxidase activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0004602\",\"xref_name\":\"glutathione peroxidase activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0004769\",\"xref_name\":\"steroid delta-isomerase activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0005504\",\"xref_name\":\"fatty acid binding\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0005515\",\"xref_name\":\"protein binding\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0016740\",\"xref_name\":\"transferase activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0016853\",\"xref_name\":\"isomerase activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0006629\",\"xref_name\":\"lipid metabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0006693\",\"xref_name\":\"prostaglandin metabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0006749\",\"xref_name\":\"glutathione metabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0006805\",\"xref_name\":\"xenobiotic metabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0030855\",\"xref_name\":\"epithelial cell differentiation\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0043651\",\"xref_name\":\"linoleic acid metabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0098869\",\"xref_name\":\"cellular oxidant detoxification\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:1901687\",\"xref_name\":\"glutathione derivative biosynthetic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"HGNC:4626\",\"xref_name\":\"GSTA1\",\"xref_src_db\":\"HGNC\"},{\"xref_id\":\"P08263\",\"xref_name\":null,\"xref_src_db\":\"IntAct\"},{\"xref_id\":\"IPR003080\",\"xref_name\":\"GST_alpha\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR004045\",\"xref_name\":\"Glutathione_S-Trfase_N\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR004046\",\"xref_name\":\"GST_C\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR010987\",\"xref_name\":\"Glutathione-S-Trfase_C-like\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR036249\",\"xref_name\":\"Thioredoxin-like_sf\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR036282\",\"xref_name\":\"Glutathione-S-Trfase_C_sf\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR040079\",\"xref_name\":\"Glutathione_S-Trfase\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR050213\",\"xref_name\":\"GST_superfamily\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"PTHR11571\",\"xref_name\":\"GLUTATHIONE S-TRANSFERASE\",\"xref_src_db\":\"PANTHER\"},{\"xref_id\":\"PTHR11571:SF107\",\"xref_name\":\"GLUTATHIONE S-TRANSFERASE A1\",\"xref_src_db\":\"PANTHER\"},{\"xref_id\":\"1GSD\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1GSE\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1GSF\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1GUH\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1K3L\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1K3O\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1K3Y\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1LBK\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1PKW\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1PKZ\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1PL1\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1PL2\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1USB\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1XWG\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1YDK\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"2R3X\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"2R6K\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3I69\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3I6A\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3IK9\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3KTL\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3L0H\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3Q74\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3U6V\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3ZFB\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3ZFL\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"4HJ2\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5JCU\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5LCZ\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5LD0\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"6ATO\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"6ATP\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"6ATQ\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"6ATR\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"6YAW\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"7BIB\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"7BIC\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"8BHC\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"8BHE\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"1GSD\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1GSE\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1GSF\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1GUH\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1K3L\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1K3O\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1K3Y\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1LBK\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1PKW\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1PKZ\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1PL1\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1PL2\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1USB\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1XWG\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"1YDK\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"2R3X\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"2R6K\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3I69\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3I6A\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3IK9\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3KTL\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3L0H\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3Q74\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3U6V\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3ZFB\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3ZFL\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"4HJ2\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5JCU\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5LCZ\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5LD0\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"6ATO\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"6ATP\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"6ATQ\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"6ATR\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"6YAW\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"7BIB\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"7BIC\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"8BHC\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"8BHE\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"PF00043\",\"xref_name\":\"GST_C\",\"xref_src_db\":\"Pfam\"},{\"xref_id\":\"PF02798\",\"xref_name\":\"GST_N\",\"xref_src_db\":\"Pfam\"},{\"xref_id\":\"PA29016\",\"xref_name\":\"glutathione S-transferase alpha 1\",\"xref_src_db\":\"PharmGKB\"},{\"xref_id\":\"P08263\",\"xref_name\":null,\"xref_src_db\":\"Pharos\"},{\"xref_id\":\"R-HSA-156590\",\"xref_name\":\"Glutathione conjugation\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-HSA-189483\",\"xref_name\":\"Heme degradation\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-HSA-9748787\",\"xref_name\":\"Azathioprine ADME\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-HSA-9818027\",\"xref_name\":\"NFE2L2 regulating anti-oxidant/detoxification enzymes\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"P08263\",\"xref_name\":\"Glutathione S-transferase A1\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q14750\",\"xref_name\":\"Glutathione S-transferase A1\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q5GHF8\",\"xref_name\":\"Glutathione S-transferase A1\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q5SZC1\",\"xref_name\":\"Glutathione S-transferase A1\",\"xref_src_db\":\"UniProt\"}]}"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "{\"accession\":\"Q9WTT6\",\"component_description\":\"Guanine deaminase\",\"component_id\":8852,\"component_type\":\"PROTEIN\",\"relationship\":\"SINGLE PROTEIN\",\"target_component_synonyms\":[{\"component_synonym\":\"3.5.4.3\",\"syn_type\":\"EC_NUMBER\"},{\"component_synonym\":\"GAH\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Gda\",\"syn_type\":\"GENE_SYMBOL\"},{\"component_synonym\":\"Guanase\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Guanine aminase\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Guanine aminohydrolase\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Guanine deaminase\",\"syn_type\":\"UNIPROT\"}],\"target_component_xrefs\":[{\"xref_id\":\"Q9WTT6\",\"xref_name\":null,\"xref_src_db\":\"AlphaFoldDB\"},{\"xref_id\":\"GO:0005829\",\"xref_name\":\"cytosol\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0098794\",\"xref_name\":\"postsynapse\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0099523\",\"xref_name\":\"presynaptic cytosol\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0099524\",\"xref_name\":\"postsynaptic cytosol\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0008270\",\"xref_name\":\"zinc ion binding\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0008892\",\"xref_name\":\"guanine deaminase activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0016787\",\"xref_name\":\"hydrolase activity\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0046872\",\"xref_name\":\"metal ion binding\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0000255\",\"xref_name\":\"allantoin metabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0006147\",\"xref_name\":\"guanine catabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0006161\",\"xref_name\":\"deoxyguanosine catabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0031116\",\"xref_name\":\"positive regulation of microtubule polymerization\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0043605\",\"xref_name\":\"amide catabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0046038\",\"xref_name\":\"GMP catabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0046055\",\"xref_name\":\"dGMP catabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0046098\",\"xref_name\":\"guanine metabolic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"IPR006680\",\"xref_name\":\"Amidohydro-rel\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR011059\",\"xref_name\":\"Metal-dep_hydrolase_composite\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR014311\",\"xref_name\":\"Guanine_deaminase\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR032466\",\"xref_name\":\"Metal_Hydrolase\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR051607\",\"xref_name\":\"Metallo-dep_hydrolases\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"PTHR11271\",\"xref_name\":\"GUANINE DEAMINASE\",\"xref_src_db\":\"PANTHER\"},{\"xref_id\":\"PTHR11271:SF6\",\"xref_name\":\"GUANINE DEAMINASE\",\"xref_src_db\":\"PANTHER\"},{\"xref_id\":\"PF01979\",\"xref_name\":\"Amidohydro_1\",\"xref_src_db\":\"Pfam\"},{\"xref_id\":\"R-RNO-74259\",\"xref_name\":\"Purine catabolism\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"Q9WTT6\",\"xref_name\":\"Guanine deaminase\",\"xref_src_db\":\"UniProt\"}]}"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "{\"accession\":\"O43521\",\"component_description\":\"Bcl-2-like protein 11\",\"component_id\":4191,\"component_type\":\"PROTEIN\",\"relationship\":\"SINGLE PROTEIN\",\"target_component_synonyms\":[{\"component_synonym\":\"Bcl2-interacting mediator of cell death\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"Bcl2-L-11\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"BCL2L11\",\"syn_type\":\"GENE_SYMBOL\"},{\"component_synonym\":\"Bcl-2-like protein 11\",\"syn_type\":\"UNIPROT\"},{\"component_synonym\":\"BIM\",\"syn_type\":\"GENE_SYMBOL_OTHER\"}],\"target_component_xrefs\":[{\"xref_id\":\"O43521\",\"xref_name\":null,\"xref_src_db\":\"AlphaFoldDB\"},{\"xref_id\":\"O43521\",\"xref_name\":null,\"xref_src_db\":\"ExpressionAtlas\"},{\"xref_id\":\"GO:0005737\",\"xref_name\":\"cytoplasm\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0005739\",\"xref_name\":\"mitochondrion\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0005741\",\"xref_name\":\"mitochondrial outer membrane\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0005829\",\"xref_name\":\"cytosol\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0016020\",\"xref_name\":\"membrane\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0097136\",\"xref_name\":\"Bcl-2 family protein complex\",\"xref_src_db\":\"GoComponent\"},{\"xref_id\":\"GO:0005515\",\"xref_name\":\"protein binding\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0008017\",\"xref_name\":\"microtubule binding\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0019901\",\"xref_name\":\"protein kinase binding\",\"xref_src_db\":\"GoFunction\"},{\"xref_id\":\"GO:0001701\",\"xref_name\":\"in utero embryonic development\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0001776\",\"xref_name\":\"leukocyte homeostasis\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0001782\",\"xref_name\":\"B cell homeostasis\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0001822\",\"xref_name\":\"kidney development\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0002260\",\"xref_name\":\"lymphocyte homeostasis\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0002262\",\"xref_name\":\"myeloid cell homeostasis\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0006915\",\"xref_name\":\"apoptotic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0007127\",\"xref_name\":\"meiosis I\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0007160\",\"xref_name\":\"cell-matrix adhesion\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0007283\",\"xref_name\":\"spermatogenesis\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0008584\",\"xref_name\":\"male gonad development\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0008630\",\"xref_name\":\"intrinsic apoptotic signaling pathway in response to DNA damage\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0030879\",\"xref_name\":\"mammary gland development\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0031334\",\"xref_name\":\"positive regulation of protein-containing complex assembly\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0034976\",\"xref_name\":\"response to endoplasmic reticulum stress\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0035148\",\"xref_name\":\"tube formation\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0042475\",\"xref_name\":\"odontogenesis of dentin-containing tooth\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0042981\",\"xref_name\":\"regulation of apoptotic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0043029\",\"xref_name\":\"T cell homeostasis\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0043065\",\"xref_name\":\"positive regulation of apoptotic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0043525\",\"xref_name\":\"positive regulation of neuron apoptotic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0043583\",\"xref_name\":\"ear development\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0045787\",\"xref_name\":\"positive regulation of cell cycle\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0046620\",\"xref_name\":\"regulation of organ growth\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0048066\",\"xref_name\":\"developmental pigmentation\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0048070\",\"xref_name\":\"regulation of developmental pigmentation\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0048536\",\"xref_name\":\"spleen development\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0048538\",\"xref_name\":\"thymus development\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0070227\",\"xref_name\":\"lymphocyte apoptotic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0070230\",\"xref_name\":\"positive regulation of lymphocyte apoptotic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0070231\",\"xref_name\":\"T cell apoptotic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0070234\",\"xref_name\":\"positive regulation of T cell apoptotic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0070242\",\"xref_name\":\"thymocyte apoptotic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0071385\",\"xref_name\":\"cellular response to glucocorticoid stimulus\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0090200\",\"xref_name\":\"positive regulation of release of cytochrome c from mitochondria\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:0097192\",\"xref_name\":\"extrinsic apoptotic signaling pathway in absence of ligand\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:1902110\",\"xref_name\":\"positive regulation of mitochondrial membrane permeability involved in apoptotic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:1902237\",\"xref_name\":\"positive regulation of endoplasmic reticulum stress-induced intrinsic apoptotic signaling pathway\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:1902263\",\"xref_name\":\"apoptotic process involved in embryonic digit morphogenesis\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:1903896\",\"xref_name\":\"positive regulation of IRE1-mediated unfolded protein response\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"GO:2000271\",\"xref_name\":\"positive regulation of fibroblast apoptotic process\",\"xref_src_db\":\"GoProcess\"},{\"xref_id\":\"HGNC:994\",\"xref_name\":\"BCL2L11\",\"xref_src_db\":\"HGNC\"},{\"xref_id\":\"O43521\",\"xref_name\":null,\"xref_src_db\":\"IntAct\"},{\"xref_id\":\"IPR014771\",\"xref_name\":\"Apoptosis_Bim_N\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR015040\",\"xref_name\":\"Bcl-x_interacting_BH3_dom\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR017288\",\"xref_name\":\"Bcl-2-like_11\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"IPR052133\",\"xref_name\":\"Immune_Signaling-Apoptosis_Reg\",\"xref_src_db\":\"InterPro\"},{\"xref_id\":\"PTHR12044\",\"xref_name\":\"BCL2 INTERACTING MEDIATOR OF CELL DEATH\",\"xref_src_db\":\"PANTHER\"},{\"xref_id\":\"PTHR12044:SF9\",\"xref_name\":\"BCL-2-LIKE PROTEIN 11\",\"xref_src_db\":\"PANTHER\"},{\"xref_id\":\"1F95\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"2K7W\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"2NL9\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"2V6Q\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"2VM6\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"2WH6\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"2YQ6\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"2YQ7\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3D7V\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3FDL\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3IO8\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3IO9\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3KJ0\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3KJ1\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"3KJ2\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"4A1U\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"4A1W\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"4B4S\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"4D2M\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"4QVF\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"4UF3\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"4YJ4\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"4ZIE\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"4ZIF\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"4ZIH\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5AGW\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5AGX\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5C3G\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5VWV\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5VWW\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5VWX\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5VWY\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5VWZ\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5VX0\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5VX2\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5VX3\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"5WOS\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"6QFI\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"6RJP\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"6TQQ\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"6UA3\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"6UAB\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"6VBX\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"6X8O\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"8T5E\",\"xref_name\":null,\"xref_src_db\":\"PDB\"},{\"xref_id\":\"2NL9\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"2V6Q\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"2VM6\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"2WH6\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"2YQ6\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"2YQ7\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3D7V\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3FDL\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3IO8\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3IO9\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3KJ0\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3KJ1\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"3KJ2\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"4A1U\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"4A1W\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"4B4S\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"4D2M\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"4QVF\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"4UF3\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"4YJ4\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"4ZIE\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"4ZIF\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"4ZIH\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5AGW\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5AGX\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5C3G\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5VWV\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5VWW\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5VWX\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5VWY\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5VWZ\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5VX0\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5VX2\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5VX3\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"5WOS\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"6QFI\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"6RJP\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"6TQQ\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"6UA3\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"6UAB\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"6VBX\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"6X8O\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"8T5E\",\"xref_name\":\"A\",\"xref_src_db\":\"PDBe\"},{\"xref_id\":\"PF06773\",\"xref_name\":\"Bim_N\",\"xref_src_db\":\"Pfam\"},{\"xref_id\":\"PF08945\",\"xref_name\":\"Bclx_interact\",\"xref_src_db\":\"Pfam\"},{\"xref_id\":\"PA25305\",\"xref_name\":\"BCL2 like 11\",\"xref_src_db\":\"PharmGKB\"},{\"xref_id\":\"O43521\",\"xref_name\":null,\"xref_src_db\":\"Pharos\"},{\"xref_id\":\"R-HSA-111446\",\"xref_name\":\"Activation of BIM and translocation to mitochondria\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-HSA-111453\",\"xref_name\":\"BH3-only proteins associate with and inactivate anti-apoptotic BCL-2 members\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-HSA-193648\",\"xref_name\":\"NRAGE signals death through JNK\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-HSA-6802952\",\"xref_name\":\"Signaling by BRAF and RAF1 fusions\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-HSA-8862803\",\"xref_name\":\"Deregulated CDK5 triggers multiple neurodegenerative pathways in Alzheimer's disease models\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-HSA-8952158\",\"xref_name\":\"RUNX3 regulates BCL2L11 (BIM) transcription\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-HSA-9607240\",\"xref_name\":\"FLT3 Signaling\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"R-HSA-9614657\",\"xref_name\":\"FOXO-mediated transcription of cell death genes\",\"xref_src_db\":\"Reactome\"},{\"xref_id\":\"A8K2W2\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"O43521\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"O43522\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q0MSE7\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q0MSE8\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q0MSE9\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q53R28\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q6JTU6\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q6T851\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q6TE14\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q6TE15\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q6TE16\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q6V402\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q8WYL6\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q8WYL7\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q8WYL8\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q8WYL9\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q8WYM0\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"},{\"xref_id\":\"Q8WYM1\",\"xref_name\":\"Bcl-2-like protein 11\",\"xref_src_db\":\"UniProt\"}]}"
+            }
+          ]
+        },
+        "target_id": {
+          "cardinality": 10714,
+          "top_values": [
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "CHEMBL1795105"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "CHEMBL5654"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "CHEMBL2215"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "CHEMBL4523223"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "CHEMBL1741261"
+            }
+          ]
+        },
+        "target_protein_synonyms": {
+          "cardinality": 8756,
+          "top_values": [
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "CD_antigen=CD333|FGFR-3|Fibroblast growth factor receptor 3"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "Ceramide synthase 5|CerS5|LAG1 longevity assurance homolog 5|Sphingoid base N-palmitoyltransferase CERS5|Sphingosine N-acyltransferase CERS5|TRAM homolog 4|Translocating chain-associating membrane protein homolog 4"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "14 kDa lectin|Beta-galactoside-binding lectin L-14-I|Gal-1|Galaptin|Galectin-1|Lactose-binding lectin 1|Lectin galactoside-binding soluble 1|S-Lac lectin 1"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "Rhizopuspepsin"
+            },
+            {
+              "count": 1,
+              "pct": 0.0001,
+              "value": "Basic leucine zipper and W2 domain-containing protein 1|eIF5-mimic protein 2|Protein Orf"
+            }
+          ]
+        },
+        "target_type": {
+          "cardinality": 1,
+          "top_values": [
+            {
+              "count": 10714,
+              "pct": 1.0,
+              "value": "SINGLE PROTEIN"
+            }
+          ]
+        }
+      },
+      "numeric_columns": {
+        "_index": {
+          "max": 11054.0,
+          "mean": 5549.002146723913,
+          "median": 5570.5,
+          "min": 0.0,
+          "outliers_zscore_3": 0,
+          "p25": null,
+          "p75": null,
+          "p95": null,
+          "std": 3201.0627331814862
+        },
+        "taxonomy_id": {
+          "max": 3052518.0,
+          "mean": 29796.639630390142,
+          "median": 9606.0,
+          "min": 2.0,
+          "outliers_zscore_3": 0,
+          "p25": null,
+          "p75": null,
+          "p95": null,
+          "std": 140067.96343715183
+        }
+      },
+      "status": "pass"
+    }
+  },
+  "layer": "silver",
+  "metadata_path": null,
+  "pipeline": "chembl_target",
+  "run_id": "d93dffda-73f5-5d38-a8dd-197a3d93f26c",
+  "source_batch_ids": [
+    "31878f79-6442-5fcd-814c-d7eb0f45b714",
+    "28d01b9e-df3f-5b36-bb20-270acd5638d2",
+    "7d958071-074b-5cf7-8fa2-e4ce4f427772",
+    "617b5913-a6ce-56f6-a4c6-45d821712b2e",
+    "04650995-02c3-5d65-a131-d589cc48b081",
+    "5f4b71cb-f235-546a-95ba-eb9c84c928c1",
+    "99cfec31-3181-507b-8893-fbba5d2939af",
+    "56de1704-54f4-57ab-82d1-1ab08e47a40a",
+    "a54b4ed5-4eed-5841-8bad-c7ca0f3ff3c3",
+    "9f5409bb-1e19-5d2e-95b2-f1fad21ff84d",
+    "bacc2abd-fe04-591a-b3ef-201f8cd03181",
+    "c3c4fc54-9848-5880-8e37-b7835bc7e86f"
+  ],
+  "summary": {
+    "failed": 0,
+    "overall_status": "warning",
+    "passed": 7,
+    "total_checks": 8,
+    "warnings": 1
+  },
+  "target_table": "chembl.target",
+  "thresholds": {
+    "current_error_rate": 0.0308,
+    "hard_fail_threshold": 0.2,
+    "soft_fail_threshold": 0.05,
+    "threshold_status": "pass"
+  },
+  "timestamp": "2026-12-25T09:23:06.119310+00:00"
+}
