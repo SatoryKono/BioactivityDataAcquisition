@@ -133,7 +133,7 @@ def _prior_owner_evidence(row: Row) -> str | None:
 def _ordinary_owner_original(row: Row, raw: str) -> Row | None:
     original = {**row, "target_subclass_evidence": raw}
     qualified = "chembl.target.target_subclass_evidence"
-    if qualified in row:
+    if qualified in original:
         original[qualified] = raw
     if (
         owner_evidence(original)

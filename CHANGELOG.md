@@ -34,6 +34,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Target 4.0.0 owner write (#15230):** schema check `subclass_decision`
+  uses the physical `owner_layer`, and a refused owner hold is sealed
+  before candidate write. Isolated V40 no longer quarantines the rest of
+  a Silver batch after a qualified owner row.
+- **Composite Target 2.0.0 owner hash (#15230):** V40 apply copies joined
+  `chembl.target.*` identity aliases, including `target_components`, onto
+  the unprefixed merge row before excluded-field drop and the candidate
+  hash gate. HOLD restore also rewrites
+  `chembl.target.target_subclass_evidence` to the prior evidence.
+- **Composite qualification owner audit (#15230):** isolated
+  `qualify-subclasses composite` still writes `owner-admission-audit.json`
+  after the Composite CLI `sys.exit`.
+- **Windows Silver hive partitions (#15230):** UniProt `organism_scientific`
+  and other hive directory names longer than 255 characters are written as
+  ordinary columns. Windows `\\?\` long paths do not raise the 255-character
+  component limit, so the previous `organism_scientific=` directory of 268
+  characters failed with OSError 123.
+
 - **IUPHAR shadow qualification (#14343):** capture the RF-004 and RF-005
   candidate projections in the native evidence store while the shadow
   table uses contract `3.0.0`.

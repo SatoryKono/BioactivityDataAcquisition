@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any, Literal, Protocol
 
@@ -15,6 +15,9 @@ from bioetl.domain.ports.noop import _NoOpSpan
 from bioetl.domain.types import BatchID, BronzeRecord, RunID, RunType
 from bioetl.domain.value_objects.bronze_result import BronzeWriteResult
 from bioetl.domain.value_objects.silver_result import SilverWriteResult
+from bioetl.infrastructure.storage.delta.partition_path_safety import (
+    filesystem_safe_partition_cols,
+)
 from bioetl.infrastructure.storage.silver.delta_helpers import _DeltaWriteRequest
 from bioetl.infrastructure.storage.silver.validation_operations import (
     _PreparedSilverWritePayload,
@@ -251,6 +254,12 @@ async def execute_silver_write_pipeline(
         partition_cols=invocation.partition_cols,
         key_nullability_rules=invocation.key_nullability_rules,
     )
+    safe_partition_cols = filesystem_safe_partition_cols(
+        ctx.partition_cols,
+        payload.arrow_data,
+    )
+    if safe_partition_cols != ctx.partition_cols:
+        ctx = replace(ctx, partition_cols=safe_partition_cols)
     await dispatch_prepared_silver_write(
         ctx=ctx,
         payload=payload,

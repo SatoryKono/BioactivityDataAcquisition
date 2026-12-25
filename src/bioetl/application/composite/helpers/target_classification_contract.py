@@ -2,10 +2,32 @@
 
 from __future__ import annotations
 
+from typing import Final
+
+import polars as pl
+
 from bioetl.domain.composite.enriched_target_features import (
     TARGET_CLASSIFICATION_V33_FIELDS,
     target_classification_fields_for_version,
 )
+
+_V40_IDENTITY_ALIASES: Final = (
+    "taxonomy_id",
+    "target_type",
+    "primary_component_id",
+    "target_components",
+    "component_descriptions",
+    "component_accessions",
+)
+
+
+def materialize_v40_identity_aliases(df: pl.DataFrame) -> pl.DataFrame:
+    """Copy joined ChEMBL identity aliases required by the owner seal."""
+    for field in _V40_IDENTITY_ALIASES:
+        qualified = f"chembl.target.{field}"
+        if field not in df.columns and qualified in df.columns:
+            df = df.with_columns(pl.col(qualified).alias(field))
+    return df
 
 
 def composite_classification_fields(
