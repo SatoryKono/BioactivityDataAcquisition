@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "dd51120643fd68fa033188acb90d60bbf8d34b30",
+  "source_ref": "0ca45abafda0410c758a076edb08ab52cd43a78f",
+  "source_reviews": {
+    "src/bioetl/application/composite/helpers/target_composite_lineage.py": "Copies qualified taxonomy and UniProt accession columns into nullable composite lineage anchors with in-memory Polars expressions. No file, network, or process acquisition.",
+    "src/bioetl/composition/bootstrap/assembly/storage.py": "Calls the in-memory composite lineage fill before the existing V40 identity materializer returns. Existing writer constructors keep their ownership; only source line numbers move with the added import.",
+    "src/bioetl/composition/bootstrap/runtime/composite_filter_extraction_service.py": "Clears composite dependency filter IDs for chembl_protein_class so the full protein-class hierarchy dictionary is materialized. In-memory only; no external resource acquisition.",
+    "src/bioetl/composition/providers/_chembl_target_protein_classification_data_source.py": "Accepts an optional status_receipt_path in the composition snapshot-source wrapper and stores it after wiring. Acquires no new external resource.",
+    "src/bioetl/composition/providers/registration_bio.py": "Resolves the pinned local ChEMBL status receipt path and passes it into the existing snapshot data source. Existing derived-source and ID-mapping bindings keep the same expressions; only source line numbers move.",
+    "src/bioetl/domain/normalization/target_working_subclass_sync.py": "Checks sealed owner fields through a pure helper that accepts composite aliases and dropped keys. No resource acquisition.",
+    "src/bioetl/infrastructure/adapters/chembl/protein_classification_source_manifest.py": "Reads the pinned local ChEMBL /status receipt with pathlib.Path.read_text. The new file acquisition is recorded below. No HTTP lookup is added.",
+    "src/bioetl/infrastructure/adapters/chembl/target_protein_classification_data_source.py": "Initializes the optional status receipt path attribute on the snapshot data source. Acquires no new external resource.",
+    "src/bioetl/infrastructure/adapters/chembl/target_protein_classification_loading_mixin.py": "Loads the optional status receipt before building the source manifest. The existing delegated DeltaReader.read_table call keeps the same expression and moves down with the added receipt load.",
+    "src/bioetl/infrastructure/storage/gold/io_delta_mixins.py": "Reads the pinned SCD2 snapshot through the existing Delta dataset path, and on mixed string_view files falls back to the same table's DataFusion read, string cast, and in-memory filter. The existing asyncio.to_thread executor still owns the blocking call. No new client, process, or retained handle."
+  },
+  "line_updates": {
+    "src/bioetl/composition/bootstrap/assembly/storage.py": {
+      "145": 148,
+      "169": 172,
+      "211": 214,
+      "220": 223,
+      "223": 226,
+      "242": 245
+    },
+    "src/bioetl/infrastructure/storage/gold/io_delta_mixins.py": {
+      "275": 310,
+      "322": 357
+    }
+  },
+  "new_resources": [
+    {
+      "identity": "infrastructure.adapters.chembl.protein_classification_source_manifest.status_receipt.file",
+      "type": "file",
+      "creator": [
+        "load_status_receipt"
+      ],
+      "owner": "Path.read_text owns the transient stream for the pinned ChEMBL status receipt read.",
+      "closer": "Path.read_text closes its internally opened stream on return or exception.",
+      "shutdown_contract": "The synchronous read retains no handle after returning; no asynchronous shutdown is implied.",
+      "production_entrypoint": "ChEMBL target protein classification snapshot load during pipeline execution.",
+      "call_path": [
+        "target_protein_classification_loading_mixin -> load_status_receipt -> path.read_text"
+      ],
+      "lifetime": "operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "cleanup_selectors": [],
+      "shutdown_by_site": {},
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/adapters/chembl/protein_classification_source_manifest.py",
+          "scope": "load_status_receipt",
+          "call": "path.read_text",
+          "expression": "path.read_text(encoding='utf-8')"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "successful synchronous read",
+          "expected": "Internal stream closes after reading the pinned receipt.",
+          "observation": "Observe stream closure after return.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "read or JSON decode fails",
+          "expected": "Internal stream closes if opened; exception propagates as ValueError.",
+          "observation": "Inject read failure and observe closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "outer cancellation",
+          "expected": "Cancellation does not imply interruption of a synchronous read.",
+          "observation": "Observe read completion and closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "caller retries",
+          "expected": "Each read owns its transient stream.",
+          "observation": "Observe handles across attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "outer deadline",
+          "expected": "A deadline does not prove the synchronous read stopped.",
+          "observation": "Observe completion after deadline.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  ]
+}
