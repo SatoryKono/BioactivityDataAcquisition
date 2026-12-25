@@ -17,8 +17,8 @@ from bioetl.application.services.evidence_location.resolver import (
 from bioetl.application.services.run_reports.evidence_location_paths import (
     default_evidence_root_alias_registry,
 )
-from bioetl.composition.bootstrap.assembly.health_server import (
-    _checkpoint_port_for_selected_run,
+from bioetl.composition.bootstrap.assembly.health_server_checkpoint import (
+    checkpoint_port_for_selected_run,
 )
 from bioetl.composition.control_plane_paths import FileEvidenceReadContextFactory
 from bioetl.domain.control_plane import RunCodeProvenance, RunManifest
@@ -109,9 +109,7 @@ def _server(
             control_plane_evidence_service=ControlPlaneEvidenceService(),
             runtime_source_id=_SOURCE,
             evidence_location_resolver=resolver,
-            checkpoint_port_for_selected_run=_checkpoint_port_for_selected_run(
-                resolver
-            ),
+            checkpoint_port_for_selected_run=checkpoint_port_for_selected_run(resolver),
         ),
     )
 

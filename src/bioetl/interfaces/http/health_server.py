@@ -35,8 +35,6 @@ from bioetl.interfaces.http._health_server_control_plane_metrics_refresh import 
 )
 from bioetl.interfaces.http._health_server_observability_protocols import (
     HealthServerControlPlaneDeps as HealthServerControlPlaneDeps,
-)
-from bioetl.interfaces.http._health_server_observability_protocols import (
     legacy_evidence_resolver,
 )
 from bioetl.interfaces.http._run_explorer_snapshot import (
