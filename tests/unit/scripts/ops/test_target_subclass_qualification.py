@@ -1,6 +1,8 @@
 """Checks for the isolated target subclass qualification entrypoint."""
 
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
@@ -328,3 +330,48 @@ def test_rf005b_full_replays_separate_shadow_from_physical_coverage() -> None:
     for scenario in report["rollback"]["exercises"].values():
         assert scenario["state"] == "rolled_back"
         assert scenario["trees_equal"]
+
+
+def test_composite_cli_systemexit_still_writes_owner_audit(
+    attempt: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Composite CLI sys.exit must not skip the isolated owner audit."""
+
+    @contextmanager
+    def fake_owner(*_args: object, **_kwargs: object) -> Iterator[object]:
+        yield object()
+
+    def execute(*, args: list[str], standalone_mode: bool) -> int:
+        del args, standalone_mode
+        raise SystemExit(0)
+
+    def write_audit(
+        root: Path,
+        scope: object,
+        pins: tuple[str, str],
+        exit_code: int,
+        kind: str,
+        scope_pins: tuple[str, str] | None = None,
+        reserve_pins: tuple[str, str] | None = None,
+    ) -> None:
+        del scope, pins, kind, scope_pins, reserve_pins
+        (root / "owner-admission-audit.json").write_text(
+            json.dumps({"exit_code": exit_code}) + "\n", encoding="utf-8"
+        )
+
+    monkeypatch.setattr(cli, "main", execute)
+    monkeypatch.setattr(runner, "_owner_qualification_context", fake_owner)
+    monkeypatch.setattr(runner, "_write_owner_qualification_audit", write_audit)
+    assert (
+        runner._run_subclass_qualification(
+            "composite",
+            attempt,
+            date(2026, 12, 8),
+            owner_pins=("a" * 64, "b" * 64),
+        )
+        == 0
+    )
+    payload = json.loads(
+        (attempt / "owner-admission-audit.json").read_text(encoding="utf-8")
+    )
+    assert payload["exit_code"] == 0
