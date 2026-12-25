@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "b264240fec6e7cc5e74d745f0b83c4420174e0cf",
+  "source_ref": "b264240fec6e7cc5e74d745f0b83c4420174e0cf",
+  "source_reviews": {
+    "src/bioetl/application/observability/control_plane_integrity_metrics.py": "Integrity refresh can read each manifest ledger from a caller-supplied port. The service still delegates file reads to the ledger port and acquires no new handle.",
+    "src/bioetl/composition/bootstrap/assembly/health_server.py": "Health integrity refresh opens the existing file-backed evidence locator and, when a locator exists, a FileRunLedgerStore on the recorded data root. Those stores own the same scoped reads as the live-catalog ports. No new persistent handle class is introduced."
+  }
+}
