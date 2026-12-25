@@ -49,7 +49,7 @@
   },
   "layer": "gold",
   "pipeline": "chembl_target",
-  "run_id": "58946ace-a580-5284-9524-2c320fc20186",
+  "run_id": "e788cbb2-a606-5e0b-a8c4-2187b5a4de74",
   "summary": {
     "failed": 0,
     "overall_status": "pass",
@@ -58,5 +58,5 @@
     "warnings": 0
   },
   "target_table": "chembl.target",
-  "timestamp": "2026-12-24T17:12:22.793688+00:00"
+  "timestamp": "2026-12-25T11:46:24.808878+00:00"
 }

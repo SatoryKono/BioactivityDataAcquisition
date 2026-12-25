@@ -1,11 +1,11 @@
 version: '1.1'
 layer: gold
 runtime:
-  run_id: 58946ace-a580-5284-9524-2c320fc20186
-  manifest_id: cfc70caf-7578-549d-92b0-77d471c000c3
+  run_id: e788cbb2-a606-5e0b-a8c4-2187b5a4de74
+  manifest_id: 7e996dd0-fbea-5010-91bd-c60238a7095f
   run_type: backfill
-  started_at_utc: '2026-12-24T17:12:22.793688Z'
-  completed_at_utc: '2026-12-24T17:16:10.255778Z'
+  started_at_utc: '2026-12-25T11:46:24.808878Z'
+  completed_at_utc: '2026-12-25T11:50:03.262860Z'
   duration_seconds: 0.0
   exact_replay: false
   replay_of_run_id: null
@@ -16,13 +16,13 @@ pipeline:
   provider: chembl
   entity: target
   version: 1.2.0
-  git_commit: e3a985e30c6f064e0aa48c13ec2b607d893f8353
+  git_commit: 7fe8731188e0d0a6b0ef3129b2de315b41c1123f
   dependency_lock_hash: sha256:f93b12a18bc80fbcb314e72d2b6df0eb1a37ea68380009266c68c042eedab5a6
   config_hash: 3137141541c6c1c61e0dc625742c63a0f5648ddbe18520d31d0ae742c71cbc7c
   resolved_config_hash: 3137141541c6c1c61e0dc625742c63a0f5648ddbe18520d31d0ae742c71cbc7c
-  effective_config_hash: 6b9ee7a8f6898e6ab3fd5d8a03b75f952c9b85e7b5da7423b1cb80a0d2ee3697
-  effective_config_artifact_id: effective-config-139c4f4613c7747a
-  execution_fingerprint: 6eb3c246ffcbb48c8ed1b546130c518a0d31e4a2b78575b1a7fbc607360ae92b
+  effective_config_hash: a5f3111e827ae5b2bed1797ce9a7802864690d54de18d4f100f5ad847f20a785
+  effective_config_artifact_id: effective-config-e6b4bc0a0caa0ff1
+  execution_fingerprint: ae2670e51b64d9260e9b77e49c09f84e5b35c01fd5a7af49bc1f407bb7fcca11
   contract_ref: chembl.target
   contract_version: 4.0.0
   contract_schema_hash: 102ca6cc53dc869adf1ce56038f67cbdb2cd99536f755d762fd89666e2cd4f65
@@ -228,8 +228,8 @@ schema:
     type: string[pyarrow]
     nullable: false
 dq_summary:
-  total_records: 15
-  valid_records: 15
+  total_records: 55
+  valid_records: 55
   error_records: 0
   warning_records: 0
   error_rate: 0.0
@@ -240,12 +240,12 @@ dq_summary:
   rule_provenance: []
 output:
   artifact_id: gold:chembl.target
-  record_count: 15
+  record_count: 55
   total_bytes: 0
-  content_hash: b51a10a0dc03a9d98f75bedb4745f086b8c599957d7dc21c367d831fd31163e0
+  content_hash: 08ce37dbcef1e2572c29e7f0040da197906aed440e051a390799e30082616798
   lineage_fragment_id: gold:006c6fdc5889
   write_started_at: null
-  write_completed_at: '2026-12-24T17:16:10.255778Z'
+  write_completed_at: '2026-12-25T11:50:03.262860Z'
   composite_run_id: null
   write_duration_ms: null
 output_ext:
@@ -262,5 +262,5 @@ environment:
   hostname: cursor
   python_version: 3.13.16
   bioetl_version: 6.1.0
-dq_report_path: /agent/repos/BioactivityDataAcquisition/reports/local/15159-v40-workflow-3/data/output/gold/chembl/target/gold_chembl_target_dq_report.json
+dq_report_path: /agent/repos/BioactivityDataAcquisition/reports/local/15159-unify-workflow/data/output/gold/chembl/target/gold_chembl_target_dq_report.json
 governance: null
