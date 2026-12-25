@@ -1,10 +1,10 @@
 version: '1.1'
 layer: gold
 runtime:
-  run_id: 8ab4aae9-5952-5632-a979-7ccb340ebdb6
-  manifest_id: d4d1aaa7-ebdf-59db-8ed8-da9dcade6b6e
+  run_id: 07cfe81b-ca9e-5202-8ed2-e816942cb343
+  manifest_id: f9f87295-a94b-5eaa-b81e-c2fe6f2175f1
   run_type: incremental
-  started_at_utc: '2026-12-24T23:08:14.724900Z'
+  started_at_utc: '2026-12-25T08:58:22.138159Z'
   completed_at_utc: '2026-12-24T00:00:00Z'
   duration_seconds: 0.0
   exact_replay: false
@@ -22,7 +22,7 @@ pipeline:
   resolved_config_hash: d1dd5097f99b9344af2e326a329801410d1e73be6005aa396a985825c29ec94a
   effective_config_hash: 4399e59c82c0f2b615a8c9e081f852c8589f98a96d280ec9ae37b2fd3e291973
   effective_config_artifact_id: effective-config-bd3f6bc1eb329de7
-  execution_fingerprint: ae9362b0c2afd653023986fa89c1f15ec1873d1b37e7c967de095fd62fe40f37
+  execution_fingerprint: f82558432097b53ff4f4f205d2f06a37e5868148a80071492cdd20675dc707f1
   contract_ref: null
   contract_version: null
   contract_schema_hash: null
@@ -58,16 +58,16 @@ output:
   artifact_id: gold:composite/target
   record_count: 10714
   total_bytes: 0
-  content_hash: e2884f38b03112a14182d0db96d497dae3d80c140f726471a4a3833084028e6b
-  lineage_fragment_id: gold:93afb32daf63
+  content_hash: 71c06f66d12e2c133f8f1971233a902d4ce43009e7b70b244b200433c7b0de93
+  lineage_fragment_id: gold:3018f48c2031
   write_started_at: null
   write_completed_at: '2026-12-24T00:00:00Z'
-  composite_run_id: 8ab4aae9-5952-5632-a979-7ccb340ebdb6
+  composite_run_id: 07cfe81b-ca9e-5202-8ed2-e816942cb343
   write_duration_ms: null
 output_ext:
   partition_count: 0
   format: delta
-  composite_run_id: 8ab4aae9-5952-5632-a979-7ccb340ebdb6
+  composite_run_id: 07cfe81b-ca9e-5202-8ed2-e816942cb343
   source_providers:
   - seed
   - chembl_target_component
