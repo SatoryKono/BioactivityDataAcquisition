@@ -9,11 +9,28 @@ if TYPE_CHECKING:
 
     from bioetl.domain.composite import CompositeConfig, DependencyConfig
 
+# protein_class is a hierarchy dictionary. Leaf IDs from target_component are
+# join keys, not a fetch boundary: ancestor nodes must stay in the snapshot.
+_HIERARCHY_DICTIONARY_PIPELINES = frozenset({"chembl_protein_class"})
+
 __all__ = [
     "build_dependency_debug_context",
     "resolve_dependency_runner_limit",
     "resolve_required_gold_pipelines",
+    "suppress_hierarchy_dictionary_filters",
 ]
+
+
+def suppress_hierarchy_dictionary_filters(
+    pipeline_name: str,
+    filter_ids: tuple[str, ...] | None,
+    filter_field: str | None,
+    multi_filter_ids: dict[str, tuple[str, ...]] | None,
+) -> tuple[tuple[str, ...] | None, str | None, dict[str, tuple[str, ...]] | None]:
+    """Drop fetch filters for hierarchy dictionaries; keep other dependencies unchanged."""
+    if pipeline_name not in _HIERARCHY_DICTIONARY_PIPELINES:
+        return filter_ids, filter_field, multi_filter_ids
+    return None, None, None
 
 
 def build_dependency_debug_context(
