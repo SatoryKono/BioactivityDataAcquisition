@@ -1,0 +1,393 @@
+{
+  "blocked": [
+    "BRONZE_2026_12_21_BATCHES_197_OF_197_MISSING",
+    "BRONZE_IUPHAR_NOT_FOUND",
+    "REPLAY_370_WORKFLOW_FULL_COHORT_NOT_EXECUTED",
+    "REPLAY_370_COMPOSITE_FULL_COHORT_NOT_EXECUTED",
+    "LEGACY_COMPOSITE_SILVER_10714_FROM_THIS_REPLAY_NOT_WRITTEN",
+    "LEGACY_COMPOSITE_GOLD_17_CHANNEL_PRIORITY_REJECTION_NOT_REOBSERVED",
+    "REPLAY_RECEIPT_370_ABSENT"
+  ],
+  "candidate_tables_readback_not_replay": {
+    "note": "Readback of candidate 4.0.0/2.0.0 tables is not a 3.7.0/1.7.0 replay receipt. Prep-tip Composite UUID differs from a4a6acb639 and was not used as the pinned identity.",
+    "prep_tip_composite_not_pinned": {
+      "composite_gold": "2252ee8f-7b9c-4720-a832-dffe0277630b",
+      "composite_silver": "0d2303fa-3a84-4c1f-aaac-9c36b371bd79"
+    },
+    "source_branch": "cursor_back/15159-qualification-prep-b078",
+    "source_commit": "a4a6acb6391accdc3b8b0a8d5e7e6bd4ad3b0d1d",
+    "tables": {
+      "composite_gold": {
+        "active_parquet": [
+          {
+            "bytes": 6819878,
+            "path": "part-00000-f10a9ccc-759f-457d-ae8c-dcf0cae7c6aa-c000.snappy.parquet",
+            "sha256": "99d1140fd5300fbd0c1c1f06e0c09dc0d7e92e7ba40a83fc93712e2f4e7439e3"
+          }
+        ],
+        "channel_priority_count": 4,
+        "delta_id": "fb861691-38fc-4083-b2f9-8e4ddf25b62e",
+        "key_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+        "profile_sha256": [
+          "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
+        ],
+        "rf117_ids": [
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL1250412"
+          },
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL1628470"
+          },
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL3714706"
+          },
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL3721309"
+          }
+        ],
+        "rows": 10714,
+        "unique_target_id": 10714,
+        "version": 0
+      },
+      "composite_silver": {
+        "active_parquet": [
+          {
+            "bytes": 42413993,
+            "path": "part-00000-b79a556f-d372-4c97-8225-bad501ebe700-c000.snappy.parquet",
+            "sha256": "a16484bf8bc8805bf20d8c679369c55db04a88e7e145da1884e1d7d0db84bf19"
+          }
+        ],
+        "channel_priority_count": 4,
+        "delta_id": "377ffe59-f4dd-440e-b1de-b2e01414302e",
+        "key_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+        "profile_sha256": [
+          "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
+        ],
+        "rf117_ids": [
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL1250412"
+          },
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL1628470"
+          },
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL3714706"
+          },
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL3721309"
+          }
+        ],
+        "rows": 10714,
+        "unique_target_id": 10714,
+        "version": 0
+      },
+      "target_gold": {
+        "active_parquet": [
+          {
+            "bytes": 3004280,
+            "path": "part-00000-253a29b2-c69a-4da1-a949-c7f50a62b7b4-c000.snappy.parquet",
+            "sha256": "55c9c62e7356852a291ce41531586267db3b96c54f608b64ffa06308ef32ca7d"
+          },
+          {
+            "bytes": 2882884,
+            "path": "part-00000-2d7de779-c63c-4955-b8ba-08d7c7367066-c000.snappy.parquet",
+            "sha256": "133afb20eb4e07586bbc5fe06b7f2a1417b77bad144103be0e06d2fbfb04ba36"
+          },
+          {
+            "bytes": 2769879,
+            "path": "part-00000-3cbe3a9a-c9de-4f49-9436-e08d125ac7c2-c000.snappy.parquet",
+            "sha256": "d2c4d041a3b710956c5841e251acac36612713012d7c93ec29be4458240ed92a"
+          },
+          {
+            "bytes": 3945754,
+            "path": "part-00000-4bb7d390-1cbc-495f-8fa4-fdb0a07280f0-c000.snappy.parquet",
+            "sha256": "20e0e4e0dfce67a8f0ddac616b80726f70d2b1a1a508e9b2d4c5322beff1d47e"
+          },
+          {
+            "bytes": 2653092,
+            "path": "part-00000-7bb7941a-be00-47f9-ae5e-04974532f279-c000.snappy.parquet",
+            "sha256": "d92b862c791f9fd73bc00f88145cd07f9012afa1be95a49185d74f3940f7c9a2"
+          },
+          {
+            "bytes": 2475976,
+            "path": "part-00000-83c32cee-5e0c-47ca-bec1-6bf32c5207d3-c000.snappy.parquet",
+            "sha256": "3d316fbd87be73f24573cc518fd9376b86a5aa4f62769391ce4779309af4ee57"
+          },
+          {
+            "bytes": 3675687,
+            "path": "part-00000-955e01e8-5502-41b9-9202-b29ae45b750a-c000.snappy.parquet",
+            "sha256": "6c88b7eca2fbdbf4d2f4afdd32d82e0bb44dbdaab3fa811fe13b9993e3fd1365"
+          },
+          {
+            "bytes": 2975728,
+            "path": "part-00000-9c1a1da5-8fa1-4a17-910c-bc6e5a76cf56-c000.snappy.parquet",
+            "sha256": "944b2669bb362cbf724d94b7a1b5d4fe038d655c9c05a04da14145477ce7a875"
+          },
+          {
+            "bytes": 2606414,
+            "path": "part-00000-acf81496-61a0-443d-87db-7c0d0d8c0eb6-c000.snappy.parquet",
+            "sha256": "43e9cfe886c1a5b45292de5af77d4e9bb1bb281ca1581118a490c356b17a78ff"
+          },
+          {
+            "bytes": 63941,
+            "path": "part-00000-d460bedc-ea08-49f1-9ff4-62fcfeeef9fe-c000.snappy.parquet",
+            "sha256": "579d7a77e2fba2b30be2572fb0d9c3f3b5b0ec600bc02ae545e3c13fe1f5feba"
+          },
+          {
+            "bytes": 2507146,
+            "path": "part-00000-f336fc65-ccaf-499d-a989-74b88b99d989-c000.snappy.parquet",
+            "sha256": "1c2ca588c32f65d6abd312ec7d768c9d92d1e5db2d3a8bab1879b7d872d8a395"
+          },
+          {
+            "bytes": 2624267,
+            "path": "part-00000-fe78b79d-8b8b-4667-980a-97881a280c88-c000.snappy.parquet",
+            "sha256": "d6d8649e2b2705cfd40b24758ccb3852f5a13bff33469c0f5e7e1018f3039c0b"
+          }
+        ],
+        "channel_priority_count": 4,
+        "delta_id": "c78e694f-1733-454c-bfc4-70b5d50422b0",
+        "key_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+        "profile_sha256": [
+          "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
+        ],
+        "rf117_ids": [
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL1250412"
+          },
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL1628470"
+          },
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL3714706"
+          },
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL3721309"
+          }
+        ],
+        "rows": 9142,
+        "unique_target_id": 9142,
+        "version": 11
+      },
+      "target_silver": {
+        "active_parquet": [
+          {
+            "bytes": 3465258,
+            "path": "target_type=SINGLE%2520PROTEIN/part-00000-17ae8498-e266-4a97-8b84-739789ed32e8-c000.snappy.parquet",
+            "sha256": "c9fb697cd2e83f2bd2f9619e6a442eb30a75a002b0551819ec9da20027f6beba"
+          },
+          {
+            "bytes": 187338,
+            "path": "target_type=SINGLE%2520PROTEIN/part-00000-28d6e20d-22a5-4d91-9284-5a3230c14077-c000.snappy.parquet",
+            "sha256": "26b7ed0c20e8156315a7f4b383e099a4127d1d25f197947c31de9e8fd90c12d6"
+          },
+          {
+            "bytes": 3438100,
+            "path": "target_type=SINGLE%2520PROTEIN/part-00000-3af15298-4036-42e1-ad75-1c18caea96b8-c000.snappy.parquet",
+            "sha256": "ef80e18f6f3cfaf7a104e40dbf4bc2501a83f1f0e1dd74fa48d75b3e1f738629"
+          },
+          {
+            "bytes": 3010760,
+            "path": "target_type=SINGLE%2520PROTEIN/part-00000-540742ba-0b59-4d40-bc7e-7d7b0ef1be0e-c000.snappy.parquet",
+            "sha256": "47db067e44e2f502b0e7b8b46cc5152303217f9ffb2166180411512ca379354e"
+          },
+          {
+            "bytes": 4004434,
+            "path": "target_type=SINGLE%2520PROTEIN/part-00000-57883a60-07d8-4898-a17b-749e97e72377-c000.snappy.parquet",
+            "sha256": "c3a4b8e6e8951d00cbebdfc4055097687321ca1fd94abed5229f53f7a3bd999f"
+          },
+          {
+            "bytes": 3922361,
+            "path": "target_type=SINGLE%2520PROTEIN/part-00000-8cea2221-0fe3-47cb-93c4-d500115e6f82-c000.snappy.parquet",
+            "sha256": "e5b423c0688fe85f49612a105bb993dcb130670d846115d977afcf0291308bc4"
+          },
+          {
+            "bytes": 2986338,
+            "path": "target_type=SINGLE%2520PROTEIN/part-00000-9e5af94d-88c2-4eb5-a5a9-4567fed70c03-c000.snappy.parquet",
+            "sha256": "d4f76bd59be63c0b0bc2ee3b9301bf2835df5b44b340bdb8882ebcf3f6c15359"
+          },
+          {
+            "bytes": 2845971,
+            "path": "target_type=SINGLE%2520PROTEIN/part-00000-ac29e520-09a1-47bc-9222-38fe63e3c510-c000.snappy.parquet",
+            "sha256": "5befc0fd0a1572a3e7adfd1b2d9f5742557e0ac1f7b74610e08b4e31151bad15"
+          },
+          {
+            "bytes": 3015117,
+            "path": "target_type=SINGLE%2520PROTEIN/part-00000-c3c7dbd6-4000-45b0-8d62-19e25d2561ce-c000.snappy.parquet",
+            "sha256": "3f9705663cb77c683589a83dabea1717a7e56e2718308b6a7ba39dbad7a81912"
+          },
+          {
+            "bytes": 3258837,
+            "path": "target_type=SINGLE%2520PROTEIN/part-00000-daf3c403-b9dc-44a7-8965-ac0b82d47d5f-c000.snappy.parquet",
+            "sha256": "8e2c47146c5b608665ce4252385c01ccab6b9ff9ef6d113c4238ef87f4f15991"
+          },
+          {
+            "bytes": 3053228,
+            "path": "target_type=SINGLE%2520PROTEIN/part-00000-e2563557-c8d0-4311-92ae-7e8a42884ea4-c000.snappy.parquet",
+            "sha256": "61e72fb43b55470863843bb890a9623f278839f96e8d6eeda08541951827294a"
+          },
+          {
+            "bytes": 3454873,
+            "path": "target_type=SINGLE%2520PROTEIN/part-00000-fe011e20-f7f2-4fff-93f0-3f6f32eb356c-c000.snappy.parquet",
+            "sha256": "d90ed49dbec7e6a38b4e69fc411410d82836a4a05f8c45c4445868630134e61a"
+          }
+        ],
+        "channel_priority_count": 4,
+        "delta_id": "df3a296a-1664-452f-9982-87b87b844a32",
+        "key_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+        "profile_sha256": [
+          "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716"
+        ],
+        "rf117_ids": [
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL1250412"
+          },
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL1628470"
+          },
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL3714706"
+          },
+          {
+            "decision_status": "requires_review",
+            "effective_class": "Ion Channel",
+            "effective_source": "channel_priority",
+            "target_id": "CHEMBL3721309"
+          }
+        ],
+        "rows": 10714,
+        "unique_target_id": 10714,
+        "version": 22
+      }
+    }
+  },
+  "closes_parent_15230": false,
+  "contract_checks": {
+    "CHANNEL_PRIORITY_RULE": "ion_channel_over_enzyme",
+    "unit_tests": [
+      "tests/unit/iuphar_target_class/test_rf117_composite_channel_priority.py",
+      "tests/unit/scripts/ops/test_rf117_contract_matrix.py"
+    ],
+    "unit_tests_passed": 54,
+    "v170_projected_candidate_gold_four_ids": "REJECT channel_priority",
+    "v200_candidate_gold_four_ids": "PASS"
+  },
+  "epic": 15151,
+  "historical_passport_rewritten": false,
+  "issue": 15263,
+  "operational_default": {
+    "composite_gold_contract_inferred": "1.7.0",
+    "composite_yaml_contains_2_0_0": false,
+    "composite_yaml_explicit_gold_contract_version": null,
+    "composite_yaml_sha256": "4865fa387cedf5edb53e443c5e7bd6a2616515e618e6276165845424dfb5dbd5",
+    "target_table_contract": "3.7.0",
+    "target_yaml_sha256": "fc44efe9e3556003ef3ba1f48f47a8a5cbb60f88e32cf3f96422363d0cb6c337"
+  },
+  "parent": 15230,
+  "passport_15101_sha256": "3534d7150a9d2973d0641bf30109f40c8f090e44092dc24f5eb0679f37cc27ed",
+  "pinned_main": "610bd38fdbdfaad26616c744f0400fd925e35b8e",
+  "production_cutover": false,
+  "qualification_status": "BLOCKED",
+  "related": [
+    15159,
+    15274
+  ],
+  "replay": {
+    "bronze_batches_expected": 197,
+    "bronze_batches_found": 0,
+    "bronze_inventory": "reports/evidence/14807/batches.csv",
+    "bronze_inventory_sha256": "ca726c51075d2e77bba0f43a7c47100a66466315a81c7a088fc2d3a340743b15",
+    "bronze_iuphar": "NOT_FOUND",
+    "composite_empty_bronze_dir": {
+      "error": "Cached Bronze execution requires at least one persisted batch file for snapshot provenance",
+      "exit_code": 82
+    },
+    "composite_without_bronze_dir": {
+      "error": "prepare local configs and data/output/bronze first",
+      "exit_code": 2
+    },
+    "exit_82_is_not_legacy_gold_channel_priority_rejection": true,
+    "full_cohort_separate_workflow_and_composite": true,
+    "isolated_configs_root": "reports/local/15263/",
+    "legacy_gold_rejection_observed_in_this_replay": false,
+    "production_yaml_unmodified": true,
+    "required_bronze_date": "2026-12-21",
+    "same_input_replay_receipt": null,
+    "silver_preserved_from_this_replay": false,
+    "workflow_empty_bronze_dir": {
+      "error": "Cached Bronze execution requires at least one persisted batch file for snapshot provenance",
+      "exit_code": 82
+    },
+    "workflow_without_bronze_dir": {
+      "error": "prepare local configs and data/output/bronze first",
+      "exit_code": 2
+    }
+  },
+  "rf117": {
+    "candidate_acceptance_does_not_make_legacy_pass": true,
+    "candidate_v200_accepts_channel_priority_with_provenance": true,
+    "channel_priority_ids": [
+      "CHEMBL1250412",
+      "CHEMBL1628470",
+      "CHEMBL3714706",
+      "CHEMBL3721309"
+    ],
+    "channel_priority_not_added_to_v170": true,
+    "exception": "RF117-LEGACY-GOLD-EXCEPTION-2026-12-23",
+    "legacy_effective_source_isin": [
+      "iuphar_normalized",
+      "local_rule",
+      "ec_rule",
+      "keyword_rule",
+      "none"
+    ],
+    "legacy_gold_contract": "1.7.0",
+    "pass": false,
+    "status": "BLOCKED"
+  },
+  "synthetic_substitution": false
+}
