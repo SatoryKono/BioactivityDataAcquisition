@@ -17,7 +17,6 @@ if TYPE_CHECKING:
 from bioetl.composition.bootstrap.runtime._dependency_runner_support import (
     build_dependency_debug_context,
     resolve_dependency_runner_limit,
-    suppress_hierarchy_dictionary_filters,
 )
 from bioetl.composition.bootstrap.runtime.composite_filter_extraction_service import (
     CompositeFilterExtractor,
@@ -211,14 +210,6 @@ class RunnerFactoryBuilder[RunOptionsT]:
                 self._filter_extraction_service.resolve_dependency_filter_inputs(
                     dep_cfg=dep_cfg,
                     keys=keys,
-                )
-            )
-            filter_ids, filter_field, multi_filter_ids = (
-                suppress_hierarchy_dictionary_filters(
-                    pipeline_name,
-                    filter_ids,
-                    filter_field,
-                    multi_filter_ids,
                 )
             )
             debug_context = build_dependency_debug_context(
