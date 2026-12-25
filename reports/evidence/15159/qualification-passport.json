@@ -1,0 +1,398 @@
+{
+  "adoption": {
+    "dual_service_releases": "NOT_ESTABLISHED",
+    "global_adoption": "NOT_ESTABLISHED",
+    "internal_reader_composite_target": "CONFIRMED_BY_PRIOR_SCOPE",
+    "receipt_sha256": "7732159e7548dedbee7f1355b0bf76e71140ca1f3514f28d9ea0a18088ef0e6c",
+    "scope": "CONFIRMED-INTERNAL-ADOPTION-SCOPE-2026-12-23",
+    "twenty_four_hour_dq_interval": "NOT_ESTABLISHED"
+  },
+  "base_sha": "610bd38fdbdfaad26616c744f0400fd925e35b8e",
+  "candidate_tables_source_branch": "cursor_back/15159-qualification-prep-b078",
+  "candidate_tables_source_commit": "a4a6acb639",
+  "composite_vs_target_field_mismatches": {
+    "note": "ID sets match; classification values and provenance are not identical. This is recorded, not treated as PASS.",
+    "target_gold_vs_composite_gold_on_9142": {
+      "decision_status": 689,
+      "effective_class": 91,
+      "effective_source": 1780,
+      "effective_subclasses": 123,
+      "iuphar_class": 0,
+      "target_subclass_status": 104,
+      "target_working_subclass": 76
+    },
+    "target_silver_vs_composite_silver_on_10714": {
+      "decision_status": 830,
+      "effective_class": 166,
+      "effective_source": 2499,
+      "effective_subclasses": 203,
+      "target_subclass_status": 178,
+      "target_working_subclass": 156
+    }
+  },
+  "defaults": {
+    "composite_contract": "1.7.0",
+    "composites_target_yaml_sha256": "4865fa387cedf5edb53e443c5e7bd6a2616515e618e6276165845424dfb5dbd5",
+    "operational_admission_sha256": "9a174d707a658f29c61aeca72ab526b7dbc50104b4f158486c27759105306014",
+    "target_table_contract": "3.7.0"
+  },
+  "denominators": {
+    "composite_gold": 10714,
+    "composite_silver": 10714,
+    "control_ids_present_in_silver_absent_from_gold": [
+      "CHEMBL5500294",
+      "CHEMBL5500295"
+    ],
+    "id_sets": {
+      "target_gold_subset_of_target_silver": true,
+      "target_silver_equals_composite_gold": true,
+      "target_silver_equals_composite_silver": true
+    },
+    "native_control_1000_922": {
+      "expected": {
+        "composite_gold": 1000,
+        "composite_silver": 1000,
+        "target_gold": 922,
+        "target_silver": 1000
+      },
+      "reason": "campaign chembl-target-1000-20261214T062439Z-verified absent from this checkout",
+      "status": "BLOCKED"
+    },
+    "silver_only": 1572,
+    "target_gold": 9142,
+    "target_silver": 10714
+  },
+  "dependency_15230": {
+    "note": "Physical qualification remains open. This passport does not duplicate or close #15230.",
+    "state": "OPEN"
+  },
+  "destination": "data/campaigns/target-classification-15101/output",
+  "historical_passport": {
+    "path": "reports/evidence/15101/passport.json",
+    "production_cutover": false,
+    "sha256": "3534d7150a9d2973d0641bf30109f40c8f090e44092dc24f5eb0679f37cc27ed",
+    "unchanged": true
+  },
+  "issue": 15159,
+  "metrics": {
+    "composite_gold": {
+      "empty": 699,
+      "generic": 272,
+      "specific": 8718,
+      "unresolved": 1025
+    },
+    "composite_silver": {
+      "empty": 699,
+      "generic": 272,
+      "specific": 8718,
+      "unresolved": 1025
+    },
+    "target_gold": {
+      "empty": 742,
+      "generic": 272,
+      "specific": 7471,
+      "unresolved": 657
+    },
+    "target_silver": {
+      "empty": 745,
+      "generic": 272,
+      "specific": 8637,
+      "unresolved": 1060
+    }
+  },
+  "negatives_193": {
+    "d3a_passed": false,
+    "eight_required_paths_two_independent_runs": "NOT_ESTABLISHED",
+    "false_admits_observed": 0,
+    "inventory": {
+      "LABEL_BYPASS": 90,
+      "RECONSTRUCTED_103": 103,
+      "paths": 8
+    },
+    "local_paths_on_classified_silver_rows": {
+      "false_admits": 0,
+      "note": "Replaying classified Silver rows as business inputs is not a frozen business-input qualification. All 193 originals failed verify_candidate_decision with invalid candidate target decision before write.",
+      "original_failures": 460
+    },
+    "positive_control": "FAIL",
+    "target_and_composite_silver_live_seal_unexplained_unassigned": [
+      "CHEMBL1250412",
+      "CHEMBL1628470",
+      "CHEMBL3714706",
+      "CHEMBL3721309",
+      "CHEMBL4879448",
+      "CHEMBL5169150",
+      "CHEMBL5772"
+    ]
+  },
+  "production_cutover": false,
+  "qualification_status": "BLOCKED",
+  "remaining": [
+    "ISSUE_15230_OPEN",
+    "NATIVE_CONTROL_1000_922_TABLES_ABSENT",
+    "CONTROL_SLICE_FOUR_METRICS_BLOCKED",
+    "ISOLATED_FULL_COHORT_REBUILD_NOT_RUN_BRONZE_ABSENT",
+    "REPLAY_370_SAME_INPUT_RECEIPT_NOT_EXECUTED",
+    "PHYSICAL_ROLLBACK_FOUR_TABLES_NOT_EXECUTED",
+    "FULL_LEGACY_COMPOSITE_170_REPLAY_BLOCKED",
+    "RF117_LEGACY_GOLD_BLOCKED_NOT_PASS",
+    "D3A_POSITIVE_CONTROL_FAIL",
+    "EIGHT_PATH_TWO_RUN_READBACK_NOT_ESTABLISHED",
+    "FROZEN_BUSINESS_INPUTS_FOR_LOCAL_193_ABSENT",
+    "COMPOSITE_TARGET_CLASSIFICATION_VALUE_MISMATCH_UNEXPLAINED",
+    "ADR067_CORRECTION_MATRIX_NOT_FULLY_QUALIFIED_ON_CANDIDATE",
+    "INDEPENDENT_SCIENTIFIC_CONCLUSION_NOT_ASSESSED",
+    "AI_PROTOCOL_15158_ARTIFACTS_ABSENT",
+    "HUMAN_SCIENTIFIC_ROUTE_NOT_COMPLETED",
+    "PRELIMINARY_CANDIDATE_CI_ON_EXACT_HEAD_NOT_ESTABLISHED",
+    "ADR036_TWO_DUAL_SERVICE_RELEASES_NOT_ESTABLISHED",
+    "ADR036_24H_CRITICAL_DQ_INTERVAL_NOT_ESTABLISHED",
+    "GLOBAL_ADOPTION_NOT_ESTABLISHED",
+    "OWNER_STEP8_PRODUCTION_CUTOVER_DECISION_ABSENT",
+    "STEP9_DEFAULT_SWITCH_NOT_EXECUTED",
+    "STEP9_REPEAT_CI_ON_SWITCH_SHA_NOT_EXECUTED",
+    "STEP9_STAFF_RUN_NOT_EXECUTED",
+    "STEP10_PRODUCTION_CUTOVER_TRUE_PASSPORT_NOT_ISSUED",
+    "L2D_RESEARCH_GOLD_V13_ARCHIVE_SKIPPED"
+  ],
+  "rf117": {
+    "exception": "RF117-LEGACY-GOLD-EXCEPTION-2026-12-23",
+    "ids": [
+      "CHEMBL1250412",
+      "CHEMBL1628470",
+      "CHEMBL3714706",
+      "CHEMBL3721309"
+    ],
+    "observed_candidate_composite_gold": {
+      "effective_source": "channel_priority",
+      "effective_subclasses": "[]",
+      "target_subclass_status": "conflicting"
+    },
+    "status": "BLOCKED"
+  },
+  "rollback": {
+    "full_legacy_composite_1_7_replay": "BLOCKED",
+    "physical_four_table_restore": "NOT_EXECUTED",
+    "receipt_sha256": "20a159bf2b338e26b9ab44cc2326d75cf70fc15182336c4ca73a3c80a6f46ee0",
+    "scope": "CONTROL-ROLLBACK-SCOPE-2026-12-23"
+  },
+  "scientific_accuracy": "NOT_ASSESSED",
+  "scientific_protocol": {
+    "human_route_completed": false,
+    "owner_review_ai_v1_applied": false,
+    "policy": "AI-REVIEW-POLICY-2026-12-23",
+    "policy_receipt_sha256": "269f84efc84e49ff41e19894c057dc80461ca5737fbca39e9c3c0776f214171b",
+    "status": "NOT_ASSESSED"
+  },
+  "step1_regressions": {
+    "l2d_pin_repair": {
+      "cause": "comment-only drift after #15254",
+      "path": "configs/composites/target.yaml",
+      "reason": "RECHECKED_PROTEIN_CLASS_HIERARCHY",
+      "sha256_14803": "803057210fa38f67f46dee0128b2003c48a6d93ef196a6bb99309a9d21ca6ec3",
+      "sha256_current": "4865fa387cedf5edb53e443c5e7bd6a2616515e618e6276165845424dfb5dbd5",
+      "status": "REPINNED"
+    },
+    "original_local_branch_names_not_on_remotes": {
+      "close-14669": "no remote head; unique checks recovered from origin/main tests/unit/iuphar_target_class/test_rf005c_coverage.py",
+      "wave-14655": "no remote head named wave-14655; origin/main tests/contract/test_target_candidate_decision.py has 10 tests including test_unprojected_channel_and_receptor_label_substitutions"
+    },
+    "present_and_green_on_this_branch": {
+      "close_14669_rf005c_checks": [
+        "test_equal_totals_can_hide_different_keys_and_loss_of_a_second_label",
+        "test_net_gain_includes_losses_and_deduplicates_l2c",
+        "test_coverage_boundaries_and_role_sensitivity"
+      ],
+      "test_document_bound_pair_survives_serialization_and_rejects_omissions": true,
+      "test_ec_source_replay.py": 5,
+      "test_l2d_research.py": 6,
+      "test_target_candidate_decision.py": 10,
+      "unified_silver_tests": "tests/unit/composition/test_target_silver_materialization.py"
+    },
+    "skipped": [
+      "tests/unit/iuphar_target_class/test_l2d_research.py::test_complete_research_assembly skipped: RF109_GOLD archived Gold v13 directory absent"
+    ]
+  },
+  "tables": {
+    "composite_gold": {
+      "active_parquet": [
+        {
+          "bytes": 6819878,
+          "file": "part-00000-f10a9ccc-759f-457d-ae8c-dcf0cae7c6aa-c000.snappy.parquet",
+          "sha256": "99d1140fd5300fbd0c1c1f06e0c09dc0d7e92e7ba40a83fc93712e2f4e7439e3"
+        }
+      ],
+      "delta_id": "fb861691-38fc-4083-b2f9-8e4ddf25b62e",
+      "rows": 10714,
+      "version": 0
+    },
+    "composite_silver": {
+      "active_parquet": [
+        {
+          "bytes": 42413993,
+          "file": "part-00000-b79a556f-d372-4c97-8225-bad501ebe700-c000.snappy.parquet",
+          "sha256": "a16484bf8bc8805bf20d8c679369c55db04a88e7e145da1884e1d7d0db84bf19"
+        }
+      ],
+      "delta_id": "377ffe59-f4dd-440e-b1de-b2e01414302e",
+      "rows": 10714,
+      "version": 0
+    },
+    "target_gold": {
+      "active_parquet": [
+        {
+          "bytes": 3004280,
+          "file": "part-00000-253a29b2-c69a-4da1-a949-c7f50a62b7b4-c000.snappy.parquet",
+          "sha256": "55c9c62e7356852a291ce41531586267db3b96c54f608b64ffa06308ef32ca7d"
+        },
+        {
+          "bytes": 2882884,
+          "file": "part-00000-2d7de779-c63c-4955-b8ba-08d7c7367066-c000.snappy.parquet",
+          "sha256": "133afb20eb4e07586bbc5fe06b7f2a1417b77bad144103be0e06d2fbfb04ba36"
+        },
+        {
+          "bytes": 2769879,
+          "file": "part-00000-3cbe3a9a-c9de-4f49-9436-e08d125ac7c2-c000.snappy.parquet",
+          "sha256": "d2c4d041a3b710956c5841e251acac36612713012d7c93ec29be4458240ed92a"
+        },
+        {
+          "bytes": 3945754,
+          "file": "part-00000-4bb7d390-1cbc-495f-8fa4-fdb0a07280f0-c000.snappy.parquet",
+          "sha256": "20e0e4e0dfce67a8f0ddac616b80726f70d2b1a1a508e9b2d4c5322beff1d47e"
+        },
+        {
+          "bytes": 2653092,
+          "file": "part-00000-7bb7941a-be00-47f9-ae5e-04974532f279-c000.snappy.parquet",
+          "sha256": "d92b862c791f9fd73bc00f88145cd07f9012afa1be95a49185d74f3940f7c9a2"
+        },
+        {
+          "bytes": 2475976,
+          "file": "part-00000-83c32cee-5e0c-47ca-bec1-6bf32c5207d3-c000.snappy.parquet",
+          "sha256": "3d316fbd87be73f24573cc518fd9376b86a5aa4f62769391ce4779309af4ee57"
+        },
+        {
+          "bytes": 3675687,
+          "file": "part-00000-955e01e8-5502-41b9-9202-b29ae45b750a-c000.snappy.parquet",
+          "sha256": "6c88b7eca2fbdbf4d2f4afdd32d82e0bb44dbdaab3fa811fe13b9993e3fd1365"
+        },
+        {
+          "bytes": 2975728,
+          "file": "part-00000-9c1a1da5-8fa1-4a17-910c-bc6e5a76cf56-c000.snappy.parquet",
+          "sha256": "944b2669bb362cbf724d94b7a1b5d4fe038d655c9c05a04da14145477ce7a875"
+        },
+        {
+          "bytes": 2606414,
+          "file": "part-00000-acf81496-61a0-443d-87db-7c0d0d8c0eb6-c000.snappy.parquet",
+          "sha256": "43e9cfe886c1a5b45292de5af77d4e9bb1bb281ca1581118a490c356b17a78ff"
+        },
+        {
+          "bytes": 63941,
+          "file": "part-00000-d460bedc-ea08-49f1-9ff4-62fcfeeef9fe-c000.snappy.parquet",
+          "sha256": "579d7a77e2fba2b30be2572fb0d9c3f3b5b0ec600bc02ae545e3c13fe1f5feba"
+        },
+        {
+          "bytes": 2507146,
+          "file": "part-00000-f336fc65-ccaf-499d-a989-74b88b99d989-c000.snappy.parquet",
+          "sha256": "1c2ca588c32f65d6abd312ec7d768c9d92d1e5db2d3a8bab1879b7d872d8a395"
+        },
+        {
+          "bytes": 2624267,
+          "file": "part-00000-fe78b79d-8b8b-4667-980a-97881a280c88-c000.snappy.parquet",
+          "sha256": "d6d8649e2b2705cfd40b24758ccb3852f5a13bff33469c0f5e7e1018f3039c0b"
+        }
+      ],
+      "delta_id": "c78e694f-1733-454c-bfc4-70b5d50422b0",
+      "rows": 9142,
+      "version": 11
+    },
+    "target_silver": {
+      "active_parquet": [
+        {
+          "bytes": 3465258,
+          "file": "target_type=SINGLE%20PROTEIN/part-00000-17ae8498-e266-4a97-8b84-739789ed32e8-c000.snappy.parquet",
+          "sha256": "c9fb697cd2e83f2bd2f9619e6a442eb30a75a002b0551819ec9da20027f6beba"
+        },
+        {
+          "bytes": 187338,
+          "file": "target_type=SINGLE%20PROTEIN/part-00000-28d6e20d-22a5-4d91-9284-5a3230c14077-c000.snappy.parquet",
+          "sha256": "26b7ed0c20e8156315a7f4b383e099a4127d1d25f197947c31de9e8fd90c12d6"
+        },
+        {
+          "bytes": 3438100,
+          "file": "target_type=SINGLE%20PROTEIN/part-00000-3af15298-4036-42e1-ad75-1c18caea96b8-c000.snappy.parquet",
+          "sha256": "ef80e18f6f3cfaf7a104e40dbf4bc2501a83f1f0e1dd74fa48d75b3e1f738629"
+        },
+        {
+          "bytes": 3010760,
+          "file": "target_type=SINGLE%20PROTEIN/part-00000-540742ba-0b59-4d40-bc7e-7d7b0ef1be0e-c000.snappy.parquet",
+          "sha256": "47db067e44e2f502b0e7b8b46cc5152303217f9ffb2166180411512ca379354e"
+        },
+        {
+          "bytes": 4004434,
+          "file": "target_type=SINGLE%20PROTEIN/part-00000-57883a60-07d8-4898-a17b-749e97e72377-c000.snappy.parquet",
+          "sha256": "c3a4b8e6e8951d00cbebdfc4055097687321ca1fd94abed5229f53f7a3bd999f"
+        },
+        {
+          "bytes": 3922361,
+          "file": "target_type=SINGLE%20PROTEIN/part-00000-8cea2221-0fe3-47cb-93c4-d500115e6f82-c000.snappy.parquet",
+          "sha256": "e5b423c0688fe85f49612a105bb993dcb130670d846115d977afcf0291308bc4"
+        },
+        {
+          "bytes": 2986338,
+          "file": "target_type=SINGLE%20PROTEIN/part-00000-9e5af94d-88c2-4eb5-a5a9-4567fed70c03-c000.snappy.parquet",
+          "sha256": "d4f76bd59be63c0b0bc2ee3b9301bf2835df5b44b340bdb8882ebcf3f6c15359"
+        },
+        {
+          "bytes": 2845971,
+          "file": "target_type=SINGLE%20PROTEIN/part-00000-ac29e520-09a1-47bc-9222-38fe63e3c510-c000.snappy.parquet",
+          "sha256": "5befc0fd0a1572a3e7adfd1b2d9f5742557e0ac1f7b74610e08b4e31151bad15"
+        },
+        {
+          "bytes": 3015117,
+          "file": "target_type=SINGLE%20PROTEIN/part-00000-c3c7dbd6-4000-45b0-8d62-19e25d2561ce-c000.snappy.parquet",
+          "sha256": "3f9705663cb77c683589a83dabea1717a7e56e2718308b6a7ba39dbad7a81912"
+        },
+        {
+          "bytes": 3258837,
+          "file": "target_type=SINGLE%20PROTEIN/part-00000-daf3c403-b9dc-44a7-8965-ac0b82d47d5f-c000.snappy.parquet",
+          "sha256": "8e2c47146c5b608665ce4252385c01ccab6b9ff9ef6d113c4238ef87f4f15991"
+        },
+        {
+          "bytes": 3053228,
+          "file": "target_type=SINGLE%20PROTEIN/part-00000-e2563557-c8d0-4311-92ae-7e8a42884ea4-c000.snappy.parquet",
+          "sha256": "61e72fb43b55470863843bb890a9623f278839f96e8d6eeda08541951827294a"
+        },
+        {
+          "bytes": 3454873,
+          "file": "target_type=SINGLE%20PROTEIN/part-00000-fe011e20-f7f2-4fff-93f0-3f6f32eb356c-c000.snappy.parquet",
+          "sha256": "d90ed49dbec7e6a38b4e69fc411410d82836a4a05f8c45c4445868630134e61a"
+        }
+      ],
+      "delta_id": "df3a296a-1664-452f-9982-87b87b844a32",
+      "rows": 10714,
+      "version": 22
+    }
+  },
+  "xlsx_cell_roundtrip": {
+    "composite_gold": {
+      "cell_mismatches": 0,
+      "cells_compared": 717838,
+      "xlsx_sha256": "45b0e01fdbb7a46fdfaf065e7a47bb499b7863dc2fdd24013d8fcccbfa9cbf5b"
+    },
+    "composite_silver": {
+      "cell_mismatches": 0,
+      "cells_compared": 2367794,
+      "xlsx_sha256": "873685b8275974369796011ecf10b7e74b85f5d88afa874613a0adbd9d4655db"
+    },
+    "target_gold": {
+      "cell_mismatches": 0,
+      "cells_compared": 594230,
+      "xlsx_sha256": "5abe0bf23147db683a29b9315d934e0a7b0f5e5b42b463612105645e3dd17e40"
+    },
+    "target_silver": {
+      "cell_mismatches": 0,
+      "cells_compared": 696410,
+      "xlsx_sha256": "ff8213bbe5804c83993ffa0fb923ec88607f493d8ae7e539f4b05fdd9709e697"
+    }
+  }
+}
