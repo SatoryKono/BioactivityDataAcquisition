@@ -16,22 +16,38 @@ _ALLOWED_LABELS = {
 }
 _LOCK = threading.Lock()
 _LAST_CUMULATIVE: dict[tuple[str, str, tuple[tuple[str, str], ...]], int] = {}
-_PRIVATE_NETWORKS = (
-    ipaddress.ip_network("127.0.0.0/8"),
-    ipaddress.ip_network("::1/128"),
-    ipaddress.ip_network("10.0.0.0/8"),
-    ipaddress.ip_network("172.16.0.0/12"),
-    ipaddress.ip_network("192.168.0.0/16"),
-)
+_RFC1918_TEN = 10
+_RFC1918_TWELVE = 172
+_RFC1918_TWELVE_START = 16
+_RFC1918_TWELVE_END = 31
+_RFC1918_SIXTEEN = 192
+_RFC1918_SIXTEEN_SECOND = 168
+
+
+def _ipv4_is_rfc1918(address: ipaddress.IPv4Address) -> bool:
+    """Return whether an IPv4 address is in the RFC1918 private ranges."""
+    packed = int(address)
+    first = packed >> 24
+    second = (packed >> 16) & 0xFF
+    if first == _RFC1918_TEN:
+        return True
+    if (
+        first == _RFC1918_TWELVE
+        and _RFC1918_TWELVE_START <= second <= _RFC1918_TWELVE_END
+    ):
+        return True
+    return first == _RFC1918_SIXTEEN and second == _RFC1918_SIXTEEN_SECOND
 
 
 def peer_is_allowed(host: str) -> bool:
-    """Allow ingest only from loopback or RFC1918/ULA-equivalent private peers."""
+    """Allow ingest only from loopback or RFC1918 private peers."""
     try:
         address = ipaddress.ip_address(host)
     except ValueError:
         return False
-    return any(address in network for network in _PRIVATE_NETWORKS)
+    if address.is_loopback:
+        return True
+    return isinstance(address, ipaddress.IPv4Address) and _ipv4_is_rfc1918(address)
 
 
 def _parse_live_counter_payload(

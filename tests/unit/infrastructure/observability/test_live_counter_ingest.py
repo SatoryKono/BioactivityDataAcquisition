@@ -159,9 +159,13 @@ def test_unknown_metric_and_source_id_are_rejected() -> None:
 
 def test_peer_allowlist() -> None:
     assert ingest.peer_is_allowed("127.0.0.1")
+    assert ingest.peer_is_allowed("::1")
     assert ingest.peer_is_allowed("10.1.2.3")
+    assert ingest.peer_is_allowed("172.16.0.1")
     assert ingest.peer_is_allowed("192.168.0.9")
     assert not ingest.peer_is_allowed("8.8.8.8")
+    assert not ingest.peer_is_allowed("169.254.1.1")
+    assert not ingest.peer_is_allowed("fd00::1")
     assert not ingest.peer_is_allowed("not-an-ip")
 
 

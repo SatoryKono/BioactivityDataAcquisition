@@ -29,6 +29,43 @@ class _RouteRequestSupport(Protocol):
     ) -> None: ...
 
 
+class _HeaderCapture:
+    """Collect a unique Authorization value and one valid Content-Length."""
+
+    def __init__(self) -> None:
+        self.authorization: bytes | None = None
+        self.duplicate = False
+        self.content_length: int | None = None
+        self.length_duplicate = False
+        self.length_invalid = False
+
+    def observe(self, line: bytes) -> None:
+        """Record one header line."""
+        name, separator, value = line.partition(b":")
+        if not separator:
+            return
+        header = name.strip().lower()
+        if header == b"authorization":
+            self.duplicate = self.duplicate or self.authorization is not None
+            self.authorization = value.strip()
+            return
+        if header != b"content-length":
+            return
+        self.length_duplicate = self.length_duplicate or self.content_length is not None
+        try:
+            self.content_length = int(value.strip())
+        except ValueError:
+            self.length_invalid = True
+
+    def result(self) -> tuple[bytes | None, int | None]:
+        """Return the captured authorization and content length."""
+        content_length = self.content_length
+        if self.length_duplicate or self.length_invalid:
+            content_length = None
+        authorization = None if self.duplicate else self.authorization
+        return authorization, content_length
+
+
 class HealthServerHTTPMixin:
     """Mixin for low-level HTTP request/response lifecycle."""
 
@@ -161,11 +198,7 @@ class HealthServerHTTPMixin:
         self, reader: asyncio.StreamReader
     ) -> tuple[bytes | None, int | None]:
         """Read headers and capture a single Content-Length value."""
-        authorization = None
-        duplicate = False
-        content_length: int | None = None
-        length_duplicate = False
-        length_invalid = False
+        capture = _HeaderCapture()
         for _ in range(self._max_header_lines):
             line = await asyncio.wait_for(
                 reader.readline(),
@@ -173,22 +206,10 @@ class HealthServerHTTPMixin:
             )
             if line in (b"\r\n", b"\n", b""):
                 break
-            name, separator, value = line.partition(b":")
-            header = name.strip().lower()
-            if separator and header == b"authorization":
-                duplicate = duplicate or authorization is not None
-                authorization = value.strip()
-            elif separator and header == b"content-length":
-                length_duplicate = length_duplicate or content_length is not None
-                try:
-                    content_length = int(value.strip())
-                except ValueError:
-                    length_invalid = True
+            capture.observe(line)
         else:
             raise ValueError("Too many request headers")
-        if length_duplicate or length_invalid:
-            content_length = None
-        return (None if duplicate else authorization), content_length
+        return capture.result()
 
     async def _handle_request_error(
         self,
