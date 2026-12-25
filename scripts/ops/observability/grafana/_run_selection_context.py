@@ -280,6 +280,9 @@ def stamp_run_selection_context(payload: dict) -> None:
     context_time_unit = (
         "time:YYYY-MM-DD HH:mm [UTC]Z" if panel_id == 99 else _OPERATOR_TIME_UNIT
     )
+    # Panel 99 first-window grid is ~470px at w=10; Saved age "Not recorded"
+    # needs ~95px. Keep the four columns inside the widened panel.
+    saved_age_width = 104 if panel_id == 99 else 84
     panel["fieldConfig"]["overrides"].extend(
         [
             {
@@ -330,8 +333,8 @@ def stamp_run_selection_context(payload: dict) -> None:
                     {"id": "unit", "value": "s"},
                     {"id": "noValue", "value": "Not recorded"},
                     {"id": "color", "value": {"mode": "fixed", "fixedColor": "text"}},
-                    {"id": _CUSTOM_WIDTH, "value": 84},
-                    {"id": _CUSTOM_MIN_WIDTH, "value": 84},
+                    {"id": _CUSTOM_WIDTH, "value": saved_age_width},
+                    {"id": _CUSTOM_MIN_WIDTH, "value": saved_age_width},
                 ],
             },
         ]

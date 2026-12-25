@@ -472,6 +472,16 @@ console.log("ok");
     assert output == "ok"
 
 
+def test_table_containment_source_prefers_role_grid() -> None:
+    """Run Explorer wrap boxes must not fail a table whose grid does not scroll."""
+    source = Path(
+        "scripts/ops/observability/grafana/rerender_grafana_screenshots.cjs"
+    ).read_text(encoding="utf-8")
+    assert 'panel.type === "table"' in source
+    assert "container.querySelector('[role=\"grid\"]')" in source
+    assert '[role="grid"]' in source
+
+
 def test_evaluate_panel_containment_fails_closed_on_overflow() -> None:
     output = _node_eval(
         """
