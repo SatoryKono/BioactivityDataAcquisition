@@ -54,7 +54,7 @@ _V40_IDENTITY_ALIASES: Final = (
 )
 
 
-def _materialize_v40_identity_aliases(df: pl.DataFrame) -> pl.DataFrame:
+def materialize_v40_identity_aliases(df: pl.DataFrame) -> pl.DataFrame:
     """Copy joined ChEMBL identity aliases required by the owner seal."""
     for field in _V40_IDENTITY_ALIASES:
         qualified = f"chembl.target.{field}"
@@ -76,7 +76,7 @@ def materialize_v40_target_identity(df: pl.DataFrame) -> pl.DataFrame:
     name = TARGET_ID_COLUMNS[0]
     if name not in df.columns or df[name].to_list() != keys:
         df = df.with_columns(pl.Series(name, keys, dtype=pl.String))
-    return _materialize_v40_identity_aliases(df)
+    return materialize_v40_identity_aliases(df)
 
 
 def put_value(business: JsonDict, key: str, value: object) -> None:
