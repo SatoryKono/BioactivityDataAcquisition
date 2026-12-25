@@ -10,6 +10,9 @@ from typing import Final
 
 import polars as pl
 
+from bioetl.application.composite.helpers.target_classification_contract import (
+    materialize_v40_identity_aliases,
+)
 from bioetl.domain.composite.enriched_target_features import (
     first_present as first_present,
 )
@@ -42,25 +45,6 @@ def agreed_target(row: Mapping[str, object]) -> str:
 def _canonical_chembl_target(key: str | None) -> bool:
     target = ChemblId.from_raw(key)
     return target is not None and str(target) == key
-
-
-_V40_IDENTITY_ALIASES: Final = (
-    "taxonomy_id",
-    "target_type",
-    "primary_component_id",
-    "target_components",
-    "component_descriptions",
-    "component_accessions",
-)
-
-
-def materialize_v40_identity_aliases(df: pl.DataFrame) -> pl.DataFrame:
-    """Copy joined ChEMBL identity aliases required by the owner seal."""
-    for field in _V40_IDENTITY_ALIASES:
-        qualified = f"chembl.target.{field}"
-        if field not in df.columns and qualified in df.columns:
-            df = df.with_columns(pl.col(qualified).alias(field))
-    return df
 
 
 def materialize_v40_target_identity(df: pl.DataFrame) -> pl.DataFrame:
@@ -261,6 +245,4 @@ def _json_array(text: str) -> tuple[object, ...]:
         loaded = json.loads(text)
     except json.JSONDecodeError:
         return ()
-    if isinstance(loaded, list):
-        return tuple(loaded)
-    return ()
+    return tuple(loaded) if isinstance(loaded, list) else ()

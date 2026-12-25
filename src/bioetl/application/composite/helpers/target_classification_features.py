@@ -17,6 +17,9 @@ from bioetl.application.composite.helpers.target_classification_bundle import (
 from bioetl.application.composite.helpers.target_classification_contract import (
     composite_classification_fields as composite_classification_fields,
 )
+from bioetl.application.composite.helpers.target_classification_contract import (
+    materialize_v40_identity_aliases as materialize_v40_identity_aliases,
+)
 from bioetl.application.composite.helpers.target_classification_values import (
     text_value,
 )
