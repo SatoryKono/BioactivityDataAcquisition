@@ -1195,6 +1195,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         COMPOSITE_TARGET_POST_JOIN_TEST,
         _TARGET_EC_INTEGRATION_TEST,
     ),
+    "src/bioetl/application/composite/helpers/target_composite_lineage.py": (
+        "tests/unit/composition/test_target_silver_materialization.py",
+    ),
     "src/bioetl/infrastructure/adapters/iuphar/_ec_source.py": (
         _TARGET_EC_INTEGRATION_TEST,
         _TARGET_EC_CONTRACT_TEST,
@@ -1342,6 +1345,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "docs/04-reference/pipelines/chembl/17-iuphar-uniprot-identifier-roles.md": (
         IUPHAR_IDENTIFIER_ROLES_RF002_TEST,
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
+    "docs/04-reference/pipelines/chembl/11-target-protein-classification-spec.md": (
+        "tests/unit/composition/providers/test_chembl_target_protein_classification_data_source.py",
+        "tests/unit/composition/providers/test_registration_data_sources.py",
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
     **dict.fromkeys(
@@ -2397,6 +2405,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_15242_review.json",
             "configs/quality/external_resource_inventory_15251_review.json",
             "configs/quality/external_resource_inventory_15252_review.json",
+            "configs/quality/external_resource_inventory_15159_prep_review.json",
             "configs/quality/external_resource_inventory_15174_browser_freshness_review.json",
             "configs/quality/external_resource_inventory_pr14628_rf113_review.json",
             "configs/quality/external_resource_inventory_pr14729_review.json",

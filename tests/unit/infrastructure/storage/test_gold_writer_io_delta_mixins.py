@@ -220,3 +220,73 @@ class TestPrepareScd2GoldWrite:
         assert [r["compound_id"] for r in prepared.records] == ["C1", "C2", "C3"]
         assert prepared.records[0]["_is_current"] is True
         assert prepared.records[0]["_valid_to"] is None
+
+
+@pytest.mark.unit
+class TestScd2CurrentSnapshotRead:
+    """SCD2 snapshot reads must survive mixed Arrow string encodings."""
+
+    def test_string_view_filter_falls_back_to_unified_snapshot(self, tmp_path) -> None:
+        """A small is-in filter must still return current keys after fallback."""
+        import pyarrow.dataset as ds
+        from deltalake import DeltaTable, write_deltalake
+
+        from bioetl.infrastructure.storage.gold.io_delta_mixins import (
+            _GoldWriterScd2MergeMixin,
+        )
+
+        table_path = tmp_path / "gold"
+        write_deltalake(
+            str(table_path),
+            pa.table(
+                {
+                    "target_id": ["CHEMBL1", "CHEMBL2", "CHEMBL3"],
+                    "_is_current": [True, True, False],
+                    "_version": [1, 1, 1],
+                    "content_hash": ["a", "b", "c"],
+                }
+            ),
+        )
+        snapshot_filter = ds.field("_is_current").isin([True]) & ds.field(
+            "target_id"
+        ).isin(["CHEMBL1", "CHEMBL9"])
+
+        class _StringViewDatasetFailure:
+            def __init__(self, inner: DeltaTable) -> None:
+                self._inner = inner
+
+            def to_pyarrow_dataset(self) -> object:
+                raise pa.ArrowNotImplementedError(
+                    "Function 'greater_equal' has no kernel matching input types "
+                    "(string, string_view)"
+                )
+
+            def to_pyarrow_table(self, **kwargs: object) -> pa.Table:
+                return self._inner.to_pyarrow_table(**kwargs)
+
+        snapshot = _GoldWriterScd2MergeMixin._read_scd2_current_snapshot(
+            _StringViewDatasetFailure(DeltaTable(str(table_path))),
+            ["target_id", "_is_current", "_version", "content_hash"],
+            snapshot_filter,
+        )
+        assert snapshot.column("target_id").to_pylist() == ["CHEMBL1"]
+        assert snapshot.schema.field("target_id").type == pa.string()
+
+    def test_unrelated_arrow_error_is_not_swallowed(self) -> None:
+        """Fallback applies only to the mixed string_view scanner failure."""
+        import pyarrow.dataset as ds
+
+        from bioetl.infrastructure.storage.gold.io_delta_mixins import (
+            _GoldWriterScd2MergeMixin,
+        )
+
+        class _UnrelatedDatasetFailure:
+            def to_pyarrow_dataset(self) -> object:
+                raise pa.ArrowNotImplementedError("unrelated kernel")
+
+        with pytest.raises(pa.ArrowNotImplementedError, match="unrelated kernel"):
+            _GoldWriterScd2MergeMixin._read_scd2_current_snapshot(
+                _UnrelatedDatasetFailure(),
+                ["target_id", "_is_current"],
+                ds.field("target_id").isin(["CHEMBL1"]),
+            )

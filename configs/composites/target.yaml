@@ -7,8 +7,8 @@
 # - Seed: ChEMBL targets (target_id, target_type, pref_name, ...)
 # - Dependencies (ordered, chained):
 #   1. chembl_target_component: fetches component data using primary_component_id from seed
-#   2. chembl_protein_class: fetches protein classifications using
-#      protein_classification_id from target_component Silver table (chained dep)
+#   2. chembl_protein_class: loads the full protein-class hierarchy.
+#      Join keys still come from target_component protein_classification_id.
 #   3. chembl_target_protein_classification: deterministic target-level
 #      L1-L5 hierarchy summary from target classification relation rows
 #   4. uniprot_idmapping: maps ChEMBL target IDs to UniProt accessions
@@ -17,8 +17,8 @@
 #
 # Dependency chaining (key_source):
 # - chembl_target_component uses primary_component_id from seed (standard)
-# - chembl_protein_class uses protein_classification_id from target_component
-#   Silver table via key_source field (chained dependency)
+# - chembl_protein_class joins on protein_classification_id from target_component
+#   Silver table via key_source; the fetch itself materializes the full hierarchy
 # - uniprot_idmapping uses target_id from seed (standard)
 # - uniprot_protein uses uniprot_accession from idmapping Silver table
 #   via key_source field (chained dependency)
@@ -96,8 +96,8 @@ composite:
   #
   # Order matters for chained dependencies:
   # 1. chembl_target_component runs first (uses primary_component_id from seed)
-  # 2. chembl_protein_class runs second (uses protein_classification_id from
-  #    target_component Silver table via key_source)
+  # 2. chembl_protein_class runs second and loads the full hierarchy.
+  #    Join keys still come from target_component via key_source.
   # 3. chembl_target_protein_classification runs third and is collapsed to
   #    one deterministic target summary row before joining on target_id
   # 4. uniprot_idmapping runs fourth (uses target_id from seed)
@@ -115,11 +115,11 @@ composite:
     timeout_seconds: 600
     silver_table: silver/chembl/target_component
 
-    # ChEMBL Protein Classification: hierarchical protein class tree
-    # Uses protein_classification_id from target_component Silver table.
-    # This is a CHAINED DEPENDENCY: reads keys from another dependency's output.
+    # ChEMBL Protein Classification: hierarchical protein class tree.
+    # Join keys come from target_component protein_classification_id.
+    # The dictionary fetch is not limited to those leaf IDs: TPC needs ancestors.
     # Field mapping: source column (protein_classification_id) differs from
-    # target API field (protein_class_id).
+    # the protein_class join column (protein_class_id).
   - pipeline: chembl_protein_class
     join_keys:
     - protein_classification_id      # Source column in target_component Silver

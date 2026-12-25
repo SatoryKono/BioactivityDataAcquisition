@@ -36,6 +36,9 @@ from bioetl.infrastructure.storage.silver_writer import SilverWriter
 from bioetl.application.composite.helpers.target_classification_values import (
     materialize_v40_target_identity,
 )
+from bioetl.application.composite.helpers.target_composite_lineage import (
+    materialize_v40_composite_lineage,
+)
 from bioetl.application.services.target_runtime.classification import (
     equivalent_target_binding,
 )
@@ -115,7 +118,7 @@ def target_v33_silver_materializer(
     def materialize(df: pl.DataFrame) -> pl.DataFrame:
         target_id, qualified_id = TARGET_ID_COLUMNS
         if contract == "4.0.0":
-            df = materialize_v40_target_identity(df)
+            df = materialize_v40_composite_lineage(materialize_v40_target_identity(df))
         elif target_id not in df.columns and qualified_id in df.columns:
             df = df.with_columns(pl.col(qualified_id).alias(target_id))
         table = materialize_merged_silver_schema(

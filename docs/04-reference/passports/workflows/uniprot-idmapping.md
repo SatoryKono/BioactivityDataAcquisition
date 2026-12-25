@@ -5,7 +5,7 @@
 - Kind: `workflow`
 - Typed identity: `workflow:uniprot_idmapping`
 - Schema: `1.0.0`
-- Source revision: `sha256:235dd36446975a4d5a6aec0210c15991a6b317177d757c0681ec6c1b5debc14b`
+- Source revision: `sha256:816b4562b1bbdbc93dce5fe7b1a00cd57884b7cd64a6ec2c5a3c10b6d3c84bdf`
 
 ## Evidence
 
@@ -75,7 +75,7 @@
   "provenance": {
     "projector_version": "1.0.0",
     "semantic_content_hash": "sha256:936e63203227f577e285dc725be4128ab9d582a950dd2ace418f7faf31ef2721",
-    "source_revision": "sha256:235dd36446975a4d5a6aec0210c15991a6b317177d757c0681ec6c1b5debc14b"
+    "source_revision": "sha256:816b4562b1bbdbc93dce5fe7b1a00cd57884b7cd64a6ec2c5a3c10b6d3c84bdf"
   },
   "source_references": [
     {

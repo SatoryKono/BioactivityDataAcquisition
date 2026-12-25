@@ -669,6 +669,10 @@ dependencies:
     silver_table: silver/chembl/protein_class
 ```
 
+`chembl_protein_class` остаётся цепочечным по join-ключам, но снимок словаря
+материализуется целиком: ключи листьев из `target_component` не отсекают
+предков иерархии.
+
 **Поля DependencyConfig:**
 
 | Поле              | Тип     | Описание                                     |

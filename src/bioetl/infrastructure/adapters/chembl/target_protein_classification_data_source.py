@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import AsyncIterator, Callable
+from pathlib import Path
 from types import TracebackType
 from typing import TYPE_CHECKING, Self
 
@@ -57,6 +58,7 @@ class TargetProteinClassificationSnapshotDataSource(
         self._entity_type = entity_type
         self._index_builder = index_builder
         self._target_id_resolver = target_id_resolver
+        self._status_receipt_path: Path | None = None
         self._load_lock = asyncio.Lock()
         self._loaded = False
         self._target_component_ids: dict[str, tuple[int, ...]] = {}

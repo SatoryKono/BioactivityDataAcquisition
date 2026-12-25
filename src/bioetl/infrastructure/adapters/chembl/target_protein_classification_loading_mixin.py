@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from pathlib import Path
 from typing import Protocol, cast
 
 import pyarrow as pa
@@ -13,6 +14,7 @@ from bioetl.domain.exceptions.internal_state import InvalidStateError
 from bioetl.domain.ports import DeltaReaderPort, LoggerPort
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters.chembl.protein_classification_source_manifest import (
+    load_status_receipt,
     source_manifest,
     with_source_manifest,
 )
@@ -76,8 +78,8 @@ class TargetProteinClassificationLoadingMixin:
     Host class provides ``_delta_reader``, ``_logger``, ``_load_lock``,
     ``_loaded``, ``_target_component_ids``, ``_target_ids_by_component``,
     ``_resolution_service``, ``_resolution_factory``, ``_source_manifest``,
-    ``_index_builder``, ``_invalid_record_policy``, and
-    ``_target_type_mapping_data``.
+    ``_index_builder``, ``_invalid_record_policy``,
+    ``_target_type_mapping_data``, and ``_status_receipt_path``.
     """
 
     _delta_reader: DeltaReaderPort
@@ -92,6 +94,7 @@ class TargetProteinClassificationLoadingMixin:
     _index_builder: IndexBuilder
     _invalid_record_policy: str
     _target_type_mapping_data: object | None
+    _status_receipt_path: Path | None
 
     def _is_loaded(self) -> bool:
         """Return whether the reference rows are already loaded."""
@@ -156,10 +159,16 @@ class TargetProteinClassificationLoadingMixin:
                 self._target_component_ids,
                 self._target_ids_by_component,
             ) = self._index_builder(target_rows)
+            status_receipt = (
+                load_status_receipt(self._status_receipt_path)
+                if self._status_receipt_path is not None
+                else None
+            )
             self._source_manifest = source_manifest(
                 target_rows=target_rows,
                 target_component_rows=target_component_rows,
                 protein_class_rows=protein_class_rows,
+                status_receipt=status_receipt,
             )
             factory = self._resolution_factory
             if factory is None:
