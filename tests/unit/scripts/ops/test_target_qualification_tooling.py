@@ -27,6 +27,7 @@ from scripts.ops.target_qualification_tooling import (
     DEFAULT_CANDIDATE_ROOT,
     DEFAULT_SCENARIOS_PATH,
     ReadbackSpec,
+    _is_legitimate_hold_or_unassigned,
     _parse_readback_arg,
     export_d2b_diagnostics,
     load_table_rows,
@@ -572,6 +573,34 @@ def test_validate_d3a_two_class_positive_control_and_fail_closed_unexplained_hol
     assert isinstance(bad_totals, dict)
     assert bad_totals["original_invalid"] >= 1
     assert bad_totals["false_admits"] == 0
+
+
+def test_subclass_review_required_is_legitimate_hold_not_unexplained() -> None:
+    """ADR-065/ADR-068 keep SUBCLASS_REVIEW_REQUIRED as a nullable HOLD reason."""
+    hold_row = {
+        "target_id": "CHEMBL1250412",
+        "target_working_subclass": None,
+        "target_subclass_evidence": json.dumps(
+            {
+                "candidate_step8": {
+                    "decision": "preserve_nullable",
+                    "reason": "SUBCLASS_REVIEW_REQUIRED",
+                }
+            }
+        ),
+    }
+    ok, basis = _is_legitimate_hold_or_unassigned(hold_row, None)
+    assert ok is True
+    assert basis == "step8:SUBCLASS_REVIEW_REQUIRED"
+
+    unexplained = {
+        "target_id": "CHEMBL1250412",
+        "target_working_subclass": None,
+        "target_subclass_evidence": json.dumps({"status": "unassigned"}),
+    }
+    ok, basis = _is_legitimate_hold_or_unassigned(unexplained, None)
+    assert ok is False
+    assert basis == "unexplained_unassigned"
 
 
 def test_parse_readback_arg_handles_windows_drive_letter_and_compact_flag() -> None:
