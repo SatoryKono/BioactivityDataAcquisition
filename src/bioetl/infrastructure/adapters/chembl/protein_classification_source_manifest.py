@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 
@@ -13,7 +12,6 @@ from bioetl.domain.types import JsonDict
 _DATASET_VERSION = "target-protein-classification-path-v2.1.0"
 _SOURCE_URL = "https://www.ebi.ac.uk/chembl/api/data/protein_classification"
 _UNKNOWN_METADATA = "unknown"
-_STATUS_RECEIPT_ENV = "BIOETL_CHEMBL_STATUS_RECEIPT"
 _STATUS_RECEIPT_NAME = "chembl-status.json"
 
 
@@ -64,13 +62,7 @@ def source_manifest(
 
 
 def resolve_status_receipt_path(gold_path: Path) -> Path | None:
-    """Return the pinned local ChEMBL status receipt, if one is configured."""
-    override = os.environ.get(_STATUS_RECEIPT_ENV, "").strip()
-    if override:
-        path = Path(override)
-        if not path.is_file():
-            raise ValueError(f"ChEMBL status receipt is missing: {path}")
-        return path
+    """Return the pinned local ChEMBL status receipt beside the data root."""
     candidate = gold_path.parent.parent / "receipts" / _STATUS_RECEIPT_NAME
     if candidate.is_file():
         return candidate

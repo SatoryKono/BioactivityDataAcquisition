@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING, Required, TypedDict, Unpack
+from typing import TYPE_CHECKING, Required, TypedDict, Unpack, cast
 
 from bioetl.application.services.protein.classification_resolution import (
     InvalidRecordPolicy,
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
     )
 
 
-class _SnapshotSourceArgs(TypedDict, total=False):
+class _InfraSnapshotSourceArgs(TypedDict, total=False):
     delta_reader: Required[DeltaReaderPort]
     logger: Required[LoggerPort]
     invalid_record_policy: str
@@ -44,6 +44,9 @@ class _SnapshotSourceArgs(TypedDict, total=False):
     entity_type: str
     index_builder: IndexBuilder
     target_id_resolver: TargetIdResolver
+
+
+class _SnapshotSourceArgs(_InfraSnapshotSourceArgs, total=False):
     status_receipt_path: Path | None
 
 
@@ -68,11 +71,13 @@ class TargetProteinClassificationSnapshotDataSource(_SnapshotDataSource):
     """Inject the application resolution service into the infrastructure source."""
 
     def __init__(self, **kwargs: Unpack[_SnapshotSourceArgs]) -> None:
+        status_receipt_path = kwargs.pop("status_receipt_path", None)
         kwargs.setdefault("resolution_factory", _resolution_factory)
         kwargs.setdefault("entity_type", _TARGET_PROTEIN_CLASSIFICATION_ENTITY_TYPE)
         kwargs.setdefault("index_builder", build_target_component_indexes)
         kwargs.setdefault("target_id_resolver", resolve_target_ids)
-        super().__init__(**kwargs)
+        super().__init__(**cast(_InfraSnapshotSourceArgs, kwargs))
+        self._status_receipt_path = status_receipt_path
 
 
 __all__ = ["TargetProteinClassificationSnapshotDataSource"]

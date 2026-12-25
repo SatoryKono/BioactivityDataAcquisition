@@ -49,7 +49,6 @@ class TargetProteinClassificationSnapshotDataSource(
         entity_type: str,
         index_builder: IndexBuilder,
         target_id_resolver: TargetIdResolver,
-        status_receipt_path: Path | None = None,
     ) -> None:
         self._delta_reader = delta_reader
         self._logger = logger
@@ -59,7 +58,7 @@ class TargetProteinClassificationSnapshotDataSource(
         self._entity_type = entity_type
         self._index_builder = index_builder
         self._target_id_resolver = target_id_resolver
-        self._status_receipt_path = status_receipt_path
+        self._status_receipt_path: Path | None = None
         self._load_lock = asyncio.Lock()
         self._loaded = False
         self._target_component_ids: dict[str, tuple[int, ...]] = {}

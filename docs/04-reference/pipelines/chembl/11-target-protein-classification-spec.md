@@ -56,7 +56,7 @@ Current canonical summary:
   build auditable. `chembl_release` comes from the local protein-class rows when
   those rows carry it. Otherwise the loader reads a pinned local ChEMBL
   `/status` receipt (`chembl_db_version`) from
-  `BIOETL_CHEMBL_STATUS_RECEIPT` or `{data_dir}/receipts/chembl-status.json`.
+  `{data_dir}/receipts/chembl-status.json`.
   The receipt must be `status=UP` and must agree with any release already
   present on the snapshot rows. If neither the rows nor a receipt provide the
   value, the field stays `unknown`. `chembl_api_version` follows the same rule.

@@ -40,6 +40,7 @@ from bioetl.composition.providers._chembl_target_protein_classification_data_sou
 )
 from bioetl.infrastructure.adapters.chembl.protein_classification_source_manifest import (
     load_status_receipt,
+    resolve_status_receipt_path,
     source_manifest,
     with_source_manifest,
 )
@@ -423,6 +424,21 @@ def test_source_manifest_rejects_release_disagreement_with_status_receipt() -> N
                 "chembl_db_version": "ChEMBL_37",
             },
         )
+
+
+def test_resolve_status_receipt_path_uses_data_dir_receipt(tmp_path: Path) -> None:
+    gold_path = tmp_path / "output" / "gold"
+    gold_path.mkdir(parents=True)
+    assert resolve_status_receipt_path(gold_path) is None
+
+    receipt = tmp_path / "receipts" / "chembl-status.json"
+    receipt.parent.mkdir()
+    receipt.write_text(
+        '{"status": "UP", "chembl_db_version": "ChEMBL_37"}',
+        encoding="utf-8",
+    )
+
+    assert resolve_status_receipt_path(gold_path) == receipt
 
 
 def test_load_status_receipt_requires_up_release(tmp_path: Path) -> None:
