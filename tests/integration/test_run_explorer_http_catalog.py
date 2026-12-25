@@ -150,6 +150,8 @@ def test_recent_report_link_preserves_row_url_through_transforms(profile: str) -
             props.get("custom.hidden")
         ), name
     assert overrides["Pipeline"]["custom.wrapText"] is True
+    assert overrides["Run ID"]["custom.wrapText"] is True
+    assert overrides["Run ID"]["custom.cellOptions"]["wrapText"] is False
     assert overrides["Started (browser time)"]["custom.wrapText"] is True
     if profile == "dashboards-adaptive":
         assert "Pipeline" in panel["options"]["compactFields"]
@@ -475,11 +477,11 @@ def test_run_explorer_flex_columns_omit_custom_width() -> None:
         assert field not in widths
         assert min_widths[field] >= 80
     assert widths["Replay Readiness"] == 88
-    assert widths["Run ID"] == 96
-    assert min_widths["Run ID"] == 50
+    assert widths["Run ID"] == 180
+    assert min_widths["Run ID"] == 180
     assert "Started (browser time)" not in widths
-    assert min_widths["Started (browser time)"] == 134
-    assert min_widths["Pipeline"] == 151
+    assert min_widths["Started (browser time)"] == 101
+    assert min_widths["Pipeline"] == 100
     assert widths["Overview"] == 98
     assert min_widths["Overview"] == 95
     visible_width = _visible_table_width(widths, min_widths, hidden)

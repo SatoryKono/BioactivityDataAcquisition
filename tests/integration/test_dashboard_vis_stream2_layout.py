@@ -61,12 +61,27 @@ def test_replay_anchor_tables_hide_internal_columns_and_rename_operator_fields()
     assert excluded["copy_mode"] is True
     assert excluded["copy_value"] is True
     assert excluded["Time"] is True
-    assert _organize(compare)["renameByName"]["current_value_full"] == "Current"
-    assert _organize(compare)["renameByName"]["checkpoint_value_full"] == "Checkpoint"
-    for pid in (9406, 9408):
-        panel = _panel(dashboard, pid)
-        assert panel["fieldConfig"]["defaults"]["custom"]["inspect"] is True
-        assert panel["options"]["footer"]["enablePagination"] is True
+    assert _organize(compare)["renameByName"]["current_value_short"] == "Current"
+    assert _organize(compare)["renameByName"]["checkpoint_value_short"] == "Checkpoint"
+    assert _organize(compare)["excludeByName"]["current_value_full"] is True
+    assert _organize(compare)["excludeByName"]["checkpoint_value_full"] is True
+    tooltips = {
+        override["matcher"]["options"]: {
+            prop["id"]: prop["value"] for prop in override["properties"]
+        }
+        for override in compare["fieldConfig"]["overrides"]
+        if override["matcher"].get("options") in {"Current", "Checkpoint"}
+    }
+    assert tooltips["Current"]["custom.tooltip.field"] == "current_value_full"
+    assert tooltips["Checkpoint"]["custom.tooltip.field"] == "checkpoint_value_full"
+    assert tooltips["Current"]["custom.inspect"] is True
+    assert tooltips["Checkpoint"]["custom.inspect"] is True
+    compare = _panel(dashboard, 9406)
+    assert compare["fieldConfig"]["defaults"]["custom"]["inspect"] is True
+    assert compare["options"]["footer"]["enablePagination"] is False
+    evidence = _panel(dashboard, 9408)
+    assert evidence["fieldConfig"]["defaults"]["custom"]["inspect"] is True
+    assert evidence["options"]["footer"]["enablePagination"] is True
 
 
 def test_identity_values_and_gaps_use_short_values_and_compact_height() -> None:

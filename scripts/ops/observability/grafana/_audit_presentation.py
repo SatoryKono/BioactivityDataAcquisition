@@ -24,7 +24,7 @@ _RUN_ID = "Run ID"
 _DATA_QUALITY = "Data Quality"
 _DQ_REASON = "DQ reason"
 _RUN_REASON = "Run reason"
-_WRAP_RUN_FIELDS = {"Pipeline", "Started (browser time)"}
+_WRAP_RUN_FIELDS = {"Pipeline", "Run ID", "Started (browser time)"}
 _WRAP_TEXT = "custom.wrapText"
 _CELL_OPTIONS = "custom.cellOptions"
 _CUSTOM_WIDTH = "custom.width"
@@ -182,6 +182,8 @@ def _stamp_run_explorer_wrap(panel: dict[str, Any]) -> None:
         # TableNG supports a separate, field-specific custom.wrapText.
         _set_wrap(properties, enabled=False)
         if override.get("matcher", {}).get("options") in _WRAP_RUN_FIELDS:
+            # TableNG honors field-specific custom.wrapText. cellOptions.wrapText
+            # stays false so TableRT does not wrap every cell in the row.
             for prop in properties:
                 if prop.get("id") == _WRAP_TEXT:
                     prop["value"] = True

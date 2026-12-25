@@ -544,7 +544,7 @@ def _incident_alert_tables(p: dict[int, dict]) -> None:
     p[2006]["options"].pop("pageSize", None)
     p[2006]["options"].update(perPage=8, rowHeight=0.85, showValue="never")
     p[2006]["fieldConfig"]["defaults"]["custom"]["axisWidth"] = 650
-    _table(p[2005], {"severity": 75, "provider": 110, "alertstate": 75})
+    _table(p[2005], {"severity": 88, "provider": 110, "alertstate": 96})
     _override(p[2005], "alertname", _CELL, {"type": "auto", "wrapText": False})
 
 

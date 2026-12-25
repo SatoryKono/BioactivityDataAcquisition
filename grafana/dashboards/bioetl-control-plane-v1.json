@@ -3082,6 +3082,48 @@
                     "value": true
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Status"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "OK": {
+                            "text": "OK",
+                            "color": "green"
+                          },
+                          "WARN": {
+                            "text": "WARN",
+                            "color": "orange"
+                          },
+                          "WARNING": {
+                            "text": "WARN",
+                            "color": "orange"
+                          },
+                          "ERROR": {
+                            "text": "ERROR",
+                            "color": "red"
+                          },
+                          "INCOMPLETE": {
+                            "text": "INCOMPLETE",
+                            "color": "text"
+                          },
+                          "UNKNOWN": {
+                            "text": "UNKNOWN",
+                            "color": "text"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
@@ -3882,6 +3924,14 @@
                   {
                     "id": "noValue",
                     "value": "UNKNOWN"
+                  },
+                  {
+                    "id": "custom.tooltip.field",
+                    "value": "checkpoint_value_full"
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 160
                   }
                 ]
               },
@@ -3934,6 +3984,14 @@
                       "type": "auto",
                       "wrapText": false
                     }
+                  },
+                  {
+                    "id": "custom.inspect",
+                    "value": true
+                  },
+                  {
+                    "id": "custom.tooltip.field",
+                    "value": "current_value_full"
                   }
                 ]
               },
@@ -4197,21 +4255,22 @@
           "options": {
             "footer": {
               "show": true,
-              "enablePagination": true,
+              "enablePagination": false,
               "countRows": true,
               "reducer": [
                 "count"
               ]
             },
             "showHeader": true,
-            "cellHeight": "sm"
+            "cellHeight": "sm",
+            "enablePagination": false
           },
           "targets": [
             {
               "format": "table",
               "parser": "backend",
               "refId": "A",
-              "root_selector": "($listed := $type(rows) = 'array' ? rows : []; $hasRun := $exists(selected_run_id) and selected_run_id != null and selected_run_id != '' and selected_run_id != '-' and selected_run_id != 'All'; $timeout := $exists(status) and (status = 'scope_resolve_timeout' or status = 'evidence_build_timeout'); $msg := $exists(message) and message != ''; $state := function($status, $current){({'anchor': '—', 'status': $status, 'current_value_full': $current, 'checkpoint_value_full': '—'})}; $timeout or $msg ? ($count($listed) > 0 ? $listed : [$state('NO DATA', $msg ? message : 'NO DATA — checkpoint comparison request timed out')]) : ($not($hasRun) ? [$state('N/A', 'N/A — no Run ID selected')] : (($exists(checkpoint_compare) and checkpoint_compare.status = 'MISSING') ? $append($listed, [$state('NO RECORDS', 'NO RECORDS — checkpoint anchors were not recorded for this run')]) : ($count($listed) > 0 ? $listed : [$state('NO DATA', 'NO DATA — checkpoint comparison returned no rows')]))))",
+              "root_selector": "($listed := $type(rows) = 'array' ? rows : []; $hasRun := $exists(selected_run_id) and selected_run_id != null and selected_run_id != '' and selected_run_id != '-' and selected_run_id != 'All'; $timeout := $exists(status) and (status = 'scope_resolve_timeout' or status = 'evidence_build_timeout'); $msg := $exists(message) and message != ''; $state := function($status, $current){({'anchor': '—', 'status': $status, 'current_value_short': $current, 'current_value_full': $current, 'checkpoint_value_short': '—', 'checkpoint_value_full': '—'})}; $timeout or $msg ? ($count($listed) > 0 ? $listed : [$state('NO DATA', $msg ? message : 'NO DATA — checkpoint comparison request timed out')]) : ($not($hasRun) ? [$state('N/A', 'N/A — no Run ID selected')] : (($exists(checkpoint_compare) and checkpoint_compare.status = 'MISSING') ? $append($listed, [$state('NO RECORDS', 'NO RECORDS — checkpoint anchors were not recorded for this run')]) : ($count($listed) > 0 ? $listed : [$state('NO DATA', 'NO DATA — checkpoint comparison returned no rows')]))))",
               "source": "url",
               "type": "json",
               "url": "/ops/control-plane/identity-evidence?pipeline=${pipeline:csv}&run_type=${run_type:csv}&run_id=${run_id}&view=checkpoint_compare",
@@ -4252,20 +4311,20 @@
                   "name": true,
                   "value_full": true,
                   "ui_status": true,
-                  "current_value_short": true,
-                  "checkpoint_value_short": true
+                  "current_value_full": true,
+                  "checkpoint_value_full": true
                 },
                 "indexByName": {
                   "anchor": 0,
-                  "status": 3,
-                  "current_value_full": 1,
-                  "checkpoint_value_full": 2
+                  "current_value_short": 1,
+                  "checkpoint_value_short": 2,
+                  "status": 3
                 },
                 "renameByName": {
                   "anchor": "Parameter",
                   "status": "Result",
-                  "current_value_full": "Current",
-                  "checkpoint_value_full": "Checkpoint"
+                  "current_value_short": "Current",
+                  "checkpoint_value_short": "Checkpoint"
                 }
               }
             }
