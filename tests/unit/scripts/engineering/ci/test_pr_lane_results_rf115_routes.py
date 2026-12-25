@@ -245,6 +245,10 @@ def test_candidate_cascade_15153_15156_routes() -> None:
             "test_chembl_protein_class_15155.py",
         ),
         (
+            "reports/evidence/15265/qualification-receipt.json",
+            "test_chembl_protein_class_15155.py",
+        ),
+        (
             "reports/evidence/15156/gold-remaining-21.csv",
             "test_candidate_cascade_runtime.py",
         ),
