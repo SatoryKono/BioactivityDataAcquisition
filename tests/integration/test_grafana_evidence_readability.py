@@ -52,11 +52,13 @@ def test_overview_paired_tables_have_fixed_rows_and_inspectable_reasons():
     panels = {p["id"]: p for p in _panels(dashboard["panels"])}
     summary, domains = panels[9603], panels[9002]
     context = panels[99]["gridPos"]
+    overview_geometry = ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"]
+    assert context == overview_geometry[99]
+    assert domains["gridPos"] == overview_geometry[9002]
     assert domains["gridPos"]["y"] == context["y"]
     assert summary["gridPos"]["y"] < domains["gridPos"]["y"]
-    assert domains["gridPos"]["x"] == 10
-    assert domains["gridPos"]["w"] == 14
-    assert summary["gridPos"] == ROOT_PANEL_GEOMETRY["bioetl-overview-v2.json"][9603]
+    assert context["w"] + domains["gridPos"]["w"] == 24
+    assert summary["gridPos"] == overview_geometry[9603]
     assert domains["gridPos"]["h"] == 9
     assert (
         domains["gridPos"]["y"] + domains["gridPos"]["h"]
