@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Protocol, runtime_checkable
+from typing import Protocol, cast, runtime_checkable
 
 from bioetl.domain.ports import CheckpointPort
 from bioetl.domain.types import MetaDict, RunID
@@ -28,20 +28,45 @@ class _LatestCheckpointLookupPort(Protocol):
     ) -> _CheckpointTuple | None: ...
 
 
+def _selected_run_checkpoint_port(
+    host: _CheckpointLookupHost,
+    scope: _IdentityScope,
+) -> CheckpointPort | None:
+    """Prefer the selected run evidence root over the default checkpoint port."""
+    factory = getattr(host, "_checkpoint_port_for_selected_run", None)
+    manifest = scope.resolved_manifest
+    if not callable(factory) or manifest is None:
+        return host._checkpoint_port
+    selected = cast(
+        "CheckpointPort | None",
+        factory(
+            manifest.pipeline_name,
+            str(manifest.run_id),
+            getattr(host, "_runtime_source_id", None),
+        ),
+    )
+    if selected is not None:
+        return selected
+    return host._checkpoint_port
+
+
 async def load_checkpoint_freshness_evidence(
     host: _CheckpointLookupHost,
     *,
     scope: _IdentityScope,
     target_pipeline: str,
 ) -> _CheckpointEvidence:
-    checkpoint_port = host._checkpoint_port
-    if checkpoint_port is None:
-        return None, "checkpoint_port_unavailable", None, False
     if scope.selected_run_id is not None and scope.resolved_manifest is None:
         return None, "selected_run_id_not_found", None, False
 
     if scope.selected_run_id is not None and scope.resolved_manifest is not None:
+        checkpoint_port = _selected_run_checkpoint_port(host, scope)
+        if checkpoint_port is None:
+            return None, "checkpoint_port_unavailable", None, False
         return await _load_selected_run_checkpoint(checkpoint_port, scope=scope)
+    checkpoint_port = host._checkpoint_port
+    if checkpoint_port is None:
+        return None, "checkpoint_port_unavailable", None, False
     if scope.selected_pipelines or not host._is_all_scope_token(
         scope.requested_pipeline
     ):

@@ -114,7 +114,9 @@ async def _load_checkpoint_freshness_context(
 ) -> tuple[_IdentityScope, str, tuple[RunID, MetaDict], str, str | None] | None:
     """Resolve scope and load checkpoint evidence, or send unknown and return None."""
     assert host._run_manifest_port is not None
-    if host._checkpoint_port is None:
+    if host._checkpoint_port is None and not callable(
+        getattr(host, "_checkpoint_port_for_selected_run", None)
+    ):
         await _send_checkpoint_unknown(
             host,
             writer,

@@ -191,7 +191,9 @@ async def _load_identity_checkpoint_metadata(
     host: _HealthRoutingHost,
     scope: _IdentityScope,
 ) -> dict[str, object] | None:
-    if host._checkpoint_port is None:
+    if host._checkpoint_port is None and not callable(
+        getattr(host, "_checkpoint_port_for_selected_run", None)
+    ):
         return None
     target_pipeline = (
         scope.resolved_manifest.pipeline_name

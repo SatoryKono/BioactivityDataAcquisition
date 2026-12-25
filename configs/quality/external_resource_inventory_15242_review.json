@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "c82c564ce74bde4d6fdff87c854bacf1a91e79cd",
+  "source_ref": "50041fdbb7e916a087adb2b5b647c3d90b6458a0",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/assembly/checkpoint.py": "Absorbs the selected-run checkpoint factory so composition stays within the existing module ceiling. Adapter construction still delegates to bootstrap_checkpoint_adapter; no new handle class is introduced.",
+    "src/bioetl/composition/bootstrap/assembly/health_server.py": "Imports the selected-run checkpoint factory from the existing checkpoint assembly module. Existing acquisition sites keep the same expressions and coordinates.",
+    "src/bioetl/composition/bootstrap/assembly/health_server_checkpoint.py": "Removed after the selected-run factory moved into checkpoint.py. The deleted module opened no independent persistent handle."
+  },
+  "line_updates": {
+    "src/bioetl/composition/bootstrap/assembly/checkpoint.py": {
+      "94": 102,
+      "125": 133,
+      "146": 154
+    },
+    "src/bioetl/composition/bootstrap/assembly/health_server.py": {
+      "191": 191
+    }
+  }
+}
