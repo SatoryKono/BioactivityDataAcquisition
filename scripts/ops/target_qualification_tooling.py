@@ -8,7 +8,7 @@ defaults (3.7.0 / 1.7.0):
   entries in ``owner-decisions-v1.jsonl`` against a deterministic pre-owner V40
   snapshot while preserving strict ChEMBL identity (``form_sha256``,
   ``target_components``, accessions, taxon), all 131 ``HOLD``/``REJECT`` rows
-  (including all 10 RF-112 refusals), and all 113 ``Multifunctional`` rows.
+  (including all 10 RF-112 refusals), and all 168 ``Multifunctional`` rows.
 - ``export-d2b``: Export compact normalized feature slices (JSONL + CSV +
   aggregated summary JSON) for ``step 7`` fallback and
   ``SUBCLASS_REVIEW_REQUIRED`` rows to guide cascade steps 1–6 rule additions.
@@ -26,7 +26,7 @@ import io
 import json
 import sys
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -80,7 +80,22 @@ _EXPECTED_APPLY_COUNT = 848
 _EXPECTED_HOLD_REJECT_COUNT = 131
 _EXPECTED_RF112_COUNT = 10
 _EXPECTED_MULTIFUNCTIONAL_TOTAL = 168
+_NULL_LABEL = "<null>"
 
+_ALIAS_CHECK_FIELDS: tuple[str, ...] = (
+    "target_id",
+    "entity_id",
+    "target_type",
+    "taxonomy_id",
+    "primary_component_id",
+    "target_components",
+    "component_descriptions",
+    "effective_class",
+    "effective_subclasses",
+    "target_working_subclass",
+    "target_subclass_status",
+    "decision_status",
+)
 _SCENARIO_GROUPS = frozenset({"LABEL_BYPASS", "RECONSTRUCTED_103"})
 _LEGITIMATE_HOLD_STEP8_REASONS = frozenset(
     {
@@ -145,11 +160,8 @@ def _dump_json(path: Path | None, payload: object) -> None:
 
 
 def _normalize_scalar(value: object) -> object:
-    if value is None:
-        return None
     if isinstance(value, str):
-        stripped = value.strip()
-        return None if stripped == "" else value
+        return None if not value.strip() else value
     return value
 
 
@@ -168,31 +180,38 @@ def _parse_json_object(raw: object) -> dict[str, object] | None:
 def _parse_json_list(raw: object) -> list[object]:
     if raw is None:
         return []
-    if isinstance(raw, list):
-        return list(raw)
-    if isinstance(raw, tuple):
+    if isinstance(raw, (list, tuple)):
         return list(raw)
     if isinstance(raw, str):
-        stripped = raw.strip()
-        if not stripped:
-            return []
-        if stripped.startswith("["):
-            try:
-                parsed = json.loads(stripped)
-            except ValueError:
-                return [stripped]
-            return list(parsed) if isinstance(parsed, list) else [parsed]
-        return [part.strip() for part in stripped.split("|") if part.strip()]
+        return _parse_list_string(raw)
     return [raw]
+
+
+def _parse_list_string(raw: str) -> list[object]:
+    stripped = raw.strip()
+    if not stripped:
+        return []
+    if stripped.startswith("["):
+        try:
+            parsed = json.loads(stripped)
+        except ValueError:
+            return [stripped]
+        return list(parsed) if isinstance(parsed, list) else [parsed]
+    return [part.strip() for part in stripped.split("|") if part.strip()]
 
 
 def _field(row: Row, *candidates: str) -> object:
     for key in candidates:
-        if key in row and row[key] is not None:
-            val = _normalize_scalar(row[key])
-            if val is not None:
-                return val
+        val = _normalize_scalar(row.get(key))
+        if val is not None:
+            return val
     return None
+
+
+def _filter_current(rows: list[dict[str, object]]) -> list[dict[str, object]]:
+    if rows and "_is_current" in rows[0]:
+        return [row for row in rows if bool(row.get("_is_current"))]
+    return rows
 
 
 def _load_delta_rows(path: Path) -> list[dict[str, object]]:
@@ -200,49 +219,64 @@ def _load_delta_rows(path: Path) -> list[dict[str, object]]:
 
     table = DeltaTable(str(path))
     arrow_table = table.to_pyarrow_table(engine="datafusion")
-    rows = [dict(row) for row in arrow_table.to_pylist()]
+    return _filter_current([dict(row) for row in arrow_table.to_pylist()])
+
+
+def _load_jsonl_rows(path: Path) -> list[dict[str, object]]:
+    return [
+        json.loads(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+
+def _load_json_rows(path: Path) -> list[dict[str, object]]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(payload, list):
+        return [dict(item) for item in payload]
+    if isinstance(payload, dict) and isinstance(payload.get("rows"), list):
+        return [dict(item) for item in payload["rows"]]
+    raise ValueError(f"Unsupported JSON table payload in {path}")
+
+
+def _load_csv_rows(path: Path) -> list[dict[str, object]]:
+    with path.open(encoding="utf-8-sig", newline="") as handle:
+        rows = [
+            {k: _normalize_scalar(v) for k, v in row.items()}
+            for row in csv.DictReader(handle)
+        ]
     if rows and "_is_current" in rows[0]:
-        rows = [row for row in rows if bool(row.get("_is_current"))]
+        return [
+            row
+            for row in rows
+            if str(row.get("_is_current")).strip().lower() in {"1", "t", "true", "yes"}
+        ]
     return rows
+
+
+def _load_parquet_rows(path: Path) -> list[dict[str, object]]:
+    import pyarrow.parquet as pq
+
+    return _filter_current([dict(row) for row in pq.read_table(path).to_pylist()])
+
+
+_TABLE_LOADERS: dict[str, Callable[[Path], list[dict[str, object]]]] = {
+    ".jsonl": _load_jsonl_rows,
+    ".json": _load_json_rows,
+    ".csv": _load_csv_rows,
+    ".parquet": _load_parquet_rows,
+}
 
 
 def load_table_rows(path: Path) -> list[dict[str, object]]:
     """Read current target rows deterministically from Delta, JSONL, JSON, CSV, or Parquet."""
     if path.is_dir():
         rows = _load_delta_rows(path)
-    elif path.suffix.lower() == ".jsonl":
-        rows = [
-            json.loads(line)
-            for line in path.read_text(encoding="utf-8").splitlines()
-            if line.strip()
-        ]
-    elif path.suffix.lower() == ".json":
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        if isinstance(payload, list):
-            rows = [dict(item) for item in payload]
-        elif isinstance(payload, dict) and isinstance(payload.get("rows"), list):
-            rows = [dict(item) for item in payload["rows"]]
-        else:
-            raise ValueError(f"Unsupported JSON table payload in {path}")
-    elif path.suffix.lower() == ".csv":
-        with path.open(encoding="utf-8-sig", newline="") as handle:
-            raw_rows = list(csv.DictReader(handle))
-        rows = [{k: _normalize_scalar(v) for k, v in row.items()} for row in raw_rows]
-        if rows and "_is_current" in rows[0]:
-            rows = [
-                row
-                for row in rows
-                if str(row.get("_is_current")).strip().lower()
-                in {"1", "t", "true", "yes"}
-            ]
-    elif path.suffix.lower() == ".parquet":
-        import pyarrow.parquet as pq
-
-        rows = [dict(row) for row in pq.read_table(path).to_pylist()]
-        if rows and "_is_current" in rows[0]:
-            rows = [row for row in rows if bool(row.get("_is_current"))]
     else:
-        raise ValueError(f"Unsupported table format: {path}")
+        loader = _TABLE_LOADERS.get(path.suffix.lower())
+        if loader is None:
+            raise ValueError(f"Unsupported table format: {path}")
+        rows = loader(path)
     return sorted(
         rows,
         key=lambda row: str(_field(row, "target_id", "chembl.target.target_id") or ""),
@@ -256,9 +290,55 @@ def _canonical_row(row: Row) -> dict[str, object]:
     for key, value in row.items():
         if key.startswith(prefix):
             short = key[len(prefix) :]
-            if short not in merged or merged[short] is None:
+            if merged.get(short) is None:
                 merged[short] = value
     return merged
+
+
+def _check_composite_aliases(raw_row: Row) -> list[str]:
+    return [
+        f"alias_mismatch:{field_name}"
+        for field_name in _ALIAS_CHECK_FIELDS
+        if f"chembl.target.{field_name}" in raw_row
+        and field_name in raw_row
+        and raw_row[f"chembl.target.{field_name}"] != raw_row[field_name]
+    ]
+
+
+def _check_numeric_field(
+    value: object, expected: str, *, mismatch_code: str, invalid_code: str
+) -> list[str]:
+    try:
+        actual = candidate_numeric_identity(value)
+    except ValueError:
+        return [invalid_code]
+    return [] if actual == expected else [mismatch_code]
+
+
+def _check_target_components(row: Row, component_id: str, accession: str) -> list[str]:
+    raw_comp = row.get("target_components")
+    if raw_comp is None:
+        return []
+    comp = _parse_json_object(raw_comp)
+    if comp is None:
+        return ["target_components_invalid"]
+    errors = _check_numeric_field(
+        comp.get("component_id"),
+        component_id,
+        mismatch_code="target_components_component_id_mismatch",
+        invalid_code="target_components_component_id_invalid",
+    )
+    if comp.get("accession") != accession:
+        errors.append("target_components_accession_mismatch")
+    return errors
+
+
+def _check_form_sha256(row: Row, expected_sha: str) -> list[str]:
+    descriptions = row.get("component_descriptions")
+    if not isinstance(descriptions, str) or not descriptions.strip():
+        return ["component_descriptions_missing"]
+    actual = hashlib.sha256(descriptions.encode("utf-8")).hexdigest()
+    return [] if actual == expected_sha else ["form_sha256_mismatch"]
 
 
 def _verify_identity_binding(
@@ -266,81 +346,220 @@ def _verify_identity_binding(
 ) -> list[str]:
     """Verify strict ChEMBL identity, form_sha256, component_id, taxon, and accession."""
     req = review.request
-    errors: list[str] = []
-    source_for_aliases = raw_row if raw_row is not None else row
-    for field_name in (
-        "target_id",
-        "entity_id",
-        "target_type",
-        "taxonomy_id",
-        "primary_component_id",
-        "target_components",
-        "component_descriptions",
-        "effective_class",
-        "effective_subclasses",
-        "target_working_subclass",
-        "target_subclass_status",
-        "decision_status",
-    ):
-        prefixed = f"chembl.target.{field_name}"
-        if (
-            prefixed in source_for_aliases
-            and field_name in source_for_aliases
-            and source_for_aliases[prefixed] != source_for_aliases[field_name]
-        ):
-            errors.append(f"alias_mismatch:{field_name}")
+    errors = _check_composite_aliases(raw_row if raw_row is not None else row)
     if row.get("target_id") != req.target_id:
         errors.append("target_id_mismatch")
-    entity_id = row.get("entity_id")
-    if entity_id is not None and entity_id != req.entity_id:
+    if row.get("entity_id") not in (None, req.entity_id):
         errors.append("entity_id_mismatch")
-    target_type = row.get("target_type")
-    if target_type != req.entity:
+    if row.get("target_type") != req.entity:
         errors.append("target_type_mismatch")
-    try:
-        if (
-            candidate_numeric_identity(row.get("primary_component_id"))
-            != req.component_id
-        ):
-            errors.append("primary_component_id_mismatch")
-    except ValueError:
-        errors.append("primary_component_id_invalid")
-    try:
-        if candidate_numeric_identity(row.get("taxonomy_id")) != req.taxon:
-            errors.append("taxonomy_id_mismatch")
-    except ValueError:
-        errors.append("taxonomy_id_invalid")
+    errors.extend(
+        _check_numeric_field(
+            row.get("primary_component_id"),
+            req.component_id,
+            mismatch_code="primary_component_id_mismatch",
+            invalid_code="primary_component_id_invalid",
+        )
+    )
+    errors.extend(
+        _check_numeric_field(
+            row.get("taxonomy_id"),
+            req.taxon,
+            mismatch_code="taxonomy_id_mismatch",
+            invalid_code="taxonomy_id_invalid",
+        )
+    )
     if not consistent_accessions(row, req.accession):
         errors.append("accession_mismatch")
-    if "target_components" in row and row["target_components"] is not None:
-        comp = _parse_json_object(row["target_components"])
-        if comp is None:
-            errors.append("target_components_invalid")
-        else:
-            try:
-                if (
-                    candidate_numeric_identity(comp.get("component_id"))
-                    != req.component_id
-                ):
-                    errors.append("target_components_component_id_mismatch")
-            except ValueError:
-                errors.append("target_components_component_id_invalid")
-            if comp.get("accession") != req.accession:
-                errors.append("target_components_accession_mismatch")
-    descriptions = row.get("component_descriptions")
-    if not isinstance(descriptions, str) or not descriptions.strip():
-        errors.append("component_descriptions_missing")
-    elif hashlib.sha256(descriptions.encode("utf-8")).hexdigest() != req.form_sha256:
-        errors.append("form_sha256_mismatch")
+    errors.extend(_check_target_components(row, req.component_id, req.accession))
+    errors.extend(_check_form_sha256(row, req.form_sha256))
     return errors
 
 
 def _extract_subclasses(row: Row) -> list[str]:
-    raw = row.get("effective_subclasses")
-    items = _parse_json_list(raw)
+    items = _parse_json_list(row.get("effective_subclasses"))
     if not all(isinstance(item, str) for item in items):
         raise ValueError("effective_subclasses must contain only strings")
     return sorted({str(item) for item in items if str(item).strip()})
+
+
+@dataclass(frozen=True, slots=True)
+class _OwnerContext:
+    policy: CandidatePolicy
+    source_sha: str
+    ledger_sha: str
+    reviews: Mapping[str, OwnerReview]
+    raw_by_id: dict[str, bytes]
+    verdicts: dict[str, tuple[str, str]]
+    apply_ids: list[str]
+    hold_reject_ids: list[str]
+    rf112_ids: list[str]
+    multifunctional_ids: list[str]
+    multifunctional_apply_ids: list[str]
+
+
+def _load_verified_owner_context(
+    owner_decisions_path: Path, admission_path: Path
+) -> _OwnerContext:
+    policy = CandidatePolicy(admission_path.read_bytes())
+    raw_owner = owner_decisions_path.read_bytes().replace(b"\r\n", b"\n")
+    source_sha = hashlib.sha256(raw_owner).hexdigest()
+    if source_sha != OWNER_REVIEW_SHA256:
+        raise ValueError(
+            f"Unexpected owner-decisions SHA-256: {source_sha} != {OWNER_REVIEW_SHA256}"
+        )
+    reviews = owner_reviews(raw_owner, policy, layer="target_gold")
+    ledger_sha = qualification_sha256(reviews)
+    if ledger_sha != OWNER_QUALIFICATION_SHA256:
+        raise ValueError(
+            f"Unexpected qualification ledger SHA-256: {ledger_sha} != {OWNER_QUALIFICATION_SHA256}"
+        )
+    raw_by_id = {
+        str(json.loads(line)["request"]["target_id"]): line
+        for line in raw_owner.splitlines()
+        if line.strip()
+    }
+    verdicts = {tid: qualify_owner_review(review) for tid, review in reviews.items()}
+    apply_ids = sorted(tid for tid, (v, _) in verdicts.items() if v == "APPLY")
+    hold_reject_ids = sorted(tid for tid, (v, _) in verdicts.items() if v != "APPLY")
+    rf112_ids = sorted(
+        tid for tid, r in reviews.items() if r.identity_status != "MATCHED_RF112"
+    )
+    multifunctional_ids = sorted(
+        tid
+        for tid, r in reviews.items()
+        if r.request.previous_working_subclass == "Multifunctional"
+    )
+    multifunctional_apply_ids = [
+        tid for tid in multifunctional_ids if verdicts[tid][0] == "APPLY"
+    ]
+    _assert_owner_counts(
+        reviews=reviews,
+        apply_ids=apply_ids,
+        hold_reject_ids=hold_reject_ids,
+        rf112_ids=rf112_ids,
+        multifunctional_ids=multifunctional_ids,
+    )
+    return _OwnerContext(
+        policy=policy,
+        source_sha=source_sha,
+        ledger_sha=ledger_sha,
+        reviews=reviews,
+        raw_by_id=raw_by_id,
+        verdicts=verdicts,
+        apply_ids=apply_ids,
+        hold_reject_ids=hold_reject_ids,
+        rf112_ids=rf112_ids,
+        multifunctional_ids=multifunctional_ids,
+        multifunctional_apply_ids=multifunctional_apply_ids,
+    )
+
+
+def _assert_owner_counts(
+    *,
+    reviews: Mapping[str, OwnerReview],
+    apply_ids: list[str],
+    hold_reject_ids: list[str],
+    rf112_ids: list[str],
+    multifunctional_ids: list[str],
+) -> None:
+    expected = (
+        ("reviews", len(reviews), _EXPECTED_TOTAL_REVIEWS),
+        ("APPLY rows", len(apply_ids), _EXPECTED_APPLY_COUNT),
+        ("HOLD/REJECT rows", len(hold_reject_ids), _EXPECTED_HOLD_REJECT_COUNT),
+        ("RF-112 rows", len(rf112_ids), _EXPECTED_RF112_COUNT),
+        (
+            "Multifunctional rows",
+            len(multifunctional_ids),
+            _EXPECTED_MULTIFUNCTIONAL_TOTAL,
+        ),
+    )
+    for label, actual, target in expected:
+        if actual != target:
+            raise ValueError(f"Expected {target} {label}, got {actual}")
+
+
+def _index_pre_owner_rows(
+    pre_owner_rows: Sequence[Row],
+) -> dict[str, tuple[dict[str, object], Row]]:
+    by_id: dict[str, tuple[dict[str, object], Row]] = {}
+    for raw_row in pre_owner_rows:
+        canonical = _canonical_row(raw_row)
+        tid = str(canonical.get("target_id") or "")
+        if not tid:
+            continue
+        if tid in by_id:
+            raise ValueError(f"Duplicate target_id in pre-owner snapshot: {tid}")
+        by_id[tid] = (canonical, raw_row)
+    return by_id
+
+
+def _validate_apply_before_state(
+    review: OwnerReview,
+    policy: CandidatePolicy,
+    snap: Row,
+    raw_snap: Row,
+) -> tuple[list[str], dict[str, object], bool]:
+    req = review.request
+    errors = _verify_identity_binding(review, snap, raw_snap)
+    observed_class = snap.get("effective_class")
+    if observed_class != req.previous_class or observed_class != req.proposed_class:
+        errors.append(f"parent_class_drift:{req.previous_class}->{observed_class}")
+    if (req.proposed_class, review.approved_label) not in policy.vocabulary:
+        errors.append("approved_label_outside_vocabulary")
+
+    observed_working = _normalize_scalar(snap.get("target_working_subclass"))
+    observed_status = _normalize_scalar(snap.get("target_subclass_status"))
+    try:
+        observed_subclasses = _extract_subclasses(snap)
+    except ValueError:
+        errors.append("invalid_effective_subclasses")
+        observed_subclasses = []
+
+    multifunctional_ok = False
+    if req.operation == "ANNOTATE_ACTIVITY":
+        if observed_working != "Multifunctional":
+            errors.append(f"multifunctional_scalar_drift:{observed_working}")
+        else:
+            multifunctional_ok = True
+    elif req.operation == "REFINE_FAMILY" and (
+        observed_status != "official"
+        or observed_working in (None, review.approved_label)
+    ):
+        errors.append("refine_family_before_state_incompatible")
+
+    field_updates: dict[str, object] = {
+        "previous_working_subclass": observed_working,
+        "previous_status": observed_status,
+        "previous_decision_status": _normalize_scalar(snap.get("decision_status")),
+        "previous_subclasses": observed_subclasses,
+        "iuphar_class": _normalize_scalar(snap.get("iuphar_class")),
+    }
+    return sorted(errors), field_updates, multifunctional_ok
+
+
+def _apply_before_state_updates(
+    original_line: bytes, field_updates: Mapping[str, object]
+) -> tuple[bytes, list[str]]:
+    updated = json.loads(original_line)
+    req_dict = updated["request"]
+    changed_fields: list[str] = []
+    for key, new_val in field_updates.items():
+        old_val = req_dict.get(key)
+        old_norm = (
+            sorted(old_val)
+            if key == "previous_subclasses" and isinstance(old_val, list)
+            else old_val
+        )
+        if old_norm != new_val:
+            req_dict[key] = new_val
+            changed_fields.append(key)
+    if not changed_fields:
+        return original_line, []
+    encoded = json.dumps(
+        updated, ensure_ascii=False, separators=(",", ":"), sort_keys=True
+    ).encode("utf-8")
+    return encoded, changed_fields
 
 
 @dataclass(frozen=True, slots=True)
@@ -351,6 +570,118 @@ class RebindResult:
     report: dict[str, object]
 
 
+@dataclass(slots=True)
+class _RebindAccum:
+    violations: list[dict[str, object]]
+    output_lines: list[bytes]
+    changed_ids: list[str]
+    missing_apply_ids: list[str]
+    per_operation_changed: Counter[str]
+    per_field_changed: Counter[str]
+    rebound_unchanged: int = 0
+    multifunctional_verified: int = 0
+
+
+def _new_rebind_accum() -> _RebindAccum:
+    return _RebindAccum(
+        violations=[],
+        output_lines=[],
+        changed_ids=[],
+        missing_apply_ids=[],
+        per_operation_changed=Counter(),
+        per_field_changed=Counter(),
+    )
+
+
+def _rebind_hold_or_reject(
+    review: OwnerReview, original_line: bytes, accum: _RebindAccum
+) -> None:
+    if review.request.previous_working_subclass == "Multifunctional":
+        accum.multifunctional_verified += 1
+    accum.output_lines.append(original_line)
+
+
+def _rebind_missing_apply(
+    tid: str,
+    original_line: bytes,
+    *,
+    allow_partial_snapshot: bool,
+    accum: _RebindAccum,
+) -> None:
+    accum.missing_apply_ids.append(tid)
+    if not allow_partial_snapshot:
+        accum.violations.append(
+            {"target_id": tid, "errors": ["missing_in_pre_owner_snapshot"]}
+        )
+    accum.output_lines.append(original_line)
+
+
+def _rebind_apply_row(
+    tid: str,
+    review: OwnerReview,
+    original_line: bytes,
+    snap_pair: tuple[dict[str, object], Row],
+    policy: CandidatePolicy,
+    accum: _RebindAccum,
+) -> None:
+    errors, field_updates, mf_ok = _validate_apply_before_state(
+        review, policy, snap_pair[0], snap_pair[1]
+    )
+    if mf_ok:
+        accum.multifunctional_verified += 1
+    if errors:
+        accum.violations.append({"target_id": tid, "errors": errors})
+        accum.output_lines.append(original_line)
+        return
+    new_line, changed_fields = _apply_before_state_updates(original_line, field_updates)
+    accum.output_lines.append(new_line)
+    if not changed_fields:
+        accum.rebound_unchanged += 1
+        return
+    accum.changed_ids.append(tid)
+    accum.per_operation_changed[review.request.operation] += 1
+    accum.per_field_changed.update(changed_fields)
+
+
+def _build_rebind_report(
+    ctx: _OwnerContext,
+    accum: _RebindAccum,
+    *,
+    snapshot_row_count: int,
+    allow_partial_snapshot: bool,
+    rebound_bytes: bytes,
+) -> dict[str, object]:
+    return {
+        "schema_version": D1A_REPORT_SCHEMA,
+        "source_registry_sha256": ctx.source_sha,
+        "source_qualification_ledger_sha256": ctx.ledger_sha,
+        "rebound_registry_sha256": hashlib.sha256(rebound_bytes).hexdigest(),
+        "snapshot_row_count": snapshot_row_count,
+        "allow_partial_snapshot": allow_partial_snapshot,
+        "counts": {
+            "total_reviews": len(ctx.reviews),
+            "apply_total": len(ctx.apply_ids),
+            "rebound_changed": len(accum.changed_ids),
+            "rebound_unchanged": accum.rebound_unchanged,
+            "missing_apply_in_snapshot": len(accum.missing_apply_ids),
+            "preserved_hold_reject": len(ctx.hold_reject_ids),
+            "rf112_preserved": len(ctx.rf112_ids),
+            "multifunctional_total": len(ctx.multifunctional_ids),
+            "multifunctional_apply": len(ctx.multifunctional_apply_ids),
+            "multifunctional_hold": len(ctx.multifunctional_ids)
+            - len(ctx.multifunctional_apply_ids),
+            "multifunctional_verified": accum.multifunctional_verified,
+            "violations": len(accum.violations),
+        },
+        "per_operation_changed": dict(sorted(accum.per_operation_changed.items())),
+        "per_field_changed": dict(sorted(accum.per_field_changed.items())),
+        "changed_target_ids": accum.changed_ids,
+        "missing_apply_target_ids": accum.missing_apply_ids,
+        "violations": accum.violations,
+        "passed": len(accum.violations) == 0,
+    }
+
+
 def rebind_d1a_owner_decisions(
     *,
     owner_decisions_path: Path,
@@ -359,215 +690,36 @@ def rebind_d1a_owner_decisions(
     allow_partial_snapshot: bool = False,
 ) -> RebindResult:
     """Re-bind the 848 APPLY before-states against a deterministic pre-owner V40 snapshot."""
-    policy = CandidatePolicy(admission_path.read_bytes())
-    raw_owner = owner_decisions_path.read_bytes().replace(b"\r\n", b"\n")
-    source_sha = hashlib.sha256(raw_owner).hexdigest()
-    if source_sha != OWNER_REVIEW_SHA256:
-        raise ValueError(
-            f"Unexpected owner-decisions SHA-256: {source_sha} != {OWNER_REVIEW_SHA256}"
-        )
-    reviews = owner_reviews(raw_owner, policy, layer="target_gold")
-    if len(reviews) != _EXPECTED_TOTAL_REVIEWS:
-        raise ValueError(
-            f"Expected {_EXPECTED_TOTAL_REVIEWS} reviews, got {len(reviews)}"
-        )
-    ledger_sha = qualification_sha256(reviews)
-    if ledger_sha != OWNER_QUALIFICATION_SHA256:
-        raise ValueError(
-            f"Unexpected qualification ledger SHA-256: {ledger_sha} != {OWNER_QUALIFICATION_SHA256}"
-        )
+    ctx = _load_verified_owner_context(owner_decisions_path, admission_path)
+    by_id = _index_pre_owner_rows(pre_owner_rows)
+    accum = _new_rebind_accum()
 
-    by_id: dict[str, tuple[dict[str, object], Row]] = {}
-    for raw_row in pre_owner_rows:
-        canonical = _canonical_row(raw_row)
-        tid = str(canonical.get("target_id") or "")
-        if not tid:
-            continue
-        if tid in by_id:
-            raise ValueError(f"Duplicate target_id in pre-owner snapshot: {tid}")
-        by_id[tid] = (canonical, raw_row)
-
-    raw_by_id: dict[str, bytes] = {}
-    for line in raw_owner.splitlines():
-        if not line.strip():
-            continue
-        parsed = json.loads(line)
-        tid = str(parsed["request"]["target_id"])
-        raw_by_id[tid] = line
-
-    verdicts = {tid: qualify_owner_review(review) for tid, review in reviews.items()}
-    apply_ids = sorted(tid for tid, (v, _) in verdicts.items() if v == "APPLY")
-    hold_reject_ids = sorted(tid for tid, (v, _) in verdicts.items() if v != "APPLY")
-    rf112_ids = sorted(
-        tid
-        for tid, review in reviews.items()
-        if review.identity_status != "MATCHED_RF112"
-    )
-    multifunctional_ids = sorted(
-        tid
-        for tid, review in reviews.items()
-        if review.request.previous_working_subclass == "Multifunctional"
-    )
-    if len(apply_ids) != _EXPECTED_APPLY_COUNT:
-        raise ValueError(
-            f"Expected {_EXPECTED_APPLY_COUNT} APPLY rows, got {len(apply_ids)}"
-        )
-    if len(hold_reject_ids) != _EXPECTED_HOLD_REJECT_COUNT:
-        raise ValueError(
-            f"Expected {_EXPECTED_HOLD_REJECT_COUNT} HOLD/REJECT rows, got {len(hold_reject_ids)}"
-        )
-    if len(rf112_ids) != _EXPECTED_RF112_COUNT:
-        raise ValueError(
-            f"Expected {_EXPECTED_RF112_COUNT} RF-112 rows, got {len(rf112_ids)}"
-        )
-    multifunctional_apply_ids = sorted(
-        tid for tid in multifunctional_ids if verdicts[tid][0] == "APPLY"
-    )
-    if len(multifunctional_ids) != _EXPECTED_MULTIFUNCTIONAL_TOTAL:
-        raise ValueError(
-            f"Expected {_EXPECTED_MULTIFUNCTIONAL_TOTAL} Multifunctional rows, got {len(multifunctional_ids)}"
-        )
-
-    violations: list[dict[str, object]] = []
-    output_lines: list[bytes] = []
-    changed_ids: list[str] = []
-    per_operation_changed: Counter[str] = Counter()
-    per_field_changed: Counter[str] = Counter()
-    rebound_unchanged = 0
-    missing_apply_ids: list[str] = []
-    multifunctional_verified = 0
-
-    for tid in sorted(raw_by_id):
-        original_line = raw_by_id[tid]
-        review = reviews[tid]
-        verdict, _reason = verdicts[tid]
-
+    for tid in sorted(ctx.raw_by_id):
+        original_line = ctx.raw_by_id[tid]
+        review = ctx.reviews[tid]
+        verdict, _ = ctx.verdicts[tid]
         if verdict != "APPLY":
-            # HOLD / REJECT rows (including all 10 RF-112 and 55 NO_OP Multifunctional)
-            # are preserved byte-for-byte without modification.
-            if review.request.previous_working_subclass == "Multifunctional":
-                multifunctional_verified += 1
-            output_lines.append(original_line)
+            _rebind_hold_or_reject(review, original_line, accum)
             continue
-
         snap_pair = by_id.get(tid)
         if snap_pair is None:
-            missing_apply_ids.append(tid)
-            if not allow_partial_snapshot:
-                violations.append(
-                    {"target_id": tid, "errors": ["missing_in_pre_owner_snapshot"]}
-                )
-            output_lines.append(original_line)
-            continue
-
-        snap, raw_snap = snap_pair
-        id_errors = _verify_identity_binding(review, snap, raw_snap)
-        req = review.request
-        observed_class = snap.get("effective_class")
-        if observed_class != req.previous_class or observed_class != req.proposed_class:
-            id_errors.append(
-                f"parent_class_drift:{req.previous_class}->{observed_class}"
+            _rebind_missing_apply(
+                tid,
+                original_line,
+                allow_partial_snapshot=allow_partial_snapshot,
+                accum=accum,
             )
-        if (req.proposed_class, review.approved_label) not in policy.vocabulary:
-            id_errors.append("approved_label_outside_vocabulary")
-
-        observed_working = _normalize_scalar(snap.get("target_working_subclass"))
-        observed_status = _normalize_scalar(snap.get("target_subclass_status"))
-        observed_decision_status = _normalize_scalar(snap.get("decision_status"))
-        observed_iuphar_class = _normalize_scalar(snap.get("iuphar_class"))
-        try:
-            observed_subclasses = _extract_subclasses(snap)
-        except ValueError:
-            id_errors.append("invalid_effective_subclasses")
-            observed_subclasses = []
-
-        if req.operation == "ANNOTATE_ACTIVITY":
-            if observed_working != "Multifunctional":
-                id_errors.append(f"multifunctional_scalar_drift:{observed_working}")
-            else:
-                multifunctional_verified += 1
-        elif req.operation == "REFINE_FAMILY":
-            if observed_status != "official" or observed_working in (
-                None,
-                review.approved_label,
-            ):
-                id_errors.append("refine_family_before_state_incompatible")
-
-        if id_errors:
-            violations.append({"target_id": tid, "errors": sorted(id_errors)})
-            output_lines.append(original_line)
             continue
+        _rebind_apply_row(tid, review, original_line, snap_pair, ctx.policy, accum)
 
-        updated = json.loads(original_line)
-        req_dict = updated["request"]
-        field_updates = {
-            "previous_working_subclass": observed_working,
-            "previous_status": observed_status,
-            "previous_decision_status": observed_decision_status,
-            "previous_subclasses": observed_subclasses,
-            "iuphar_class": observed_iuphar_class,
-        }
-        row_changed_fields: list[str] = []
-        for key, new_val in field_updates.items():
-            old_val = req_dict.get(key)
-            if key == "previous_subclasses":
-                old_norm = sorted(old_val) if isinstance(old_val, list) else old_val
-                if old_norm != new_val:
-                    req_dict[key] = new_val
-                    row_changed_fields.append(key)
-            elif old_val != new_val:
-                req_dict[key] = new_val
-                row_changed_fields.append(key)
-
-        if row_changed_fields:
-            changed_ids.append(tid)
-            per_operation_changed[req.operation] += 1
-            for field_name in row_changed_fields:
-                per_field_changed[field_name] += 1
-            output_lines.append(
-                json.dumps(
-                    updated,
-                    ensure_ascii=False,
-                    separators=(",", ":"),
-                    sort_keys=True,
-                ).encode("utf-8")
-            )
-        else:
-            rebound_unchanged += 1
-            output_lines.append(original_line)
-
-    rebound_bytes = b"\n".join(output_lines) + b"\n"
-    rebound_sha = hashlib.sha256(rebound_bytes).hexdigest()
-
-    report: dict[str, object] = {
-        "schema_version": D1A_REPORT_SCHEMA,
-        "source_registry_sha256": source_sha,
-        "source_qualification_ledger_sha256": ledger_sha,
-        "rebound_registry_sha256": rebound_sha,
-        "snapshot_row_count": len(by_id),
-        "allow_partial_snapshot": allow_partial_snapshot,
-        "counts": {
-            "total_reviews": len(reviews),
-            "apply_total": len(apply_ids),
-            "rebound_changed": len(changed_ids),
-            "rebound_unchanged": rebound_unchanged,
-            "missing_apply_in_snapshot": len(missing_apply_ids),
-            "preserved_hold_reject": len(hold_reject_ids),
-            "rf112_preserved": len(rf112_ids),
-            "multifunctional_total": len(multifunctional_ids),
-            "multifunctional_apply": len(multifunctional_apply_ids),
-            "multifunctional_hold": len(multifunctional_ids)
-            - len(multifunctional_apply_ids),
-            "multifunctional_verified": multifunctional_verified,
-            "violations": len(violations),
-        },
-        "per_operation_changed": dict(sorted(per_operation_changed.items())),
-        "per_field_changed": dict(sorted(per_field_changed.items())),
-        "changed_target_ids": changed_ids,
-        "missing_apply_target_ids": missing_apply_ids,
-        "violations": violations,
-        "passed": len(violations) == 0,
-    }
+    rebound_bytes = b"\n".join(accum.output_lines) + b"\n"
+    report = _build_rebind_report(
+        ctx,
+        accum,
+        snapshot_row_count=len(by_id),
+        allow_partial_snapshot=allow_partial_snapshot,
+        rebound_bytes=rebound_bytes,
+    )
     return RebindResult(rebound_jsonl=rebound_bytes, report=report)
 
 
@@ -593,8 +745,133 @@ def _protein_class_path(row: Row) -> str:
         )
         for lvl in range(1, 6)
     ]
-    non_empty = [p for p in parts if p]
-    return " > ".join(non_empty)
+    return " > ".join(p for p in parts if p)
+
+
+@dataclass(frozen=True, slots=True)
+class _RowDiagnosticMeta:
+    cascade_step: object
+    cascade_basis: object
+    step8_step: object
+    step8_reason: object
+    prior_status: object
+    prior_reason: object
+    is_step7: bool
+    is_review_required: bool
+
+
+def _extract_diagnostic_meta(row: Row) -> _RowDiagnosticMeta:
+    evidence = _parse_json_object(row.get("target_subclass_evidence")) or {}
+    cascade = evidence.get("candidate_cascade")
+    cascade_dict = cascade if isinstance(cascade, dict) else {}
+    step8 = evidence.get("candidate_step8")
+    step8_dict = step8 if isinstance(step8, dict) else {}
+    prior = evidence.get("prior_subclass_evidence")
+    prior_dict = prior if isinstance(prior, dict) else {}
+
+    cascade_step = cascade_dict.get("step")
+    step8_reason = step8_dict.get("reason")
+    status = str(_normalize_scalar(row.get("target_subclass_status")) or "")
+    is_step7 = cascade_step == 7 or (
+        status == "fallback" and evidence.get("reason") == "candidate_step_7"
+    )
+    return _RowDiagnosticMeta(
+        cascade_step=cascade_step,
+        cascade_basis=cascade_dict.get("basis"),
+        step8_step=step8_dict.get("step"),
+        step8_reason=step8_reason,
+        prior_status=prior_dict.get("status") or evidence.get("status"),
+        prior_reason=prior_dict.get("reason") or evidence.get("reason"),
+        is_step7=is_step7,
+        is_review_required=step8_reason == "SUBCLASS_REVIEW_REQUIRED",
+    )
+
+
+def _extract_diagnostic_features(
+    row: Row,
+) -> tuple[list[str], list[str], list[str], list[str], str, str]:
+    joined = _parse_json_object(row.get("candidate_joined_protein")) or {}
+    pfam = _extract_id_list(
+        _field(row, "pfam_xrefs", "uniprot.protein.pfam_xrefs")
+        or joined.get("pfam_xrefs")
+    )
+    interpro = _extract_id_list(
+        _field(row, "interpro_xrefs", "uniprot.protein.interpro_xrefs")
+        or joined.get("interpro_xrefs")
+    )
+    go_terms = _extract_id_list(
+        _field(row, "target_xref_go_function") or joined.get("go_terms")
+    )
+    keywords = _extract_id_list(
+        _field(row, "uniprot_keywords", "uniprot.protein.keywords")
+        or joined.get("keywords"),
+        key="name",
+    )
+    similarity = str(
+        _field(row, "similarity_comment", "uniprot.protein.similarity_comment")
+        or joined.get("similarity_comment")
+        or ""
+    )
+    return pfam, interpro, go_terms, keywords, similarity, _protein_class_path(row)
+
+
+def _build_diagnostic_record(
+    tid: str,
+    row: Row,
+    meta: _RowDiagnosticMeta,
+    features: tuple[list[str], list[str], list[str], list[str], str, str],
+) -> dict[str, object]:
+    pfam, interpro, go_terms, keywords, similarity, pclass_path = features
+    eff_class = str(_normalize_scalar(row.get("effective_class")) or "")
+    status = str(_normalize_scalar(row.get("target_subclass_status")) or "")
+    return {
+        "target_id": tid,
+        "bucket": "step_7_fallback" if meta.is_step7 else "subclass_review_required",
+        "effective_class": eff_class or None,
+        "target_working_subclass": _normalize_scalar(
+            row.get("target_working_subclass")
+        ),
+        "effective_subclasses": row.get("effective_subclasses"),
+        "target_subclass_status": status or None,
+        "decision_status": _normalize_scalar(row.get("decision_status")),
+        "iuphar_class": _normalize_scalar(row.get("iuphar_class")),
+        "iuphar_match_status": _normalize_scalar(row.get("iuphar_match_status")),
+        "pref_name": _normalize_scalar(row.get("pref_name")),
+        "taxonomy_id": _normalize_scalar(row.get("taxonomy_id")),
+        "primary_component_id": _normalize_scalar(row.get("primary_component_id")),
+        "component_accessions": row.get("component_accessions"),
+        "component_descriptions": row.get("component_descriptions"),
+        "target_ec_numbers": row.get("target_ec_numbers"),
+        "target_xref_go_function": "|".join(go_terms) if go_terms else None,
+        "target_gene_synonyms": row.get("target_gene_synonyms"),
+        "uniprot_keywords": "|".join(keywords) if keywords else None,
+        "uniprot_similarity": similarity or None,
+        "interpro_xrefs": "|".join(interpro) if interpro else None,
+        "pfam_xrefs": "|".join(pfam) if pfam else None,
+        "protein_class_path": pclass_path or None,
+        "cascade_step": meta.cascade_step,
+        "cascade_basis": meta.cascade_basis,
+        "step8_reason": meta.step8_reason,
+        "prior_status": meta.prior_status,
+        "prior_reason": meta.prior_reason,
+    }
+
+
+def _record_step_distribution(
+    meta: _RowDiagnosticMeta,
+    working: object,
+    status: str,
+    step_counts: Counter[str],
+    step8_reason_counts: Counter[str],
+) -> None:
+    if meta.cascade_step is not None:
+        step_counts[f"step_{meta.cascade_step}"] += 1
+    elif meta.step8_reason:
+        step8_reason_counts[str(meta.step8_reason)] += 1
+    elif working is not None:
+        step_counts[f"non_cascade:{status or 'unknown'}"] += 1
+    else:
+        step_counts["unassigned_no_step8"] += 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -605,168 +882,169 @@ class DiagnosticExportResult:
     summary: dict[str, object]
 
 
+@dataclass(slots=True)
+class _D2BAccum:
+    exported: list[dict[str, object]]
+    step_counts: Counter[str]
+    step8_reason_counts: Counter[str]
+    step7_by_class: Counter[str]
+    review_by_class: Counter[str]
+    review_by_status: Counter[str]
+    review_by_decision: Counter[str]
+    step7_pfam: Counter[str]
+    step7_interpro: Counter[str]
+    step7_go: Counter[str]
+    step7_keywords: Counter[str]
+    step7_protein_class: Counter[str]
+    pre_step8_assigned: int = 0
+
+
+def _new_d2b_accum() -> _D2BAccum:
+    return _D2BAccum(
+        exported=[],
+        step_counts=Counter(),
+        step8_reason_counts=Counter(),
+        step7_by_class=Counter(),
+        review_by_class=Counter(),
+        review_by_status=Counter(),
+        review_by_decision=Counter(),
+        step7_pfam=Counter(),
+        step7_interpro=Counter(),
+        step7_go=Counter(),
+        step7_keywords=Counter(),
+        step7_protein_class=Counter(),
+    )
+
+
+def _accumulate_step7_features(
+    accum: _D2BAccum,
+    *,
+    eff_class: str,
+    pfam: list[str],
+    interpro: list[str],
+    go_terms: list[str],
+    keywords: list[str],
+    pclass_path: str,
+) -> None:
+    accum.step7_by_class[eff_class or _NULL_LABEL] += 1
+    accum.step7_pfam.update(pfam)
+    accum.step7_interpro.update(interpro)
+    accum.step7_go.update(go_terms)
+    accum.step7_keywords.update(keywords)
+    if pclass_path:
+        accum.step7_protein_class[pclass_path] += 1
+
+
+def _accumulate_review_required(
+    accum: _D2BAccum, row: Row, *, eff_class: str, status: str
+) -> None:
+    accum.review_by_class[eff_class or _NULL_LABEL] += 1
+    accum.review_by_status[status or _NULL_LABEL] += 1
+    decision = str(_normalize_scalar(row.get("decision_status")) or _NULL_LABEL)
+    accum.review_by_decision[decision] += 1
+
+
+def _accumulate_d2b_row(accum: _D2BAccum, raw_row: Row) -> None:
+    row = _canonical_row(raw_row)
+    tid = str(row.get("target_id") or "")
+    if not tid:
+        return
+    meta = _extract_diagnostic_meta(row)
+    working = _normalize_scalar(row.get("target_working_subclass"))
+    status = str(_normalize_scalar(row.get("target_subclass_status")) or "")
+    eff_class = str(_normalize_scalar(row.get("effective_class")) or "")
+    if working is not None and not meta.is_step7 and meta.step8_step != 8:
+        accum.pre_step8_assigned += 1
+    _record_step_distribution(
+        meta, working, status, accum.step_counts, accum.step8_reason_counts
+    )
+    if not meta.is_step7 and not meta.is_review_required:
+        return
+    features = _extract_diagnostic_features(row)
+    pfam, interpro, go_terms, keywords, _, pclass_path = features
+    if meta.is_step7:
+        _accumulate_step7_features(
+            accum,
+            eff_class=eff_class,
+            pfam=pfam,
+            interpro=interpro,
+            go_terms=go_terms,
+            keywords=keywords,
+            pclass_path=pclass_path,
+        )
+    else:
+        _accumulate_review_required(accum, row, eff_class=eff_class, status=status)
+    accum.exported.append(_build_diagnostic_record(tid, row, meta, features))
+
+
+def _build_d2b_summary(
+    accum: _D2BAccum, *, table_label: str, total_rows: int
+) -> dict[str, object]:
+    return {
+        "schema_version": D2B_SUMMARY_SCHEMA,
+        "table_label": table_label,
+        "total_rows": total_rows,
+        "pre_step8_assigned_count": accum.pre_step8_assigned,
+        "step_7_fallback_count": sum(accum.step7_by_class.values()),
+        "subclass_review_required_count": sum(accum.review_by_class.values()),
+        "step_distribution": dict(sorted(accum.step_counts.items())),
+        "step8_reason_distribution": dict(sorted(accum.step8_reason_counts.items())),
+        "step_7_by_effective_class": dict(sorted(accum.step7_by_class.items())),
+        "subclass_review_required_by_class": dict(
+            sorted(accum.review_by_class.items())
+        ),
+        "subclass_review_required_by_status": dict(
+            sorted(accum.review_by_status.items())
+        ),
+        "subclass_review_required_by_decision_status": dict(
+            sorted(accum.review_by_decision.items())
+        ),
+        "top_step_7_pfam": dict(accum.step7_pfam.most_common(30)),
+        "top_step_7_interpro": dict(accum.step7_interpro.most_common(30)),
+        "top_step_7_go_function": dict(accum.step7_go.most_common(30)),
+        "top_step_7_keywords": dict(accum.step7_keywords.most_common(30)),
+        "top_step_7_protein_class_paths": dict(
+            accum.step7_protein_class.most_common(30)
+        ),
+    }
+
+
 def export_d2b_diagnostics(
     table_rows: Sequence[Row],
     *,
     table_label: str = "candidate_table",
 ) -> DiagnosticExportResult:
     """Extract step-7 fallback and SUBCLASS_REVIEW_REQUIRED feature rows and summary."""
-    exported: list[dict[str, object]] = []
-    step_counts: Counter[str] = Counter()
-    step8_reason_counts: Counter[str] = Counter()
-    step7_by_class: Counter[str] = Counter()
-    review_by_class: Counter[str] = Counter()
-    review_by_status: Counter[str] = Counter()
-    review_by_decision: Counter[str] = Counter()
-    step7_pfam: Counter[str] = Counter()
-    step7_interpro: Counter[str] = Counter()
-    step7_go: Counter[str] = Counter()
-    step7_keywords: Counter[str] = Counter()
-    step7_protein_class: Counter[str] = Counter()
-    pre_step8_assigned = 0
-    step7_count = 0
-    review_required_count = 0
-
+    accum = _new_d2b_accum()
     for raw_row in table_rows:
-        row = _canonical_row(raw_row)
-        tid = str(row.get("target_id") or "")
-        if not tid:
-            continue
-        evidence = _parse_json_object(row.get("target_subclass_evidence")) or {}
-        cascade_info = evidence.get("candidate_cascade")
-        cascade_dict = cascade_info if isinstance(cascade_info, dict) else {}
-        step8_info = evidence.get("candidate_step8")
-        step8_dict = step8_info if isinstance(step8_info, dict) else {}
-        prior_info = evidence.get("prior_subclass_evidence")
-        prior_dict = prior_info if isinstance(prior_info, dict) else {}
+        _accumulate_d2b_row(accum, raw_row)
+    accum.exported.sort(key=lambda item: (str(item["bucket"]), str(item["target_id"])))
+    summary = _build_d2b_summary(
+        accum, table_label=table_label, total_rows=len(table_rows)
+    )
+    return DiagnosticExportResult(rows=accum.exported, summary=summary)
 
-        cascade_step = cascade_dict.get("step")
-        cascade_basis = cascade_dict.get("basis")
-        step8_reason = step8_dict.get("reason")
-        status = str(_normalize_scalar(row.get("target_subclass_status")) or "")
-        working = _normalize_scalar(row.get("target_working_subclass"))
-        eff_class = str(_normalize_scalar(row.get("effective_class")) or "")
 
-        is_step7 = cascade_step == 7 or (
-            status == "fallback" and evidence.get("reason") == "candidate_step_7"
-        )
-        is_review_required = step8_reason == "SUBCLASS_REVIEW_REQUIRED"
+def _write_d2b_jsonl(path: Path, rows: Sequence[Mapping[str, object]]) -> None:
+    lines = [
+        json.dumps(row, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+        for row in rows
+    ]
+    atomic_write_text(path, ("\n".join(lines) + ("\n" if lines else "")))
 
-        if working is not None and not is_step7 and step8_dict.get("step") != 8:
-            pre_step8_assigned += 1
-        if cascade_step is not None:
-            step_counts[f"step_{cascade_step}"] += 1
-        elif step8_reason:
-            step8_reason_counts[str(step8_reason)] += 1
-        elif working is not None:
-            step_counts[f"non_cascade:{status or 'unknown'}"] += 1
-        else:
-            step_counts["unassigned_no_step8"] += 1
 
-        if not is_step7 and not is_review_required:
-            continue
-
-        bucket = "step_7_fallback" if is_step7 else "subclass_review_required"
-        joined = _parse_json_object(row.get("candidate_joined_protein")) or {}
-        pfam = _extract_id_list(
-            _field(row, "pfam_xrefs", "uniprot.protein.pfam_xrefs")
-            or joined.get("pfam_xrefs")
-        )
-        interpro = _extract_id_list(
-            _field(row, "interpro_xrefs", "uniprot.protein.interpro_xrefs")
-            or joined.get("interpro_xrefs")
-        )
-        go_terms = _extract_id_list(
-            _field(row, "target_xref_go_function") or joined.get("go_terms")
-        )
-        keywords = _extract_id_list(
-            _field(row, "uniprot_keywords", "uniprot.protein.keywords")
-            or joined.get("keywords"),
-            key="name",
-        )
-        similarity = str(
-            _field(row, "similarity_comment", "uniprot.protein.similarity_comment")
-            or joined.get("similarity_comment")
-            or ""
-        )
-        pclass_path = _protein_class_path(row)
-
-        if is_step7:
-            step7_count += 1
-            step7_by_class[eff_class or "<null>"] += 1
-            step7_pfam.update(pfam)
-            step7_interpro.update(interpro)
-            step7_go.update(go_terms)
-            step7_keywords.update(keywords)
-            if pclass_path:
-                step7_protein_class[pclass_path] += 1
-        else:
-            review_required_count += 1
-            review_by_class[eff_class or "<null>"] += 1
-            review_by_status[status or "<null>"] += 1
-            review_by_decision[
-                str(_normalize_scalar(row.get("decision_status")) or "<null>")
-            ] += 1
-
-        exported.append(
+def _write_d2b_csv(path: Path, rows: Sequence[Mapping[str, object]]) -> None:
+    buf = io.StringIO(newline="")
+    writer = csv.DictWriter(buf, fieldnames=list(_D2B_CSV_COLUMNS), lineterminator="\n")
+    writer.writeheader()
+    for row in rows:
+        writer.writerow(
             {
-                "target_id": tid,
-                "bucket": bucket,
-                "effective_class": eff_class or None,
-                "target_working_subclass": working,
-                "effective_subclasses": row.get("effective_subclasses"),
-                "target_subclass_status": status or None,
-                "decision_status": _normalize_scalar(row.get("decision_status")),
-                "iuphar_class": _normalize_scalar(row.get("iuphar_class")),
-                "iuphar_match_status": _normalize_scalar(
-                    row.get("iuphar_match_status")
-                ),
-                "pref_name": _normalize_scalar(row.get("pref_name")),
-                "taxonomy_id": _normalize_scalar(row.get("taxonomy_id")),
-                "primary_component_id": _normalize_scalar(
-                    row.get("primary_component_id")
-                ),
-                "component_accessions": row.get("component_accessions"),
-                "component_descriptions": row.get("component_descriptions"),
-                "target_ec_numbers": row.get("target_ec_numbers"),
-                "target_xref_go_function": "|".join(go_terms) if go_terms else None,
-                "target_gene_synonyms": row.get("target_gene_synonyms"),
-                "uniprot_keywords": "|".join(keywords) if keywords else None,
-                "uniprot_similarity": similarity or None,
-                "interpro_xrefs": "|".join(interpro) if interpro else None,
-                "pfam_xrefs": "|".join(pfam) if pfam else None,
-                "protein_class_path": pclass_path or None,
-                "cascade_step": cascade_step,
-                "cascade_basis": cascade_basis,
-                "step8_reason": step8_reason,
-                "prior_status": prior_dict.get("status") or evidence.get("status"),
-                "prior_reason": prior_dict.get("reason") or evidence.get("reason"),
+                col: "" if row.get(col) is None else row.get(col)
+                for col in _D2B_CSV_COLUMNS
             }
         )
-
-    exported.sort(key=lambda item: (str(item["bucket"]), str(item["target_id"])))
-    summary: dict[str, object] = {
-        "schema_version": D2B_SUMMARY_SCHEMA,
-        "table_label": table_label,
-        "total_rows": len(table_rows),
-        "pre_step8_assigned_count": pre_step8_assigned,
-        "step_7_fallback_count": step7_count,
-        "subclass_review_required_count": review_required_count,
-        "step_distribution": dict(sorted(step_counts.items())),
-        "step8_reason_distribution": dict(sorted(step8_reason_counts.items())),
-        "step_7_by_effective_class": dict(sorted(step7_by_class.items())),
-        "subclass_review_required_by_class": dict(sorted(review_by_class.items())),
-        "subclass_review_required_by_status": dict(sorted(review_by_status.items())),
-        "subclass_review_required_by_decision_status": dict(
-            sorted(review_by_decision.items())
-        ),
-        "top_step_7_pfam": dict(step7_pfam.most_common(30)),
-        "top_step_7_interpro": dict(step7_interpro.most_common(30)),
-        "top_step_7_go_function": dict(step7_go.most_common(30)),
-        "top_step_7_keywords": dict(step7_keywords.most_common(30)),
-        "top_step_7_protein_class_paths": dict(step7_protein_class.most_common(30)),
-    }
-    return DiagnosticExportResult(rows=exported, summary=summary)
+    atomic_write_text(path, buf.getvalue())
 
 
 def write_d2b_outputs(
@@ -778,25 +1056,9 @@ def write_d2b_outputs(
 ) -> None:
     """Atomically write D2-B JSONL, CSV, and summary artifacts."""
     if output_jsonl is not None:
-        lines = [
-            json.dumps(row, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
-            for row in result.rows
-        ]
-        atomic_write_text(output_jsonl, ("\n".join(lines) + ("\n" if lines else "")))
+        _write_d2b_jsonl(output_jsonl, result.rows)
     if output_csv is not None:
-        buf = io.StringIO(newline="")
-        writer = csv.DictWriter(
-            buf, fieldnames=list(_D2B_CSV_COLUMNS), lineterminator="\n"
-        )
-        writer.writeheader()
-        for row in result.rows:
-            writer.writerow(
-                {
-                    col: "" if row.get(col) is None else row.get(col)
-                    for col in _D2B_CSV_COLUMNS
-                }
-            )
-        atomic_write_text(output_csv, buf.getvalue())
+        _write_d2b_csv(output_csv, result.rows)
     _dump_json(output_summary, result.summary)
 
 
@@ -895,6 +1157,132 @@ class ReadbackSpec:
     compact_composite_gold: bool = False
 
 
+def _evaluate_scenario_case(
+    spec: ReadbackSpec,
+    case: Mapping[str, str],
+    row: Row | None,
+    *,
+    reviews: Mapping[str, OwnerReview] | None,
+    seal_scope: Any | None,
+) -> tuple[str, dict[str, object] | None]:
+    tid = case["target_id"]
+    if row is None:
+        return "missing_target", {
+            "readback": spec.name,
+            "target_id": tid,
+            "case_id": case["case_id"],
+            "status": "MISSING_TARGET",
+        }
+
+    if seal_scope is not None and owner_evidence(row):
+        seal_scope.seal((spec.owner_layer,), tid, owner_source_row(row))
+
+    mutated, applied_mutation, is_noop = _mutate_scenario_row(row, case)
+    orig_valid = _validate_readback_row(
+        row,
+        owner_layer=spec.owner_layer,
+        compact_composite_gold=spec.compact_composite_gold,
+    )
+    mut_valid = _validate_readback_row(
+        mutated,
+        owner_layer=spec.owner_layer,
+        compact_composite_gold=spec.compact_composite_gold,
+    )
+    if mut_valid:
+        return "false_admits", {
+            "readback": spec.name,
+            "target_id": tid,
+            "case_id": case["case_id"],
+            "status": "FALSE_ADMIT",
+            "mutation": applied_mutation,
+        }
+    if is_noop:
+        return "mutation_noop", {
+            "readback": spec.name,
+            "target_id": tid,
+            "case_id": case["case_id"],
+            "status": "MUTATION_NOOP",
+        }
+    return _classify_original_positive_control(
+        spec.name, case, row, orig_valid, reviews
+    )
+
+
+def _classify_original_positive_control(
+    readback_name: str,
+    case: Mapping[str, str],
+    row: Row,
+    orig_valid: bool,
+    reviews: Mapping[str, OwnerReview] | None,
+) -> tuple[str, dict[str, object] | None]:
+    if not orig_valid:
+        return "original_invalid", {
+            "readback": readback_name,
+            "target_id": case["target_id"],
+            "case_id": case["case_id"],
+            "status": "ORIGINAL_INVALID",
+            "reason": "validator_rejected_original",
+        }
+    assigned = _normalize_scalar(
+        row.get("target_working_subclass")
+    ) is not None and bool(_parse_json_list(row.get("effective_subclasses")))
+    if assigned:
+        return "admitted", None
+    legitimate, hold_basis = _is_legitimate_hold_or_unassigned(row, reviews)
+    if legitimate:
+        return "valid_sealed_hold_or_unassigned", None
+    return "original_invalid", {
+        "readback": readback_name,
+        "target_id": case["target_id"],
+        "case_id": case["case_id"],
+        "status": "ORIGINAL_INVALID",
+        "reason": hold_basis,
+    }
+
+
+def _evaluate_readback_spec(
+    spec: ReadbackSpec,
+    cases: Sequence[Mapping[str, str]],
+    *,
+    reviews: Mapping[str, OwnerReview] | None,
+    seal_scope: Any | None,
+    totals: Counter[str],
+    failures: list[dict[str, object]],
+) -> dict[str, object]:
+    by_id: dict[str, dict[str, object]] = {}
+    for raw_row in spec.rows:
+        canonical = _canonical_row(raw_row)
+        tid = str(canonical.get("target_id") or "")
+        if tid:
+            by_id[tid] = canonical
+
+    counts: Counter[str] = Counter()
+    for case in cases:
+        outcome, failure = _evaluate_scenario_case(
+            spec,
+            case,
+            by_id.get(case["target_id"]),
+            reviews=reviews,
+            seal_scope=seal_scope,
+        )
+        counts[outcome] += 1
+        if failure is not None:
+            failures.append(failure)
+
+    totals.update(counts)
+    return {
+        "owner_layer": spec.owner_layer,
+        "compact_composite_gold": spec.compact_composite_gold,
+        "scenarios_evaluated": len(cases),
+        "admitted": counts["admitted"],
+        "valid_sealed_hold_or_unassigned": counts["valid_sealed_hold_or_unassigned"],
+        "original_invalid": counts["original_invalid"],
+        "mutation_noop": counts["mutation_noop"],
+        "missing_target": counts["missing_target"],
+        "false_admits": counts["false_admits"],
+    }
+
+
 def validate_d3a_readbacks(
     *,
     scenarios_path: Path,
@@ -920,123 +1308,27 @@ def validate_d3a_readbacks(
     totals: Counter[str] = Counter()
     failures: list[dict[str, object]] = []
 
-    def _evaluate_one(spec: ReadbackSpec, seal_scope: Any | None) -> dict[str, object]:
-        by_id = {
-            str(_canonical_row(row).get("target_id") or ""): _canonical_row(row)
-            for row in spec.rows
-            if _canonical_row(row).get("target_id")
-        }
-        counts: Counter[str] = Counter()
-        for case in cases:
-            tid = case["target_id"]
-            row = by_id.get(tid)
-            if row is None:
-                counts["missing_target"] += 1
-                failures.append(
-                    {
-                        "readback": spec.name,
-                        "target_id": tid,
-                        "case_id": case["case_id"],
-                        "status": "MISSING_TARGET",
-                    }
-                )
-                continue
-
-            if seal_scope is not None and owner_evidence(row):
-                seal_scope.seal((spec.owner_layer,), tid, owner_source_row(row))
-
-            mutated, applied_mutation, is_noop = _mutate_scenario_row(row, case)
-            orig_valid = _validate_readback_row(
-                row,
-                owner_layer=spec.owner_layer,
-                compact_composite_gold=spec.compact_composite_gold,
-            )
-            mut_valid = _validate_readback_row(
-                mutated,
-                owner_layer=spec.owner_layer,
-                compact_composite_gold=spec.compact_composite_gold,
-            )
-
-            if mut_valid:
-                counts["false_admits"] += 1
-                failures.append(
-                    {
-                        "readback": spec.name,
-                        "target_id": tid,
-                        "case_id": case["case_id"],
-                        "status": "FALSE_ADMIT",
-                        "mutation": applied_mutation,
-                    }
-                )
-                continue
-
-            if is_noop:
-                counts["mutation_noop"] += 1
-                failures.append(
-                    {
-                        "readback": spec.name,
-                        "target_id": tid,
-                        "case_id": case["case_id"],
-                        "status": "MUTATION_NOOP",
-                    }
-                )
-                continue
-
-            assigned = _normalize_scalar(
-                row.get("target_working_subclass")
-            ) is not None and bool(_parse_json_list(row.get("effective_subclasses")))
-            if orig_valid and assigned:
-                counts["admitted"] += 1
-            elif orig_valid and not assigned:
-                legitimate, hold_basis = _is_legitimate_hold_or_unassigned(row, reviews)
-                if legitimate:
-                    counts["valid_sealed_hold_or_unassigned"] += 1
-                else:
-                    counts["original_invalid"] += 1
-                    failures.append(
-                        {
-                            "readback": spec.name,
-                            "target_id": tid,
-                            "case_id": case["case_id"],
-                            "status": "ORIGINAL_INVALID",
-                            "reason": hold_basis,
-                        }
-                    )
-            else:
-                counts["original_invalid"] += 1
-                failures.append(
-                    {
-                        "readback": spec.name,
-                        "target_id": tid,
-                        "case_id": case["case_id"],
-                        "status": "ORIGINAL_INVALID",
-                        "reason": "validator_rejected_original",
-                    }
-                )
-
-        for key, value in counts.items():
-            totals[key] += value
-        return {
-            "owner_layer": spec.owner_layer,
-            "compact_composite_gold": spec.compact_composite_gold,
-            "scenarios_evaluated": len(cases),
-            "admitted": counts["admitted"],
-            "valid_sealed_hold_or_unassigned": counts[
-                "valid_sealed_hold_or_unassigned"
-            ],
-            "original_invalid": counts["original_invalid"],
-            "mutation_noop": counts["mutation_noop"],
-            "missing_target": counts["missing_target"],
-            "false_admits": counts["false_admits"],
-        }
-
     if seal_live_owner_rows and owner_raw is not None and policy is not None:
         with human_owner_qualification(owner_raw, policy) as scope:
             for spec in readbacks:
-                per_readback[spec.name] = _evaluate_one(spec, scope)
+                per_readback[spec.name] = _evaluate_readback_spec(
+                    spec,
+                    cases,
+                    reviews=reviews,
+                    seal_scope=scope,
+                    totals=totals,
+                    failures=failures,
+                )
     else:
         for spec in readbacks:
-            per_readback[spec.name] = _evaluate_one(spec, None)
+            per_readback[spec.name] = _evaluate_readback_spec(
+                spec,
+                cases,
+                reviews=reviews,
+                seal_scope=None,
+                totals=totals,
+                failures=failures,
+            )
 
     passed = (
         totals["false_admits"] == 0
@@ -1076,9 +1368,8 @@ def _parse_readback_arg(raw: str) -> tuple[str, str, Path, bool]:
     if len(parts) != 2:
         raise ValueError(f"Expected NAME=LAYER:PATH[:compact], got: {raw}")
     layer, path_part = parts
-    compact = False
-    if path_part.endswith(":compact"):
-        compact = True
+    compact = path_part.endswith(":compact")
+    if compact:
         path_part = path_part[: -len(":compact")]
     return name.strip(), layer.strip(), Path(path_part), compact
 
