@@ -2363,13 +2363,17 @@
       "decision_date": "2026-12-13",
       "decision_path": "docs/02-architecture/decisions/ADR-066-enzyme-working-subclass-for-multiple-ec-classes.md",
       "enforcement_owner_paths": [
+        "configs/quality/external-resource-requalification-15158-rf003-owner-qualification.json",
         "tests/architecture/test_adr_registry_governance_sync.py"
       ],
       "gap_reasons": [],
       "implementation_owner_paths": [
+        "configs/quality/external-resource-requalification-15158-rf003-owner-qualification.json",
         "docs/00-project/RULES.md",
         "docs/01-requirements/REQUIREMENTS.md",
         "docs/01-requirements/traceability/requirements-traceability-crosswalk.md",
+        "src/bioetl/domain/normalization/target_owner_projection.py",
+        "src/bioetl/domain/normalization/target_owner_rf003.py",
         "src/bioetl/infrastructure/adapters/iuphar/__init__.py",
         "tests/architecture/test_adr_registry_governance_sync.py"
       ],
@@ -2403,14 +2407,20 @@
       "decision_date": "2026-12-20",
       "decision_path": "docs/02-architecture/decisions/ADR-068-multidimensional-target-taxonomy.md",
       "enforcement_owner_paths": [
+        "configs/quality/external-resource-requalification-15156.json",
         "tests/architecture/test_adr_registry_governance_sync.py",
         "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py"
       ],
       "gap_reasons": [],
       "implementation_owner_paths": [
+        "configs/quality/external-resource-requalification-15156.json",
         "docs/00-project/RULES.md",
         "docs/05-operations/runbooks/iuphar-target-classification.md",
+        "src/bioetl/domain/normalization/target_candidate_policy.py",
+        "src/bioetl/domain/normalization/target_cascade_contract.py",
+        "src/bioetl/domain/normalization/target_cascade_validation.py",
         "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py",
+        "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade_step8.py",
         "tests/architecture/test_adr_registry_governance_sync.py",
         "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py"
       ],
