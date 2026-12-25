@@ -11,6 +11,8 @@ Stable commands:
     iuphar-gold-rehearsal  Reclassify Gold v21 twice and verify the physical readback
     target-classification-migration
                        Prepare, promote, restore, or report target classification acceptance
+    target-qualification-tooling
+                       Run local D1-A rebind, D2-B diagnostic export, or D3-A readback validation
     recover-composite-target-pair
                        Restore a sealed Composite Target 1.7 partial write
     rf100-cache-readiness
@@ -122,6 +124,9 @@ COMMAND_SPECS.update(
             _TARGET_CLASSIFICATION_MIGRATION_MODULE, "qualify-subclasses"
         ),
         "target-v37-fresh-root": module_command("scripts.ops.target_v37_fresh_root"),
+        "target-qualification-tooling": module_command(
+            "scripts.ops.target_qualification_tooling"
+        ),
         "target-classification-migration": module_command(
             _TARGET_CLASSIFICATION_MIGRATION_MODULE
         ),
