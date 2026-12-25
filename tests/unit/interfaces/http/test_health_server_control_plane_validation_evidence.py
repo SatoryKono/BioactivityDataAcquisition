@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
 from datetime import UTC, datetime
 from uuid import UUID
@@ -26,6 +25,7 @@ from bioetl.infrastructure.control_plane.file_run_manifest_store import (
 )
 from bioetl.interfaces.http.health_server import HealthServer
 from tests.helpers.control_plane import InMemoryRunLedgerStore, InMemoryRunManifestStore
+from tests.helpers.health_server_http import get_health_server_json
 
 pytestmark = pytest.mark.unit
 
@@ -60,31 +60,6 @@ def _payload_rows(payload: dict[str, object]) -> list[dict[str, object]]:
             raise AssertionError("payload.rows items must be mappings")
         typed_rows.append(row)
     return typed_rows
-
-
-async def _get_json(server: HealthServer, path: str) -> tuple[int, dict[str, object]]:
-    assert server._server is not None
-    sockets = server._server.sockets
-    assert sockets is not None
-    port = int(sockets[0].getsockname()[1])
-    reader, writer = await asyncio.open_connection("127.0.0.1", port)
-    try:
-        writer.write(f"GET {path} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode())
-        await writer.drain()
-        response_line = (await reader.readline()).decode().strip()
-        status_code = int(response_line.split(" ", 2)[1])
-        headers: dict[str, str] = {}
-        while True:
-            line = await reader.readline()
-            if line in {b"\r\n", b"\n", b""}:
-                break
-            key, value = line.decode().split(":", 1)
-            headers[key.strip().lower()] = value.strip()
-        body = await reader.read(int(headers.get("content-length", "0")))
-        return status_code, json.loads(body)
-    finally:
-        writer.close()
-        await writer.wait_closed()
 
 
 @pytest.mark.asyncio
@@ -128,7 +103,7 @@ async def test_all_control_plane_validation_routes_publish_stable_contract(
             "retention-compliance",
             "failure-reasons",
         ):
-            status, payload = await _get_json(
+            status, payload = await get_health_server_json(
                 server,
                 f"/ops/control-plane/{endpoint}?pipeline={manifest.pipeline_name}"
                 f"&run_type={manifest.run_type.value}&run_id={manifest.run_id}",
@@ -160,7 +135,7 @@ async def test_all_control_plane_validation_routes_publish_stable_contract(
             assert isinstance(trust["reasons"], list)
             assert isinstance(trust["reasons_text"], str)
             assert isinstance(trust["reasons_truncated"], bool)
-        _, failure_payload = await _get_json(
+        _, failure_payload = await get_health_server_json(
             server,
             "/ops/control-plane/failure-reasons?pipeline=chembl_activity"
             f"&run_id={manifest.run_id}",
@@ -192,7 +167,7 @@ async def test_checkpoint_parse_failure_has_stable_reason_without_raw_error() ->
     )
     await server.start()
     try:
-        status, payload = await _get_json(
+        status, payload = await get_health_server_json(
             server,
             "/ops/control-plane/checkpoint-validation?pipeline=chembl_activity"
             f"&run_id={manifest.run_id}",
@@ -242,7 +217,7 @@ async def test_manifest_endpoint_reports_raw_schema_errors_before_coercion(
     )
     await server.start()
     try:
-        status, payload = await _get_json(
+        status, payload = await get_health_server_json(
             server,
             "/ops/control-plane/manifest-validation?pipeline=chembl_activity"
             f"&run_id={manifest.run_id}",
@@ -269,7 +244,7 @@ async def test_missing_evidence_service_returns_unknown_table_contract() -> None
     server = HealthServer(host="127.0.0.1", port=0)
     await server.start()
     try:
-        status, payload = await _get_json(
+        status, payload = await get_health_server_json(
             server,
             "/ops/control-plane/manifest-validation?pipeline=chembl_activity",
         )
@@ -320,7 +295,7 @@ async def test_forensic_failure_returns_table_row_and_preserves_http_error(
     monkeypatch.setattr(routing, "run_bounded_forensic_operation", deadline)
     await server.start()
     try:
-        status, payload = await _get_json(
+        status, payload = await get_health_server_json(
             server,
             f"/ops/control-plane/{endpoint}?pipeline=chembl_activity"
             f"&run_id={manifest.run_id}",
@@ -332,7 +307,7 @@ async def test_forensic_failure_returns_table_row_and_preserves_http_error(
         assert deadline_rows[0]["status"] == "ERROR"
         assert deadline_rows[0]["reason"] == reason
 
-        status_ok, payload_ok = await _get_json(
+        status_ok, payload_ok = await get_health_server_json(
             server,
             f"/ops/control-plane/{endpoint}?pipeline=chembl_activity"
             f"&run_id={manifest.run_id}&error_as_row=1",
@@ -364,7 +339,7 @@ async def test_run_id_sentinel_returns_select_run_not_http_400() -> None:
     )
     await server.start()
     try:
-        status, payload = await _get_json(
+        status, payload = await get_health_server_json(
             server,
             "/ops/control-plane/trust-summary?pipeline=chembl_activity&run_id=-",
         )
@@ -378,7 +353,7 @@ async def test_run_id_sentinel_returns_select_run_not_http_400() -> None:
             for row in _payload_rows(payload)
         )
 
-        status_all, payload_all = await _get_json(
+        status_all, payload_all = await get_health_server_json(
             server,
             "/ops/control-plane/latest-complete-run?pipeline=$__all&run_type=incremental",
         )
@@ -401,7 +376,7 @@ async def test_run_id_sentinel_returns_select_run_not_http_400() -> None:
     )
     await server.start()
     try:
-        status, payload = await _get_json(
+        status, payload = await get_health_server_json(
             server,
             "/ops/control-plane/latest-complete-run?pipeline=chembl_activity"
             f"&run_type=incremental&run_id={manifest.run_id}",

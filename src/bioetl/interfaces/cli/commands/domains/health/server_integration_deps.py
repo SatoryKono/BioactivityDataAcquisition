@@ -127,6 +127,9 @@ def build_health_server(
             evidence_location_resolver=getattr(
                 deps, "evidence_location_resolver", None
             ),
+            checkpoint_port_for_selected_run=getattr(
+                deps, "checkpoint_port_for_selected_run", None
+            ),
         ),
     )
     data_root = getattr(deps, "data_root", None)

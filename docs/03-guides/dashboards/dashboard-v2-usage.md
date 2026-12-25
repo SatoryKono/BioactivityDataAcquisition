@@ -824,7 +824,8 @@ Variable handoff policy for dashboard links remains strict and bounded:
   remain exact-evidence limitations instead of fake PromQL.
 - `control-plane.Track Checkpoint` is the canonical
   exact-run checkpoint freshness read path through
-  `/ops/control-plane/checkpoint-freshness`. For
+  `/ops/control-plane/checkpoint-freshness`. Selected-run checkpoint
+  validation and anchor compare use the same evidence-root history. For
   `run_id=b51986c6-870b-4457-aa70-baedac2710ad`, the local manifest
   `3c803630-4652-40d0-8f8d-f26b2fb1bdd9`, terminal success ledger evidence,
   and immutable checkpoint history under `data/output/checkpoints/.history`

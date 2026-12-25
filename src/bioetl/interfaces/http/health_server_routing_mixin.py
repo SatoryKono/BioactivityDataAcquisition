@@ -46,6 +46,7 @@ class HealthServerRoutingMixin:
     _health_monitor: HealthMonitorPort | None = None
     _quarantine_service: QuarantineService | None = None
     _checkpoint_port: CheckpointPort | None = None
+    _checkpoint_port_for_selected_run: object | None = None
     _run_manifest_port: RunManifestPort | None = None
     _run_report_store: RunReportStorePort
     _run_ledger_port: RunLedgerPort | None = None

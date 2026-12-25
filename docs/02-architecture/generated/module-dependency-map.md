@@ -6,7 +6,7 @@
 ## Summary
 
 - Scanned modules: `2911`
-- Internal import edges (raw): `10157`
+- Internal import edges (raw): `10160`
 - Aggregated layer edges: `13`
 - Layer policy violations: `0`
 - Cross-layer module-group edges (total): `330`
@@ -23,9 +23,9 @@ flowchart LR
     interfaces[interfaces]
     application -->|1761 OK| application
     application -->|1223 OK| domain
-    composition -->|282 OK| application
-    composition -->|706 OK| composition
-    composition -->|348 OK| domain
+    composition -->|283 OK| application
+    composition -->|707 OK| composition
+    composition -->|349 OK| domain
     composition -->|406 OK| infrastructure
     domain -->|1576 OK| domain
     infrastructure -->|1004 OK| domain
@@ -42,9 +42,9 @@ flowchart LR
 | ---------------- | ---------------- | ------: | ------- |
 | `application`    | `application`    |    1761 | allowed |
 | `application`    | `domain`         |    1223 | allowed |
-| `composition`    | `application`    |     282 | allowed |
-| `composition`    | `composition`    |     706 | allowed |
-| `composition`    | `domain`         |     348 | allowed |
+| `composition`    | `application`    |     283 | allowed |
+| `composition`    | `composition`    |     707 | allowed |
+| `composition`    | `domain`         |     349 | allowed |
 | `composition`    | `infrastructure` |     406 | allowed |
 | `domain`         | `domain`         |    1576 | allowed |
 | `infrastructure` | `domain`         |    1004 | allowed |
@@ -66,7 +66,7 @@ flowchart LR
 | `application.services`         | `domain.types`                 |      90 |
 | `infrastructure.adapters`      | `domain.normalization`         |      76 |
 | `infrastructure.storage`       | `domain.ports`                 |      71 |
-| `composition.bootstrap`        | `application.services`         |      66 |
+| `composition.bootstrap`        | `application.services`         |      67 |
 | `application.services`         | `domain.ports`                 |      61 |
 | `application.pipelines`        | `domain.types`                 |      58 |
 | `application.composite`        | `domain.ports`                 |      57 |

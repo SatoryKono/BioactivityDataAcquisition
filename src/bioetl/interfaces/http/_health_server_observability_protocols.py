@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Protocol, cast
 
@@ -166,6 +166,9 @@ class HealthServerControlPlaneDeps:
     runtime_source_id: str | None = None
     run_report_store: RunReportStorePort | None = None
     evidence_location_resolver: EvidenceLocationResolver | None = None
+    checkpoint_port_for_selected_run: (
+        Callable[[str, str, str | None], CheckpointPort | None] | None
+    ) = None
 
 
 def legacy_evidence_resolver(
