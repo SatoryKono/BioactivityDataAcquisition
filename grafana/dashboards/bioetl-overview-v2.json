@@ -1489,7 +1489,7 @@
       "gridPos": {
         "x": 0,
         "y": 7,
-        "w": 10,
+        "w": 12,
         "h": 9
       },
       "datasource": {
@@ -1692,11 +1692,11 @@
               },
               {
                 "id": "custom.width",
-                "value": 84
+                "value": 104
               },
               {
                 "id": "custom.minWidth",
-                "value": 84
+                "value": 104
               }
             ]
           }
@@ -1787,9 +1787,9 @@
       "type": "table",
       "title": "Review Run Domains",
       "gridPos": {
-        "x": 10,
+        "x": 12,
         "y": 7,
-        "w": 14,
+        "w": 12,
         "h": 9
       },
       "datasource": {
