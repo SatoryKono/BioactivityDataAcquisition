@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "2403184c5ce2a678a9236f1307d4a528f4f1be4e",
+  "source_ref": "2403184c5ce2a678a9236f1307d4a528f4f1be4e",
+  "source_reviews": {
+    "src/bioetl/composition/bootstrap/assembly/checkpoint.py": "Adds a selected-run checkpoint factory that opens the existing bootstrap_checkpoint_adapter for the resolved evidence root and caches that port. Existing quarantine and checkpoint constructors keep the same ownership; their source lines move with the added imports.",
+    "src/bioetl/composition/bootstrap/assembly/health_server.py": "Wires the selected-run checkpoint factory into health dependencies. Existing settings, lock, and manifest acquisition sites keep the same expressions; only source line numbers move.",
+    "src/bioetl/interfaces/cli/commands/domains/health/server_integration_deps.py": "Passes the selected-run checkpoint factory through to the health server. The CLI builder acquires no new handle.",
+    "src/bioetl/interfaces/http/_health_server_checkpoint_freshness.py": "Allows checkpoint freshness lookup when a selected-run factory is present. The existing identity-scope to_thread call keeps the same expression and moves down by the added guard.",
+    "src/bioetl/interfaces/http/_health_server_checkpoint_lookup.py": "Chooses the checkpoint port for a selected run through the supplied factory, then reads through that port's existing methods. No new client or retained handle class is introduced.",
+    "src/bioetl/interfaces/http/_health_server_identity_routing_support.py": "Allows identity checkpoint metadata lookup when a selected-run factory is present. Existing executor and to_thread sites keep the same expressions and coordinates.",
+    "src/bioetl/interfaces/http/_health_server_observability_protocols.py": "Adds an optional selected-run checkpoint factory field to the health dependency protocol. The protocol change acquires no external resource.",
+    "src/bioetl/interfaces/http/health_server.py": "Stores the selected-run checkpoint factory on the health host. Existing server, task, and close sites keep the same expressions and coordinates.",
+    "src/bioetl/interfaces/http/health_server_routing_mixin.py": "Stores the selected-run checkpoint factory on the routing mixin. Existing metrics and query acquisition sites keep the same expressions; source lines move with the added field."
+  },
+  "line_updates": {
+    "src/bioetl/composition/bootstrap/assembly/checkpoint.py": {
+      "94": 102,
+      "125": 133,
+      "146": 154
+    },
+    "src/bioetl/composition/bootstrap/assembly/health_server.py": {
+      "184": 191,
+      "198": 205,
+      "207": 214,
+      "266": 278
+    },
+    "src/bioetl/interfaces/http/_health_server_checkpoint_freshness.py": {
+      "129": 131
+    },
+    "src/bioetl/interfaces/http/_health_server_identity_routing_support.py": {
+      "67": 67,
+      "113": 113
+    },
+    "src/bioetl/interfaces/http/health_server.py": {
+      "268": 268,
+      "272": 272,
+      "267": 267
+    },
+    "src/bioetl/interfaces/http/health_server_routing_mixin.py": {
+      "109": 110,
+      "111": 112,
+      "113": 114,
+      "117": 118,
+      "131": 132,
+      "139": 140,
+      "273": 274
+    }
+  }
+}
