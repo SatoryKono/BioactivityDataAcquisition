@@ -50,6 +50,9 @@ from bioetl.composition.providers.registration_bio import (
     _create_uniprot_data_source,
     _create_uniprot_idmapping_data_source,
 )
+from bioetl.infrastructure.adapters.chembl.protein_classification_source_manifest import (
+    resolve_status_receipt_path,
+)
 from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 
 # Common mock target for the generic biblio helper
@@ -198,6 +201,7 @@ class TestChemblTargetProteinClassificationBranch:
             delta_reader=delta_reader,
             logger=logger,
             target_type_mapping_data=mapping,
+            status_receipt_path=resolve_status_receipt_path(gold_path),
         )
         support.create_http_client.assert_not_called()
         support.create_adapter.assert_not_called()

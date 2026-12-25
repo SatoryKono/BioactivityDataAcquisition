@@ -1347,6 +1347,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         IUPHAR_IDENTIFIER_ROLES_RF002_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
+    "docs/04-reference/pipelines/chembl/11-target-protein-classification-spec.md": (
+        "tests/unit/composition/providers/test_chembl_target_protein_classification_data_source.py",
+        "tests/unit/composition/providers/test_registration_data_sources.py",
+        *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
+    ),
     **dict.fromkeys(
         (
             "src/iuphar_target_class/policy.py",
@@ -3308,6 +3313,8 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external-resource-requalification-15159-main-sync.json",
             "configs/quality/external-resource-requalification-15159-loc-ratchet.json",
             "configs/quality/external-resource-requalification-15159-main-15249.json",
+            "configs/quality/external-resource-requalification-15159-chembl-release-receipt.json",
+            "configs/quality/external-resource-requalification-15159-chembl-receipt-architecture.json",
             "configs/quality/external_resource_inventory_issue14566_review.json",
             "configs/quality/external_resource_inventory_issue14387_review.json",
             "configs/quality/external_resource_inventory_issue14479_review.json",

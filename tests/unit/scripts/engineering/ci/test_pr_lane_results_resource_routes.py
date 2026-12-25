@@ -83,6 +83,8 @@ def test_security_inventory_reviews_route_to_source_qualification_tests(audit):
         "configs/quality/external-resource-requalification-15159-v40-silver-canonical-identity.json",
         "configs/quality/external-resource-requalification-15159-v40-silver-rf117.json",
         "configs/quality/external-resource-requalification-15159-v40-silver-main-sync.json",
+        "configs/quality/external-resource-requalification-15159-chembl-release-receipt.json",
+        "configs/quality/external-resource-requalification-15159-chembl-receipt-architecture.json",
         "configs/quality/external-resource-requalification-15210-xenon.json",
         "configs/quality/external-resource-requalification-15158-ai-v1.json",
         "configs/quality/external-resource-requalification-15158-rf113-scope-v1.json",
