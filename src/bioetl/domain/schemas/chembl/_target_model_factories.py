@@ -5,8 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from functools import partial
 
-import pandas as pd
-import pandera.pandas as pa
+from bioetl.domain.schemas.validators import pa, pd
 
 
 def check_target_rows(

@@ -33,6 +33,8 @@ __all__ = [
     "is_non_negative",
     "is_positive",
     "max_str_length",
+    "pa",
+    "pd",
     "rows_are_valid_json",
     "rows_are_valid_json_array",
     "rows_are_valid_json_object",
