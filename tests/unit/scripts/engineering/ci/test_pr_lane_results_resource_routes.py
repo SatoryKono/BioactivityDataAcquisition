@@ -90,6 +90,7 @@ def test_security_inventory_reviews_route_to_source_qualification_tests(audit):
         "configs/quality/external-resource-requalification-15159-chembl-receipt-architecture.json",
         "configs/quality/external-resource-requalification-15159-main-15252.json",
         "configs/quality/external-resource-requalification-15159-main-15251.json",
+        "configs/quality/external-resource-requalification-15159-main-15254.json",
         "configs/quality/external-resource-requalification-15210-xenon.json",
         "configs/quality/external-resource-requalification-15158-ai-v1.json",
         "configs/quality/external-resource-requalification-15158-rf113-scope-v1.json",
