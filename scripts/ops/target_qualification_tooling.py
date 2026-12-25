@@ -214,11 +214,21 @@ def _filter_current(rows: list[dict[str, object]]) -> list[dict[str, object]]:
     return rows
 
 
+def _delta_arrow_table(table: Any) -> Any:
+    """Read a Delta snapshot, including older ``deltalake`` builds without ``engine``."""
+    try:
+        return table.to_pyarrow_table(engine="datafusion")
+    except TypeError as exc:
+        if "engine" not in str(exc):
+            raise
+        return table.to_pyarrow_table()
+
+
 def _load_delta_rows(path: Path) -> list[dict[str, object]]:
     from deltalake import DeltaTable
 
     table = DeltaTable(str(path))
-    arrow_table = table.to_pyarrow_table(engine="datafusion")
+    arrow_table = _delta_arrow_table(table)
     return _filter_current([dict(row) for row in arrow_table.to_pylist()])
 
 
