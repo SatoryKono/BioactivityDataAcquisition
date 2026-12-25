@@ -315,7 +315,7 @@ def _trust(p: dict[int, dict]) -> None:
             _table(p[pid], {"Result": 125, "Status": 115, "Action": 160})
     # A missing cell is not an empty table: retain the per-row MISSING result
     # without repeating the panel-level no-rows explanation in each cell.
-    _override(p[9406], "checkpoint_value_short", "noValue", "UNKNOWN")
+    _override(p[9406], "checkpoint_value_full", "noValue", "UNKNOWN")
     if 9409 in p:
         _override(p[9409], "Action", _WIDTH, 190)
     for pid in (9413, 9414, 9415, 9416):

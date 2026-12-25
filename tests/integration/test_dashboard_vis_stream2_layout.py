@@ -61,10 +61,12 @@ def test_replay_anchor_tables_hide_internal_columns_and_rename_operator_fields()
     assert excluded["copy_mode"] is True
     assert excluded["copy_value"] is True
     assert excluded["Time"] is True
-    assert _organize(compare)["renameByName"]["current_value_short"] == "Current"
-    assert _organize(compare)["renameByName"]["checkpoint_value_short"] == "Checkpoint"
-    assert _organize(compare)["excludeByName"]["current_value_full"] is True
-    assert _organize(compare)["excludeByName"]["checkpoint_value_full"] is True
+    assert _organize(compare)["renameByName"]["current_value_full"] == "Current"
+    assert _organize(compare)["renameByName"]["checkpoint_value_full"] == "Checkpoint"
+    assert _organize(compare)["excludeByName"]["current_value_short"] is True
+    assert _organize(compare)["excludeByName"]["checkpoint_value_short"] is True
+    assert _organize(compare)["excludeByName"].get("current_value_full") is not True
+    assert _organize(compare)["excludeByName"].get("checkpoint_value_full") is not True
     tooltips = {
         override["matcher"]["options"]: {
             prop["id"]: prop["value"] for prop in override["properties"]
@@ -72,10 +74,15 @@ def test_replay_anchor_tables_hide_internal_columns_and_rename_operator_fields()
         for override in compare["fieldConfig"]["overrides"]
         if override["matcher"].get("options") in {"Current", "Checkpoint"}
     }
-    assert tooltips["Current"]["custom.tooltip.field"] == "current_value_full"
-    assert tooltips["Checkpoint"]["custom.tooltip.field"] == "checkpoint_value_full"
+    # Cell inspect returns the raw field. Current/Checkpoint therefore bind the
+    # full hash; the short prefix is display-only so inspect can open the hash.
     assert tooltips["Current"]["custom.inspect"] is True
     assert tooltips["Checkpoint"]["custom.inspect"] is True
+    for column in ("Current", "Checkpoint"):
+        mappings = tooltips[column]["mappings"]
+        assert mappings[0]["type"] == "regex"
+        assert mappings[0]["options"]["pattern"] == r"/^(\S{12})\S+$/"
+        assert mappings[0]["options"]["result"]["text"] == "$1"
     compare = _panel(dashboard, 9406)
     assert compare["fieldConfig"]["defaults"]["custom"]["inspect"] is True
     assert compare["options"]["footer"]["enablePagination"] is False

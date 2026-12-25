@@ -3867,12 +3867,26 @@
                     "value": "UNKNOWN"
                   },
                   {
-                    "id": "custom.tooltip.field",
-                    "value": "checkpoint_value_full"
-                  },
-                  {
                     "id": "custom.width",
                     "value": 160
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "regex",
+                        "options": {
+                          "pattern": "/^(\\S{12})\\S+$/",
+                          "result": {
+                            "text": "$1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.tooltip.field",
+                    "value": "Checkpoint"
                   }
                 ]
               },
@@ -3931,8 +3945,22 @@
                     "value": true
                   },
                   {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "regex",
+                        "options": {
+                          "pattern": "/^(\\S{12})\\S+$/",
+                          "result": {
+                            "text": "$1"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
                     "id": "custom.tooltip.field",
-                    "value": "current_value_full"
+                    "value": "Current"
                   }
                 ]
               },
@@ -4175,7 +4203,7 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "checkpoint_value_short"
+                  "options": "checkpoint_value_full"
                 },
                 "properties": [
                   {
@@ -4252,20 +4280,20 @@
                   "name": true,
                   "value_full": true,
                   "ui_status": true,
-                  "current_value_full": true,
-                  "checkpoint_value_full": true
+                  "current_value_short": true,
+                  "checkpoint_value_short": true
                 },
                 "indexByName": {
                   "anchor": 0,
-                  "current_value_short": 1,
-                  "checkpoint_value_short": 2,
+                  "current_value_full": 1,
+                  "checkpoint_value_full": 2,
                   "status": 3
                 },
                 "renameByName": {
                   "anchor": "Parameter",
                   "status": "Result",
-                  "current_value_short": "Current",
-                  "checkpoint_value_short": "Checkpoint"
+                  "current_value_full": "Current",
+                  "checkpoint_value_full": "Checkpoint"
                 }
               }
             }
