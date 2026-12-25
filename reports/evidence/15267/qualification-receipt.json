@@ -1,0 +1,75 @@
+{
+  "issue": 15267,
+  "parent": 15230,
+  "qualification_status": "PENDING",
+  "production_cutover": false,
+  "verdict": "BLOCKED",
+  "pinned_main": "610bd38fdbdfaad26616c744f0400fd925e35b8e",
+  "metric_code_unweakened": true,
+  "operational_default": {
+    "target": "3.7.0",
+    "composite": "1.7.0"
+  },
+  "historical_passport_sha256": "3534d7150a9d2973d0641bf30109f40c8f090e44092dc24f5eb0679f37cc27ed",
+  "historical_passport_rewritten": false,
+  "rf117": {
+    "status": "BLOCKED",
+    "exception": "RF117-LEGACY-GOLD-EXCEPTION-2026-12-23",
+    "pass": false,
+    "candidate_composite_gold_channel_priority_ids": [
+      {
+        "target_id": "CHEMBL1250412",
+        "effective_source": "channel_priority",
+        "effective_class": "Ion Channel",
+        "target_working_subclass": null,
+        "present": true
+      },
+      {
+        "target_id": "CHEMBL1628470",
+        "effective_source": "channel_priority",
+        "effective_class": "Ion Channel",
+        "target_working_subclass": null,
+        "present": true
+      },
+      {
+        "target_id": "CHEMBL3714706",
+        "effective_source": "channel_priority",
+        "effective_class": "Ion Channel",
+        "target_working_subclass": null,
+        "present": true
+      },
+      {
+        "target_id": "CHEMBL3721309",
+        "effective_source": "channel_priority",
+        "effective_class": "Ion Channel",
+        "target_working_subclass": null,
+        "present": true
+      }
+    ],
+    "legacy_gold_17_rejection_reobserved": false
+  },
+  "replay_370": {
+    "status": "BLOCKED",
+    "workflow_exit": 2,
+    "composite_exit": 2,
+    "workflow_error": "prepare local configs and data/output/bronze first",
+    "bronze_batches_found": "0/197",
+    "bronze_iuphar": "NOT_FOUND"
+  },
+  "four_metrics_control_1000_922": "BLOCKED",
+  "four_metrics_full_candidate": "MEASURED",
+  "v37_iuphar_decision_status": "BLOCKED",
+  "remaining": [
+    "NATIVE_CONTROL_SILVER_1000",
+    "NATIVE_CONTROL_GOLD_922",
+    "CONTROL_FOUR_METRICS_1000",
+    "CONTROL_FOUR_METRICS_922",
+    "V37_BASELINE_TABLES_FOR_IUPHAR_AND_DECISION_STATUS",
+    "V37_DECISION_STATUS_PRESERVED_ON_FULL_GOLD",
+    "REPLAY_370_SAME_INPUT",
+    "RF117_LEGACY_GOLD_REJECTION_REOBSERVED_AS_BLOCKED_NOT_PASS",
+    "NATIVE_CONTROL_COMPOSITE_1000_1000",
+    "BRONZE_2026_12_21",
+    "BRONZE_IUPHAR"
+  ]
+}

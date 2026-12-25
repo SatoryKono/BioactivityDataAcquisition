@@ -1,0 +1,277 @@
+{
+  "tier_function": "bioetl.infrastructure.audit.gold_v13_audit.tier",
+  "tier_note": "Uncharacterized proteins / step 8 Variant B is unresolved, never specific",
+  "candidate_commit": "a4a6acb639",
+  "candidate_branch": "cursor_back/15159-qualification-prep-b078",
+  "delta": {
+    "target_silver": {
+      "path": "/tmp/15267-tables/a4a6/data/campaigns/target-classification-15101/output/silver/chembl/target",
+      "id": "df3a296a-1664-452f-9982-87b87b844a32",
+      "version": 22,
+      "rows": 10714
+    },
+    "target_gold": {
+      "path": "/tmp/15267-tables/a4a6/data/campaigns/target-classification-15101/output/gold/chembl/target",
+      "id": "c78e694f-1733-454c-bfc4-70b5d50422b0",
+      "version": 11,
+      "rows": 9142
+    },
+    "composite_silver": {
+      "path": "/tmp/15267-tables/a4a6/data/campaigns/target-classification-15101/output/silver/composite/target",
+      "id": "377ffe59-f4dd-440e-b1de-b2e01414302e",
+      "version": 0,
+      "rows": 10714
+    },
+    "composite_gold": {
+      "path": "/tmp/15267-tables/a4a6/data/campaigns/target-classification-15101/output/gold/composite/target",
+      "id": "fb861691-38fc-4083-b2f9-8e4ddf25b62e",
+      "version": 0,
+      "rows": 10714
+    }
+  },
+  "id_sets": {
+    "target_silver": 10714,
+    "target_gold": 9142,
+    "gold_subset_of_silver": true,
+    "composite_gold_ids": 10714,
+    "composite_gold_covers_gold": true,
+    "target_silver_keys": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+    "target_gold_keys": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf"
+  },
+  "full_slices": {
+    "target_silver": {
+      "rows": 10714,
+      "unique_ids": 10714,
+      "ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "tiers": {
+        "specific": 8637,
+        "generic": 272,
+        "empty": 745,
+        "unresolved": 1060
+      },
+      "tier_sum": 10714,
+      "class_null": 241,
+      "working_null": 854,
+      "profile_sha256": {
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716": 10714
+      },
+      "decision_status": {
+        "requires_review": 3611,
+        "unresolved": 912,
+        "resolved": 6191
+      },
+      "target_subclass_status": {
+        "local": 5830,
+        "fallback": 2267,
+        "unassigned": 743,
+        "official": 1742,
+        "conflicting": 111,
+        "owner_approved": 21
+      }
+    },
+    "target_gold": {
+      "rows": 9142,
+      "unique_ids": 9142,
+      "ids_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "tiers": {
+        "specific": 7471,
+        "generic": 272,
+        "empty": 742,
+        "unresolved": 657
+      },
+      "tier_sum": 9142,
+      "class_null": 238,
+      "working_null": 851,
+      "profile_sha256": {
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716": 9142
+      },
+      "decision_status": {
+        "resolved": 6080,
+        "requires_review": 2542,
+        "unresolved": 520
+      },
+      "target_subclass_status": {
+        "local": 4676,
+        "fallback": 1852,
+        "unassigned": 740,
+        "official": 1742,
+        "conflicting": 111,
+        "owner_approved": 21
+      }
+    },
+    "composite_silver": {
+      "rows": 10714,
+      "unique_ids": 10714,
+      "ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "tiers": {
+        "specific": 8718,
+        "generic": 272,
+        "empty": 699,
+        "unresolved": 1025
+      },
+      "tier_sum": 10714,
+      "class_null": 193,
+      "working_null": 844,
+      "profile_sha256": {
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716": 10714
+      },
+      "decision_status": {
+        "requires_review": 4415,
+        "unresolved": 838,
+        "resolved": 5461
+      },
+      "target_subclass_status": {
+        "local": 5907,
+        "fallback": 2186,
+        "unassigned": 684,
+        "official": 1756,
+        "conflicting": 160,
+        "owner_approved": 21
+      }
+    },
+    "composite_gold": {
+      "rows": 10714,
+      "unique_ids": 10714,
+      "ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "tiers": {
+        "specific": 8718,
+        "generic": 272,
+        "empty": 699,
+        "unresolved": 1025
+      },
+      "tier_sum": 10714,
+      "class_null": 193,
+      "working_null": 844,
+      "profile_sha256": {
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716": 10714
+      },
+      "decision_status": {
+        "requires_review": 4415,
+        "unresolved": 838,
+        "resolved": 5461
+      },
+      "target_subclass_status": {
+        "local": 5907,
+        "fallback": 2186,
+        "unassigned": 684,
+        "official": 1756,
+        "conflicting": 160,
+        "owner_approved": 21
+      }
+    },
+    "composite_gold_on_seed_gold_9142": {
+      "rows": 9142,
+      "unique_ids": 9142,
+      "ids_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "tiers": {
+        "specific": 7478,
+        "generic": 272,
+        "empty": 696,
+        "unresolved": 696
+      },
+      "tier_sum": 9142,
+      "class_null": 190,
+      "working_null": 840,
+      "profile_sha256": {
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716": 9142
+      },
+      "decision_status": {
+        "requires_review": 3205,
+        "resolved": 5425,
+        "unresolved": 512
+      },
+      "target_subclass_status": {
+        "local": 4680,
+        "fallback": 1845,
+        "unassigned": 681,
+        "official": 1756,
+        "conflicting": 159,
+        "owner_approved": 21
+      }
+    },
+    "composite_silver_on_seed_gold_9142": {
+      "rows": 9142,
+      "unique_ids": 9142,
+      "ids_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "tiers": {
+        "specific": 7478,
+        "generic": 272,
+        "empty": 696,
+        "unresolved": 696
+      },
+      "tier_sum": 9142,
+      "class_null": 190,
+      "working_null": 840,
+      "profile_sha256": {
+        "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716": 9142
+      },
+      "decision_status": {
+        "requires_review": 3205,
+        "resolved": 5425,
+        "unresolved": 512
+      },
+      "target_subclass_status": {
+        "local": 4680,
+        "fallback": 1845,
+        "unassigned": 681,
+        "official": 1756,
+        "conflicting": 159,
+        "owner_approved": 21
+      }
+    }
+  },
+  "control_slices": {
+    "silver_1000": {
+      "status": "BLOCKED",
+      "reason": "NATIVE_CONTROL_TARGET_SILVER_ABSENT",
+      "expected_delta_id": "eff1f50c-8415-4e63-a44a-13f23697d590",
+      "expected_rows": 1000,
+      "expected_path": "data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/silver/chembl/target"
+    },
+    "gold_922": {
+      "status": "BLOCKED",
+      "reason": "NATIVE_CONTROL_TARGET_GOLD_ABSENT",
+      "expected_delta_id": "1dac40ee-3f58-4740-a277-9fc34bfd13a4",
+      "expected_rows": 922,
+      "expected_path": "data/campaigns/chembl-target-1000-20261214T062439Z-verified/output/gold/chembl/target"
+    },
+    "subset_of_full_10714_is_not_native_control": true
+  },
+  "step8": {
+    "target_silver": {
+      "n": 894,
+      "tiers": {
+        "unresolved": 894
+      },
+      "specific": 0
+    },
+    "target_gold": {
+      "n": 491,
+      "tiers": {
+        "unresolved": 491
+      },
+      "specific": 0
+    },
+    "composite_silver": {
+      "n": 809,
+      "tiers": {
+        "unresolved": 809
+      },
+      "specific": 0
+    },
+    "composite_gold": {
+      "n": 809,
+      "tiers": {
+        "unresolved": 809
+      },
+      "specific": 0
+    },
+    "composite_gold_seed_9142": {
+      "n": 481,
+      "tiers": {
+        "unresolved": 481
+      },
+      "specific": 0
+    }
+  }
+}

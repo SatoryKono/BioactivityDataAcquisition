@@ -1,0 +1,1573 @@
+{
+  "v37_profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+  "candidate_profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+  "historical_15101_gold_absent": true,
+  "source_gold_v13_absent": true,
+  "owner_gold_iuphar_class_matches_signed_n": 979,
+  "owner_gold_iuphar_class_mismatch_n": 0,
+  "owner_gold_decision_status_mismatch_n": 173,
+  "official_gold_rows_with_iuphar_class": 1742,
+  "official_gold_rows_missing_iuphar_class": 0,
+  "gold_iuphar_class_non_null": 3840,
+  "decision_status_drift": [
+    {
+      "target_id": "CHEMBL1075084",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1075142",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1075292",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1250349",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1250363",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1293249",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1293319",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1687679",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1687680",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1687681",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1741165",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1741176",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1764939",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1764945",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1795105",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL1915",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL2062357",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL2146304",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL2176797",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL2176818",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL2311237",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL2346484",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL2362976",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL2364674",
+      "verdict": "HOLD",
+      "reason": "UNIPROT_IDENTITY_HOLD",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL2364679",
+      "verdict": "HOLD",
+      "reason": "UNIPROT_IDENTITY_HOLD",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL2366427",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL2366492",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL2424508",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL2909",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3232697",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3255",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3308971",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3308973",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3341579",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3351207",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3407312",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3407313",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3580527",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3610",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3616355",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3616358",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3616359",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3617",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3632453",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3734643",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3797012",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3797018",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3831203",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3831204",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3831205",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3831206",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3831207",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3831208",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL3925",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4105716",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4105727",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4105746",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4105747",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4105810",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4105872",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4105890",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4105913",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4105918",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4105961",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4105991",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4105998",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4189",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4261",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4295704",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4295707",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4295726",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4295767",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4295792",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4295837",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4295951",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4296000",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4296263",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4296264",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4523155",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4523165",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4523206",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4523214",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4523225",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4523233",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4523239",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4523288",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4523296",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4523303",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4523329",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4630804",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4630821",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4630826",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4662942",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4680035",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4739685",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4739707",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4739863",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4879409",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4879429",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL4879442",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5007",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5029",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5045",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5069366",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5069376",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5119",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5169170",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5169201",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5243",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5291528",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5291530",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5291556",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5303553",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5369",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5461",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5465255",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5465260",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5465318",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5498502",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5587",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5724688",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5724735",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5725029",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5725031",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5725039",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5725049",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5725053",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5725092",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5725110",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5725126",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5725133",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5725141",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5725145",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5725197",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5725198",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5777",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5817",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5910",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL5988",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6046",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6066242",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6066274",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6066337",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6066440",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6066477",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6066932",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6066944",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6066962",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6066977",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067045",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067046",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067068",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067078",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067081",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067110",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067123",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067246",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067263",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067338",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067351",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067428",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067452",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067460",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067463",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067533",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067596",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067602",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6067624",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6103",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "requires_review",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6196060",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6196069",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6196076",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    },
+    {
+      "target_id": "CHEMBL6196184",
+      "verdict": "APPLY",
+      "reason": "OWNER_DECISION_ADMITTED",
+      "signed_decision_status": "resolved",
+      "physical_decision_status": "unresolved",
+      "signed_iuphar_class": null,
+      "physical_iuphar_class": null
+    }
+  ],
+  "status": "BLOCKED",
+  "reason": "V37_BASELINE_TABLES_ABSENT_AND_DECISION_STATUS_NOT_PRESERVED"
+}
