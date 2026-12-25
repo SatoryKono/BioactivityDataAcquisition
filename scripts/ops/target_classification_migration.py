@@ -1622,7 +1622,13 @@ def _run_subclass_qualification(
             table_contract=physical,
         )
     with qualification, owner_context as owner_scope:
-        exit_code = int(cli.main(args=command, standalone_mode=False) or 0)
+        try:
+            exit_code = int(cli.main(args=command, standalone_mode=False) or 0)
+        except SystemExit as exc:
+            # Composite CLI exits the process; keep the live owner scope so
+            # the isolated qualification audit is still written.
+            code = exc.code
+            exit_code = 0 if code is None else code if isinstance(code, int) else 1
         if owner_scope is not None:
             from bioetl.domain.normalization.target_owner_rf003 import (
                 qualification_sha256,
