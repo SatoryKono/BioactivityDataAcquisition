@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from functools import partial
 from typing import cast
 
@@ -18,6 +18,10 @@ from bioetl.domain.normalization.target_classification_values import (
 )
 from bioetl.domain.normalization.target_effective_enzyme_subclass import (
     ENZYME_SUBCLASS_PROJECTION_VERSION,
+)
+from bioetl.domain.schemas.chembl._target_model_factories import (
+    attach_owner_subclass_decision,
+    check_target_rows,
 )
 
 Series = pa.typing.Series
@@ -167,7 +171,7 @@ def build_target_effective_subclass_model(
 
     @pa.dataframe_check
     def effective_subclass(_cls: type, frame: pd.DataFrame) -> pd.Series:
-        return _check_target_rows(
+        return check_target_rows(
             frame,
             partial(validate, projection_version=version, owner_layer=owner_layer),
         )
@@ -179,19 +183,7 @@ def build_target_effective_subclass_model(
         "__doc__": "Versioned effective Enzyme and Transporter subclasses.",
         "effective_subclass": effective_subclass,
     }
-    if owner_layer is not None:
-        from bioetl.domain.normalization.target_subclass_decision import (
-            valid_subclass_decision,
-        )
-
-        @pa.dataframe_check
-        def subclass_decision(_cls: type, frame: pd.DataFrame) -> pd.Series:
-            return _check_target_rows(
-                frame,
-                partial(valid_subclass_decision, owner_layer=owner_layer),
-            )
-
-        namespace["subclass_decision"] = subclass_decision
+    attach_owner_subclass_decision(namespace, owner_layer, check_target_rows)
     namespace[EFFECTIVE_SUBCLASS_MARKER] = pa.Field(
         nullable=True,
         isin=[version],
@@ -217,13 +209,6 @@ def build_target_effective_subclass_model(
     return type(name, (base,), namespace)
 
 
-def _check_target_rows(
-    frame: pd.DataFrame, predicate: Callable[[Mapping[str, object]], bool]
-) -> pd.Series:
-    records = frame.astype(object).where(frame.notna(), None).to_dict(orient="records")
-    return pd.Series((predicate(row) for row in records), index=frame.index, dtype=bool)
-
-
 def build_target_classification_subclass_model(
     base: type[pa.DataFrameModel],
     name: str,
@@ -237,7 +222,7 @@ def build_target_classification_subclass_model(
             valid_subclass_decision,
         )
 
-        return _check_target_rows(frame, valid_subclass_decision)
+        return check_target_rows(frame, valid_subclass_decision)
 
     namespace: dict[str, object] = {
         "__annotations__": dict.fromkeys(TARGET_CLASSIFICATION_V34_FIELDS, Series[str]),
@@ -263,7 +248,7 @@ def build_target_ec_model(
     def ec_decision(_cls: type, frame: pd.DataFrame) -> pd.Series:
         from bioetl.domain.normalization.target_ec_decision import valid_ec_decision
 
-        return _check_target_rows(frame, valid_ec_decision)
+        return check_target_rows(frame, valid_ec_decision)
 
     fields = TARGET_CLASSIFICATION_V35_FIELDS
     namespace: dict[str, object] = {
@@ -293,7 +278,7 @@ def build_target_enzyme_subclass_model(
             valid_effective_enzyme_subclasses,
         )
 
-        return _check_target_rows(frame, valid_effective_enzyme_subclasses)
+        return check_target_rows(frame, valid_effective_enzyme_subclasses)
 
     namespace: dict[str, object] = {
         "__annotations__": {"enzyme_subclass_projection_version": Series[str]},

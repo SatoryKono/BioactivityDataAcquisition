@@ -1195,6 +1195,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         COMPOSITE_TARGET_POST_JOIN_TEST,
         _TARGET_EC_INTEGRATION_TEST,
     ),
+    "src/bioetl/application/composite/helpers/target_composite_lineage.py": (
+        "tests/unit/composition/test_target_silver_materialization.py",
+    ),
     "src/bioetl/infrastructure/adapters/iuphar/_ec_source.py": (
         _TARGET_EC_INTEGRATION_TEST,
         _TARGET_EC_CONTRACT_TEST,
@@ -4201,6 +4204,10 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
     "data/iuphar_target_class/rf001/": (IUPHAR_SEMANTICS_RF001_TEST,),
     "data/iuphar_target_class/rf002/": (IUPHAR_IDENTIFIER_ROLES_RF002_TEST,),
     "data/iuphar_target_class/rf005/": (IUPHAR_HIERARCHY_TEST,),
+    "data/campaigns/target-classification-15101/": (
+        "tests/unit/iuphar_target_class/test_rf007_15159_prep.py",
+        "tests/unit/composition/test_target_silver_materialization.py",
+    ),
     **dict.fromkeys(
         (
             ".codex/agents/",

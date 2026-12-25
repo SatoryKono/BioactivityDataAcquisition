@@ -34,8 +34,10 @@ from bioetl.infrastructure.storage.silver.merged_operations import (
 )
 from bioetl.infrastructure.storage.silver_writer import SilverWriter
 from bioetl.application.composite.helpers.target_classification_values import (
-    materialize_v40_composite_lineage,
     materialize_v40_target_identity,
+)
+from bioetl.application.composite.helpers.target_composite_lineage import (
+    materialize_v40_composite_lineage,
 )
 from bioetl.application.services.target_runtime.classification import (
     equivalent_target_binding,

@@ -247,13 +247,17 @@ def _sealed_field_available(row: Row, field: str, layer: str) -> bool:
     return layer in _COMPOSITE_OWNER_LAYERS and field in _COMPOSITE_DROPPED_SEAL_FIELDS
 
 
+def _sealed_fields_present(row: Row, required: set[str], layer: str) -> bool:
+    return all(_sealed_field_available(row, field, layer) for field in required)
+
+
 def _matches_sealed_fields(row: Row, expected: Row, layer: str) -> bool:
     required = _required_sealed_fields(expected, layer)
     accession = json.loads(str(expected["target_subclass_evidence"]))["accession"]
     return (
         not has_unbound_candidate_axis(row, expected, "")
         and not has_unbound_candidate_axis(row, expected, "chembl.target.")
-        and all(_sealed_field_available(row, field, layer) for field in required)
+        and _sealed_fields_present(row, required, layer)
         and consistent_accessions(row, accession)
         and _matches_aliases(row, expected)
     )

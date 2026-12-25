@@ -15,17 +15,17 @@ from bioetl.domain.normalization.target_effective_subclass_v4 import (
 )
 from bioetl.domain.schemas.base import ETLRecordSchema
 from bioetl.domain.schemas.chembl._target_classification_detail_fields import (
-    _check_target_rows,
     build_target_classification_detail_model,
+    build_target_classification_scalar_model,
+    build_target_classification_subclass_model,
+    build_target_ec_model,
     build_target_effective_subclass_model,
     build_target_enzyme_subclass_model,
     register_canonical_classification_detail,
 )
 from bioetl.domain.schemas.chembl._target_model_factories import (
-    build_target_classification_scalar_model,
-    build_target_classification_subclass_model,
-    build_target_ec_model,
     candidate_decision_predicate,
+    check_target_rows,
 )
 from bioetl.domain.schemas.constants import (
     CHEMBL_ID_PATTERN,
@@ -259,7 +259,7 @@ def build_candidate_decision_model(
 
     @pa.dataframe_check
     def candidate_decision(_cls: type, frame: pd.DataFrame) -> pd.Series:
-        return _check_target_rows(frame, matches)
+        return check_target_rows(frame, matches)
 
     return type(
         f"{base.__name__}Candidate",
