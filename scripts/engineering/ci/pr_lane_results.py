@@ -4560,6 +4560,15 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         IUPHAR_PROTEIN_CLASS_15155_TEST,
     ),
     "reports/evidence/15156/": (IUPHAR_V40_CASCADE_RUNTIME_TEST,),
+    "reports/evidence/15230/": (
+        "tests/unit/iuphar_target_class/test_physical_qualification_15230.py",
+    ),
+    "tests/unit/iuphar_target_class/_physical_qualification_15230.py": (
+        "tests/unit/iuphar_target_class/test_physical_qualification_15230.py",
+    ),
+    "tests/unit/iuphar_target_class/_physical_qualification_15230_readback.py": (
+        "tests/unit/iuphar_target_class/test_physical_qualification_15230.py",
+    ),
     "src/iuphar_target_class/cascade_catalog.py": (
         "tests/unit/iuphar_target_class/test_cascade_candidate.py",
         IUPHAR_V40_CASCADE_RUNTIME_TEST,
