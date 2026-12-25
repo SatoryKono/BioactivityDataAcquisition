@@ -1526,6 +1526,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         ),
         ("tests/unit/scripts/ops/test_v37_dry_rehearsal.py",),
     ),
+    "scripts/ops/target_qualification_tooling.py": (
+        "tests/unit/scripts/ops/test_target_qualification_tooling.py",
+    ),
     "src/iuphar_target_class/http_provider.py": (
         "tests/unit/iuphar_target_class/test_http_provider.py",
     ),

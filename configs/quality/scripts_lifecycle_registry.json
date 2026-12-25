@@ -2803,6 +2803,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2027-02-10"
     },
+    "scripts/ops/target_qualification_tooling.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Retain behind python -m scripts.ops target-qualification-tooling for local D1-A/D2-B/D3-A qualification runs so active_script_count_max stays unchanged.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-02-10"
+    },
     "scripts/ops/target_v37_fresh_root.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain as the Target V37 fresh-root matrix and cutover implementation behind the canonical python -m scripts.ops target-v37-fresh-root command.",
