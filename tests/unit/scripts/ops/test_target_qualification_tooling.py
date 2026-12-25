@@ -604,3 +604,29 @@ def test_load_table_rows_rejects_unknown_suffix(tmp_path: Path) -> None:
     bad.write_text("x", encoding="utf-8")
     with pytest.raises(ValueError, match="Unsupported table format"):
         load_table_rows(bad)
+
+
+def test_load_table_rows_reads_delta_when_engine_kwarg_is_unsupported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from deltalake import DeltaTable
+
+    delta_dir = tmp_path / "legacy_gold"
+    write_deltalake(
+        str(delta_dir),
+        pa.table({"target_id": ["CHEMBL1"], "effective_class": ["Enzyme"]}),
+    )
+    original = DeltaTable.to_pyarrow_table
+
+    def _legacy_to_pyarrow_table(
+        self: DeltaTable, *args: object, **kwargs: object
+    ) -> object:
+        if "engine" in kwargs:
+            raise TypeError(
+                "DeltaTable.to_pyarrow_table() got an unexpected keyword argument 'engine'"
+            )
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(DeltaTable, "to_pyarrow_table", _legacy_to_pyarrow_table)
+    rows = load_table_rows(delta_dir)
+    assert [row["target_id"] for row in rows] == ["CHEMBL1"]
