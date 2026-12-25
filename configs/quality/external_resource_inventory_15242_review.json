@@ -1,34 +1,20 @@
 {
   "schema_version": 1,
-  "catalog_ref": "b4d928c5d20a0511b6f594f5c0bf46c6b4baf590",
-  "source_ref": "38b745ed4a68857160fc8255154b4832e147f37b",
+  "catalog_ref": "c82c564ce74bde4d6fdff87c854bacf1a91e79cd",
+  "source_ref": "50041fdbb7e916a087adb2b5b647c3d90b6458a0",
   "source_reviews": {
-    "src/bioetl/interfaces/http/health_server.py": "Split the protocol import for ruff I001 and removed one comment so the interfaces file stays within the existing LOC limit. Existing start_server and create_task sites keep the same expressions; only source coordinates moved by one line."
+    "src/bioetl/composition/bootstrap/assembly/checkpoint.py": "Absorbs the selected-run checkpoint factory so composition stays within the existing module ceiling. Adapter construction still delegates to bootstrap_checkpoint_adapter; no new handle class is introduced.",
+    "src/bioetl/composition/bootstrap/assembly/health_server.py": "Imports the selected-run checkpoint factory from the existing checkpoint assembly module. Existing acquisition sites keep the same expressions and coordinates.",
+    "src/bioetl/composition/bootstrap/assembly/health_server_checkpoint.py": "Removed after the selected-run factory moved into checkpoint.py. The deleted module opened no independent persistent handle."
   },
   "line_updates": {
-    "src/bioetl/interfaces/http/health_server.py": {
-      "57": 59,
-      "59": 61,
-      "211": 212,
-      "240": 241,
-      "250": 251,
-      "252": 253,
-      "266": 267,
-      "267": 268,
-      "268": 269,
-      "269": 270,
-      "270": 271,
-      "271": 272,
-      "272": 273,
-      "277": 278,
-      "279": 280,
-      "285": 286,
-      "287": 288,
-      "301": 302,
-      "304": 305,
-      "306": 307,
-      "318": 319,
-      "321": 322
+    "src/bioetl/composition/bootstrap/assembly/checkpoint.py": {
+      "94": 102,
+      "125": 133,
+      "146": 154
+    },
+    "src/bioetl/composition/bootstrap/assembly/health_server.py": {
+      "191": 191
     }
   }
 }
