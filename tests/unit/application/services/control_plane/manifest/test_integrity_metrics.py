@@ -174,6 +174,27 @@ def test_every_ledger_entry_must_match_manifest_and_run_identity() -> None:
     assert result[0].inconsistent == 1
 
 
+def test_refresh_reads_ledger_from_manifest_evidence_root() -> None:
+    manifests = InMemoryRunManifestStore()
+    live_ledger = InMemoryRunLedgerStore()
+    evidence_ledger = InMemoryRunLedgerStore()
+    manifest = make_run_manifest(manifest_id="manifest-evidence")
+    manifests.save(manifest)
+    evidence_ledger.append(_entry(manifest, MANIFEST_CREATED_EVENT, "entry-evidence"))
+    metrics = RecordingMetrics()
+    service = ControlPlaneIntegrityMetricsService(
+        manifest_port=manifests,
+        ledger_port=live_ledger,
+        metrics=metrics,  # type: ignore[arg-type]
+        ledger_port_for_manifest=lambda _manifest: evidence_ledger,
+    )
+
+    result = service.refresh()
+
+    assert result[0].consistent == 1
+    assert result[0].inconsistent == 0
+
+
 def test_zero_denominator_clears_stale_series_without_claiming_healthy() -> None:
     manifests = InMemoryRunManifestStore()
     ledger = InMemoryRunLedgerStore()

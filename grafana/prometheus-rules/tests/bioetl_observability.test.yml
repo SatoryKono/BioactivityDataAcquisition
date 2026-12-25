@@ -4674,9 +4674,9 @@ tests:
         values: "0+0x20"
       - series: 'bioetl_pipeline_runs_total{pipeline="inc01_gold",run_type="incremental",status="success"}'
         values: "1+0x20"
-      # No terminal: bronze present, flat terminal counter must fire (was false-negative 0).
+      # No terminal: bronze increase with a flat terminal counter must fire.
       - series: 'bioetl_records_processed_total{pipeline="inc01_terminal",run_type="incremental",stage="bronze"}'
-        values: "10+0x35"
+        values: "0+1x35"
       - series: 'bioetl_pipeline_runs_total{pipeline="inc01_terminal",run_type="incremental",status="success"}'
         values: "1+0x35"
     promql_expr_test:
@@ -4774,20 +4774,25 @@ tests:
   - name: inc01-terminal-growth-0-1-missing
     interval: 1m
     input_series:
-      # Flat terminal counter (increase 0) with bronze → fire.
+      # Bronze increase with a flat terminal counter → fire.
       - series: 'bioetl_records_processed_total{pipeline="inc01_t0",run_type="incremental",stage="bronze"}'
-        values: "10+0x35"
+        values: "0+1x35"
       - series: 'bioetl_pipeline_runs_total{pipeline="inc01_t0",run_type="incremental",status="success"}'
         values: "1+0x35"
-      # Growing terminal counter → inactive.
+      # Growing terminal counter with bronze increase → inactive.
       - series: 'bioetl_records_processed_total{pipeline="inc01_t1",run_type="incremental",stage="bronze"}'
-        values: "10+0x35"
+        values: "0+1x35"
       - series: 'bioetl_pipeline_runs_total{pipeline="inc01_t1",run_type="incremental",status="success"}'
         values: "0+1x35"
-      # Missing terminal series with bronze → fire (unless has no match).
+      # Missing terminal series with bronze increase → fire (unless has no match).
       - series: 'bioetl_records_processed_total{pipeline="inc01_tmiss",run_type="incremental",stage="bronze"}'
-        values: "10+0x35"
+        values: "0+1x35"
       - series: 'bioetl_workflow_pipeline_expected{pipeline="inc01_tmiss",run_type="incremental",workflow="w"}'
+        values: "1+0x35"
+      # Flat retained bronze after a finished run is not current activity (#15238).
+      - series: 'bioetl_records_processed_total{pipeline="inc01_tflat",run_type="incremental",stage="bronze"}'
+        values: "10+0x35"
+      - series: 'bioetl_pipeline_runs_total{pipeline="inc01_tflat",run_type="incremental",status="success"}'
         values: "1+0x35"
     promql_expr_test:
       - expr: bioetl_runtime_alert_condition_no_terminal_run_30m{pipeline="inc01_t0",run_type="incremental"}
@@ -4805,6 +4810,11 @@ tests:
         exp_samples:
           - labels: '{__name__="bioetl_runtime_alert_condition_no_terminal_run_30m",pipeline="inc01_tmiss",run_type="incremental"}'
             value: 1
+      - expr: bioetl_runtime_alert_condition_no_terminal_run_30m{pipeline="inc01_tflat",run_type="incremental"}
+        eval_time: 30m
+        exp_samples:
+          - labels: '{__name__="bioetl_runtime_alert_condition_no_terminal_run_30m",pipeline="inc01_tflat",run_type="incremental"}'
+            value: 0
 
   - name: inc01-blocker-reasons-match-truth-table
     interval: 1m
@@ -4818,7 +4828,7 @@ tests:
       - series: 'bioetl_pipeline_stage_expected{pipeline="inc01_reason",stage="gold"}'
         values: "0+0x20"
       - series: 'bioetl_records_processed_total{pipeline="inc01_reason",run_type="incremental",stage="bronze"}'
-        values: "10+0x35"
+        values: "0+1x35"
       - series: 'bioetl_pipeline_runs_total{pipeline="inc01_reason",run_type="incremental",status="success"}'
         values: "1+0x35"
     promql_expr_test:

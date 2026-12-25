@@ -46,7 +46,11 @@ def test_scope_is_idempotent_and_does_not_rewrite_saved_run(uid, saved_run_panel
     expr = card["targets"][0]["expr"]
     assert 'workflow=~"$workflow"' in expr
     assert "$run_id" not in expr
-    assert "topk(1, bioetl_workflow_scope_priority_by_input" in expr
+    assert "bioetl_workflow_scope_priority_by_input" in expr
+    assert expr.startswith("topk(1, label_replace(")
+    assert "label_replace(" in expr
+    assert '"Standalone"' in expr
+    assert '"__standalone__"' in expr
     assert card["targets"][0]["legendFormat"] == "{{workflow}} · {{input}}"
     assert card["options"]["textMode"] == "value_and_name"
     assert "displayName" not in card["fieldConfig"]["defaults"]

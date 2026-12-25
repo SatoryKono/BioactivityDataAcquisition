@@ -114,6 +114,7 @@ _RANKED_EVIDENCE_DEPENDENCIES = frozenset(
     }
 )
 _WORKFLOW_PANELS = frozenset({9701, 9997})
+_FAILED_WORKFLOW_RUNS_PANEL = 9996
 _STANDALONE_DEPENDENCIES = {
     "bioetl_overview_pipeline_run_type_universe",
     "bioetl_standalone_pipeline_universe",
@@ -171,7 +172,7 @@ def empty_state_label(panel_id: int) -> str | None:
         return "NO OBSERVATIONS"
     if panel_id in _SIGNAL_WITNESSES:
         return "NO MATCHING SIGNALS"
-    if panel_id in _WORKFLOW_PANELS:
+    if panel_id in _WORKFLOW_PANELS or panel_id == _FAILED_WORKFLOW_RUNS_PANEL:
         return "NO WORKFLOW OBSERVATIONS"
     return None
 
@@ -223,6 +224,10 @@ def qualify_empty(
         return False, evidence
     if panel_id == 2006:
         return _alert_history_available(expr, vector, request), evidence
+    if panel_id == _FAILED_WORKFLOW_RUNS_PANEL:
+        return _failed_workflow_runs_confirm_empty(
+            expr, scope, sample_vector, request
+        ), evidence
     if panel_id in _WORKFLOW_PANELS:
         return _workflow_scope_confirms_empty(
             panel_id, scope, request, vector, substitute
@@ -257,6 +262,40 @@ def _workflow_scope_confirms_empty(
     standalone = 'bioetl_standalone_pipeline_universe{pipeline=~"$pipeline",run_type=~"$run_type"}'
     selected = _scope_pairs(scope)
     return bool(selected) and selected == _scope_pairs(vector(standalone) or [])
+
+
+def _failed_workflow_runs_confirm_empty(
+    expr: str,
+    scope: list[dict[str, Any]],
+    sample_vector: WitnessVector,
+    request: Callable[..., Any],
+) -> bool:
+    """Qualify an empty failed-workflow query without inferring a healthy zero."""
+    if "bioetl_workflow_runs_total" not in expr or 'status="failed"' not in expr:
+        return False
+    if not _event_families_available(expr, request):
+        return False
+    windows = re.findall(r"\[([^\]]+)\]", expr)
+    if len(windows) != 1:
+        return False
+    window = windows[0]
+    failed = sample_vector(
+        "count_over_time(bioetl_workflow_runs_total"
+        f'{{workflow=~"$workflow",status="failed"}}[{window}])'
+    )
+    observed = sample_vector(
+        "count_over_time(bioetl_workflow_runs_total"
+        f'{{workflow=~"$workflow"}}[{window}])'
+    )
+    if failed is None or observed is None:
+        return False
+    if any(float(row["value"][1]) > 0 for row in failed):
+        return False
+    if observed:
+        return True
+    standalone = 'bioetl_standalone_pipeline_universe{pipeline=~"$pipeline",run_type=~"$run_type"}'
+    selected = _scope_pairs(scope)
+    return bool(selected) and selected == _scope_pairs(sample_vector(standalone) or [])
 
 
 def _qualify_signal_empty(

@@ -4,7 +4,7 @@ Version: 1.0.0
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-12-09'
+Last verified: '2026-12-25'
 
 ______________________________________________________________________
 # Alerting Guide
@@ -33,8 +33,9 @@ Alerting rules определены в следующих файлах:
   runs detected in the selected window.
 - `bioetl_runtime_alert_condition_stage_lag_high_15m`: stage lag is above the
   operational threshold.
-- `bioetl_runtime_alert_condition_no_terminal_run_30m`: source activity exists
-  without a terminal run.
+- `bioetl_runtime_alert_condition_no_terminal_run_30m`: Bronze `increase` over
+  the last 30 minutes is positive and no terminal run completed in that window.
+  A retained flat Bronze counter after a finished run is not current activity.
 
 ### Data Quality Alerts
 
