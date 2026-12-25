@@ -2495,6 +2495,91 @@ def _convert_overview_canvas_to_table(payload: dict[str, Any]) -> None:
                 {"matcher": {"id": "byName", "options": col}, "properties": props}
             )
         fc["overrides"] = overrides
+        _stamp_overview_contrast_table(panel)
+
+
+_EXCLUSION_REGEX_COLORS = {"^OK.*": "semi-dark-green", "^WARN.*": "text"}
+_VERDICT_CONTRAST_COLORS = {"OK": "semi-dark-green", "WARN": "text"}
+
+
+def _as_dict(value: object) -> dict[str, Any] | None:
+    if isinstance(value, dict):
+        return value
+    return None
+
+
+def _stamp_exclusion_regex_contrast(mappings: list[Any]) -> None:
+    """Paint contract-exclusion regex maps with the #15229 text contrast."""
+    for mapping in mappings:
+        item = _as_dict(mapping)
+        if item is None:
+            continue
+        if item.get("type") != "regex":
+            continue
+        options = _as_dict(item.get("options"))
+        if options is None:
+            continue
+        result = _as_dict(options.get("result"))
+        if result is None:
+            continue
+        color = _EXCLUSION_REGEX_COLORS.get(str(options.get("pattern")))
+        if color is None:
+            continue
+        result["color"] = color
+
+
+def _contrast_verdict_mappings(mappings: list[Any]) -> list[Any]:
+    """Copy provider-check maps and apply Verdict color-text contrast."""
+    verdict_maps = json.loads(json.dumps(mappings))
+    for mapping in verdict_maps:
+        item = _as_dict(mapping)
+        if item is None:
+            continue
+        if item.get("type") != "value":
+            continue
+        options = _as_dict(item.get("options"))
+        if options is None:
+            continue
+        for label, color in _VERDICT_CONTRAST_COLORS.items():
+            entry = _as_dict(options.get(label))
+            if entry is None:
+                continue
+            entry["color"] = color
+    return verdict_maps
+
+
+def _attach_verdict_mappings(panel: dict[str, Any], verdict_maps: list[Any]) -> None:
+    """Keep Verdict color-text maps on the provider-check override."""
+    for override in panel["fieldConfig"].get("overrides", []):
+        if override.get("matcher") != {"id": "byName", "options": "Verdict"}:
+            continue
+        properties = [
+            prop
+            for prop in override.get("properties", [])
+            if isinstance(prop, dict) and prop.get("id") != "mappings"
+        ]
+        properties.append({"id": "mappings", "value": verdict_maps})
+        override["properties"] = properties
+        return
+
+
+def _stamp_overview_contrast_table(panel: dict[str, Any]) -> None:
+    """Keep #15229 light-theme OK/WARN contrast after canvas-to-table conversion.
+
+    Panel 9481 keeps auto-mode default mappings and paints Verdict through a
+    color-text override. Panel 9482 colors the Status regex maps directly.
+    """
+    mappings = (
+        panel.setdefault("fieldConfig", {}).setdefault("defaults", {}).get("mappings")
+    )
+    if not isinstance(mappings, list):
+        return
+    panel_id = panel.get("id")
+    if panel_id == 9482:
+        _stamp_exclusion_regex_contrast(mappings)
+        return
+    if panel_id == 9481:
+        _attach_verdict_mappings(panel, _contrast_verdict_mappings(mappings))
 
 
 def _wrap_overview_below_fold_rows(payload: dict[str, Any]) -> None:

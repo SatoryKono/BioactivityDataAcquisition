@@ -34,9 +34,17 @@ displays INCOMPLETE. The same coverage rule provides the history coverage row.
 
 The full suspect list retains every eligible ranked row. The first-window list
 contains the first three rows after sorting. Panels 4, 5, 6 and 130 retain
-observed positive counts and show the completeness of their input series. Panel
-220 selects the newest terminal completion in scope before displaying its error
-ratio. Equal completion times across pairs are displayed separately.
+observed positive counts and show the completeness of their input series.
+When completeness is incomplete, Observed count on panels 4, 5, 6 and 230
+shows INCOMPLETE instead of a blank vector. Panel 21 shows DISABLED when the
+only memory-pressure series are `monitor_mode=disabled`. Panel 22012 lists
+clocks for observed stages, including stages below the Signal Measurements
+threshold, and adds a Threshold crossings row when no stage crosses that
+threshold. Panel 9996 stays UNKNOWN when Workflow failed-run samples are
+absent; a proven standalone Pipeline run with no Workflow counter samples is
+an empty Workflow observation, not a measured zero. Panel 220 selects the
+newest terminal completion in scope before displaying its error ratio. Equal
+completion times across pairs are displayed separately.
 
 ## Key Panels
 

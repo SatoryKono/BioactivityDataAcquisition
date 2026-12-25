@@ -231,17 +231,17 @@ def test_stage_clock_does_not_replace_event_time_with_push_or_scrape(
             "exp_samples": [{"labels": "{}", "value": 3}],
         },
         {
-            "expr": f"count(({expr}) == ({expr}))",
+            "expr": f"count(({expr}) != -1)",
             "eval_time": "240h",
             "exp_samples": [{"labels": "{}", "value": 2 if valid else 1}],
         },
         {
-            "expr": f"count(({expr}) != ({expr}))",
+            "expr": f"count(({expr}) == -1)",
             "eval_time": "240h",
             "exp_samples": [{"labels": "{}", "value": 1 if valid else 2}],
         },
         {
-            "expr": f"max(({expr}) == ({expr}))",
+            "expr": f"max(({expr}) != -1)",
             "eval_time": "240h",
             "exp_samples": [
                 {"labels": "{}", "value": max(500000, observed if valid else 0) * 1000}
@@ -288,9 +288,9 @@ def test_stage_clock_without_gateway_or_crossing_remains_unknown_or_absent(tmp_p
                             "exp_samples": [{"labels": "{}", "value": 3}],
                         },
                         {
-                            "expr": f"count(({expr}) == ({expr}))",
+                            "expr": f"count(({expr}) == -1)",
                             "eval_time": "240h",
-                            "exp_samples": [],
+                            "exp_samples": [{"labels": "{}", "value": 3}],
                         },
                     ],
                 },
@@ -305,6 +305,59 @@ def test_stage_clock_without_gateway_or_crossing_remains_unknown_or_absent(tmp_p
         },
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_stage_clock_shows_observed_clocks_when_threshold_is_not_crossed(tmp_path):
+    from scripts.ops.observability.grafana._incident_explanations import (
+        stage_clock_query,
+    )
+
+    expr = stage_clock_query()
+    result = _evaluate(
+        tmp_path,
+        {
+            "rule_files": [],
+            "evaluation_interval": "1h",
+            "tests": [
+                {
+                    "interval": "1h",
+                    "input_series": [
+                        {
+                            "series": 'bioetl_stage_lag_seconds{pipeline="sample",run_type="incremental",stage="ingestion"}',
+                            "values": "0+0x240",
+                        },
+                        {
+                            "series": 'bioetl_stage_backlog_records{pipeline="sample",run_type="incremental",stage="ingestion"}',
+                            "values": "0+0x240",
+                        },
+                        {
+                            "series": 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="sample",run_type="incremental",stage="ingestion"}',
+                            "values": "500000+0x240",
+                        },
+                    ],
+                    "promql_expr_test": [
+                        {
+                            "expr": f"count({expr})",
+                            "eval_time": "240h",
+                            "exp_samples": [{"labels": "{}", "value": 4}],
+                        },
+                        {
+                            "expr": f"count(({expr}) == -1)",
+                            "eval_time": "240h",
+                            "exp_samples": [{"labels": "{}", "value": 3}],
+                        },
+                    ],
+                }
+            ],
+        },
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    dashboard = json.loads(
+        Path("grafana/dashboards/bioetl-incident-v1.json").read_text(encoding="utf-8")
+    )
+    panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 22012)
+    assert "Threshold crossings" in panel["targets"][0]["expr"]
+    assert "Threshold crossings" in panel["description"]
 
 
 def test_rank_score_does_not_masquerade_as_alert_severity():
@@ -915,7 +968,7 @@ def test_replay_and_ledger_require_coverage_for_zero(
     "observations,expected",
     [
         ([], None),
-        ([("pressure_check", "disabled", "0")], None),
+        ([("pressure_check", "disabled", "0")], -1),
         ([("pressure_check", "psutil", "0")], 0),
         ([("pressure_check", "psutil", "1")], 1),
         ([("pressure_check", "psutil", "1 0")], 0),
@@ -1005,9 +1058,10 @@ def test_incident_observed_count_and_coverage_share_period_end(
         .replace("$run_type", "backfill")
         for target in panel["targets"]
     ]
+    stale_incomplete = None if domain == "control_plane" else -1
     observations = [
         ("0", "1", 0, 1),
-        ("stale", "0", None, 0),
+        ("stale", "0", stale_incomplete, 0),
         ("1", "0", 1, 0),
         ("stale", "stale", None, -1),
         ("1", "stale", 1, -1),
@@ -1015,7 +1069,7 @@ def test_incident_observed_count_and_coverage_share_period_end(
     if domain == "provider":
         # A sampled histogram with zero observations cannot establish a latency
         # condition. Positive signals from other conditions remain visible.
-        observations.extend([("0", "0", None, 2), ("1", "0", 1, 2)])
+        observations.extend([("0", "0", -1, 2), ("1", "0", 1, 2)])
     count_metric = (
         "bioetl_cp_alert_scoped"
         if domain == "control_plane"
@@ -1168,7 +1222,11 @@ def test_memory_pressure_does_not_reuse_earlier_ok_when_disabled(tmp_path, profi
                             "eval_time": "0m",
                             "exp_samples": [{"labels": "{}", "value": 0}],
                         },
-                        {"expr": expression, "eval_time": "1m", "exp_samples": []},
+                        {
+                            "expr": expression,
+                            "eval_time": "1m",
+                            "exp_samples": [{"labels": "{}", "value": -1}],
+                        },
                     ],
                 }
             ],

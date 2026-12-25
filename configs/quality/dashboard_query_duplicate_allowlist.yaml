@@ -29,7 +29,7 @@ exact_duplicates:
     - id: incident-scope-status-shared-priority
       owner: "@bioetl-observability"
       linked_issue: "#11269"
-      normalized_expression: topk(1, bioetl_workflow_scope_priority_by_input{workflow=~"$workflow",pipeline=~"$pipeline",run_type=~"$run_type"})
+      normalized_expression: topk(1, label_replace(bioetl_workflow_scope_priority_by_input{workflow=~"$workflow",pipeline=~"$pipeline",run_type=~"$run_type"}, "workflow", "Standalone", "workflow", "__standalone__"))
       panel_refs:
         - "bioetl-incident-v1.json :: Monitor Pipeline Status"
         - "bioetl-incident-v1.json :: Monitor Scope Status"
