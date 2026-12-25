@@ -172,11 +172,19 @@ class ControlPlaneIntegrityMetricsService:
     manifest_port: RunManifestPort
     ledger_port: RunLedgerPort
     metrics: MetricsPort
+    ledger_port_for_manifest: Callable[[RunManifest], RunLedgerPort] | None = None
     _emitted_scopes: set[tuple[str, str]] = field(
         default_factory=set,
         init=False,
         repr=False,
     )
+
+    def _ledger_for(self, manifest: RunManifest) -> RunLedgerPort:
+        """Return the ledger store that owns this manifest's evidence root."""
+        resolver = self.ledger_port_for_manifest
+        if resolver is None:
+            return self.ledger_port
+        return resolver(manifest)
 
     def refresh(self) -> tuple[ManifestLedgerIntegritySummary, ...]:
         """Reconcile all persisted manifests and atomically refresh scope ratios."""
@@ -216,17 +224,37 @@ class ControlPlaneIntegrityMetricsService:
         manifests: list[RunManifest],
         counts: dict[tuple[str, str], list[int]],
     ) -> None:
-        # Read a shared chain once, then release it before the next run. Each
-        # manifest's independently read ledger slice must still match the chain.
-        try:
-            history = tuple(self.ledger_port.list_entries_by_run_id(run_id))
-        except _READ_FAILURES:
-            history = None
+        # Read a shared chain once per ledger root, then release it before the
+        # next run. Each manifest's independently read ledger slice must still
+        # match the chain from the evidence root that owns that manifest.
+        histories: dict[int, tuple[RunLedgerEntry, ...] | None] = {}
+        ports: dict[int, RunLedgerPort] = {}
         for manifest in manifests:
             scope = (manifest.pipeline_name, manifest.run_type.value)
             scope_counts = counts.setdefault(scope, [0, 0])
+            try:
+                ledger_port = self._ledger_for(manifest)
+            except _READ_FAILURES:
+                scope_counts[1] += 1
+                continue
+            port_key = id(ledger_port)
+            ports[port_key] = ledger_port
+            if port_key not in histories:
+                try:
+                    loaded = ledger_port.list_entries_by_run_id(run_id)
+                    histories[port_key] = None if loaded is None else tuple(loaded)
+                except _READ_FAILURES:
+                    histories[port_key] = None
+            history = histories[port_key]
+
+            def _cached_history(
+                _run_id: RunID,
+                current: tuple[RunLedgerEntry, ...] | None = history,
+            ) -> tuple[RunLedgerEntry, ...] | None:
+                return current
+
             matches = _ledger_matches_manifest(
-                manifest, self.ledger_port, lambda _run_id: history
+                manifest, ports[port_key], _cached_history
             )
             scope_counts[0 if matches else 1] += 1
 

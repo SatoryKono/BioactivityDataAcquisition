@@ -525,7 +525,11 @@ def apply_workflow_scope(payload: dict) -> None:
                 {
                     "refId": "A",
                     "instant": True,
-                    "expr": f"topk(1, bioetl_workflow_scope_priority_by_input{{{_SCOPE}}})",
+                    "expr": (
+                        "topk(1, label_replace("
+                        f"bioetl_workflow_scope_priority_by_input{{{_SCOPE}}}, "
+                        '"workflow", "Standalone", "workflow", "__standalone__"))'
+                    ),
                     "legendFormat": "{{workflow}} · {{input}}",
                 }
             ]

@@ -162,6 +162,10 @@ run-id index advances and the previous manifest file stays. That successor
 publication runs from the ledger callback after the rebind commits. When the
 alias is unset, or it is the same directory, the run
 data root is the live catalog and no second copy is written.
+The live catalog copies the manifest, not the ledger. Health integrity
+refresh reads the ledger from the run evidence data root when that locator
+exists, so a mirrored manifest is not scored inconsistent only because the
+ledger stayed in the run data root.
 
 Strict exact-replay, `replay_ready`, and `forensic_grade` contexts require this
 root to come from an explicit `settings.data_dir` configuration. Fallback

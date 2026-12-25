@@ -180,6 +180,60 @@ class TestHealthServerDependencies:
             deps.control_plane_integrity_refresher.ledger_port is deps.run_ledger_port
         )
 
+    def test_integrity_refresh_reads_ledger_from_evidence_data_root(
+        self,
+        tmp_path: Path,
+    ) -> None:
+        from types import SimpleNamespace
+
+        from bioetl.composition.bootstrap.assembly import health_server
+        from bioetl.domain.control_plane.run_evidence_location import (
+            EvidenceLocationKind,
+            build_run_evidence_location,
+        )
+        from bioetl.infrastructure.control_plane.file_evidence_location_store import (
+            FileEvidenceLocationStore,
+        )
+
+        report_root = tmp_path / "reports"
+        report_root.mkdir()
+        run_id = "7c414bc9-bce5-5d5a-bd70-11250f5b7532"
+        FileEvidenceLocationStore(report_root=report_root).register(
+            build_run_evidence_location(
+                kind=EvidenceLocationKind.PIPELINE,
+                owner="chembl_target",
+                run_id=run_id,
+                runtime_source_id="a" * 64,
+                root_alias="dashboard_data",
+                relative_data_root="campaigns/gd35-seed-01",
+            )
+        )
+        settings = health_server.get_settings()
+        patched = SimpleNamespace(
+            data_dir=settings.data_dir,
+            report_root=report_root,
+            archive_root=settings.archive_root,
+            manifest_catalog_index_path=getattr(
+                settings, "manifest_catalog_index_path", None
+            ),
+        )
+        with patch.object(health_server, "get_settings", return_value=patched):
+            deps = create_health_server_dependencies(
+                checkpoint_port_factory=lambda _pipeline: MagicMock(),
+                data_root=tmp_path,
+            )
+        resolver = deps.control_plane_integrity_refresher.ledger_port_for_manifest
+        assert resolver is not None
+        ledger = resolver(SimpleNamespace(pipeline_name="chembl_target", run_id=run_id))
+        assert ledger.base_path == (
+            tmp_path.resolve()
+            / "campaigns"
+            / "gd35-seed-01"
+            / "output"
+            / "control"
+            / "run_ledger"
+        )
+
 
 @pytest.mark.unit
 class TestBootstrapHealthService:

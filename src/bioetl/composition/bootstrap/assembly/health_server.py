@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from bioetl.application.observability.control_plane_integrity_metrics import (
     ControlPlaneIntegrityMetricsService,
@@ -21,6 +22,9 @@ from bioetl.application.services.run_reports.evidence_location_paths import (
 from bioetl.application.services.run_reports.paths import resolve_report_root
 from bioetl.composition.control_plane_paths import FileEvidenceReadContextFactory
 from bioetl.infrastructure.config.config_root import resolve_configs_root
+from bioetl.infrastructure.control_plane.evidence_location_path_safety import (
+    assert_path_within_trusted_base,
+)
 from bioetl.infrastructure.control_plane.file_evidence_location_store import (
     FileEvidenceLocationStore,
 )
@@ -68,6 +72,9 @@ from bioetl.infrastructure.observability.health_metrics_exposition import (
 from bioetl.infrastructure.observability.prometheus_metrics import PrometheusMetrics
 
 from bioetl.infrastructure.adapters.http.health_monitor import ProviderHealthMonitor
+
+if TYPE_CHECKING:
+    from bioetl.domain.control_plane import RunManifest
 
 __all__ = [
     "HealthServerDependencies",
@@ -127,6 +134,45 @@ class _RunManifestPorts:
     ledger_port: RunLedgerPort
     workflow_manifest_port: WorkflowManifestPort
     lineage_port: LineageStorePort
+
+
+def _ledger_port_for_evidence_root(
+    *,
+    data_root: Path,
+    report_root: Path,
+    fallback: RunLedgerPort,
+    metrics: MetricsPort,
+) -> Callable[[RunManifest], RunLedgerPort]:
+    """Read the ledger from the run evidence root when the live catalog has only the manifest."""
+    locations = FileEvidenceLocationStore(report_root=report_root)
+    aliases = default_evidence_root_alias_registry(dashboard_data_root=data_root)
+    cache: dict[Path, RunLedgerPort] = {}
+
+    def _resolve(manifest: RunManifest) -> RunLedgerPort:
+        pipeline_name = manifest.pipeline_name
+        run_id = str(manifest.run_id)
+        location = locations.get(kind="pipeline", owner=pipeline_name, run_id=run_id)
+        if location is None:
+            return fallback
+        alias_base = aliases.absolute_base(location.root_alias)
+        evidence_root = assert_path_within_trusted_base(
+            aliases.resolve_data_root(
+                root_alias=location.root_alias,
+                relative_data_root=location.relative_data_root,
+            ),
+            trusted_base=alias_base,
+            field_name="relative_data_root",
+        )
+        cached = cache.get(evidence_root)
+        if cached is None:
+            cached = FileRunLedgerStore(
+                base_path=evidence_root / "output" / "control" / "run_ledger",
+                metrics=metrics,
+            )
+            cache[evidence_root] = cached
+        return cached
+
+    return _resolve
 
 
 def _create_control_plane_ports(
@@ -208,6 +254,11 @@ def create_health_server_dependencies(
         resolved_metrics,
         data_root=resolved_data_root,
     )
+    report_root = (
+        Path(settings.report_root)
+        if settings.report_root is not None
+        else Path("reports") / "run-reports"
+    )
     return HealthServerDependencies(
         health_monitor=ProviderHealthMonitor(metrics=resolved_metrics),
         metrics=resolved_metrics,
@@ -244,6 +295,12 @@ def create_health_server_dependencies(
             manifest_port=control_plane_ports.manifest_port,
             ledger_port=control_plane_ports.ledger_port,
             metrics=resolved_metrics,
+            ledger_port_for_manifest=_ledger_port_for_evidence_root(
+                data_root=resolved_data_root,
+                report_root=report_root,
+                fallback=control_plane_ports.ledger_port,
+                metrics=resolved_metrics,
+            ),
         ),
         metrics_exposition=HealthMetricsExpositionAdapter(),
         data_root=resolved_data_root,
@@ -251,10 +308,6 @@ def create_health_server_dependencies(
         evidence_location_resolver=_build_evidence_location_resolver(
             metrics=resolved_metrics,
             data_root=resolved_data_root,
-            report_root=(
-                Path(settings.report_root)
-                if settings.report_root is not None
-                else Path("reports") / "run-reports"
-            ),
+            report_root=report_root,
         ),
     )

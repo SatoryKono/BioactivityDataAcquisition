@@ -737,7 +737,7 @@
             {
               "refId": "A",
               "instant": true,
-              "expr": "topk(1, bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"})",
+              "expr": "topk(1, label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
               "legendFormat": "{{workflow}} · {{input}}",
               "datasource": {
                 "type": "prometheus",
@@ -6770,7 +6770,7 @@
                 {
                   "refId": "A",
                   "instant": true,
-                  "expr": "topk(1, bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"})",
+                  "expr": "topk(1, label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
                   "legendFormat": "{{workflow}} · {{input}}",
                   "datasource": {
                     "type": "prometheus",
