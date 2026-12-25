@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "5fe83f84eda01d7bb43bd0e047f5bbdd1247d68b",
+  "source_ref": "5fe83f84eda01d7bb43bd0e047f5bbdd1247d68b",
+  "source_reviews": {
+    "src/bioetl/composition/providers/_chembl_target_protein_classification_data_source.py": "Adds an optional status_receipt_path field to the snapshot-source TypedDict. The composition wrapper acquires no new external resource.",
+    "src/bioetl/composition/providers/registration_bio.py": "Resolves the pinned local ChEMBL status receipt path and passes it into the existing snapshot data source. Existing derived-source and ID-mapping bindings keep the same expressions; only source line numbers move.",
+    "src/bioetl/infrastructure/adapters/chembl/protein_classification_source_manifest.py": "Reads the pinned local ChEMBL /status receipt with pathlib.Path.read_text. The new file acquisition is recorded below. No HTTP lookup is added.",
+    "src/bioetl/infrastructure/adapters/chembl/target_protein_classification_data_source.py": "Stores the optional status receipt path on the snapshot data source. The change acquires no new external resource.",
+    "src/bioetl/infrastructure/adapters/chembl/target_protein_classification_loading_mixin.py": "Loads the optional status receipt before building the source manifest. The existing delegated DeltaReader.read_table call keeps the same expression and moves down with the added receipt load."
+  },
+  "new_resources": [
+    {
+      "identity": "infrastructure.adapters.chembl.protein_classification_source_manifest.status_receipt.file",
+      "type": "file",
+      "creator": [
+        "load_status_receipt"
+      ],
+      "owner": "Path.read_text owns the transient stream for the pinned ChEMBL status receipt read.",
+      "closer": "Path.read_text closes its internally opened stream on return or exception.",
+      "shutdown_contract": "The synchronous read retains no handle after returning; no asynchronous shutdown is implied.",
+      "production_entrypoint": "ChEMBL target protein classification snapshot load during pipeline execution.",
+      "call_path": [
+        "target_protein_classification_loading_mixin -> load_status_receipt -> path.read_text"
+      ],
+      "lifetime": "operation",
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "configuration_predicates": [],
+      "cleanup_selectors": [],
+      "shutdown_by_site": {},
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/adapters/chembl/protein_classification_source_manifest.py",
+          "scope": "load_status_receipt",
+          "call": "path.read_text",
+          "expression": "path.read_text(encoding='utf-8')"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "successful synchronous read",
+          "expected": "Internal stream closes after reading the pinned receipt.",
+          "observation": "Observe stream closure after return.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "read or JSON decode fails",
+          "expected": "Internal stream closes if opened; exception propagates as ValueError.",
+          "observation": "Inject read failure and observe closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "outer cancellation",
+          "expected": "Cancellation does not imply interruption of a synchronous read.",
+          "observation": "Observe read completion and closure.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "caller retries",
+          "expected": "Each read owns its transient stream.",
+          "observation": "Observe handles across attempts.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "outer deadline",
+          "expected": "A deadline does not prove the synchronous read stopped.",
+          "observation": "Observe completion after deadline.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  ]
+}
