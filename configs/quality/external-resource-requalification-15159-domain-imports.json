@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "7e1c5e5783418a0344bcd0d7ae747f5ad7c94386",
+  "source_ref": "7e1c5e5783418a0344bcd0d7ae747f5ad7c94386",
+  "source_reviews": {
+    "src/bioetl/domain/schemas/chembl/_target_model_factories.py": "Reuses the schema validator bindings for the shared row predicate and owner-layer subclass decision. The checks stay in-memory and acquire no external resource.",
+    "src/bioetl/domain/schemas/validators.py": "Exports the existing pandas and Pandera bindings already imported by the validator module. No new acquisition, client, or retained handle."
+  }
+}
