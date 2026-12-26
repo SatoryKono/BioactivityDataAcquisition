@@ -114,6 +114,8 @@ def test_forward_helper_ignores_unreadable_children() -> None:
 
         _value = _Value()
 
-    _forward_live_counter_if_needed("bioetl_errors_total", {}, object())
-    _forward_live_counter_if_needed("bioetl_errors_total", {}, _Broken())
-    _forward_live_counter_if_needed("bioetl_errors_total", {}, _BadNumber())
+    with patch.object(forward, "forward_live_counter_cumulative") as post:
+        _forward_live_counter_if_needed("bioetl_errors_total", {}, object())
+        _forward_live_counter_if_needed("bioetl_errors_total", {}, _Broken())
+        _forward_live_counter_if_needed("bioetl_errors_total", {}, _BadNumber())
+    assert not post.called

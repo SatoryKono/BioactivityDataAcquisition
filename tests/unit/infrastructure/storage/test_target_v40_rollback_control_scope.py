@@ -250,6 +250,13 @@ def test_same_cohort_rollback_still_requires_scope_tables() -> None:
     )
     verify_v40_rollback_readback(scope, _journal(candidate, legacy), _binding(legacy))
 
+    # The same cohort and schema cannot authorize a different physical table.
+    candidate["tables"][0]["delta_table_id"] = "unapproved-table"
+    with pytest.raises(ValueError, match="table identity differs"):
+        verify_v40_rollback_readback(
+            scope, _journal(candidate, legacy), _binding(legacy)
+        )
+
 
 @pytest.mark.parametrize(
     "mutate",
