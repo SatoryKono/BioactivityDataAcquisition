@@ -1781,6 +1781,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_rf115_inputs.py",
     ),
     "src/iuphar_target_class/component_role_profile.py": TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS,
+    "src/iuphar_target_class/review_sources.py": (
+        *TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS,
+        "tests/contract/test_subclass_dictionary_v1.py",
+        "tests/contract/test_protein_axes.py",
+        _RF220_READBACK,
+    ),
     "src/iuphar_target_class/component_role_readback.py": TAXONOMY_COMPONENT_ROLE_READBACK_TESTS,
     "src/iuphar_target_class/taxonomy_profile.py": _RF217_TESTS,
     "src/iuphar_target_class/enzyme_activity_profile.py": (
