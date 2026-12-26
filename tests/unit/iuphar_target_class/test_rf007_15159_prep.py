@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import os
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
 
+import deltalake
 import pytest
 import yaml
 from deltalake import DeltaTable
@@ -58,27 +61,15 @@ _READBACK_PATHS = (
     "composite_run_1_readback",
     "composite_run_2_readback",
 )
-_FULL_TABLES = {
-    "target_silver": (
-        _ROOT / "data/output/silver/chembl/target",
-        10714,
-    ),
-    "target_gold": (_ROOT / "data/output/gold/chembl/target", 9142),
-    "composite_silver": (
-        _ROOT / "data/output/silver/composite/target",
-        10714,
-    ),
-    "composite_gold": (
-        _ROOT / "data/output/gold/composite/target",
-        9142,
-    ),
+_TABLE_PATHS = {
+    "target_silver": "silver/chembl/target",
+    "target_gold": "gold/chembl/target",
+    "composite_silver": "silver/composite/target",
+    "composite_gold": "gold/composite/target",
 }
-_CONTROL_ROWS = {
-    "target_silver": 1000,
-    "target_gold": 922,
-    "composite_silver": 1000,
-    "composite_gold": 1000,
-}
+# Native control key sets from #15346, sorted UTF-8 with a final LF.
+_CONTROL_SILVER = "d52a275a088e28cfbaca191c71d0fdb2f366c8a8f60a5d775d980cec152bc42d"
+_CONTROL_GOLD = "e3edb3e5fb894fb5e415d9a1fbc7683768004bda0c585077b91ed204104f50cb"
 _NO_COMPONENT = ("CHEMBL5500294", "CHEMBL5500295")
 _REMOVE_SUPPORT_IDS = (
     "CHEMBL2366456",
@@ -101,18 +92,59 @@ def _cases() -> list[dict[str, str]]:
     ]
 
 
+def _current_ids(rows: list[dict[str, object]]) -> set[str]:
+    ids: set[str] = set()
+    for row in rows:
+        if not row.get("_is_current", True):
+            continue
+        key = row["target_id"]
+        assert isinstance(key, str) and key.strip(), "missing target_id"
+        assert key not in ids, f"duplicate target_id: {key}"
+        ids.add(key)
+    return ids
+
+
 def _delta_ids(path: Path) -> set[str]:
     table = DeltaTable(str(path))
     columns = ["target_id"]
-    schema_names = set(table.schema().to_arrow().names)
-    if "_is_current" in schema_names:
+    if any(field.name == "_is_current" for field in table.schema().fields):
         columns.append("_is_current")
-    rows = table.to_pyarrow_table(columns=columns).to_pylist()
-    if "_is_current" in schema_names:
-        rows = [row for row in rows if row["_is_current"]]
-    ids = [str(row["target_id"]) for row in rows]
-    assert len(ids) == len(set(ids))
-    return set(ids)
+    return _current_ids(table.to_pyarrow_table(columns=columns).to_pylist())
+
+
+def _scope_ids(root: Path) -> dict[str, set[str]]:
+    ids = {}
+    for name, relative in _TABLE_PATHS.items():
+        path = root / relative
+        assert path.resolve() == path, f"redirected table: {name}"
+        assert (path / "_delta_log").is_dir(), f"missing Delta table: {name}"
+        ids[name] = _delta_ids(path)
+    return ids
+
+
+def _check_scope(
+    ids: dict[str, set[str]],
+    *,
+    silver_count: int,
+    gold_count: int,
+    silver_sha: str,
+    gold_sha: str,
+) -> None:
+    silver, gold = ids["target_silver"], ids["target_gold"]
+    assert len(silver) == silver_count
+    assert len(gold) == gold_count
+    assert ids["composite_silver"] == silver, "Composite Silver key mismatch"
+    assert ids["composite_gold"] == silver, "Composite Gold key mismatch"
+    assert ids["composite_gold"] & gold == gold, "Target Gold outside Composite"
+    for keys, expected in ((silver, silver_sha), (gold, gold_sha)):
+        data = ("\n".join(sorted(keys)) + "\n").encode("utf-8")
+        assert hashlib.sha256(data).hexdigest() == expected, "key set drift"
+
+
+def _separate_roots(full: Path, control: Path) -> None:
+    assert not (full.is_relative_to(control) or control.is_relative_to(full)), (
+        "full and control roots overlap"
+    )
 
 
 def _candidate_adapter() -> IupharTargetClassificationAdapter:
@@ -320,31 +352,71 @@ def test_candidate_local_193_paths_when_business_jsonl_present() -> None:
     assert false_admits == []
 
 
-def test_full_and_control_denominators_when_physical_tables_present() -> None:
-    missing = [name for name, (path, _) in _FULL_TABLES.items() if not path.is_dir()]
-    if missing:
-        pytest.skip("Physical candidate tables absent: " + ",".join(missing))
-    ids = {name: _delta_ids(path) for name, (path, _) in _FULL_TABLES.items()}
-    for name, (_, expected) in _FULL_TABLES.items():
-        assert len(ids[name]) == expected, name
+def test_full_and_control_denominators_when_physical_tables_present(
+    record_testsuite_property: Callable[[str, str], None],
+) -> None:
+    full_root = os.getenv("BIOETL_15159_FULL_ROOT")
+    control_root = os.getenv("BIOETL_15159_CONTROL_ROOT")
+    if full_root is None and control_root is None:
+        pytest.skip("Set BIOETL_15159_CONTROL_ROOT to isolated control copies")
+    assert control_root and control_root.strip(), "missing BIOETL_15159_CONTROL_ROOT"
+    assert full_root is None or full_root.strip(), "empty BIOETL_15159_FULL_ROOT"
+    full = (Path(full_root) if full_root else _ROOT / "data/output").resolve()
+    control = Path(control_root).resolve()
+    _separate_roots(full, control)
+    record_testsuite_property("deltalake", deltalake.__version__)
+    passport = json.loads((_ROOT / "reports/evidence/15101/passport.json").read_bytes())
+    ids = _scope_ids(full)
+    _check_scope(
+        ids,
+        silver_count=10714,
+        gold_count=9142,
+        silver_sha=passport["source_silver"]["sorted_ids_lf"],
+        gold_sha=passport["source_gold"]["sorted_ids_lf"],
+    )
     silver_only = ids["target_silver"] - ids["target_gold"]
     assert len(silver_only) == 1572
-    for key in _NO_COMPONENT:
-        assert key in ids["target_silver"]
-        assert key not in ids["target_gold"]
-    control_root = os.getenv("BIOETL_15159_CONTROL_ROOT")
-    if not control_root:
-        pytest.skip("Set BIOETL_15159_CONTROL_ROOT to isolated control copies")
-    control = Path(control_root)
-    mapping = {
-        "target_silver": control / "silver/chembl/target",
-        "target_gold": control / "gold/chembl/target",
-        "composite_silver": control / "silver/composite/target",
-        "composite_gold": control / "gold/composite/target",
-    }
-    for name, expected in _CONTROL_ROWS.items():
-        assert mapping[name].is_dir(), name
-        assert len(_delta_ids(mapping[name])) == expected, name
+    assert set(_NO_COMPONENT) <= silver_only
+    baseline = _scope_ids(control)
+    _check_scope(
+        baseline,
+        silver_count=1000,
+        gold_count=922,
+        silver_sha=_CONTROL_SILVER,
+        gold_sha=_CONTROL_GOLD,
+    )
+    for name, keys in baseline.items():
+        assert keys <= ids[name], name
+
+
+def test_current_ids_reject_duplicate_and_missing_keys() -> None:
+    current: dict[str, object] = {"target_id": "A", "_is_current": True}
+    assert _current_ids([current, {"target_id": "A", "_is_current": False}]) == {"A"}
+    with pytest.raises(AssertionError, match="duplicate target_id"):
+        _current_ids([current, {"target_id": "A"}])
+    with pytest.raises(AssertionError, match="missing target_id"):
+        _current_ids([{"target_id": None}])
+
+
+@pytest.mark.parametrize("table", ["composite_silver", "composite_gold", "target_gold"])
+def test_scope_rejects_equal_size_key_swap(table: str) -> None:
+    ids = {name: {"A", "B"} for name in _TABLE_PATHS}
+    ids["target_gold"] = {"A"}
+    ids[table] = {"B"} if table == "target_gold" else {"A", "C"}
+    with pytest.raises(AssertionError, match="key set drift|key mismatch"):
+        _check_scope(
+            ids,
+            silver_count=2,
+            gold_count=1,
+            silver_sha=hashlib.sha256(b"A\nB\n").hexdigest(),
+            gold_sha=hashlib.sha256(b"A\n").hexdigest(),
+        )
+
+
+def test_physical_roots_cannot_overlap(tmp_path: Path) -> None:
+    for control in (tmp_path, tmp_path / "nested", tmp_path.parent):
+        with pytest.raises(AssertionError, match="roots overlap"):
+            _separate_roots(tmp_path, control)
 
 
 def test_xlsx_round_trip_when_exports_present() -> None:
