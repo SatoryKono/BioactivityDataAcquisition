@@ -15,8 +15,7 @@ ______________________________________________________________________
 При переходе на `prometheus_only` уведомление показывает причину и состояние Ops HTTP.
 Если источник доступен, проверьте установку полного профиля дашбордов.
 
-[Результаты проверки](../../reports/dashboard-ux-checks/2026-12-26.md)
-хранятся в `docs/reports/dashboard-ux-checks/2026-12-26.md`.
+Результаты проверки записаны в `docs/reports/dashboard-ux-checks/2026-12-26.md`.
 
 ## Static design-audit remediation and theme-token parity, 2026-12-21
 
