@@ -108,9 +108,11 @@ to_windows_path() {
         # powershell.exe is on PATH. Only probe Windows links on Windows storage.
         case "$win_path" in
             '\\wsl.localhost\'*|'\\wsl$\'*) return 1 ;;
+            *)
+                printf '%s\n' "$win_path"
+                return 0
+                ;;
         esac
-        printf '%s\n' "$win_path"
-        return 0
     fi
     return 1
 }
