@@ -1,0 +1,874 @@
+{
+  "acceptance": {
+    "batch_order_invariance": true,
+    "cohort_1694_restored": true,
+    "mode_share_reduced": true,
+    "overlap_97_identified": true,
+    "per_id_receipt": true,
+    "registry_only_not_used_as_physical_gate": true,
+    "remainder_parent_subclass_contradictions": 0,
+    "same_denominator_share_compared": true
+  },
+  "change_classes": {
+    "composite": {
+      "label_changed_step_changed": 592,
+      "label_changed_still_step7": 23,
+      "label_kept_step7": 1067,
+      "label_kept_step_changed": 12
+    },
+    "standalone": {
+      "label_changed_step_changed": 592,
+      "label_changed_still_step7": 7,
+      "label_kept_step7": 1083,
+      "label_kept_step_changed": 12
+    }
+  },
+  "code_changed": false,
+  "cohort": {
+    "historical_step7": 1694,
+    "overlap_15158": 97,
+    "overlap_apply": 95,
+    "overlap_ids": [
+      "CHEMBL1250414",
+      "CHEMBL1287624",
+      "CHEMBL1293224",
+      "CHEMBL1687679",
+      "CHEMBL1687680",
+      "CHEMBL1687681",
+      "CHEMBL1741210",
+      "CHEMBL1764945",
+      "CHEMBL1764946",
+      "CHEMBL1842",
+      "CHEMBL1949489",
+      "CHEMBL2073692",
+      "CHEMBL2073707",
+      "CHEMBL2221",
+      "CHEMBL2270",
+      "CHEMBL2310",
+      "CHEMBL2311228",
+      "CHEMBL2320",
+      "CHEMBL2424508",
+      "CHEMBL2665",
+      "CHEMBL2683",
+      "CHEMBL2862",
+      "CHEMBL3003",
+      "CHEMBL3088",
+      "CHEMBL3101",
+      "CHEMBL3112378",
+      "CHEMBL3218",
+      "CHEMBL3232697",
+      "CHEMBL3233",
+      "CHEMBL3251",
+      "CHEMBL3712913",
+      "CHEMBL3779761",
+      "CHEMBL3879845",
+      "CHEMBL3988590",
+      "CHEMBL3997",
+      "CHEMBL4105727",
+      "CHEMBL4105810",
+      "CHEMBL4105961",
+      "CHEMBL4178",
+      "CHEMBL4295539",
+      "CHEMBL4295761",
+      "CHEMBL4295767",
+      "CHEMBL4295871",
+      "CHEMBL4295918",
+      "CHEMBL4295951",
+      "CHEMBL4296012",
+      "CHEMBL4296019",
+      "CHEMBL4296261",
+      "CHEMBL4296266",
+      "CHEMBL4437",
+      "CHEMBL4523121",
+      "CHEMBL4523206",
+      "CHEMBL4523288",
+      "CHEMBL4523298",
+      "CHEMBL4523334",
+      "CHEMBL4523477",
+      "CHEMBL4630826",
+      "CHEMBL4630863",
+      "CHEMBL4680035",
+      "CHEMBL4739665",
+      "CHEMBL4739705",
+      "CHEMBL4739852",
+      "CHEMBL4879409",
+      "CHEMBL4879424",
+      "CHEMBL4888438",
+      "CHEMBL5169116",
+      "CHEMBL5169170",
+      "CHEMBL5294",
+      "CHEMBL5465310",
+      "CHEMBL5465348",
+      "CHEMBL5724629",
+      "CHEMBL5724644",
+      "CHEMBL5725018",
+      "CHEMBL5725019",
+      "CHEMBL5725049",
+      "CHEMBL5778",
+      "CHEMBL5866",
+      "CHEMBL6066159",
+      "CHEMBL6066242",
+      "CHEMBL6066294",
+      "CHEMBL6066379",
+      "CHEMBL6066443",
+      "CHEMBL6066477",
+      "CHEMBL6066528",
+      "CHEMBL6066529",
+      "CHEMBL6066827",
+      "CHEMBL6067046",
+      "CHEMBL6067110",
+      "CHEMBL6067184",
+      "CHEMBL6067237",
+      "CHEMBL6067263",
+      "CHEMBL6067332",
+      "CHEMBL6067383",
+      "CHEMBL6067535",
+      "CHEMBL6067596",
+      "CHEMBL6067597",
+      "CHEMBL6067598"
+    ],
+    "overlap_reject": 2,
+    "present_all_four_tables": 1694
+  },
+  "d2b": {
+    "composite_gold_rows": 10714,
+    "composite_gold_step7": 1377,
+    "target_gold_rows": 9142,
+    "target_gold_step7": 1361
+  },
+  "donor_modes": {
+    "Enzyme": {
+      "donors_sha256": "a531b1f87b0a7214db5c1ac500958d601b4b4b39e980e077b37c96494c5dc621",
+      "label": "Hydrolase",
+      "matches_admission": true,
+      "n": 3755
+    },
+    "Ion Channel": {
+      "donors_sha256": "f95fd5b775cf9b6db3d3f995ac8883795bcfcae40ce8963bb0752b291e461cad",
+      "label": "Voltage-gated ion channels",
+      "matches_admission": true,
+      "n": 344
+    },
+    "Other Protein Target": {
+      "donors_sha256": "e7c9e5090695f6cb28d48b1522718cae5745166ed5a6bafd3b69520fb97c8802",
+      "label": "RNA-binding proteins (RBPs)",
+      "matches_admission": true,
+      "n": 1093
+    },
+    "Receptor": {
+      "donors_sha256": "5d34a7fef56261c0b607ef0a6058b60311ae08cee911334854035522c022bd38",
+      "label": "G protein-coupled receptors",
+      "matches_admission": true,
+      "n": 1058
+    },
+    "Transporter": {
+      "donors_sha256": "13e1ef58221d5ce0dd73c19385c15c0753be9a377b992d5ab87f8e7fd0f683c6",
+      "label": "SLC",
+      "matches_admission": true,
+      "n": 368
+    }
+  },
+  "gold_key": "target_id",
+  "invariance": {
+    "composite_gold_readback_via_silver_features": {
+      "invariance_ok": true,
+      "mismatch_ids": [],
+      "physical_replay_mismatches": 0,
+      "remain": 1090,
+      "runs": [
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        }
+      ],
+      "serialized_sha256": "70d764c228c7b6697f9d15a7ae76ef37c1789bc817981ac4a6f2dfab090e3efd"
+    },
+    "composite_silver": {
+      "invariance_ok": true,
+      "mismatch_ids": [],
+      "physical_replay_mismatches": 0,
+      "remain": 1090,
+      "runs": [
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        }
+      ],
+      "serialized_sha256": "70d764c228c7b6697f9d15a7ae76ef37c1789bc817981ac4a6f2dfab090e3efd"
+    },
+    "target_gold": {
+      "invariance_ok": true,
+      "mismatch_ids": [],
+      "physical_replay_mismatches": 0,
+      "remain": 1090,
+      "runs": [
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        }
+      ],
+      "serialized_sha256": "7bacb407860b2103a83496e16a4e1e15392365a57830093f68220c0260fa52e9"
+    },
+    "target_silver": {
+      "invariance_ok": true,
+      "mismatch_ids": [],
+      "physical_replay_mismatches": 0,
+      "remain": 1090,
+      "runs": [
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 1,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 100,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 1000,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "sorted"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "reversed"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "shuffle_15265"
+        },
+        {
+          "batch": 1090,
+          "diffs": 0,
+          "n": 1090,
+          "order": "table_order"
+        }
+      ],
+      "serialized_sha256": "7bacb407860b2103a83496e16a4e1e15392365a57830093f68220c0260fa52e9"
+    }
+  },
+  "issue": 15265,
+  "metrics": {
+    "composite_gold": {
+      "cohort_remain_step7": 1090,
+      "denominator": 10714,
+      "filled": 1569,
+      "global_step7": 1377,
+      "new_step7_outside_cohort": 287,
+      "null": 125,
+      "present": 1694,
+      "remain_pair_disposition": {
+        "COMPATIBLE_PAIR": 1090
+      },
+      "remain_parent_subclass_contradictions": 0,
+      "same_as_old_mode": 1079,
+      "scalar_ne_array": 32,
+      "share_after_cohort_remain_over_table": 0.10173604629456785,
+      "share_after_global_step7_over_table": 0.12852342729139443,
+      "share_before_cohort_over_table": 0.15811088295687886
+    },
+    "composite_silver": {
+      "cohort_remain_step7": 1090,
+      "denominator": 10714,
+      "filled": 1569,
+      "global_step7": 1377,
+      "new_step7_outside_cohort": 287,
+      "null": 125,
+      "present": 1694,
+      "remain_pair_disposition": {
+        "COMPATIBLE_PAIR": 1090
+      },
+      "remain_parent_subclass_contradictions": 0,
+      "same_as_old_mode": 1079,
+      "scalar_ne_array": 32,
+      "share_after_cohort_remain_over_table": 0.10173604629456785,
+      "share_after_global_step7_over_table": 0.12852342729139443,
+      "share_before_cohort_over_table": 0.15811088295687886
+    },
+    "target_gold": {
+      "cohort_remain_step7": 1090,
+      "denominator": 9142,
+      "filled": 1569,
+      "global_step7": 1361,
+      "new_step7_outside_cohort": 271,
+      "null": 125,
+      "present": 1694,
+      "remain_pair_disposition": {
+        "COMPATIBLE_PAIR": 1090
+      },
+      "remain_parent_subclass_contradictions": 0,
+      "same_as_old_mode": 1095,
+      "scalar_ne_array": 32,
+      "share_after_cohort_remain_over_table": 0.11922992780573179,
+      "share_after_global_step7_over_table": 0.14887333187486326,
+      "share_before_cohort_over_table": 0.18529862174578868
+    },
+    "target_silver": {
+      "cohort_remain_step7": 1090,
+      "denominator": 10714,
+      "filled": 1569,
+      "global_step7": 1373,
+      "new_step7_outside_cohort": 283,
+      "null": 125,
+      "present": 1694,
+      "remain_pair_disposition": {
+        "COMPATIBLE_PAIR": 1090
+      },
+      "remain_parent_subclass_contradictions": 0,
+      "same_as_old_mode": 1095,
+      "scalar_ne_array": 32,
+      "share_after_cohort_remain_over_table": 0.10173604629456785,
+      "share_after_global_step7_over_table": 0.12815008400224007,
+      "share_before_cohort_over_table": 0.15811088295687886
+    }
+  },
+  "mode_share": {
+    "composite_gold": {
+      "after_cohort_remain_count": 1090,
+      "after_global_count": 1377,
+      "after_global_share": 0.12852342729139443,
+      "before_count_historical_gold_cohort": 1694,
+      "before_share_on_composite_denominator": 0.15811088295687886,
+      "denominator": 10714,
+      "reduced_vs_historical_cohort_count": true
+    },
+    "target_gold": {
+      "after_cohort_remain_count": 1090,
+      "after_cohort_remain_share": 0.11922992780573179,
+      "after_global_count": 1361,
+      "after_global_share": 0.14887333187486326,
+      "before_count": 1694,
+      "before_share": 0.18529862174578868,
+      "denominator": 9142,
+      "reduced": true
+    }
+  },
+  "parent_15230_remains_open": true,
+  "parent_issue": 15230,
+  "pinned_main": "610bd38fdbdfaad26616c744f0400fd925e35b8e",
+  "production_cutover": false,
+  "qualification_status": "PASS",
+  "registers": {
+    "admission_v1_sha256": "fe38e3e6e3d69d4f3d8596e19ca791170fe1a42defd609e48c945a1c81c97a9a",
+    "cascade_v1_sha256": "e59c34801986cfad0a7fd7d09da7a23293e2a8deae5b55b63c55aec3b600aff9",
+    "profile_sha256": "769fa794f0b28d768e91658d2410665ef0e0878e7926c3b386b96f55b0107716",
+    "step7_1694_post_15158_sha256": "d733bcaadaa5a11421ab08f73152c22f9a28c05db4e9b8f753118c7f6e43e22f",
+    "step7_1694_sha256": "e27f6db6fc0febc22c91780afa701a5356682f4d4a44e3ea4cb6f88742346bd1"
+  },
+  "rf117": "BLOCKED_NOT_PASS",
+  "schema": "bioetl_15265_aud015_step7_physical_receipt_v1",
+  "source_branch_tables": "cursor_back/15159-qualification-prep-b078",
+  "source_commit_tables": "a4a6acb639",
+  "tables": {
+    "composite_gold": {
+      "delta_id": "fb861691-38fc-4083-b2f9-8e4ddf25b62e",
+      "parquet": [
+        {
+          "bytes": 6819878,
+          "name": "part-00000-f10a9ccc-759f-457d-ae8c-dcf0cae7c6aa-c000.snappy.parquet",
+          "sha256": "99d1140fd5300fbd0c1c1f06e0c09dc0d7e92e7ba40a83fc93712e2f4e7439e3"
+        }
+      ],
+      "path": "data/campaigns/target-classification-15101/output/gold/composite/target",
+      "rows": 10714,
+      "sorted_ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "version": 0
+    },
+    "composite_silver": {
+      "delta_id": "377ffe59-f4dd-440e-b1de-b2e01414302e",
+      "parquet": [
+        {
+          "bytes": 42413993,
+          "name": "part-00000-b79a556f-d372-4c97-8225-bad501ebe700-c000.snappy.parquet",
+          "sha256": "a16484bf8bc8805bf20d8c679369c55db04a88e7e145da1884e1d7d0db84bf19"
+        }
+      ],
+      "path": "data/campaigns/target-classification-15101/output/silver/composite/target",
+      "rows": 10714,
+      "sorted_ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "version": 0
+    },
+    "target_gold": {
+      "delta_id": "c78e694f-1733-454c-bfc4-70b5d50422b0",
+      "parquet": [
+        {
+          "bytes": 3004280,
+          "name": "part-00000-253a29b2-c69a-4da1-a949-c7f50a62b7b4-c000.snappy.parquet",
+          "sha256": "55c9c62e7356852a291ce41531586267db3b96c54f608b64ffa06308ef32ca7d"
+        },
+        {
+          "bytes": 2882884,
+          "name": "part-00000-2d7de779-c63c-4955-b8ba-08d7c7367066-c000.snappy.parquet",
+          "sha256": "133afb20eb4e07586bbc5fe06b7f2a1417b77bad144103be0e06d2fbfb04ba36"
+        },
+        {
+          "bytes": 2769879,
+          "name": "part-00000-3cbe3a9a-c9de-4f49-9436-e08d125ac7c2-c000.snappy.parquet",
+          "sha256": "d2c4d041a3b710956c5841e251acac36612713012d7c93ec29be4458240ed92a"
+        },
+        {
+          "bytes": 3945754,
+          "name": "part-00000-4bb7d390-1cbc-495f-8fa4-fdb0a07280f0-c000.snappy.parquet",
+          "sha256": "20e0e4e0dfce67a8f0ddac616b80726f70d2b1a1a508e9b2d4c5322beff1d47e"
+        },
+        {
+          "bytes": 2653092,
+          "name": "part-00000-7bb7941a-be00-47f9-ae5e-04974532f279-c000.snappy.parquet",
+          "sha256": "d92b862c791f9fd73bc00f88145cd07f9012afa1be95a49185d74f3940f7c9a2"
+        },
+        {
+          "bytes": 2475976,
+          "name": "part-00000-83c32cee-5e0c-47ca-bec1-6bf32c5207d3-c000.snappy.parquet",
+          "sha256": "3d316fbd87be73f24573cc518fd9376b86a5aa4f62769391ce4779309af4ee57"
+        },
+        {
+          "bytes": 3675687,
+          "name": "part-00000-955e01e8-5502-41b9-9202-b29ae45b750a-c000.snappy.parquet",
+          "sha256": "6c88b7eca2fbdbf4d2f4afdd32d82e0bb44dbdaab3fa811fe13b9993e3fd1365"
+        },
+        {
+          "bytes": 2975728,
+          "name": "part-00000-9c1a1da5-8fa1-4a17-910c-bc6e5a76cf56-c000.snappy.parquet",
+          "sha256": "944b2669bb362cbf724d94b7a1b5d4fe038d655c9c05a04da14145477ce7a875"
+        },
+        {
+          "bytes": 2606414,
+          "name": "part-00000-acf81496-61a0-443d-87db-7c0d0d8c0eb6-c000.snappy.parquet",
+          "sha256": "43e9cfe886c1a5b45292de5af77d4e9bb1bb281ca1581118a490c356b17a78ff"
+        },
+        {
+          "bytes": 63941,
+          "name": "part-00000-d460bedc-ea08-49f1-9ff4-62fcfeeef9fe-c000.snappy.parquet",
+          "sha256": "579d7a77e2fba2b30be2572fb0d9c3f3b5b0ec600bc02ae545e3c13fe1f5feba"
+        },
+        {
+          "bytes": 2507146,
+          "name": "part-00000-f336fc65-ccaf-499d-a989-74b88b99d989-c000.snappy.parquet",
+          "sha256": "1c2ca588c32f65d6abd312ec7d768c9d92d1e5db2d3a8bab1879b7d872d8a395"
+        },
+        {
+          "bytes": 2624267,
+          "name": "part-00000-fe78b79d-8b8b-4667-980a-97881a280c88-c000.snappy.parquet",
+          "sha256": "d6d8649e2b2705cfd40b24758ccb3852f5a13bff33469c0f5e7e1018f3039c0b"
+        }
+      ],
+      "path": "data/campaigns/target-classification-15101/output/gold/chembl/target",
+      "rows": 9142,
+      "sorted_ids_sha256_lf": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "version": 11
+    },
+    "target_silver": {
+      "delta_id": "df3a296a-1664-452f-9982-87b87b844a32",
+      "parquet": [
+        {
+          "bytes": 3465258,
+          "name": "part-00000-17ae8498-e266-4a97-8b84-739789ed32e8-c000.snappy.parquet",
+          "sha256": "c9fb697cd2e83f2bd2f9619e6a442eb30a75a002b0551819ec9da20027f6beba"
+        },
+        {
+          "bytes": 187338,
+          "name": "part-00000-28d6e20d-22a5-4d91-9284-5a3230c14077-c000.snappy.parquet",
+          "sha256": "26b7ed0c20e8156315a7f4b383e099a4127d1d25f197947c31de9e8fd90c12d6"
+        },
+        {
+          "bytes": 3438100,
+          "name": "part-00000-3af15298-4036-42e1-ad75-1c18caea96b8-c000.snappy.parquet",
+          "sha256": "ef80e18f6f3cfaf7a104e40dbf4bc2501a83f1f0e1dd74fa48d75b3e1f738629"
+        },
+        {
+          "bytes": 3010760,
+          "name": "part-00000-540742ba-0b59-4d40-bc7e-7d7b0ef1be0e-c000.snappy.parquet",
+          "sha256": "47db067e44e2f502b0e7b8b46cc5152303217f9ffb2166180411512ca379354e"
+        },
+        {
+          "bytes": 4004434,
+          "name": "part-00000-57883a60-07d8-4898-a17b-749e97e72377-c000.snappy.parquet",
+          "sha256": "c3a4b8e6e8951d00cbebdfc4055097687321ca1fd94abed5229f53f7a3bd999f"
+        },
+        {
+          "bytes": 3922361,
+          "name": "part-00000-8cea2221-0fe3-47cb-93c4-d500115e6f82-c000.snappy.parquet",
+          "sha256": "e5b423c0688fe85f49612a105bb993dcb130670d846115d977afcf0291308bc4"
+        },
+        {
+          "bytes": 2986338,
+          "name": "part-00000-9e5af94d-88c2-4eb5-a5a9-4567fed70c03-c000.snappy.parquet",
+          "sha256": "d4f76bd59be63c0b0bc2ee3b9301bf2835df5b44b340bdb8882ebcf3f6c15359"
+        },
+        {
+          "bytes": 2845971,
+          "name": "part-00000-ac29e520-09a1-47bc-9222-38fe63e3c510-c000.snappy.parquet",
+          "sha256": "5befc0fd0a1572a3e7adfd1b2d9f5742557e0ac1f7b74610e08b4e31151bad15"
+        },
+        {
+          "bytes": 3015117,
+          "name": "part-00000-c3c7dbd6-4000-45b0-8d62-19e25d2561ce-c000.snappy.parquet",
+          "sha256": "3f9705663cb77c683589a83dabea1717a7e56e2718308b6a7ba39dbad7a81912"
+        },
+        {
+          "bytes": 3258837,
+          "name": "part-00000-daf3c403-b9dc-44a7-8965-ac0b82d47d5f-c000.snappy.parquet",
+          "sha256": "8e2c47146c5b608665ce4252385c01ccab6b9ff9ef6d113c4238ef87f4f15991"
+        },
+        {
+          "bytes": 3053228,
+          "name": "part-00000-e2563557-c8d0-4311-92ae-7e8a42884ea4-c000.snappy.parquet",
+          "sha256": "61e72fb43b55470863843bb890a9623f278839f96e8d6eeda08541951827294a"
+        },
+        {
+          "bytes": 3454873,
+          "name": "part-00000-fe011e20-f7f2-4fff-93f0-3f6f32eb356c-c000.snappy.parquet",
+          "sha256": "d90ed49dbec7e6a38b4e69fc411410d82836a4a05f8c45c4445868630134e61a"
+        }
+      ],
+      "path": "data/campaigns/target-classification-15101/output/silver/chembl/target",
+      "rows": 10714,
+      "sorted_ids_sha256_lf": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "version": 22
+    }
+  }
+}

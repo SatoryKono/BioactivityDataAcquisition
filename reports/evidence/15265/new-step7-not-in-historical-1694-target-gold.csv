@@ -1,0 +1,272 @@
+target_id,effective_class,target_working_subclass,reason
+CHEMBL1075085,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1075129,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1075150,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL1075160,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1075241,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1075243,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1075304,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1163113,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1250362,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1255131,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1293203,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1293232,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1293240,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1293245,Ion Channel,Voltage-gated ion channels,candidate_step_7
+CHEMBL1293274,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1293301,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL1613743,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1613744,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1615388,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1641360,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1649051,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL1667665,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL1667702,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1687686,Ion Channel,Voltage-gated ion channels,candidate_step_7
+CHEMBL1770036,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1795142,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1884,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL1909044,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL1921661,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL1932903,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL1932904,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL1944497,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL1955713,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2016431,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2021744,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL2082,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2097,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2146313,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2150833,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL2150842,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2155,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2163174,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL2205,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2216741,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2216743,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2269,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL2321624,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL2346488,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2353,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL2364159,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2366421,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2366457,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2366461,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2366470,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL2404,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL2406893,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2420,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2421,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2439943,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2487,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2538,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2630,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL2719,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2770,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL2847,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL2930,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3097,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3217399,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3232693,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3271928,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3286064,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3288,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3304,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3308928,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3313833,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3351202,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3351203,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3364,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3395,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3413,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3414408,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3418,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3449,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3452,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3456,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3475,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3585,Ion Channel,Voltage-gated ion channels,candidate_step_7
+CHEMBL3588733,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3600277,Ion Channel,Voltage-gated ion channels,candidate_step_7
+CHEMBL3621022,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3638365,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3666,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3698,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3706560,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3712869,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3713062,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3714399,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3721304,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3735,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3739252,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3797016,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3843,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3868,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3881,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL3916,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3953,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL3985,Ion Channel,Voltage-gated ion channels,candidate_step_7
+CHEMBL4020,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL4105726,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4105842,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4105856,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4105934,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL4105966,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL4113,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL4152,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL4295633,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295640,Enzyme,Hydrolase,candidate_step_7
+CHEMBL4295645,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295667,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL4295690,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295727,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295753,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295755,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295788,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295790,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295793,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295813,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295815,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295817,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295834,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295879,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295916,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295956,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL4295966,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4295977,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4296005,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4296020,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4296283,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523140,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523142,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523178,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523179,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523304,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523312,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523317,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523321,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523323,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523340,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523353,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523356,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523424,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523443,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523513,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL4523598,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4523942,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4550,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4630837,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4680038,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4725,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL4798,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4869,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4879422,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4879450,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4879466,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4879475,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4879504,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL4879522,Enzyme,Hydrolase,candidate_step_7
+CHEMBL4962,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5069365,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5069369,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5069373,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5069374,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5069377,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5169097,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5169123,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL5169124,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5169160,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5169174,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5169184,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5169215,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL5286,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5291508,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5291542,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5291576,Enzyme,Hydrolase,candidate_step_7
+CHEMBL5291583,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5291607,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5303557,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL5304,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL5317,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL5465289,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5465304,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5498505,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5569,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL5601,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL5617,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5676,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL5724652,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5724663,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5724671,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5724682,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5724685,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5724741,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5724763,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5725028,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5725050,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5725087,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5725114,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5725134,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5725159,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5725161,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5725166,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5725168,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5725178,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5725182,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5725188,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5870,Enzyme,Hydrolase,candidate_step_7
+CHEMBL5934,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL5960,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL5976,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6045,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL6066175,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066181,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066218,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066240,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066273,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066292,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066326,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066333,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL6066357,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066359,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066407,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066427,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066475,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066484,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066509,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066518,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066524,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066530,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066872,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066878,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066886,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066912,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066917,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6066979,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067003,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067050,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067073,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067090,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067096,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067112,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067115,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067116,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067144,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067145,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067167,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067178,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067233,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067256,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067344,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067368,Ion Channel,Voltage-gated ion channels,candidate_step_7
+CHEMBL6067374,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067407,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067423,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067445,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6067455,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6084,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6116,Receptor,G protein-coupled receptors,candidate_step_7
+CHEMBL6196061,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6196097,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6196110,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
+CHEMBL6196112,Other Protein Target,RNA-binding proteins (RBPs),candidate_step_7
