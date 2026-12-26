@@ -679,6 +679,78 @@ def test_cli_dispatch_via_scripts_ops_help(capsys: pytest.CaptureFixture[str]) -
     assert "validate-d3a" in out
 
 
+@pytest.mark.parametrize(
+    ("fields", "expected"),
+    [
+        (
+            {"protein_class_l1": "Enzyme", "protein_class_l3": "Kinase"},
+            "Enzyme > Kinase",
+        ),
+        ({"chembl.target_protein_classification.l1": "Receptor"}, "Receptor"),
+        (
+            {f"target_protein_class_name_L{i}": f"level {i}" for i in range(5, 0, -1)},
+            "level 1 > level 2 > level 3 > level 4 > level 5",
+        ),
+        (
+            {
+                "target_protein_class_name_L1": " Enzyme ",
+                "protein_class_l1": "Enzyme",
+                "protein_class_l2": " ",
+                "chembl.target_protein_classification.l2": "Hydrolase",
+                "target_protein_class_name_L3": None,
+                "chembl.target_protein_classification.target_protein_class_name_l4": "Lipase",
+            },
+            "Enzyme > Hydrolase > Lipase",
+        ),
+        ({"target_protein_class_name_L1": None, "protein_class_l2": "  "}, None),
+        ({}, None),
+    ],
+)
+def test_d2b_protein_class_aliases_preserve_groups(
+    fields: dict[str, str | None], expected: str | None
+) -> None:
+    rows = [
+        {
+            "target_id": "A",
+            "target_subclass_evidence": {"candidate_cascade": {"step": 7}},
+        },
+        {
+            "target_id": "B",
+            "target_subclass_evidence": {
+                "candidate_step8": {"reason": "SUBCLASS_REVIEW_REQUIRED"}
+            },
+        },
+    ]
+    original = export_d2b_diagnostics(rows)
+    result = export_d2b_diagnostics([{**row, **fields} for row in rows])
+    assert result.rows == [
+        {**row, "protein_class_path": expected} for row in original.rows
+    ]
+    assert result.summary == {
+        **original.summary,
+        "top_step_7_protein_class_paths": {expected: 1} if expected else {},
+    }
+
+
+@pytest.mark.parametrize(
+    "alias",
+    [
+        "protein_class_l2",
+        "chembl.target_protein_classification.l2",
+        "chembl.target_protein_classification.target_protein_class_name_l2",
+    ],
+)
+def test_d2b_rejects_conflicting_class_aliases(alias: str) -> None:
+    row = {
+        "target_id": "CHEMBL1",
+        "target_subclass_evidence": {"candidate_cascade": {"step": 7}},
+        "target_protein_class_name_L2": "Kinase",
+        alias: "Protease",
+    }
+    with pytest.raises(ValueError, match="CHEMBL1.*L2"):
+        export_d2b_diagnostics([row])
+
+
 def test_export_d2b_diagnostics_direct_on_empty_input() -> None:
     result = export_d2b_diagnostics([], table_label="empty")
     assert result.rows == []

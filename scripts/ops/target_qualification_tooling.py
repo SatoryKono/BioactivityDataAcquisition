@@ -746,18 +746,27 @@ def _extract_id_list(raw: object, *, key: str = "id") -> list[str]:
 
 
 def _protein_class_path(row: Row) -> str:
-    parts = [
-        str(
-            _field(
-                row,
-                f"protein_class_l{lvl}",
-                f"chembl.target_protein_classification.l{lvl}",
-            )
-            or ""
+    """Read L1–L5 in order, rejecting contradictory aliases within a level."""
+    parts: list[str] = []
+    for level in range(1, 6):
+        aliases = (
+            f"target_protein_class_name_L{level}",
+            f"chembl.target_protein_classification.target_protein_class_name_l{level}",
+            f"protein_class_l{level}",
+            f"chembl.target_protein_classification.l{level}",
         )
-        for lvl in range(1, 6)
-    ]
-    return " > ".join(p for p in parts if p)
+        names = {
+            str(value).strip()
+            for key in aliases
+            if (value := _normalize_scalar(row.get(key))) is not None
+        }
+        if len(names) > 1:
+            raise ValueError(
+                f"Conflicting protein classes for {row.get('target_id')} at L{level}"
+            )
+        if names:
+            parts.append(names.pop())
+    return " > ".join(parts)
 
 
 @dataclass(frozen=True, slots=True)
