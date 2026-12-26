@@ -366,7 +366,7 @@ class TestCiCoverageSurfaceMatrix:
             if "/setup-python-uv@" in step.get("uses", "")
         )
         assert setup["with"]["uv-extras"] == (
-            "${{ matrix.shard != 'security-duplication' && 'dev chemistry' || 'dev' }}"
+            "dev ${{ matrix.shard != 'security-duplication' && 'chemistry' || '' }}"
         )
 
     def test_coverage_shard_python_versions_match_workflow(self) -> None:
