@@ -2487,21 +2487,21 @@
     },
     "scripts/ops/observability/grafana/router_candidate.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain candidate image qualification as internal stages of the existing verify-router-managed-image facade; no standalone command or main guard. Preserve full rootfs, immutable image, original plugin artifact and default-delivery checks.",
+      "next_step": "Reviewed 2026-12-26. Keep candidate checks behind verify-router-managed-image. The Router workflow imports source_binding and write_output. Tests cover candidate qualification and source binding.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-07"
+      "review_by": "2027-01-25"
     },
     "scripts/ops/observability/grafana/router_managed_image.py": {
       "decision": "shared_helper_module",
-      "next_step": "Keep the Router host verification backend behind python -m scripts.ops; preserve immutable image, trusted host and full rootfs checks. 2026-11-07 review: retain behind the scripts.ops router. The host verification workflow imports it and the managed-image tests cover immutable image and complete rootfs comparisons.",
+      "next_step": "Reviewed 2026-12-26. Keep the scripts.ops verification backend. The Router workflow imports it to compare the immutable managed image with the approved host image. Tests cover image validation and filesystem comparison.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-07"
+      "review_by": "2027-01-25"
     },
     "scripts/ops/observability/grafana/router_rootfs.py": {
       "decision": "shared_helper_module",
-      "next_step": "Keep the Router host verification backend behind python -m scripts.ops; preserve immutable image, trusted host and full rootfs checks. 2026-11-07 review: retain behind the scripts.ops router. The Router bridge workflow runs the rootfs tests, which cover trusted extraction and filesystem comparisons.",
+      "next_step": "Reviewed 2026-12-26. Retain the filesystem comparison helper used by router_managed_image and scripts.ops. Tests verify trusted extraction, file metadata checks and duplicate-path rejection.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-12-07"
+      "review_by": "2027-01-25"
     },
     "scripts/ops/observability/grafana/run_grafana_render_matrix.py": {
       "decision": "shared_helper_module",
