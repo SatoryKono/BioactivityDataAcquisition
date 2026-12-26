@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -120,21 +121,32 @@ def test_q01_promtool_executes_reset_cases(tmp_path: Path) -> None:
     payload["rule_files"] = [
         str((PROM_TEST.parent / path).resolve()) for path in payload["rule_files"]
     ]
-    payload["tests"] = [
-        case for case in payload["tests"] if str(case["name"]).startswith("q01-")
+    cases = [
+        case for case in payload.pop("tests") if str(case["name"]).startswith("q01-")
     ]
+    assert len(cases) == 4
     payload["evaluation_interval"] = "30s"
-    fixture = tmp_path / "q01.test.yml"
-    fixture.write_text(yaml.safe_dump(payload, sort_keys=False), encoding="utf-8")
-    result = subprocess.run(
-        [executable, "test", "rules", str(fixture)],
-        cwd=PROM_TEST.parent,
-        capture_output=True,
-        text=True,
-        timeout=180,
-        check=False,
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
+
+    # Each 12-hour case has its own series and evaluates the complete rule set.
+    def run_case(index: int) -> None:
+        case = cases[index]
+        fixture = tmp_path / f"q01-{index}.test.yml"
+        fixture.write_text(
+            yaml.safe_dump({**payload, "tests": [case]}, sort_keys=False),
+            encoding="utf-8",
+        )
+        result = subprocess.run(
+            [executable, "test", "rules", str(fixture)],
+            cwd=PROM_TEST.parent,
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
+        )
+        assert result.returncode == 0, f"{case['name']}: {result.stdout}{result.stderr}"
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        list(pool.map(run_case, range(len(cases))))
 
 
 def test_normalized_panel_130_query_hash_matches_across_profiles() -> None:

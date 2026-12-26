@@ -102,7 +102,14 @@ to_windows_path() {
         return 0
     fi
     if command -v wslpath >/dev/null 2>&1; then
-        wslpath -w "$path"
+        local win_path
+        win_path="$(wslpath -w "$path")" || return 1
+        # Linux files exposed through WSL shares use POSIX links, even when
+        # powershell.exe is on PATH. Only probe Windows links on Windows storage.
+        case "$win_path" in
+            '\\wsl.localhost\'*|'\\wsl$\'*) return 1 ;;
+        esac
+        printf '%s\n' "$win_path"
         return 0
     fi
     return 1

@@ -176,3 +176,34 @@ def test_project_sync_retargets_skill_moved_between_codex_and_grok(
     assert result.returncode == 0, result.stderr
     assert stale.is_symlink()
     assert os.readlink(stale) == "../../docs/00-project/ai/grok/skills/migrated"
+
+
+@pytest.mark.parametrize("server", ["wsl.localhost", "wsl$"])
+def test_wsl_linux_links_do_not_require_windows_junctions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, server: str
+) -> None:
+    repo, script, cursor_home = _sandbox(tmp_path, "active")
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    marker = tmp_path / "called-powershell"
+    unc_root = rf"\\{server}\Ubuntu\home\user"
+    for name, command in {
+        "wslpath": f"printf '%s%s\\n' '{unc_root}' \"$2\"",
+        "powershell.exe": 'touch "$CALL_MARKER"\nexit 1',
+    }.items():
+        executable = tools / name
+        executable.write_text(f"#!/bin/bash\n{command}\n", encoding="utf-8")
+        executable.chmod(0o755)
+    monkeypatch.setenv("CALL_MARKER", str(marker))
+    monkeypatch.setenv("PATH", f"{tools}{os.pathsep}{os.environ['PATH']}")
+
+    for _ in range(2):
+        result = _run_sync(repo, script, cursor_home)
+        assert result.returncode == 0, result.stderr
+        assert not marker.exists()
+        assert (
+            os.readlink(repo / ".cursor/skills/active") == "../../.codex/skills/active"
+        )
+        assert (
+            cursor_home / "skills/active"
+        ).resolve() == repo / ".codex/skills/active"
