@@ -216,7 +216,15 @@ class _HTTPHost(HealthServerHTTPMixin):
         self._writer_close_timeout_seconds = 0.1
         self._max_header_lines = 3
 
-    async def _route_request(self, writer: _Writer, path: str) -> None:
+    async def _route_request(
+        self,
+        writer: _Writer,
+        path: str,
+        *,
+        method: str = "GET",
+        body: bytes = b"",
+    ) -> None:
+        del method, body
         self.routes.append(path)
 
     async def _send_response(

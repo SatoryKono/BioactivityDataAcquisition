@@ -703,6 +703,18 @@ def _assert_preserved_identity_handoff(
             and str(values.get("pipeline", "")).startswith("${__data.fields.pipeline")
         ):
             return
+        # Global fleet alerts handoff (Overview panel 9605 -> Incident panel 22005):
+        # fleet alerts are run-independent and intentionally reset all scope selectors.
+        if (
+            current_uid == "bioetl-overview-v2"
+            and target_uid == "bioetl-incident-v1"
+            and values.get("run_id") == "-"
+            and values.get("workflow") == "$__all"
+            and values.get("pipeline") == "$__all"
+            and values.get("run_type") == "$__all"
+            and "viewPanel=22005" in url
+        ):
+            return
         # Row links are checked before this header-bus path. The bus carries
         # the page selector ($run_id), not another row's UUID.
         expected_identity = required_value

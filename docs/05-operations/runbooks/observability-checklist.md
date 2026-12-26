@@ -41,6 +41,13 @@ ______________________________________________________________________
 Use Grafana on `http://127.0.0.1:3000` and Prometheus on
 `http://127.0.0.1:9090` with the credentials required by the deployment.
 BioETL serves Run Explorer data through Ops HTTP on port `8000`.
+After a fresh run with bronze ≥ 20, check live samples:
+
+```text
+curl -sS http://127.0.0.1:8000/metrics | grep -E '^bioetl_(records_processed_total|errors_total)'
+```
+
+Expect sample lines without `exposure_source`. Prometheus query `bioetl_records_processed_total{job="bioetl",exposure_source="live"}` must be non-empty.
 Grafana and Prometheus HTTP queries and the validators below create no
 containers. Use the current report mount and the configured Grafana account
 for publication checks. A successful base health request leaves Ops HTTP

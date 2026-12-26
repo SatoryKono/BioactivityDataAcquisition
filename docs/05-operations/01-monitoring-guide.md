@@ -90,6 +90,8 @@ Record forensics remain CLI (`bioetl quarantine inspect`) — no Loki/Tempo UI.
   grouping key. Workflow names are diagnostic log fields only. Pushgateway is
   a backup publication channel; Grafana selectors use the health server at
   `bioetl:8000`, which rehydrates durable workflow reports (#10144).
+  Docker `bioetl` remains health-only; CLI increments reach that scrape
+  through `POST /ops/live-counters`.
 - Forbidden Prometheus label names (including aliases such as
   `filesystem_path` and `raw_exception_message`) are denied by registry policy
   in `prometheus_metric_label_policy_sets.FORBIDDEN_PROMETHEUS_LABEL_NAMES`.

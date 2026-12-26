@@ -1369,15 +1369,15 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "round(sum(increase(bioetl_trb_e{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
+      "formula": "round(sum(increase(bioetl_trb_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
       "kind": "promql",
       "panel_id": 130,
       "panel_title": "Track Replay Blockers",
-      "query": "round(sum(increase(bioetl_trb_e{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
+      "query": "round(sum(increase(bioetl_trb_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
       "query_tokens": [
         "bioetl_trb_c",
-        "bioetl_trb_e",
-        "bioetl_trb_i"
+        "bioetl_trb_i",
+        "bioetl_trb_total"
       ],
       "ref_id": "A",
       "runbook_urls": [],

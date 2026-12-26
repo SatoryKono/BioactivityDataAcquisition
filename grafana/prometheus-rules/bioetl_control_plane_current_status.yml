@@ -515,7 +515,7 @@ groups:
           or (bioetl_trust_replay_blocker_expected{family="integrity"} * 0)
       # Short aliases keep the range query within the dashboard's expression budget.
       # risk_type stays on the alias so increase[$__range] runs per counter.
-      - record: bioetl_trb_e
+      - record: bioetl_trb_total
         expr: bioetl_trust_replay_blocker_events_total
       - record: bioetl_trb_i
         labels:

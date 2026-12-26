@@ -99,11 +99,24 @@ class HealthServerRoutingMixin:
             return self._clock.now().isoformat()
         return current_utc_time().isoformat()
 
-    async def _route_request(self, writer: asyncio.StreamWriter, path: str) -> None:
+    async def _route_request(
+        self,
+        writer: asyncio.StreamWriter,
+        path: str,
+        *,
+        method: str = "GET",
+        body: bytes = b"",
+    ) -> None:
         """Route request to appropriate handler."""
         parsed_path = urlsplit(path)
         route_path = parsed_path.path
         query = self._parse_query_params(parsed_path.query)
+        if method == "POST" and route_path == "/ops/live-counters":
+            await self._handle_live_counter_ingest(writer, body)
+            return
+        if method != "GET":
+            await self._send_response(writer, 405, "Method Not Allowed")
+            return
         handlers = {
             "/health": self._handle_health,
             "/healthz": self._handle_health,
@@ -294,6 +307,23 @@ class HealthServerRoutingMixin:
 
     def _handle_metrics(self) -> str:
         return self._metrics_exposition.build_exposition()
+
+    async def _handle_live_counter_ingest(
+        self, writer: asyncio.StreamWriter, body: bytes
+    ) -> None:
+        from bioetl.composition.observability_runtime import (
+            apply_live_counter_ingest,
+            live_counter_peer_is_allowed,
+        )
+
+        peer = writer.get_extra_info("peername")
+        host = peer[0] if isinstance(peer, tuple) and peer else ""
+        if not live_counter_peer_is_allowed(str(host)):
+            await self._send_response(writer, 403, "Forbidden")
+            return
+        metrics = getattr(self, "_metrics", None)
+        status, message = apply_live_counter_ingest(metrics, body)
+        await self._send_response(writer, status, message)
 
 
 __all__ = ["HealthServerRoutingMixin"]

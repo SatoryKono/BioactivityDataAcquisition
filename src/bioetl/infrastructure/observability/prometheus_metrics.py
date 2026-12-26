@@ -34,6 +34,27 @@ _COUNTER_ALIASES = {
     "bioetl_shutdown_completed": "bioetl_shutdown_completed_total",
 }
 
+
+def _forward_live_counter_if_needed(
+    name: str,
+    labels: MetricLabels,
+    child: object,
+) -> None:
+    from bioetl.infrastructure.observability.live_counter_forward import (
+        forward_live_counter_cumulative,
+    )
+
+    raw = getattr(child, "_value", None)
+    getter = getattr(raw, "get", None)
+    if not callable(getter):
+        return
+    try:
+        cumulative = int(getter())
+    except (TypeError, ValueError):
+        return
+    forward_live_counter_cumulative(name, labels, cumulative)
+
+
 # Materialize bounded alternative outcomes only after an actual observation.
 _OBSERVED_COUNTER_OUTCOMES = {
     "bioetl_control_plane_reads_total": ("success", "failed"),
@@ -185,8 +206,11 @@ class PrometheusMetrics(MetricsPort):
         if _has_declared_labels(counter) is False:
             _reject_unexpected_labels(name, resolved_labels)
             counter.inc(value)
+            _forward_live_counter_if_needed(name, resolved_labels, counter)
             return
-        counter.labels(**resolved_labels).inc(value)
+        labeled = counter.labels(**resolved_labels)
+        labeled.inc(value)
+        _forward_live_counter_if_needed(name, resolved_labels, labeled)
         if value > 0 and resolved_labels.get(
             "status"
         ) in _OBSERVED_COUNTER_OUTCOMES.get(name, ()):

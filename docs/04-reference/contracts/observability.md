@@ -77,6 +77,17 @@ Cross-links for canonical observability governance:
 - Counters: suffix `_total`
 - Units in name: `_seconds`, `_ms`, `_bytes`, `_records`
 - Prometheus exposition endpoint: `http://localhost:${BIOETL_METRICS_PORT:-8000}/metrics`
+- Live cumulative `bioetl_records_processed_total` and `bioetl_errors_total` for
+  `job=bioetl` MUST appear as samples on the health-server process registry
+  scraped at `bioetl:8000`. When the pipeline runs in a different process, that
+  process MUST forward process-local cumulative values to `POST /ops/live-counters`;
+  the health process applies only a positive delta. After the first accepted
+  bronze ingest for a pipeline, health MUST create
+  `bioetl_errors_total{pipeline,stage="other",error_code="none"}` at value 0.
+  That zero child MUST NOT increase the counter and MUST NOT restore a
+  historical error snapshot. Pushgateway snapshots MUST
+  NOT be relabeled `exposure_source=live`. Rehydrate MUST NOT restore historical
+  bronze/error totals.
 
 Важно: `kebab-case` вида `bioetl-pipeline-duration-seconds` считается legacy и неканоничным.
 

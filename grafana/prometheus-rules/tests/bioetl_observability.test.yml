@@ -4971,7 +4971,7 @@ tests:
         exp_samples:
           - labels: '{}'
             value: 0
-      - expr: max(bioetl_trb_e{pipeline="audit",family="manifest_write_failed"})
+      - expr: max(bioetl_trb_total{pipeline="audit",family="manifest_write_failed"})
         eval_time: 10m
         exp_samples:
           - labels: '{}'
@@ -5007,7 +5007,7 @@ tests:
     - series: bioetl_replay_duplicate_overwrite_risk_total{pipeline="reset_event",run_type="backfill",risk_type="overwrite"}
       values: 100+0x5 101+0x5
     promql_expr_test:
-    - expr: round(sum by(pipeline) (increase(bioetl_trb_e{family="duplicate_overwrite_risk"}[5m])))
+    - expr: round(sum by(pipeline) (increase(bioetl_trb_total{family="duplicate_overwrite_risk"}[5m])))
       eval_time: 5m
       exp_samples:
       - labels: '{pipeline="reset_one"}'
@@ -5595,12 +5595,12 @@ tests:
         exp_samples:
           - labels: '{pipeline="chembl",run_type="incremental"}'
             value: 100
-      - expr: count(bioetl_trb_e{pipeline="chembl",run_type="incremental",family="duplicate_overwrite_risk"})
+      - expr: count(bioetl_trb_total{pipeline="chembl",run_type="incremental",family="duplicate_overwrite_risk"})
         eval_time: 12h
         exp_samples:
           - labels: '{}'
             value: 2
-      - expr: round(sum(increase(bioetl_trb_e{pipeline=~"chembl",run_type=~"incremental"}[12h])>0 or (max_over_time(bioetl_trb_i{pipeline=~"chembl",run_type=~"incremental"}[12h])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~"chembl",run_type=~"incremental"}[12h]))==1)*0
+      - expr: round(sum(increase(bioetl_trb_total{pipeline=~"chembl",run_type=~"incremental"}[12h])>0 or (max_over_time(bioetl_trb_i{pipeline=~"chembl",run_type=~"incremental"}[12h])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~"chembl",run_type=~"incremental"}[12h]))==1)*0
         eval_time: 12h
         exp_samples:
           - labels: '{}'
@@ -5645,7 +5645,7 @@ tests:
         exp_samples:
           - labels: '{}'
             value: 0
-      - expr: round(sum(increase(bioetl_trb_e{pipeline=~"chembl",run_type=~"incremental"}[12h])>0 or (max_over_time(bioetl_trb_i{pipeline=~"chembl",run_type=~"incremental"}[12h])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~"chembl",run_type=~"incremental"}[12h]))==1)*0
+      - expr: round(sum(increase(bioetl_trb_total{pipeline=~"chembl",run_type=~"incremental"}[12h])>0 or (max_over_time(bioetl_trb_i{pipeline=~"chembl",run_type=~"incremental"}[12h])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~"chembl",run_type=~"incremental"}[12h]))==1)*0
         eval_time: 12h
         exp_samples:
           - labels: '{}'
@@ -5690,7 +5690,7 @@ tests:
         exp_samples:
           - labels: '{}'
             value: 0
-      - expr: round(sum(increase(bioetl_trb_e{pipeline=~"chembl",run_type=~"incremental"}[12h])>0 or (max_over_time(bioetl_trb_i{pipeline=~"chembl",run_type=~"incremental"}[12h])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~"chembl",run_type=~"incremental"}[12h]))==1)*0
+      - expr: round(sum(increase(bioetl_trb_total{pipeline=~"chembl",run_type=~"incremental"}[12h])>0 or (max_over_time(bioetl_trb_i{pipeline=~"chembl",run_type=~"incremental"}[12h])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~"chembl",run_type=~"incremental"}[12h]))==1)*0
         eval_time: 12h
         exp_samples:
           - labels: '{}'
@@ -5735,7 +5735,7 @@ tests:
         exp_samples:
           - labels: '{}'
             value: 1
-      - expr: round(sum(increase(bioetl_trb_e{pipeline=~"chembl",run_type=~"incremental"}[12h])>0 or (max_over_time(bioetl_trb_i{pipeline=~"chembl",run_type=~"incremental"}[12h])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~"chembl",run_type=~"incremental"}[12h]))==1)*0
+      - expr: round(sum(increase(bioetl_trb_total{pipeline=~"chembl",run_type=~"incremental"}[12h])>0 or (max_over_time(bioetl_trb_i{pipeline=~"chembl",run_type=~"incremental"}[12h])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~"chembl",run_type=~"incremental"}[12h]))==1)*0
         eval_time: 12h
         exp_samples:
           - labels: '{}'
