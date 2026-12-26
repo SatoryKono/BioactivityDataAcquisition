@@ -1143,12 +1143,18 @@ def _validate_readback_row(
 ) -> bool:
     if compact_composite_gold:
         fields = composite_classification_fields_for_version("2.0.0")
-        projected = {
+        row = {
             "target_id": row["target_id"],
             **{key: row[key] for key in fields if key in row},
         }
+    # Native Composite Gold also drops seed component columns. As in the
+    # published V2 schema, recover their scope from the bound EC observation.
+    if compact_composite_gold or owner_layer in {
+        "composite_gold",
+        "composite_gold_classification_projection",
+    }:
         return valid_projected_effective_subclasses(
-            projected,
+            row,
             projection_version=EFFECTIVE_SUBCLASS_V4_VERSION,
             owner_layer=owner_layer,
         )
