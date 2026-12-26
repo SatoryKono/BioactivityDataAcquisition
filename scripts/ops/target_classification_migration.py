@@ -27,7 +27,9 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import sys
+import tempfile
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
 from datetime import date
@@ -1118,6 +1120,79 @@ _COMPOSITE = Path("composites/target.yaml")
 _GOLD_VERSIONS = TARGET_GOLD_PAIRS
 
 
+def _stage_v4_contracts(configs: Path) -> None:
+    """Apply only the pinned qualification pair to a private config copy."""
+    from bioetl.infrastructure.adapters.iuphar import load_profile
+    from bioetl.infrastructure.config.target_candidate_admission import (
+        validate_qualification_admission,
+    )
+
+    preset = json.loads(
+        (configs / _CANDIDATE_V4 / "qualification-v1.json").read_bytes()
+    )
+    target = yaml.safe_load((configs / _TARGET).read_bytes())
+    composite = yaml.safe_load((configs / _COMPOSITE).read_bytes())
+    source = target["pipeline"]["target_classification"]
+    binding = preset["target_classification"]
+    if (
+        source.get("mode") != "enrich"
+        or source.get("table_contract") != "3.7.0"
+        or composite["composite"].get("gold_contract_version", "1.7.0") != "1.7.0"
+        or binding != {**source, "table_contract": "4.0.0"}
+    ):
+        raise ValueError("V4 requires the pinned legacy Target configuration")
+    reference = configs / "reference/iuphar"
+    path = reference / "2026.3.1/profile-gold-family-v3.1.json"
+    if binding["snapshot_manifest"] != path.relative_to(configs.parent).as_posix():
+        raise ValueError("Unexpected V4 source profile")
+    profile = load_profile(
+        path, binding["snapshot_manifest_sha256"], require_acceptance=True
+    )
+    validate_qualification_admission(
+        profile,
+        root=reference,
+        table_contract=binding["table_contract"],
+        composite=True,
+        composite_contract=preset["gold_contract_version"],
+    )
+    target["pipeline"]["target_classification"] = binding
+    composite["composite"]["gold_contract_version"] = preset["gold_contract_version"]
+    for name, data in ((_TARGET, target), (_COMPOSITE, composite)):
+        (configs / name).write_text(
+            yaml.safe_dump(data, sort_keys=False, allow_unicode=True), encoding="utf-8"
+        )
+
+
+def _prepare_v4_config(argv: list[str]) -> int:
+    """Create an isolated config root, without running ETL or changing defaults."""
+    parser = argparse.ArgumentParser(
+        description="Stage Target V4 qualification configs"
+    )
+    parser.add_argument("--attempt-root", type=Path, required=True)
+    root = parser.parse_args(argv).attempt_root
+    destination = root / "configs"
+    try:
+        validate_rehearsal_paths(
+            {"configs": destination}, workspace=REPO_ROOT, rehearsal_root=root
+        )
+        if destination.exists() or destination.is_symlink():
+            raise ValueError("V4 requires a fresh configs directory")
+        source = REPO_ROOT / "configs"
+        if any(p.is_symlink() or p.is_junction() for p in (source, *source.rglob("*"))):
+            raise ValueError("Redirected configuration inputs are not allowed")
+        with tempfile.TemporaryDirectory(dir=root) as temp:
+            staged = Path(temp) / "configs"
+            shutil.copytree(
+                source, staged, ignore=shutil.ignore_patterns(".env", ".env.*")
+            )
+            _stage_v4_contracts(staged)
+            _qualification_table_contract("composite", staged)
+            staged.rename(destination)
+    except (OSError, KeyError, ValueError, yaml.YAMLError) as exc:
+        parser.error(str(exc))
+    return 0
+
+
 def _qualification_table_contract(kind: str, configs: Path) -> str:
     """Resolve the admitted physical versions for an isolated probe."""
     target = yaml.safe_load((configs / _TARGET).read_bytes())["pipeline"][
@@ -1961,6 +2036,8 @@ def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     if args[:1] == ["recover-composite-pair"]:
         return _recover_composite_pair(args[1:])
+    if args[:1] == ["prepare-v4-config"]:
+        return _prepare_v4_config(args[1:])
     if args[:1] == ["qualify-subclasses"]:
         return _qualify_subclasses(args[1:])
     return _migration_main(args)

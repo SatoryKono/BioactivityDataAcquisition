@@ -2338,7 +2338,21 @@ Keep the active rollout on `3.7.0` and `1.7.0` pending the evidence described
 in [ADR-065](../../02-architecture/decisions/ADR-065-target-effective-subclass-projection.md).
 The qualification command accepts both modes below. Use separate attempts with
 an absolute root under the checkout, a copied config tree, and the same cached
-Bronze input cohort. Set the target contract in the candidate config only.
+Bronze input cohort. For Target 4.0.0, create a fresh attempt directory under `reports/local`
+for each run. Before copying the Bronze inputs, prepare the candidate configs
+in each empty directory with the following command (use an absolute path).
+
+```powershell
+python -m scripts.ops target-classification-migration prepare-v4-config --attempt-root $candidateWorkflowRoot
+python -m scripts.ops target-classification-migration prepare-v4-config --attempt-root $candidateCompositeRoot
+```
+
+The command reads `configs/reference/iuphar/candidate-v4/qualification-v1.json`,
+checks the existing 2026.3.1 profile against the qualification admission, and
+sets the contract pair to 4.0.0 and 2.0.0 only in the new copy. It refuses an
+existing configs directory. It does not change operational admission, start a
+run or grant production approval. Keep the input manifest and its authorization
+with the attempt.
 
 ```powershell
 python -m scripts.ops target-classification-migration qualify-subclasses workflow --attempt-root $candidateWorkflowRoot --bronze-date $bronzeDate
