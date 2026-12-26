@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock, patch
+import json
+from http.client import BadStatusLine
+from unittest.mock import patch
 
 import pytest
 
@@ -12,18 +14,15 @@ pytestmark = pytest.mark.unit
 
 
 @pytest.fixture(autouse=True)
-def _restore_forward_flag() -> None:
-    forward._FORWARD_ENABLED = True
-    yield
-    forward._FORWARD_ENABLED = True
+def _restore_forward_flag(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(forward, "_FORWARD_ENABLED", True)
 
 
 def test_forward_posts_cumulative_to_default_url() -> None:
-    response = MagicMock()
-    response.read.return_value = b"OK"
-    response.__enter__.return_value = response
-    response.__exit__.return_value = None
-    with patch.object(forward, "urlopen", return_value=response) as mocked:
+    with patch.object(forward, "HTTPConnection", autospec=True) as mocked:
+        connection = mocked.return_value
+        response = connection.getresponse.return_value.__enter__.return_value
+        response.status = 307
         forward.forward_live_counter_cumulative(
             "bioetl_records_processed_total",
             {
@@ -33,14 +32,22 @@ def test_forward_posts_cumulative_to_default_url() -> None:
             },
             7,
         )
-    request = mocked.call_args.args[0]
-    assert request.full_url == "http://127.0.0.1:8000/ops/live-counters"
-    assert request.get_method() == "POST"
+    mocked.assert_called_once_with("127.0.0.1", 8000, timeout=0.25)
+    connection.request.assert_called_once()
+    assert connection.request.call_args.args == ("POST", "/ops/live-counters")
+    kwargs = connection.request.call_args.kwargs
+    assert kwargs["headers"] == {"Content-Type": "application/json"}
+    payload = json.loads(kwargs["body"])
+    assert payload["metric"] == "bioetl_records_processed_total"
+    assert payload["cumulative"] == 7
+    assert payload["labels"]["pipeline"] == "chembl_target"
+    response.read.assert_called_once_with(64)
+    connection.close.assert_called_once_with()
 
 
 def test_disable_stops_forwarding() -> None:
     forward.disable_live_counter_forward()
-    with patch.object(forward, "urlopen") as mocked:
+    with patch.object(forward, "HTTPConnection") as mocked:
         forward.forward_live_counter_cumulative(
             "bioetl_errors_total",
             {
@@ -53,8 +60,11 @@ def test_disable_stops_forwarding() -> None:
     mocked.assert_not_called()
 
 
-def test_url_failure_does_not_raise() -> None:
-    with patch.object(forward, "urlopen", side_effect=OSError("down")):
+@pytest.mark.parametrize("failure", [OSError("down"), BadStatusLine("not HTTP")])
+def test_listener_failure_closes_connection_without_raising(failure: Exception) -> None:
+    with patch.object(forward, "HTTPConnection", autospec=True) as mocked:
+        connection = mocked.return_value
+        connection.getresponse.side_effect = failure
         forward.forward_live_counter_cumulative(
             "bioetl_records_processed_total",
             {
@@ -64,10 +74,11 @@ def test_url_failure_does_not_raise() -> None:
             },
             3,
         )
+    connection.close.assert_called_once_with()
 
 
 def test_unknown_metric_and_negative_cumulative_are_ignored() -> None:
-    with patch.object(forward, "urlopen") as mocked:
+    with patch.object(forward, "HTTPConnection") as mocked:
         forward.forward_live_counter_cumulative("bioetl_pipeline_runs_total", {}, 1)
         forward.forward_live_counter_cumulative(
             "bioetl_errors_total",

@@ -9,6 +9,7 @@ from hashlib import sha256
 from pathlib import Path
 
 import pytest
+from tests.unit.iuphar_target_class.l2d_review_inputs import reviewed_l2d_input
 
 pytestmark = pytest.mark.unit
 _ROOT = Path(__file__).resolve().parents[3]
@@ -181,7 +182,7 @@ def test_research_reconciliation_does_not_issue_a_release() -> None:
     }
     assert len(passport["parent_criteria"]) == 8
     for name, digest in passport["inputs"].items():
-        assert _digest(_ROOT / name) == digest, name
+        assert _digest(reviewed_l2d_input(_DATA, _ROOT / name)) == digest, name
     assert _digest(_OUT / "reconciliation.csv") == passport["ledger_sha256"]
     original = json.loads((_DATA / "14812/summary.json").read_bytes())["delta"]
     assert original == passport["gold"] and original["version"] == 13

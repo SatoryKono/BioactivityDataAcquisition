@@ -6,8 +6,8 @@ import json
 import os
 import threading
 import time
-from urllib.error import URLError
-from urllib.request import Request, urlopen
+from contextlib import closing
+from http.client import HTTPConnection, HTTPException
 
 from bioetl.domain.ports import MetricLabels
 
@@ -26,7 +26,6 @@ _LIVE_METRICS = frozenset(
 _LOCK = threading.Lock()
 _FORWARD_ENABLED = True
 _SOURCE_ID = f"{os.getpid()}:{time.monotonic_ns()}"
-_DEFAULT_URL = "http://127.0.0.1:8000/ops/live-counters"
 _TIMEOUT_SECONDS = 0.25
 
 
@@ -63,14 +62,18 @@ def forward_live_counter_cumulative(
         sort_keys=True,
         separators=(",", ":"),
     ).encode("utf-8")
-    request = Request(
-        _DEFAULT_URL,
-        data=payload,
-        method="POST",
-        headers={"Content-Type": "application/json"},
-    )
+    # The scrape listener is local. Never use an environment proxy or follow redirects.
     try:
-        with urlopen(request, timeout=_TIMEOUT_SECONDS) as response:
-            response.read(64)
-    except (URLError, TimeoutError, OSError, ValueError):
+        with closing(
+            HTTPConnection("127.0.0.1", 8000, timeout=_TIMEOUT_SECONDS)
+        ) as conn:
+            conn.request(
+                "POST",
+                "/ops/live-counters",
+                body=payload,
+                headers={"Content-Type": "application/json"},
+            )
+            with conn.getresponse() as response:
+                response.read(64)
+    except (HTTPException, OSError, ValueError):
         return

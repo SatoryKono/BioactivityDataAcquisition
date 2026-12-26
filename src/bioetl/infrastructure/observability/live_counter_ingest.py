@@ -24,9 +24,9 @@ _RFC1918_SIXTEEN = 192
 _RFC1918_SIXTEEN_SECOND = 168
 
 
-def _ipv4_is_rfc1918(address: ipaddress.IPv4Address) -> bool:
-    """Return whether an IPv4 address is in the RFC1918 private ranges."""
-    packed = int(address)
+def _ipv4_is_rfc1918(peer_ip: ipaddress.IPv4Address) -> bool:
+    """Return whether the peer IPv4 falls within an RFC1918 network."""
+    packed = int(peer_ip)
     first = packed >> 24
     second = (packed >> 16) & 0xFF
     if first == _RFC1918_TEN:
@@ -42,12 +42,12 @@ def _ipv4_is_rfc1918(address: ipaddress.IPv4Address) -> bool:
 def peer_is_allowed(host: str) -> bool:
     """Allow ingest only from loopback or RFC1918 private peers."""
     try:
-        address = ipaddress.ip_address(host)
+        peer_ip = ipaddress.ip_address(host)
     except ValueError:
         return False
-    if address.is_loopback:
+    if peer_ip.is_loopback:
         return True
-    return isinstance(address, ipaddress.IPv4Address) and _ipv4_is_rfc1918(address)
+    return isinstance(peer_ip, ipaddress.IPv4Address) and _ipv4_is_rfc1918(peer_ip)
 
 
 def _is_valid_token(value: object) -> bool:

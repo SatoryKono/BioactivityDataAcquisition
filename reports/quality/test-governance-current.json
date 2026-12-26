@@ -272,14 +272,7 @@
     },
     {
       "category": "intentional_no_exception_contract",
-      "line": "56",
-      "path": "tests/unit/infrastructure/observability/test_live_counter_forward.py",
-      "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-      "test_name": "test_url_failure_does_not_raise"
-    },
-    {
-      "category": "intentional_no_exception_contract",
-      "line": "91",
+      "line": "102",
       "path": "tests/unit/infrastructure/observability/test_live_counter_forward.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
       "test_name": "test_forward_helper_ignores_unreadable_children"
@@ -541,7 +534,7 @@
     "architecture_helper_guard": 0,
     "benchmark_or_performance": 0,
     "helper_asserted": 3,
-    "intentional_no_exception_contract": 69,
+    "intentional_no_exception_contract": 68,
     "weak_no_value": 0
   },
   "assertless_examples": [
@@ -701,9 +694,9 @@
       }
     },
     "tests/unit/infrastructure/observability/test_live_counter_forward.py": {
-      "assertless_tests": 2,
+      "assertless_tests": 1,
       "categories": {
-        "intentional_no_exception_contract": 2
+        "intentional_no_exception_contract": 1
       }
     },
     "tests/unit/infrastructure/observability/test_logging.py": {
@@ -857,7 +850,7 @@
       }
     }
   },
-  "assertless_total_candidates": 72,
+  "assertless_total_candidates": 71,
   "budget_violations": [
     {
       "actual": 10,
@@ -1039,7 +1032,7 @@
       ".yml"
     ]
   },
-  "intentional_no_exception_contract": 69,
+  "intentional_no_exception_contract": 68,
   "markerless_examples": [
     "tests/unit/scripts/ops/test_target_qualification_tooling.py:90",
     "tests/unit/scripts/ops/test_target_qualification_tooling.py:191",
@@ -1338,14 +1331,7 @@
       },
       {
         "category": "intentional_no_exception_contract",
-        "line": "56",
-        "path": "tests/unit/infrastructure/observability/test_live_counter_forward.py",
-        "rationale": "explicit no-op/smoke/does-not-raise contract tests",
-        "test_name": "test_url_failure_does_not_raise"
-      },
-      {
-        "category": "intentional_no_exception_contract",
-        "line": "91",
+        "line": "102",
         "path": "tests/unit/infrastructure/observability/test_live_counter_forward.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
         "test_name": "test_forward_helper_ignores_unreadable_children"
@@ -1607,7 +1593,7 @@
       "architecture_helper_guard": 0,
       "benchmark_or_performance": 0,
       "helper_asserted": 3,
-      "intentional_no_exception_contract": 69,
+      "intentional_no_exception_contract": 68,
       "weak_no_value": 0
     },
     "assertless_examples": [
@@ -1637,7 +1623,7 @@
       "tests/unit/infrastructure/test_storage_factory.py:820",
       "tests/unit/infrastructure/test_storage_factory.py:832"
     ],
-    "assertless_total_candidates": 72,
+    "assertless_total_candidates": 71,
     "compatibility_examples": [],
     "compatibility_files": [],
     "compatibility_test_files": 0,
@@ -1842,7 +1828,7 @@
       ],
       "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
       "test_glob_file_count": 3783,
-      "test_python_file_count": 4067,
+      "test_python_file_count": 4068,
       "top_level_directories": [
         "tests/architecture/",
         "tests/benchmarks/",
@@ -1884,20 +1870,20 @@
     },
     "top_duplicate_test_names": [],
     "total_test_files": 3783,
-    "total_test_functions": 38111,
+    "total_test_functions": 38112,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "d4709887cbbd76841092d75ab57a7dec58bc26c7296666c76dc22e51010c3f9b",
+  "source_tree_sha256": "af9dc167860c880ac528fdda62f5cf5c833310ce7d8d02fc02f08856ccc3a7ee",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
-    "assertless_total_candidates": 72,
+    "assertless_total_candidates": 71,
     "compatibility_test_files": 0,
     "date_today_call_sites": 0,
     "duplicate_test_name_occurrences": 0,
     "duplicate_test_names": 0,
-    "intentional_no_exception_contract": 69,
+    "intentional_no_exception_contract": 68,
     "markerless_examples": [
       "tests/unit/scripts/ops/test_target_qualification_tooling.py:90",
       "tests/unit/scripts/ops/test_target_qualification_tooling.py:191",
@@ -1921,7 +1907,7 @@
     ],
     "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
     "test_glob_file_count": 3783,
-    "test_python_file_count": 4067,
+    "test_python_file_count": 4068,
     "top_level_directories": [
       "tests/architecture/",
       "tests/benchmarks/",
@@ -1963,7 +1949,7 @@
   },
   "top_duplicate_test_names": [],
   "total_test_files": 3783,
-  "total_test_functions": 38111,
+  "total_test_functions": 38112,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }
