@@ -43,6 +43,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "84548f8bfed680b9415fc6855d6be059ffd9d1ab",  # Docker workflow pin
         "cfc518a21c94eba702157209946b38cd21a9ce7a",  # trusted main Docker lane
         "fb73a60a64bd0a914b6e84dd6d0fafd7ea1b146c",  # trusted main Docker lane
+        "91dc23bb4f904a028a1ce4c7e1c101b4a8dacddf",  # trusted main Docker lane
         "390e7fd01eea914f934ffb7dc9aeaab5d1d54a80",  # #13165 validation-only workflow
         "8594db000e1ceaf1727d7cfe0fda0b02d6865b38",  # trusted main Docker lane
     },
@@ -60,6 +61,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "8594db000e1ceaf1727d7cfe0fda0b02d6865b38",  # trusted main docs lane
         "179f5e92887b48ce5819d0630c196736b46072b9",  # #14931 parallel docs checks
         "972418b248a3c1196d33c693275eab2aa410b170",  # #15016 parallel Mermaid validation
+        "91dc23bb4f904a028a1ce4c7e1c101b4a8dacddf",  # trusted main docs lane
     },
     "actions/attest-build-provenance": {
         "977bb373ede98d70efdf65b84cb5f73e068dcc2a",  # v3
@@ -159,6 +161,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "33d7b85da1a04171e211befe2c739303b9a4c066",  # v4.39.3
         "915412ff23e8b7659517e607487dbeae018f2934",  # v4.39.5
         "819595899d1cfe1cc8699600736abce75d59edb3",  # v4.39.6
+        "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",  # v4.39.7
     },
     "github/codeql-action/analyze": {
         "db488ddef3bf6cb639b32c2e9a7c0a7ea8271d28",  # v4.37.8
@@ -168,6 +171,7 @@ ALLOWED_USES: dict[str, set[str]] = {
         "33d7b85da1a04171e211befe2c739303b9a4c066",  # v4.39.3
         "915412ff23e8b7659517e607487dbeae018f2934",  # v4.39.5
         "819595899d1cfe1cc8699600736abce75d59edb3",  # v4.39.6
+        "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",  # v4.39.7
     },
     "github/codeql-action/upload-sarif": {
         "8dca8a82e2fa1a2c8908956f711300f9c4a4f4f6",  # v2 (docker.yml Trivy)
@@ -178,12 +182,14 @@ ALLOWED_USES: dict[str, set[str]] = {
         "33d7b85da1a04171e211befe2c739303b9a4c066",  # v4.39.3
         "915412ff23e8b7659517e607487dbeae018f2934",  # v4.39.5
         "819595899d1cfe1cc8699600736abce75d59edb3",  # v4.39.6
+        "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",  # v4.39.7
     },
     "google/osv-scanner-action/osv-scanner-action": {
         "6e4298ebc4db23e847df9b2e2de2939d6f066c67",  # v2.5.1
         "a345acffa64b0eaede81a3d9aae6141214d9c8fc",  # v2.6.0
         "b1d267aea5211fa648d9d442fa64b90dbdcbdd36",  # v2.7.0
         "32d3cd482bdadfb38b186c0ad1b031902d55d932",  # v2.7.1
+        "b063649de1d90608953d3544d68935524358a428",  # v2.8.1
     },
     "hadolint/hadolint-action": {
         "06be81baf89a55ffd0e24b8f04a4185738dd3387",  # v3.5.0
