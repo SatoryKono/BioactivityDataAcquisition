@@ -1781,6 +1781,12 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_rf115_inputs.py",
     ),
     "src/iuphar_target_class/component_role_profile.py": TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS,
+    "src/iuphar_target_class/review_sources.py": (
+        *TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS,
+        "tests/contract/test_subclass_dictionary_v1.py",
+        "tests/contract/test_protein_axes.py",
+        _RF220_READBACK,
+    ),
     "src/iuphar_target_class/component_role_readback.py": TAXONOMY_COMPONENT_ROLE_READBACK_TESTS,
     "src/iuphar_target_class/taxonomy_profile.py": _RF217_TESTS,
     "src/iuphar_target_class/enzyme_activity_profile.py": (
@@ -3321,6 +3327,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
             "configs/quality/external_resource_inventory_issue14387_review.json",
             "configs/quality/external_resource_inventory_issue14479_review.json",
             "configs/quality/external_resource_inventory_issue14476_review.json",
+            "configs/quality/external_resource_review_15317.json",
         ),
         (
             EXTERNAL_RESOURCE_INVENTORY_CATALOG_TEST,

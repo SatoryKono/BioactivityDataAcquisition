@@ -2340,17 +2340,21 @@
       "decision_date": "2026-12-10",
       "decision_path": "docs/02-architecture/decisions/ADR-065-target-effective-subclass-projection.md",
       "enforcement_owner_paths": [
+        "scripts/ops/target_qualification_tooling.py",
         "tests/architecture/test_adr_registry_governance_sync.py",
-        "tests/contract/test_target_effective_subclass_v40.py"
+        "tests/contract/test_target_effective_subclass_v40.py",
+        "tests/unit/scripts/ops/test_target_qualification_tooling.py"
       ],
       "gap_reasons": [],
       "implementation_owner_paths": [
         "docs/00-project/RULES.md",
         "docs/01-requirements/REQUIREMENTS.md",
         "docs/05-operations/runbooks/iuphar-target-classification.md",
+        "scripts/ops/target_qualification_tooling.py",
         "src/bioetl/infrastructure/adapters/iuphar/__init__.py",
         "tests/architecture/test_adr_registry_governance_sync.py",
-        "tests/contract/test_target_effective_subclass_v40.py"
+        "tests/contract/test_target_effective_subclass_v40.py",
+        "tests/unit/scripts/ops/test_target_qualification_tooling.py"
       ],
       "manual_exception": null,
       "owner": "BioETL Team",
@@ -2408,21 +2412,25 @@
       "decision_path": "docs/02-architecture/decisions/ADR-068-multidimensional-target-taxonomy.md",
       "enforcement_owner_paths": [
         "configs/quality/external-resource-requalification-15156.json",
+        "scripts/ops/target_qualification_tooling.py",
         "tests/architecture/test_adr_registry_governance_sync.py",
-        "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py"
+        "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py",
+        "tests/unit/scripts/ops/test_target_qualification_tooling.py"
       ],
       "gap_reasons": [],
       "implementation_owner_paths": [
         "configs/quality/external-resource-requalification-15156.json",
         "docs/00-project/RULES.md",
         "docs/05-operations/runbooks/iuphar-target-classification.md",
+        "scripts/ops/target_qualification_tooling.py",
         "src/bioetl/domain/normalization/target_candidate_policy.py",
         "src/bioetl/domain/normalization/target_cascade_contract.py",
         "src/bioetl/domain/normalization/target_cascade_validation.py",
         "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade.py",
         "src/bioetl/infrastructure/adapters/iuphar/candidate_cascade_step8.py",
         "tests/architecture/test_adr_registry_governance_sync.py",
-        "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py"
+        "tests/unit/iuphar_target_class/test_rf211_taxonomy_inventory.py",
+        "tests/unit/scripts/ops/test_target_qualification_tooling.py"
       ],
       "manual_exception": null,
       "owner": "SatoryKono / BioETL Team",

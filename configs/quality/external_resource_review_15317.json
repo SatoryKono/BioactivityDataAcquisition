@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "23c9ef6e914e3a2a2dceac166e1b7af8a455dd7d",
+  "source_ref": "8df3746eb6a95cf5e468b4860a21733d16efc908",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/health_server_http_mixin.py": "Consolidate three identical Content-Type literals. Connection handler, close and wait_closed expressions remain unchanged and move down three lines. No new resource acquisitions or shutdown operations."
+  }
+}

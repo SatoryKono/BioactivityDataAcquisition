@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from iuphar_target_class.review_sources import read_review_source
+
 pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
 _ROOT = Path(__file__).resolve().parents[2]
 _EVIDENCE = _ROOT / "reports/evidence"
@@ -78,7 +80,7 @@ def _check_layer(name: str, entries: Iterable[_Entry]) -> None:
 
 def test_version_status_and_full_context_keys() -> None:
     for path, digest in _MANIFEST["repo_sha256"].items():
-        assert _sha(_ROOT / path) == digest
+        assert sha256(read_review_source(_ROOT, path, digest)).hexdigest() == digest
     assert _sha(_PACKET / "dictionary.csv") == _MANIFEST["dictionary_sha256"]
     assert _MANIFEST["version"] == "1.0.0"
     assert (

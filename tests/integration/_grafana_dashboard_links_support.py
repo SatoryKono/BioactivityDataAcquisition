@@ -1963,25 +1963,6 @@ def _assert_named_dashboard_handoff(
     ), f"{dashboard_name} handoff must preserve pipeline/run_type scope"
 
 
-_SILVER_EXPLORER_EXPLICIT_EXPECTATIONS: dict[str, dict[str, object]] = {
-    "bioetl-dq-v2.json": {
-        "url_tokens": ("var-pipeline=$pipeline", "var-run_type=$run_type"),
-        "tooltip_token": "bounded pipeline/run_type",
-    },
-    "bioetl-provider-health-v2.json": {
-        "url_tokens": ("var-pipeline=$pipeline_context", "var-run_type=$run_type"),
-        "tooltip_token": "Context mapping",
-    },
-    "bioetl-workflow-overview.json": {
-        "url_tokens": (
-            "var-pipeline=$pipeline_context_exact",
-            "var-run_type=$run_type_context_exact",
-        ),
-        "tooltip_token": "Context mapping",
-    },
-}
-
-
 def _assert_silver_explorer_presence_for_dashboard(
     *, dashboard_name: str, dashboard: dict[str, object]
 ) -> None:

@@ -193,7 +193,7 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     # PR #13385 overrides i18next-pseudo's vulnerable dependency for CVE-2026-63402.
     assert scenes_pkg["overrides"] == {
         **audited_overrides,
-        "@grafana/scenes": {"react-router-dom": "7.18.7"},
+        "@grafana/scenes": {"react-router-dom": "7.18.8"},
         "i18next-pseudo": {"i18next": "26.3.4"},
         "braces": "$braces",
         "picomatch": "$picomatch",
@@ -220,8 +220,8 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     assert locked_bridge["name"] == bridge["name"]
     assert locked_bridge["version"] == bridge["version"]
     assert locked_bridge["resolved"] == bridge_ref
-    assert scenes["node_modules/react-router"]["version"] == "7.18.7"
-    assert scenes["node_modules/react-router-dom"]["version"] == "7.18.7"
+    assert scenes["node_modules/react-router"]["version"] == "7.18.8"
+    assert scenes["node_modules/react-router-dom"]["version"] == "7.18.8"
     assert scenes["node_modules/react-router-v7"]["version"] == "7.18.7"
     # uuid comes from the declared Grafana dependency graph, without a forced
     # override or an invented security closeout.

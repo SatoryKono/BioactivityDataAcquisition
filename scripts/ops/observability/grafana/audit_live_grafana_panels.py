@@ -871,7 +871,9 @@ def _substitute_dashboard_tokens(
     replacements = {
         "$read_latency_quantile": str(config.read_latency_quantile),
         "${read_latency_quantile}": str(config.read_latency_quantile),
-        "${alert_history:doublequote}": '"' + config.alert_history.replace("\\", "\\\\").replace('"', '\\"') + '"',
+        "${alert_history:doublequote}": '"'
+        + config.alert_history.replace("\\", "\\\\").replace('"', '\\"')
+        + '"',
         "${__timezone}": "UTC",
         "$workflow": workflow,
         "$pipeline": pipeline,

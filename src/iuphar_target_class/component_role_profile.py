@@ -18,6 +18,7 @@ from types import MappingProxyType
 from typing import Any
 
 from .csv_io import read_csv_records
+from .review_sources import read_review_source
 
 _PROFILE_DIGEST = "62d8b6a21a6ef85a6db4038acaddfce16df54a57cc8505082cd960cc223355d7"  # pragma: allowlist secret
 _DIRECTORY = Path("reports/evidence/14830")
@@ -215,7 +216,7 @@ def load_component_role_profile(root: Path) -> ComponentRoleProfile:
     raw = _verified(root / _DIRECTORY / "manifest.json", config["review_sha256"])
     manifest = json.loads(raw)
     for name, digest in manifest["source_sha256"].items():
-        _verified(root / name, digest)
+        read_review_source(root, name, digest)
     if (
         manifest["decision"] != "WITHHOLD_ROLE"
         or manifest["unaccounted_ids"]

@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from iuphar_target_class.review_sources import read_review_source
+
 pytestmark = [pytest.mark.contracts, pytest.mark.no_api]
 ROOT = Path(__file__).resolve().parents[2]
 FOLDER = ROOT / "reports/evidence/14830"
@@ -109,7 +111,7 @@ def _all_rows() -> list[Row]:
 
 def test_source_sets_and_withheld_decisions() -> None:
     for file, sha in META["source_sha256"].items():
-        assert hashlib.sha256((ROOT / file).read_bytes()).hexdigest() == sha
+        assert hashlib.sha256(read_review_source(ROOT, file, sha)).hexdigest() == sha
     assert META["decision"] == "WITHHOLD_ROLE" and not META["production_admitted"]
     assert META["unaccounted_ids"] == []
     rows = _all_rows()

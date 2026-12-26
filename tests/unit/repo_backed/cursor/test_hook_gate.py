@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -507,6 +508,12 @@ def _hook_event() -> str:
 def _run_hook(
     args: list[str], *, cwd: Path, env: dict[str, str] | None = None
 ) -> subprocess.CompletedProcess[str]:
+    if env is not None and os.name == "nt":
+        # Native launchers need Windows' runtime directories even with an isolated PATH.
+        env = {
+            **{k: os.environ[k] for k in ("SystemRoot", "ComSpec", "PATHEXT")},
+            **env,
+        }
     return subprocess.run(
         args,
         input=_hook_event(),
@@ -527,6 +534,11 @@ def _write_isolated_hook_repo(isolated: Path) -> Path:
 
 
 def _link_venv_win_python(isolated: Path) -> None:
+    if os.name == "nt":
+        import venv
+
+        venv.create(isolated / ".venv-win", with_pip=False)
+        return
     venv_win = isolated / ".venv-win" / "Scripts"
     venv_win.mkdir(parents=True)
     (venv_win / "python.exe").symlink_to(Path(sys.executable).resolve())
@@ -551,8 +563,29 @@ def _run_ps_launcher(
     )
 
 
+def _posix_shell() -> str:
+    if os.name != "nt":
+        return "/bin/sh"
+    git = which("git")
+    assert git is not None
+    shell = Path(git).resolve().parents[1] / "usr/bin/sh.exe"
+    assert shell.is_file()
+    return str(shell)
+
+
 def test_hook_launcher_allows_git_status() -> None:
-    completed = _run_hook(["/bin/sh", "-c", _HOOK_COMMAND], cwd=_ROOT)
+    shell = _posix_shell()
+    env = None
+    if os.name == "nt":
+        search = os.pathsep.join(
+            (
+                str(Path(shell).parent),
+                str(Path(sys.executable).parent),
+                os.environ["PATH"],
+            )
+        )
+        env = {**os.environ, "PATH": search}
+    completed = _run_hook([shell, "-c", _HOOK_COMMAND], cwd=_ROOT, env=env)
     assert completed.returncode == 0
     assert json.loads(completed.stdout)["permission"] == "allow"
 
@@ -562,10 +595,18 @@ def test_hook_launcher_fail_closes_without_interpreter(tmp_path: Path) -> None:
     _write_isolated_hook_repo(isolated)
     bindir = tmp_path / "bin"
     bindir.mkdir()
-    (bindir / "dirname").symlink_to("/bin/dirname")
-    (bindir / "sh").symlink_to("/bin/sh")
+    shell = _posix_shell()
+    if os.name == "nt":
+        # Use Git's native POSIX tools without introducing a Python interpreter.
+        bindir = Path(shell).parent
+        assert not any(
+            which(name, path=str(bindir)) for name in ("python", "python3", "py")
+        )
+    else:
+        (bindir / "dirname").symlink_to("/bin/dirname")
+        (bindir / "sh").symlink_to(shell)
     completed = _run_hook(
-        ["/bin/sh", "-c", _HOOK_COMMAND],
+        [shell, "-c", _HOOK_COMMAND],
         cwd=isolated,
         env={"PATH": str(bindir), "HOME": str(tmp_path)},
     )
@@ -626,17 +667,23 @@ def test_powershell_launcher_uses_py_minus_3_without_path_python(
     hooks = _write_isolated_hook_repo(isolated)
     bindir = tmp_path / "bin"
     bindir.mkdir()
-    py_launcher = bindir / "py"
-    py_launcher.write_text(
-        "#!/bin/sh\n"
-        'if [ "$1" = "-3" ]; then\n'
-        "  shift\n"
-        f'  exec "{Path(sys.executable).resolve()}" "$@"\n'
-        "fi\n"
-        "exit 127\n",
-        encoding="utf-8",
-    )
-    py_launcher.chmod(0o755)
+    if os.name == "nt":
+        (bindir / "py.cmd").write_text(
+            f'@echo off\nif not "%~1"=="-3" exit /b 127\n"{sys.executable}" "%~2"\n',
+            encoding="utf-8",
+        )
+    else:
+        py_launcher = bindir / "py"
+        py_launcher.write_text(
+            "#!/bin/sh\n"
+            'if [ "$1" = "-3" ]; then\n'
+            "  shift\n"
+            f'  exec "{Path(sys.executable).resolve()}" "$@"\n'
+            "fi\n"
+            "exit 127\n",
+            encoding="utf-8",
+        )
+        py_launcher.chmod(0o755)
     completed = _run_ps_launcher(hooks, cwd=isolated, bindir=bindir, home=tmp_path)
     assert completed.returncode == 0
     assert json.loads(completed.stdout)["permission"] == "allow"
