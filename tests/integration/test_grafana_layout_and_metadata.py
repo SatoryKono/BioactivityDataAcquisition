@@ -1003,7 +1003,7 @@ def test_dq_score_chart_keeps_readable_height_with_semantic_legend() -> None:
     overview = load_dashboard(Path("grafana/dashboards/bioetl-overview-v2.json"))
     quality = next(p for p in get_dashboard_panels(overview) if p["id"] == 9482)
     assert quality["type"] == "table"
-    assert quality["gridPos"]["h"] == 6
+    assert quality["gridPos"]["h"] == 9
     # Phase 2.5: contract exclusions consume donor 9002 exclusions frame.
     assert quality["targets"][0].get("panelId") == 9002
     donor = next(p for p in overview["panels"] if p["id"] == 9002)

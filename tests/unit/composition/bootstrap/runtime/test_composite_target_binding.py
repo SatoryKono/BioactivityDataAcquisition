@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -204,3 +205,44 @@ def test_capture_preserves_missing_or_corrupt_sources_from_classification_snapsh
     else:
         assert objects[key] == proof.source_hashes[source.name]
         assert (bundle / key).read_bytes() == original
+
+
+@pytest.mark.parametrize("binding", [None, {"target_config": "malformed"}])
+def test_target_capture_rejects_missing_or_invalid_binding(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, binding: dict[str, object] | None
+) -> None:
+    from bioetl.composition.bootstrap.runtime import assay_replay_capture
+
+    monkeypatch.setattr(
+        assay_replay_capture, "get_target_classification_dependency", lambda: binding
+    )
+    objects: dict[str, str] = {}
+    with pytest.raises(ValueError, match="composite_replay_target_dependency_missing"):
+        _capture_target_classification(tmp_path, objects)
+    assert not objects
+    assert not list(tmp_path.iterdir())
+
+
+def test_target_capture_requires_reviewed_enzyme_input_for_v36(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from bioetl.composition.bootstrap.runtime import assay_replay_capture
+
+    binding: dict[str, object] = {"target_config": {}}
+    config = SimpleNamespace(
+        model_dump=lambda **_kwargs: {"target_classification": {}},
+        target_classification=SimpleNamespace(
+            to_domain=lambda: SimpleNamespace(enabled=False, contract_version="3.6.0")
+        ),
+    )
+    monkeypatch.setattr(
+        assay_replay_capture, "get_target_classification_dependency", lambda: binding
+    )
+    monkeypatch.setattr(
+        assay_replay_capture, "hydrate_target_runtime_config", lambda _: config
+    )
+    with pytest.raises(
+        ValueError, match="composite_replay_reviewed_enzyme_snapshot_missing"
+    ):
+        _capture_target_classification(tmp_path, {})
+    assert not list(tmp_path.iterdir())

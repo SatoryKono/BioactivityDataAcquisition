@@ -630,7 +630,7 @@ jobs:
         uses: SatoryKono/BioactivityDataAcquisition/.github/actions/setup-python-uv@e890a12b5232f1feb50722de6433c7391bc30a7d # PR #12425
         with:
           python-version: "3.12"
-          uv-extras: "dev"
+          uv-extras: dev ${{ matrix.shard != 'security-duplication' && 'chemistry' || '' }}
 
       - name: Check generated schema artifacts
         id: schema-artifacts

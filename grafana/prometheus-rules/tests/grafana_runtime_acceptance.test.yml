@@ -307,9 +307,9 @@ tests:
         exp_samples:
           - labels: '{__name__="bioetl_runtime_alert_condition_runtime_error_rate_high_30m",pipeline="five"}'
             value: 0
-      - expr: (sum(bioetl_runtime_pipeline_alert_count{pipeline=~"five",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"five",run_type=~"incremental"})
-          > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"five",run_type=~"incremental"})
-          unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"five"}) > 0)
+      - expr: ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~"five",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"five",run_type=~"incremental"}) > bool 0))
+          unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"five",run_type=~"incremental"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"five"}) > 0))
+          or ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~"five",run_type=~"incremental"}) * 0 - 1) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"five",run_type=~"incremental"}) > bool 0) and on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"five",run_type=~"incremental"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"five"}) > 0))
         eval_time: 40m
         exp_samples:
           - labels: '{}'
@@ -533,6 +533,20 @@ tests:
           unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"p"}) > 0)
         eval_time: 40m
         exp_samples: []
+      - expr: ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~"p",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"}) > bool 0))
+          unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"p"}) > 0))
+          or ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~"p",run_type=~"incremental"}) * 0 - 1) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"}) > bool 0) and on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"p"}) > 0))
+        eval_time: 20m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~"p",run_type=~"incremental"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"}) > bool 0))
+          unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"p"}) > 0))
+          or ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~"p",run_type=~"incremental"}) * 0 - 1) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"}) > bool 0) and on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~"p",run_type=~"incremental"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~"p"}) > 0))
+        eval_time: 40m
+        exp_samples:
+          - labels: '{}'
+            value: -1
     alert_rule_test:
       - alertname: BioETLRuntimeErrorRateHigh
         eval_time: 40m

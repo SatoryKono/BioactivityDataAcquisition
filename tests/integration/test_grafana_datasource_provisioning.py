@@ -709,8 +709,20 @@ def _run_bootstrap_profile(
             encoding="utf-8",
             newline="\n",
         )
+    # Git for Windows prepends its own tools when starting the shell. Put
+    # the fixture's cp and wget first inside that shell, before bootstrap.
+    bootstrap_argv = [shell, str(script)]
+    if os.name == "nt":
+        bootstrap_argv = [
+            shell,
+            "-c",
+            'PATH="$(cd "$1" && pwd):$PATH"; export PATH; exec /bin/sh "$2"',
+            "bootstrap-test",
+            fake_bin.as_posix(),
+            script.as_posix(),
+        ]
     result = subprocess.run(
-        [shell, str(script)],
+        bootstrap_argv,
         cwd=Path.cwd(),
         env=env,
         capture_output=True,

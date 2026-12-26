@@ -22,6 +22,7 @@ import pytest
 import yaml
 from bs4 import BeautifulSoup, Tag
 
+from bioetl.interfaces.http.control_plane_identity.specs import CHECKPOINT_ANCHORS
 from scripts.ops.observability.grafana._action_affordances import (
     apply_action_affordances,
     board_link_url,
@@ -180,12 +181,15 @@ def _panel_level_links(panel: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _all_rows_visible(panel: dict[str, Any], limit: int) -> bool:
+    return panel_declared_row_cap(panel) == limit and _fits_without_paging(panel, limit)
+
+
+def _fits_without_paging(panel: dict[str, Any], limit: int) -> bool:
     """Use the same small-row and header budgets as the first-window checks."""
     options = panel["options"]
     panel_px = panel["gridPos"]["h"] * 38 - 8
     return (
         limit > 0
-        and panel_declared_row_cap(panel) == limit
         and options.get("cellHeight") == "sm"
         and not options.get("enablePagination")
         and not options["footer"].get("enablePagination")
@@ -282,7 +286,19 @@ def _list_completeness_report(
         if not isinstance(panel, dict) or panel.get("type") == "row":
             continue
         key = (dashboard_name, int(panel.get("id") or -1))
-        if (contracted.get(key) or {}).get("mode") == "complete_scroll":
+        entry = contracted.get(key) or {}
+        if entry.get("mode") == "checkpoint_anchors":
+            offenders.extend(_list_completeness_violations(panel, key, contracted))
+            if (
+                panel.get("type") != "table"
+                or entry["limit"] != len(CHECKPOINT_ANCHORS)
+                or panel_declared_row_cap(panel) is not None
+                or _is_bounded_list(panel)
+                or not _fits_without_paging(panel, len(CHECKPOINT_ANCHORS))
+            ):
+                offenders.append(f"{key} must display all checkpoint anchors together")
+            continue
+        if entry.get("mode") == "complete_scroll":
             offenders.extend(_complete_scroll_violations(panel, key, contracted))
             continue
         if not _is_bounded_list(panel):

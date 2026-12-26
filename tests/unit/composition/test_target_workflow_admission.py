@@ -56,6 +56,7 @@ from bioetl.domain.workflow.foreign_key_reconciliation_models import (
     ForeignKeyReconciliationRequest,
 )
 from bioetl.infrastructure.config.settings_api import Settings
+from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.storage.workflow_foreign_key_reconciliation import (
     StorageForeignKeyReconciliationAdapter,
 )
@@ -123,7 +124,7 @@ def _physical_hashes(settings):
     }
 
 
-def _target_config(mode="off"):
+def _target_config(mode: str = "off") -> PipelineYamlConfig:
     config = load_pipeline_config("chembl_target")
     return config.model_copy(
         update={
@@ -145,12 +146,12 @@ def _target_config(mode="off"):
 
 def _fk(
     *,
-    source="chembl.target",
-    reference="chembl.assay",
-    mode="complete-reference",
-    closed=True,
-    depends_on=(),
-):
+    source: str = "chembl.target",
+    reference: str = "chembl.assay",
+    mode: str = "complete-reference",
+    closed: bool = True,
+    depends_on: tuple[str, ...] = (),
+) -> TransformStepConfig:
     return TransformStepConfig(
         step_id="reconcile",
         transform_name="reconcile_foreign_keys",
@@ -174,7 +175,7 @@ def _fk(
     )
 
 
-def _workflow():
+def _workflow() -> WorkflowConfig:
     return WorkflowConfig(
         "baseline",
         steps=(
@@ -722,3 +723,63 @@ async def test_admitted_scoped_fk_preserves_unrelated_and_historical_target_rows
     assert not next(item for item in actual if item["_run_id"] == "producer")[
         "_is_current"
     ]
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("upstream", "bounded destructive upstream cannot mutate a V36"),
+        ("transform", "pending workflow transform cannot mutate a V36"),
+        ("alias", "unclassified writer cannot mutate a V36"),
+    ],
+)
+def test_v36_rejects_indirect_mutation_routes(
+    physical_target: Settings, monkeypatch: pytest.MonkeyPatch, name: str, expected: str
+) -> None:
+    from bioetl.composition.bootstrap.cli import lock
+
+    monkeypatch.setattr(lock, "get_target_table_profile", lambda **_kwargs: "V36")
+    target = _target_config("enrich")
+    config = {
+        "upstream": _workflow(),
+        "transform": WorkflowConfig("mutate", steps=(_fk(closed=False),)),
+        "alias": WorkflowConfig(
+            "alias", steps=(WorkflowStepConfig("alias", "future_target_writer"),)
+        ),
+    }[name]
+    with pytest.raises(ValueError, match=expected):
+        validate_workflow_target_mutations(
+            config,
+            target,
+            physical_target,
+            build_workflow_mutation_plan(config),
+            (lambda _: target) if name == "alias" else load_pipeline_config,
+        )
+
+
+def test_selected_snapshot_cannot_mutate_all_current_rows(
+    physical_target: Settings,
+) -> None:
+    step = _fk(mode="selected-snapshot", closed=False)
+    unsafe = replace(
+        step, config={**(step.config or {}), "source_scope": "all_current"}
+    )
+    config = WorkflowConfig("unscoped", steps=(unsafe,))
+    with pytest.raises(ValueError, match="requires current_run scope"):
+        validate_workflow_target_mutations(
+            config,
+            _target_config("enrich"),
+            physical_target,
+            build_workflow_mutation_plan(config),
+            load_pipeline_config,
+        )
+
+
+def test_unrelated_workflow_needs_no_target_binding(physical_target: Settings) -> None:
+    config = WorkflowConfig(
+        "assay-only", steps=(WorkflowStepConfig("assay", "chembl_assay"),)
+    )
+    assert (
+        preflight_workflow_target_dependencies(config, {}, settings=physical_target)
+        == {}
+    )

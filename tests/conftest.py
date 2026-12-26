@@ -1057,6 +1057,13 @@ def _vcr_marker(request: pytest.FixtureRequest) -> None:
     if marker is None:
         return
 
+    # Provider cassettes must never send or record local scrape-process traffic.
+    # Keep in-process counters active and restore the previous flag at teardown.
+    from bioetl.infrastructure.observability import live_counter_forward
+
+    request.getfixturevalue("monkeypatch").setattr(
+        live_counter_forward, "_FORWARD_ENABLED", False
+    )
     cassette_path = resolve_requested_cassette_path(request)
     if cassette_path is not None and is_git_lfs_pointer(cassette_path):
         if is_vcr_recording_mode():

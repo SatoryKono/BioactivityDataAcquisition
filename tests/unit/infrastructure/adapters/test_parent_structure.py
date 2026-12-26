@@ -286,3 +286,14 @@ def test_neutralization_audit_belongs_to_this_run(
     payload = result.to_payload()
     assert payload["was_neutralized"] is True
     assert payload["removed_counterions"] == [{"name": "Sodium", "multiplicity": 1}]
+
+
+def test_only_spectators_do_not_produce_a_parent(
+    extractor: RdkitParentStructure,
+) -> None:
+    """An ambiguous input without an organic candidate stays a mixture."""
+    result = extractor.extract_parent("O.O", policy=_POLICY)
+    assert result.status is ParentStructureStatus.MIXTURE_PRESERVED
+    assert "no_api_candidate_confirmed" in result.warnings
+    assert result.parent_isomeric_smiles is None
+    assert result.parent_inchi_key is None

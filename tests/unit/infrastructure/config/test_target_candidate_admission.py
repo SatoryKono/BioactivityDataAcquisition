@@ -16,6 +16,7 @@ from bioetl.domain.normalization.target_candidate_policy import (
     BASELINES,
     CandidatePolicy,
 )
+from bioetl.infrastructure.adapters.iuphar import LoadedIupharProfile
 from bioetl.infrastructure.adapters.iuphar.acceptance_receipt import load_profile
 from bioetl.infrastructure.adapters.iuphar.adapter import (
     IupharTargetClassificationAdapter,
@@ -24,6 +25,7 @@ from bioetl.infrastructure.config.pipeline_config_api import (
     load_pipeline_config_from_root,
     validate_target_write_admission,
 )
+from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 from bioetl.infrastructure.storage.target_classification_guard import (
     assert_composite_target_table_compatibility,
     assert_target_table_compatibility,
@@ -207,3 +209,54 @@ def test_mode_lookup_is_stable_for_reordered_batches_and_replay(size):
                     policy, row["parent"], (), composite=False
                 )
         assert actual == expected
+
+
+def test_v36_write_needs_profile_and_isolated_binding(
+    tmp_path: Path, active: tuple[PipelineYamlConfig, LoadedIupharProfile]
+) -> None:
+    from bioetl.infrastructure.storage.target_classification_guard import (
+        isolated_target_v36_destinations,
+    )
+
+    config, profile = active
+    v36 = config.model_copy(
+        update={
+            "target_classification": config.target_classification.model_copy(
+                update={"table_contract": "3.6.0"}
+            )
+        }
+    )
+    root = tmp_path / "reports/local/v36"
+    root.mkdir(parents=True)
+    missing = tmp_path / "missing-admission.json"
+    with pytest.raises(ValueError, match="requires a loaded profile"):
+        validate_target_write_admission(v36, None, path=missing)
+    with pytest.raises(ValueError, match="isolated target destination binding"):
+        validate_target_write_admission(v36, profile, path=missing)
+    with isolated_target_v36_destinations(
+        workspace=tmp_path,
+        rehearsal_root=root,
+        standalone=(root / "silver/chembl/target", root / "gold/chembl/target"),
+    ):
+        validate_target_write_admission(v36, profile, path=missing)
+
+
+@pytest.mark.parametrize("version", [True, "1", 2])
+def test_operational_admission_requires_integer_schema_one(
+    tmp_path: Path,
+    active: tuple[PipelineYamlConfig, LoadedIupharProfile],
+    version: object,
+) -> None:
+    config, profile = active
+    path = tmp_path / "admission.json"
+    path.write_text(
+        json.dumps(
+            {
+                "artifact": "bioetl_iuphar_operational_admission",
+                "schema_version": version,
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="invalid IUPHAR operational admission schema"):
+        validate_target_write_admission(config, profile, path=path)

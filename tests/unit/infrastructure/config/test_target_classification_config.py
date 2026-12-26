@@ -681,3 +681,21 @@ def test_v32_gold_accepts_canonical_detail_and_rejects_unsorted_json() -> None:
     row["iuphar_family_ids"] = '["b","a"]'
     with pytest.raises((pandera.errors.SchemaError, pandera.errors.SchemaErrors)):
         ChEMBLTargetGoldSchemaV32.validate(pd.DataFrame([row]))
+
+
+@pytest.mark.parametrize(
+    ("version", "suffix", "note"),
+    [("3.6.0", "V36", "validated EC evidence"), ("4.0.0", "V40", "family evidence")],
+)
+def test_enrich_binds_physical_schema_and_hash_migration_together(
+    version: str, suffix: str, note: str
+) -> None:
+    profile = resolve_target_classification_profile(_config("enrich", version))
+    assert profile.contract_version == version
+    assert profile.entity_class.__name__ == f"Target{suffix}"
+    assert profile.pandera_silver_schema.__name__ == f"TargetSchema{suffix}"
+    assert profile.gold_schema.__name__ == f"ChEMBLTargetGoldSchema{suffix}"
+    policy = profile.resolved_yaml_config.content_hash_policy
+    assert policy is not None
+    assert policy.contract.version == version
+    assert note in policy.contract.migration_note

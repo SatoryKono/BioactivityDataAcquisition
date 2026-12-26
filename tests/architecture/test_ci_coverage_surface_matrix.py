@@ -256,8 +256,32 @@ class TestCiCoverageSurfaceMatrix:
         )
         assert "--min-percent 85" in producer
         assert "needs: coverage-verify" in currentness
-        assert "name: coverage-report" in currentness
         assert "cmp --silent" in currentness
+
+    def test_coverage_retry_uses_the_producing_jobs_artifact(self) -> None:
+        """A partial report from an earlier attempt must never shadow a retry."""
+        jobs = _load_yaml(ROOT / ".github/workflows/tests.yml")["jobs"]
+        producer = jobs["coverage-verify"]
+        upload = next(s for s in producer["steps"] if s.get("id") == "upload-coverage")
+        assert producer["outputs"]["report-id"] == (
+            "${{ steps.upload-coverage.outputs.artifact-id }}"
+        )
+        assert upload["with"]["name"] == (
+            "coverage-report${{ job.status != 'success' && "
+            "format('-failed-{0}', github.run_attempt) || '' }}"
+        )
+        for job, step_name in (
+            ("coverage-inventory-currentness", "Download trusted coverage report"),
+            ("proof-or-stop-advisory", "Download existing coverage evidence"),
+        ):
+            step = next(s for s in jobs[job]["steps"] if s.get("name") == step_name)
+            inputs = step["with"]
+            assert "name" not in inputs
+            assert (
+                inputs["artifact-ids"]
+                == "${{ needs.coverage-verify.outputs.report-id }}"
+            )
+            assert inputs["merge-multiple"] is True
 
     def test_blocking_confidence_lanes_have_required_assertions(self) -> None:
         matrix = _load_yaml(MATRIX_PATH)
@@ -340,18 +364,33 @@ class TestCiCoverageSurfaceMatrix:
                 assert "if-no-files-found: error" in block
                 assert "::error::" in block
 
-    def test_infrastructure_coverage_shard_installs_chemistry_extra(self) -> None:
-        """Run the RDKit-dependent cases in the canonical coverage producer."""
+    @pytest.mark.parametrize("job", ["test-matrix", "test-fast"])
+    def test_infrastructure_coverage_shard_installs_chemistry_extra(
+        self, job: str
+    ) -> None:
+        """Run the RDKit-dependent cases on both supported Python versions."""
         matrix = _load_yaml(MATRIX_PATH)
         workflow = _load_yaml(ROOT / matrix["workflow_path"])
         setup = next(
             step
-            for step in workflow["jobs"]["test-matrix"]["steps"]
+            for step in workflow["jobs"][job]["steps"]
             if step.get("uses") == "./.github/actions/setup-python-uv"
         )
         assert setup["with"].get("uv-extras") == (
             "${{ matrix.test-group.name == 'unit-infrastructure' "
             "&& 'dev tracing chemistry' || 'dev tracing' }}"
+        )
+
+    def test_affected_tests_include_chemistry_dependencies(self) -> None:
+        """The PR selection can include any parent toolkit test."""
+        workflow = _load_yaml(ROOT / ".github/workflows/pr-required.yml")
+        setup = next(
+            step
+            for step in workflow["jobs"]["class-lane"]["steps"]
+            if "/setup-python-uv@" in step.get("uses", "")
+        )
+        assert setup["with"]["uv-extras"] == (
+            "dev ${{ matrix.shard != 'security-duplication' && 'chemistry' || '' }}"
         )
 
     def test_coverage_shard_python_versions_match_workflow(self) -> None:

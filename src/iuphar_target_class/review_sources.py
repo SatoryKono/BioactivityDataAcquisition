@@ -9,13 +9,13 @@ from pathlib import Path
 _ARCHIVE = Path("reports/evidence/14830/before-rf005")
 _REVISED = {
     "docs/02-architecture/decisions/ADR-068-multidimensional-target-taxonomy.md": (
-        "4fcbd5c0613f95fe83ac62900ad289c7eadcd2beb4b57900ce5d71919e3cb7b9"
+        "4fcbd5c0613f95fe83ac62900ad289c7eadcd2beb4b57900ce5d71919e3cb7b9"  # pragma: allowlist secret
     ),
     "reports/evidence/target-gold-v13/rf211-compatibility.json": (
-        "892ab452f295c2b6b853c648253515a064375f9d3ac9803b4486e6d717201ec9"
+        "892ab452f295c2b6b853c648253515a064375f9d3ac9803b4486e6d717201ec9"  # pragma: allowlist secret
     ),
     "reports/evidence/target-gold-v13/rf211-taxonomy-inventory.json": (
-        "edb4f45138f544f9745dbe11157591664c64b9627045018a33610d36429bbcb4"
+        "edb4f45138f544f9745dbe11157591664c64b9627045018a33610d36429bbcb4"  # pragma: allowlist secret
     ),
 }
 

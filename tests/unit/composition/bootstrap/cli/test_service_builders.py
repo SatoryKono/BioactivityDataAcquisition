@@ -181,3 +181,52 @@ def test_build_cli_observability_workflow_service_uses_sanctioned_factories() ->
         settings=settings,
         service_name="bioetl.diagnostics",
     )
+
+
+@pytest.mark.unit
+def test_metrics_admin_bootstrap_shares_logger_and_resolved_tracer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from bioetl.composition.bootstrap.cli import service_builders
+
+    logger = NoOpLogger()
+    tracer = NoOpTracing()
+    settings = MagicMock()
+    resolve = MagicMock(return_value=tracer)
+    monkeypatch.setattr(service_builders, "get_settings", lambda: settings)
+    monkeypatch.setattr(service_builders, "resolve_tracing_port", resolve)
+    service = service_builders.bootstrap_metrics_service(logger=logger)
+    resolve.assert_called_once_with(
+        tracer=None, settings=settings, service_name="bioetl.metrics_admin"
+    )
+    assert service.logger is logger
+    assert service.tracer is tracer
+    assert isinstance(service_builders.create_metrics_service().logger, NoOpLogger)
+
+
+@pytest.mark.unit
+def test_integrity_refresh_honors_opt_out_and_reports_only_exception_type(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from bioetl.composition.bootstrap.cli import service_builders
+
+    settings = MagicMock()
+    settings.observability.metrics_enabled = False
+    logger = MagicMock()
+    service = MagicMock()
+    service.return_value.refresh.side_effect = OSError("sensitive path")
+    monkeypatch.setattr(
+        service_builders, "ControlPlaneIntegrityMetricsService", service
+    )
+    monkeypatch.setattr(
+        service_builders, "control_plane_root", lambda _settings, name: tmp_path / name
+    )
+    monkeypatch.setattr(service_builders, "PrometheusMetrics", MagicMock())
+    service_builders.refresh_control_plane_integrity_metrics(settings, logger=logger)
+    service.assert_not_called()
+    settings.observability.metrics_enabled = True
+    service_builders.refresh_control_plane_integrity_metrics(settings, logger=logger)
+    service.return_value.refresh.assert_called_once_with()
+    logger.warning.assert_called_once_with(
+        "integrity_metrics_refresh_failed", error_type="OSError"
+    )

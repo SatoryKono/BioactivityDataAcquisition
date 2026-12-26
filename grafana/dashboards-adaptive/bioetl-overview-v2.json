@@ -1588,7 +1588,7 @@
             "properties": [
               {
                 "id": "custom.minWidth",
-                "value": 134
+                "value": 70
               },
               {
                 "id": "custom.wrapText",
@@ -1614,12 +1614,8 @@
                 "value": "time:YYYY-MM-DD HH:mm [UTC]Z"
               },
               {
-                "id": "custom.width",
-                "value": 142
-              },
-              {
                 "id": "custom.minWidth",
-                "value": 142
+                "value": 72
               },
               {
                 "id": "custom.wrapText",
@@ -1649,12 +1645,8 @@
                 "value": "Not recorded"
               },
               {
-                "id": "custom.width",
-                "value": 142
-              },
-              {
                 "id": "custom.minWidth",
-                "value": 142
+                "value": 72
               },
               {
                 "id": "custom.wrapText",
@@ -1692,11 +1684,15 @@
               },
               {
                 "id": "custom.width",
-                "value": 104
+                "value": 80
               },
               {
                 "id": "custom.minWidth",
-                "value": 104
+                "value": 80
+              },
+              {
+                "id": "custom.wrapText",
+                "value": true
               }
             ]
           }

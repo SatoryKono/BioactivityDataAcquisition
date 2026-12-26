@@ -789,3 +789,13 @@ class TestExportCombinedOptions:
         assert options.output_path == output_dir
         assert options.limit == 1000
         assert options.columns == ["id", "name", "value"]
+
+
+def test_target_workbook_rejects_blank_columns_before_export(
+    cli_runner: CliRunner,
+) -> None:
+    result = cli_runner.invoke(
+        cli, ["export", "chembl.target", "--format", "xlsx", "--columns", "  "]
+    )
+    assert result.exit_code == 2
+    assert "--columns requires a nonempty column list" in result.output

@@ -528,3 +528,34 @@ def test_logical_fs_path_keeps_posix_absolute_roots() -> None:
     assert posix_root.as_posix() == "/custom/x"
     relative = _logical_fs_path(Path("relative/out"))
     assert relative == Path("relative/out")
+
+
+@pytest.mark.parametrize(
+    "code", ["location_invalid", "identity_conflict", "location_missing"]
+)
+def test_selected_checkpoint_does_not_fall_back_to_default_store(code: str) -> None:
+    from bioetl.composition.bootstrap.assembly import checkpoint
+    from bioetl.domain.control_plane.run_evidence_location_models import (
+        EvidenceLocationLookupCode,
+    )
+
+    resolver = MagicMock()
+    resolver.resolve.return_value = MagicMock(
+        code=EvidenceLocationLookupCode(code), is_open=False
+    )
+    lookup = checkpoint.checkpoint_port_for_selected_run(resolver)
+    with patch.object(checkpoint, "bootstrap_checkpoint_adapter") as open_store:
+        if code == "location_missing":
+            assert lookup("chembl_target", "run-1", "source-1") is None
+        else:
+            with pytest.raises(
+                ValueError, match="checkpoint evidence location is unavailable"
+            ):
+                lookup("chembl_target", "run-1", "source-1")
+        open_store.assert_not_called()
+    resolver.resolve.assert_called_once_with(
+        kind="pipeline",
+        owner="chembl_target",
+        run_id="run-1",
+        expected_runtime_source_id="source-1",
+    )

@@ -4,9 +4,19 @@ Version: 1.0.0
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-12-23'
+Last verified: '2026-12-26'
 
 ______________________________________________________________________
+
+## Контекст запуска и резервный профиль, 2026-12-26
+
+На панели Run Overview поля времени переносятся при увеличении масштаба.
+В Replay Readiness все шесть значений контрольной точки видны на одной странице.
+При переходе на `prometheus_only` уведомление показывает причину и состояние Ops HTTP.
+Если источник доступен, проверьте установку полного профиля дашбордов.
+
+Результаты проверки записаны в `docs/reports/dashboard-ux-checks/2026-12-26.md`.
+
 ## Static design-audit remediation and theme-token parity, 2026-12-21
 
 Retired `allowlists.link_label_addressees` in `design-consistency.yaml` by unifying

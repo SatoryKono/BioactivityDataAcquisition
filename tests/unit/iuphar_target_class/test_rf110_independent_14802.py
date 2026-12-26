@@ -9,6 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from tests.unit.iuphar_target_class.l2d_review_inputs import reviewed_l2d_input
 
 pytestmark = pytest.mark.unit
 EVIDENCE = Path(__file__).resolve().parents[3] / "reports/evidence"
@@ -125,7 +126,8 @@ def test_no_go_and_artifact_bindings():
     )
     assert set(AUDIT["sha256"]) == required
     for relative, expected in AUDIT["sha256"].items():
-        data = (EVIDENCE / relative).read_bytes().replace(b"\r\n", b"\n")
+        path = reviewed_l2d_input(EVIDENCE, EVIDENCE / relative)
+        data = path.read_bytes().replace(b"\r\n", b"\n")
         assert hashlib.sha256(data).hexdigest() == expected, relative
     parent_run = json.loads((EVIDENCE / "14801/run.json").read_bytes())
     assert parent_run["decision"] == "NO-GO" and parent_run["l2d"] == "NOT_RUN"

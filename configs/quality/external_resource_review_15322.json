@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "23c9ef6e914e3a2a2dceac166e1b7af8a455dd7d",
+  "source_ref": "6d42ac2347ef0cb695eda00087f123d94c0ddc1a",
+  "source_reviews": {
+    "src/bioetl/infrastructure/observability/live_counter_forward.py": "One local connection per POST to loopback port 8000, never redirected. Both HTTP response and connection are scoped by context managers. The connection closes on request, response and read failure. No shared session or background owner.",
+    "src/bioetl/infrastructure/observability/live_counter_ingest.py": "Name the parsed peer IP explicitly in the RFC1918 filter. The filter performs pure integer comparisons and creates no external resource.",
+    "src/bioetl/interfaces/http/health_server_http_mixin.py": "Consolidate three identical Content-Type literals. Connection handler, close and wait_closed expressions remain unchanged and move down three lines. No new resource acquisitions or shutdown operations."
+  }
+}

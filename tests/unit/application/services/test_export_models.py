@@ -29,6 +29,9 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+from unittest.mock import Mock
+
 import pyarrow as pa
 import pytest
 
@@ -38,6 +41,8 @@ from bioetl.application.services.export_lineage.export_models import (
     ExportResult,
     TableInfo,
     TablePreview,
+    current_gold_rows,
+    export_projection,
     extract_snapshot_provenance,
 )
 from tests.helpers.synthetic_paths import synthetic_test_root
@@ -146,3 +151,83 @@ class TestExportOptionsAndTableModels:
         assert preview.columns[0].name == "id"
         assert preview.sample_rows[1]["id"] == 2
         assert table_info.path == SILVER_ACTIVITY_PATH
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("options", "table_name", "error"),
+    [
+        (ExportOptions(target_xlsx_profile="compact"), "chembl.target", "XLSX format"),
+        (
+            ExportOptions(format="xlsx", target_xlsx_profile="full"),
+            "chembl.activity",
+            "chembl.target",
+        ),
+        (
+            ExportOptions(
+                format="xlsx", target_xlsx_profile="compact", columns=["target_id"]
+            ),
+            "chembl.target",
+            "custom columns",
+        ),
+        (
+            Mock(
+                spec=ExportOptions,
+                format="xlsx",
+                target_xlsx_profile="invalid",
+                columns=None,
+            ),
+            "chembl.target",
+            "Unknown target XLSX profile",
+        ),
+    ],
+)
+def test_target_profile_rejects_incompatible_projection(
+    options: ExportOptions, table_name: str, error: str
+) -> None:
+    with pytest.raises(ValueError, match=error):
+        export_projection(options, table_name, "gold")
+
+
+@pytest.mark.unit
+def test_compact_gold_rejects_a_reader_that_cannot_filter_live_rows() -> None:
+    with pytest.raises(TypeError, match="requires a filterable table"):
+        current_gold_rows(SimpleNamespace(schema=(), num_rows=1, select=list), limit=1)
+
+
+@pytest.mark.unit
+def test_snapshot_rejects_corrupt_schema_metadata() -> None:
+    with pytest.raises(ValueError, match="malformed schema metadata"):
+        extract_snapshot_provenance(
+            SimpleNamespace(schema=SimpleNamespace(metadata=[]))
+        )
+    schema = SimpleNamespace(
+        metadata={b"bioetl.table_version": b"2", b"bioetl.schema_version": "3.2.0"}
+    )
+    with pytest.raises(ValueError, match="malformed bioetl.schema_version metadata"):
+        extract_snapshot_provenance(SimpleNamespace(schema=schema))
+    table = pa.table({"target_id": ["CHEMBL1"]}).replace_schema_metadata(
+        {b"bioetl.table_version": b"2", b"bioetl.schema_version": b"\xff"}
+    )
+    with pytest.raises(ValueError, match="non-UTF-8"):
+        extract_snapshot_provenance(table)
+
+
+@pytest.mark.unit
+def test_profile_collection_distinguishes_empty_values_from_unreadable_columns() -> (
+    None
+):
+    from bioetl.application.services.export_lineage.export_models import (
+        _extract_snapshot_profile_sha256,
+    )
+
+    field = SimpleNamespace(name="target_class_profile_sha256")
+    partial = SimpleNamespace(schema=[field], num_rows=1)
+    assert _extract_snapshot_profile_sha256(object()) == (None, "not_collected")
+    assert _extract_snapshot_profile_sha256(partial) == (None, "not_collected")
+    partial.column = lambda _name: object()
+    assert _extract_snapshot_profile_sha256(partial) == (None, "not_collected")
+    partial.column = lambda _name: SimpleNamespace(to_pylist=tuple)
+    assert _extract_snapshot_profile_sha256(partial) == (None, "not_collected")
+    partial.column = lambda _name: SimpleNamespace(to_pylist=list)
+    assert _extract_snapshot_profile_sha256(partial) == (None, "empty_snapshot")

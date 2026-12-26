@@ -204,3 +204,13 @@ def test_composition_seam_forwards_ingest_contract() -> None:
     assert apply_live_counter_ingest(metrics, _body(pipeline)) == (200, "OK")
     assert live_counter_peer_is_allowed("127.0.0.1")
     assert _records_value(pipeline) == 20
+
+
+def test_silver_ingest_does_not_create_bronze_error_presence() -> None:
+    pipeline = "ingest_silver_only"
+    labels = {"pipeline": pipeline, "stage": "silver", "run_type": "incremental"}
+    metrics = PrometheusMetrics()
+    assert ingest.apply_live_counter_ingest(
+        metrics, _body(pipeline, labels=labels)
+    ) == (200, "OK")
+    assert _errors_presence(pipeline) is None

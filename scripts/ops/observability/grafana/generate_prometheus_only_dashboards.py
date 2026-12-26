@@ -102,6 +102,8 @@ def build_notice(dashboard: dict[str, Any]) -> dict[str, Any]:
                         "the fail-closed prometheus_only profile. No retention, replay, "
                         "identity, or run verdict can be inferred. This notice performs no "
                         "queries and does not report a healthy state.\n\n"
+                        # Replaced in the staged copy by bootstrap-datasources.sh.
+                        "**Fallback reason:** Full dashboard profile unavailable.\n\n"
                         "### Scope & Diagnostic Checklist\n\n"
                         f"- **Unavailable on this screen:** {detail}\n"
                         "- **If Prometheus is provisioned, Grafana Explore:** Direct runtime metrics, "
