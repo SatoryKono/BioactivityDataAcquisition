@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-
+from bioetl.infrastructure.adapters.iuphar.reviewed_subclass_io import (
+    read_input_rows,
+    read_manifest,
+)
 from bioetl.infrastructure.adapters.iuphar.reviewed_subclass_registry import (
     bind_gold,
     normalize_owner_row,
@@ -53,6 +57,51 @@ def test_raw_bytes_sha_without_crlf_translation(tmp_path: Path) -> None:
     raw_sha = hashlib.sha256(content).hexdigest()
     normalized = hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest()
     assert raw_sha != normalized
+
+
+def test_registry_reads_pinned_utf8_bom_and_preserves_quoted_values(
+    tmp_path: Path,
+) -> None:
+    raw = (
+        "target_id,approval_batch,proposed_only,ec_class,approved_subclass,"
+        "uniprot_accession,user_approval,taxon,component_id\r\n"
+        'CHEMBL1,RF005C_594,,"1.2.3.4, 5.6.7.8",Kinase,P12345,USER_APPROVED,9606,1\r\n'
+    ).encode("utf-8-sig")
+    path = tmp_path / "input.csv"
+    path.write_bytes(raw)
+    pinned = hashlib.sha256((REGISTRY / "manifest.json").read_bytes()).hexdigest()
+    manifest = replace(
+        read_manifest(REGISTRY, expected_manifest_sha256=pinned),
+        input_sha256=hashlib.sha256(raw).hexdigest(),
+    )
+    (row,) = read_input_rows(path, manifest)
+    assert row["target_id"] == "CHEMBL1"
+    assert row["ec_class"] == "1.2.3.4, 5.6.7.8"
+    assert row["proposed_only"] == ""
+    path.write_bytes(raw.replace(b"\r\n", b"\n"))
+    with pytest.raises(ValueError, match="input raw SHA mismatch"):
+        read_input_rows(path, manifest)
+
+
+@pytest.mark.parametrize(
+    ("payload", "message"),
+    [
+        (b"", "empty input csv"),
+        (b"target_id,target_id\n", "duplicate CSV column"),
+        (b"target_id,approval_batch\n", "missing column proposed_only"),
+    ],
+)
+def test_pinned_input_rejects_invalid_headers(
+    tmp_path: Path, payload: bytes, message: str
+) -> None:
+    path = tmp_path / "input.csv"
+    path.write_bytes(payload)
+    manifest = replace(
+        read_manifest(REGISTRY, expected_manifest_sha256=None),
+        input_sha256=hashlib.sha256(payload).hexdigest(),
+    )
+    with pytest.raises(ValueError, match=message):
+        read_input_rows(path, manifest)
 
 
 def test_sorted_keys_and_canonical_are_order_independent() -> None:

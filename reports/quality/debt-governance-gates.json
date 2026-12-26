@@ -46,8 +46,8 @@
       "status": "pass"
     },
     {
-      "current": "b3b3e53770e9d059186ceb6fc5e6874ed49a8d150aa109f75d03c29cd85ab6f0",
-      "limit": "b3b3e53770e9d059186ceb6fc5e6874ed49a8d150aa109f75d03c29cd85ab6f0",
+      "current": "d1d0bcb755a770b49b11312ae4e1015af6ecf617fb7b3d3d3509510a3e9293b4",
+      "limit": "d1d0bcb755a770b49b11312ae4e1015af6ecf617fb7b3d3d3509510a3e9293b4",
       "metric": "source_tree_sha256",
       "name": "module_coverage_source_tree_hash_current",
       "remediation": "Regenerate module coverage inventory before release gate closeout.",
@@ -56,14 +56,14 @@
     },
     {
       "current": {
-        "source_module_count": 2889,
-        "source_tree_sha256": "b3b3e53770e9d059186ceb6fc5e6874ed49a8d150aa109f75d03c29cd85ab6f0",
+        "source_module_count": 2916,
+        "source_tree_sha256": "d1d0bcb755a770b49b11312ae4e1015af6ecf617fb7b3d3d3509510a3e9293b4",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
       "limit": {
-        "source_module_count": 2889,
-        "source_tree_sha256": "b3b3e53770e9d059186ceb6fc5e6874ed49a8d150aa109f75d03c29cd85ab6f0",
+        "source_module_count": 2916,
+        "source_tree_sha256": "d1d0bcb755a770b49b11312ae4e1015af6ecf617fb7b3d3d3509510a3e9293b4",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
@@ -262,10 +262,10 @@
       "status": "pass"
     },
     {
-      "current": 171,
+      "current": 169,
       "limit": [
-        171,
-        171
+        169,
+        169
       ],
       "metric": "expired_review_by_count",
       "name": "scripts_review_expiry_ratchet",
@@ -391,7 +391,7 @@
       "status": "pass"
     },
     {
-      "current": 0,
+      "current": 4,
       "limit": 21,
       "metric": "generated_at_age_days",
       "name": "observability_release_review_freshness",
@@ -427,7 +427,7 @@
       "status": "pass"
     },
     {
-      "current": "f98372dcca11d4258b9a7f4bd6f0231c5562ef44cd6c9563582991dc1affc2b6",
+      "current": "b2faddef9ab7a892ddbcc4798c2f0a5e6357f1192bcbaeeb76fca43996be10dc",
       "limit": "clean remote-main artifact blobs",
       "metric": "baseline_artifact_fingerprint",
       "name": "remote_main_architecture_debt_baseline",

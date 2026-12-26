@@ -93,7 +93,12 @@ const source = readFileSync(process.argv[1], 'utf8');
         links => links.map(link => link.getAttribute("aria-label"))
       ), ["2. Replay Readiness", "3. Run Overview", "4. Data Quality", "5. Incident Workspace"]);
       // Decorative ::before markers must not leak into the accessibility tree.
-      const a11yTree = JSON.stringify(await page.accessibility.snapshot({interestingOnly: false}));
+      const session = await page.context().newCDPSession(page);
+      const {nodes} = await session.send("Accessibility.getFullAXTree");
+      await session.detach();
+      assert.ok(nodes.some(n => n.role?.value === "link" && n.name?.value === "2. Replay Readiness"),
+        "navigation links missing from Chromium accessibility tree");
+      const a11yTree = JSON.stringify(nodes);
       assert.ok(!a11yTree.includes("●"), "decorative current dot leaked to a11y tree");
       assert.ok(!a11yTree.includes("↺"), "decorative reset glyph leaked to a11y tree");
 
