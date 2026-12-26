@@ -226,3 +226,23 @@ def test_source_identity_invalid_states_fail_closed(
     assert check["source_identity_state"] == (
         "missing" if reason == "missing" else "invalid"
     )
+
+
+def test_pipeline_reports_absent_without_pipeline_directory() -> None:
+    from bioetl.application.services.run_reports.query import has_pipeline_reports
+
+    assert not has_pipeline_reports(
+        pipeline_name="chembl_target", root=Path("reports"), store=_store()
+    )
+
+
+def test_missing_identity_in_supported_report_is_unreadable() -> None:
+    assert (
+        run_report_paths.pipeline_report_identity_check(
+            owner="chembl_target",
+            run_id="run-1",
+            identity=None,
+            schema_version="pipeline_run_report_v2",
+        )
+        == "unreadable"
+    )

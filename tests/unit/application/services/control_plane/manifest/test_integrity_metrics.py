@@ -212,3 +212,34 @@ def test_zero_denominator_clears_stale_series_without_claiming_healthy() -> None
     assert [
         (call.value, call.labels["integrity_type"]) for call in metrics.calls[-2:]
     ] == [(0.0, "consistent"), (0.0, "inconsistent")]
+
+
+@pytest.mark.parametrize("fail_resolution", [True, False])
+def test_unreadable_ledger_counts_each_manifest_and_retries_next_refresh(
+    monkeypatch: pytest.MonkeyPatch, fail_resolution: bool
+) -> None:
+    manifests = InMemoryRunManifestStore()
+    ledger = InMemoryRunLedgerStore()
+    first = make_run_manifest(manifest_id="first")
+    second = make_run_manifest(manifest_id="second", run_id=first.run_id)
+    manifests.save(first)
+    manifests.save(second)
+    ledger.append(_entry(first, MANIFEST_CREATED_EVENT, "created"))
+    ledger.append(_entry(second, "run_completed", "completed"))
+    service = _service(manifests, ledger, RecordingMetrics())
+    attempts = []
+
+    def unavailable(key: object) -> None:
+        attempts.append(key)
+        raise OSError("ledger unavailable")
+
+    with monkeypatch.context() as patch:
+        if fail_resolution:
+            patch.setattr(service, "ledger_port_for_manifest", unavailable)
+        else:
+            patch.setattr(ledger, "list_entries_by_run_id", unavailable)
+        (failed,) = service.refresh()
+    assert failed.inconsistent == failed.denominator == 2
+    assert len(attempts) == (2 if fail_resolution else 1)
+    (recovered,) = service.refresh()
+    assert recovered.consistent == recovered.denominator == 2

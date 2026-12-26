@@ -289,14 +289,15 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
     context_time_unit = (
         "time:YYYY-MM-DD HH:mm [UTC]Z" if panel_id == 99 else _OPERATOR_TIME_UNIT
     )
-    # Panel 99 is w=12 so Saved age "Not recorded" (~95px) fits at width 104.
-    saved_age_width = 104 if panel_id == 99 else 84
+    # Allow both clock columns to flex and wrap in the half-width Overview card.
+    overview = panel_id == 99
+    saved_age_width = 80 if overview else 84
     panel["fieldConfig"]["overrides"].extend(
         [
             {
                 "matcher": {"id": "byName", "options": "Context"},
                 "properties": [
-                    {"id": _CUSTOM_MIN_WIDTH, "value": 134},
+                    {"id": _CUSTOM_MIN_WIDTH, "value": 70 if overview else 134},
                     {"id": _WRAP_TEXT, "value": True},
                     {
                         "id": _CELL_OPTIONS,
@@ -308,9 +309,8 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
                 "matcher": {"id": "byName", "options": _READ_AT},
                 "properties": [
                     {"id": "unit", "value": context_time_unit},
-                    # Date stays on the first line; the UTC offset wraps intact.
-                    {"id": _CUSTOM_WIDTH, "value": 142},
-                    {"id": _CUSTOM_MIN_WIDTH, "value": 142},
+                    *([] if overview else [{"id": _CUSTOM_WIDTH, "value": 142}]),
+                    {"id": _CUSTOM_MIN_WIDTH, "value": 72 if overview else 142},
                     {"id": _WRAP_TEXT, "value": True},
                     {
                         "id": _CELL_OPTIONS,
@@ -323,8 +323,8 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
                 "properties": [
                     {"id": "unit", "value": context_time_unit},
                     {"id": "noValue", "value": "Not recorded"},
-                    {"id": _CUSTOM_WIDTH, "value": 142},
-                    {"id": _CUSTOM_MIN_WIDTH, "value": 142},
+                    *([] if overview else [{"id": _CUSTOM_WIDTH, "value": 142}]),
+                    {"id": _CUSTOM_MIN_WIDTH, "value": 72 if overview else 142},
                     {"id": _WRAP_TEXT, "value": True},
                     {
                         "id": _CELL_OPTIONS,
@@ -343,6 +343,7 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
                     {"id": "color", "value": {"mode": "fixed", "fixedColor": "text"}},
                     {"id": _CUSTOM_WIDTH, "value": saved_age_width},
                     {"id": _CUSTOM_MIN_WIDTH, "value": saved_age_width},
+                    *([{"id": _WRAP_TEXT, "value": True}] if overview else []),
                 ],
             },
         ]

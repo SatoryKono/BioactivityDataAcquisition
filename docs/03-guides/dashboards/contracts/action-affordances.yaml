@@ -461,7 +461,8 @@ cta_links:
 list_completeness:
   - dashboard: bioetl-control-plane-v1.json
     id: 9406
-    mode: paginated
+    mode: checkpoint_anchors
+    limit: 6
   - dashboard: bioetl-control-plane-v1.json
     id: 9408
     mode: paginated

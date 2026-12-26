@@ -1345,3 +1345,43 @@ class TestFilteredDataSourceValidCombinations:
             await _drain_async_iter(
                 fetch_single_column(filtered, "activity", limit=None)
             )
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_filtered_fetch_requires_a_verified_resume_position(
+    enabled_filter_config: InputFilterConfig,
+) -> None:
+    provider = MagicMock(spec=FilterableDataSourcePort, provider_name="chembl")
+    source = FilteredDataSource(provider, None, enabled_filter_config)
+    source._filter_ids = ["CHEMBL1", "CHEMBL2"]
+    with pytest.raises(ValueError, match="requires a verified checkpoint"):
+        await anext(source.fetch("activity", offset=1))
+    with pytest.raises(ValueError, match="position must be non-negative"):
+        source.prepare_filter_resume(offset=-1, saved=None, limit=None, query=None)
+
+    cursor = source.prepare_filter_resume(offset=0, saved=None, limit=None, query=None)
+    assert cursor is not None
+    with pytest.raises(ValueError, match="does not match this extraction"):
+        await anext(source.fetch("activity", offset=1))
+    provider.fetch_filtered.assert_not_called()
+
+
+@pytest.mark.unit
+def test_runner_rejects_saved_cursor_after_disabling_input_filter(
+    disabled_filter_config: InputFilterConfig,
+) -> None:
+    from bioetl.application.core._runner_dependency_support import (
+        bind_filtered_checkpoint,
+    )
+
+    host = MagicMock()
+    host._services.data_source = FilteredDataSource(
+        MagicMock(provider_name="chembl"), None, disabled_filter_config
+    )
+    metadata: dict[str, object] = {
+        "run_context": {"filtered_id_cursor": {"confirmed": 2}}
+    }
+    with pytest.raises(ValueError, match="without its original ID filter"):
+        bind_filtered_checkpoint(host, metadata, offset=2)
+    host._checkpoint_manager.bind_filtered_checkpoint.assert_called_once_with(None)

@@ -54,6 +54,7 @@ from bioetl.infrastructure.control_plane import (
 from bioetl.infrastructure.control_plane._run_manifest_scope_index import (
     latest_scope_catalog_path,
 )
+from bioetl.infrastructure.storage.file_metadata_index import file_stat_signature
 from tests.helpers.deterministic_ids import deterministic_uuid_from_callsite
 from tests.unit.application.services.run_manifest_test_support import (
     make_run_manifest,
@@ -990,3 +991,19 @@ def test_read_path_raises_on_corrupt_manifest_payload(tmp_path) -> None:
 
     with pytest.raises(ValueError, match="property name"):
         store._load_manifest("manifest-corrupt")
+
+
+def test_catalog_read_tolerates_only_windows_creation_time_rounding(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store = FileRunManifestStore(base_path=tmp_path)
+    manifest = make_run_manifest(manifest_id="catalog-precision")
+    store.save(manifest)
+    path = tmp_path / f"{manifest.manifest_id}.json"
+    signature = file_stat_signature(path.stat())
+    rounded = (*signature[:4], signature[4] + 1, signature[5])
+    monkeypatch.setattr(manifest_store_module, "os_name", "nt")
+    assert store._read_catalog_manifest_file(manifest.manifest_id, rounded) == manifest
+    path.write_bytes(path.read_bytes() + b"\n")
+    with pytest.raises(OSError, match="Run manifest changed during catalog read"):
+        store._read_catalog_manifest_file(manifest.manifest_id, rounded)

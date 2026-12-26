@@ -79,7 +79,13 @@ def test_incident_exposure_operands_match_acceptance_vectors(directory: str) -> 
     )
     assert [case["expr"] for case in transition] == [snapshot_query, snapshot_query]
     assert transition[0]["exp_samples"] == [{"labels": "{}", "value": 0}]
-    assert transition[1]["exp_samples"] == []
+    assert transition[1]["exp_samples"] == [{"labels": "{}", "value": -1}]
+    mappings = snapshot_panel["fieldConfig"]["defaults"]["mappings"]
+    assert any(
+        mapping["options"].get("-1", {}).get("text") == "INCOMPLETE"
+        for mapping in mappings
+        if mapping["type"] == "value"
+    )
 
     status = panels[9401]
     status_queries = (

@@ -15,6 +15,11 @@ from bioetl.domain.normalization.parent_fragment_contract import (
     FragmentEvidence,
     ParentFragmentStatus,
 )
+from bioetl.domain.normalization.parent_fragment_rules import (
+    charge_confirmed_index,
+    confirmed_counterion_indices,
+    retained_reason,
+)
 from bioetl.domain.normalization.parent_fragment_result import (
     ParentFragmentResult,
 )
@@ -364,3 +369,14 @@ def test_charge_confirmed_but_unclassified_component_stays_a_candidate() -> None
     retained = [item for item in result.fragments if item.smiles == organic.smiles]
     assert len(retained) == 1
     assert retained[0].disposition is FragmentDisposition.RETAINED_CANDIDATE
+
+
+def test_counterion_balance_requires_a_suitable_organic_candidate() -> None:
+    chloride = _counterion("[Cl-]", effective=-1)
+    sodium = _evidence("[Na+]", charge=1, carbons=0)
+    assert charge_confirmed_index((sodium, chloride)) is None
+    assert charge_confirmed_index((chloride, _api("CC[NH3+]", charge=1))) == 1
+    neutral = _api("CC")
+    assert not confirmed_counterion_indices((neutral, chloride), api_index=0)
+    assert retained_reason(neutral) == "unknown_fragment_retained"
+    assert retained_reason(_solvent()) == "solvent_retained_without_api_candidate"

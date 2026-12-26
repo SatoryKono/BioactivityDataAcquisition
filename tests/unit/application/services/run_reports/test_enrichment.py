@@ -257,3 +257,22 @@ def test_http_summary_allows_only_known_measured_fields() -> None:
     assert build_http_summary(
         {"request_count": 3, "retry_count": 1, "secret": "drop"}
     ) == {"request_count": 3, "retry_count": 1}
+
+
+def test_active_recovery_does_not_recommend_another_probe() -> None:
+    from bioetl.domain.exceptions.network.service import ProviderRequestFailure
+    from bioetl.domain.run_reports.models import StageId
+
+    result = _result(
+        status=PipelineRunResult.FAILED,
+        failed_stage=StageId.EXTRACT,
+        request_failure=ProviderRequestFailure(
+            terminal_reason="recovery_in_progress", requests_sent=0, retries_scheduled=0
+        ),
+    )
+    block = build_failure_block(result)
+    assert block is not None
+    assert block["exit_hint"].startswith(
+        "Wait for the active recovery probe to finish."
+    )
+    assert "probe_delay_seconds" not in block

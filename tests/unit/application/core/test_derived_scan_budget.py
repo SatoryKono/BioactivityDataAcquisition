@@ -230,3 +230,15 @@ async def test_invalid_batch_size_never_consumes_source():
     with pytest.raises(ValueError, match="batch_size must be >= 1"):
         await anext(batched_source_records(source(), batch_size=0))
     assert consumed == []
+
+
+@pytest.mark.asyncio
+async def test_expired_second_window_without_pending_read_keeps_the_timeout_cause() -> (
+    None
+):
+    from bioetl.application.core.derived_scan_budget import _resolve_scan_timeout
+
+    timeout = TimeoutError("source stalled")
+    with pytest.raises(InvalidStateError, match="upstream time budget") as failure:
+        await _resolve_scan_timeout(pending=None, hang_retries=1, exc=timeout)
+    assert failure.value.__cause__ is timeout

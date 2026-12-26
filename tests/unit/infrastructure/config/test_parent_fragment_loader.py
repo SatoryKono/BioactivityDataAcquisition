@@ -16,6 +16,7 @@ from bioetl.domain.normalization.parent_fragments import (
     RemovalPolicy,
 )
 from bioetl.infrastructure.config.parent_fragment_loader import (
+    _bundle_path,
     load_parent_fragment_catalog,
 )
 
@@ -292,3 +293,20 @@ def test_manifest_version_must_match_dictionaries(tmp_path: Path) -> None:
         load_parent_fragment_catalog(
             tmp_path, expected_sha256=hashlib.sha256(path.read_bytes()).hexdigest()
         )
+
+
+def test_bundle_rejects_traversal_and_resolved_paths_outside_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root = tmp_path / "bundle"
+    with pytest.raises(ValueError, match="Unsafe parent-fragment"):
+        _bundle_path(root, "../other.json")
+    # Model a link leaving the bundle without requiring symlink privileges.
+    resolve = Path.resolve
+
+    def resolve_link(path: Path) -> Path:
+        return tmp_path / "other.json" if path == root / "entry.json" else resolve(path)
+
+    monkeypatch.setattr(Path, "resolve", resolve_link)
+    with pytest.raises(ValueError, match="escapes its directory"):
+        _bundle_path(root, "entry.json")

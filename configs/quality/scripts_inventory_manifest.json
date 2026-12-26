@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-26T16:50:44.479443+00:00",
+  "generated_at": "2026-12-26T17:39:02.582700+00:00",
   "summary": {
     "total_scripts": 812,
     "status_counts": {
@@ -7416,7 +7416,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 507,
+          "line": 508,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python scripts/data_quality/run_silver_gold_filter_parity.py --check"
         },
@@ -11747,7 +11747,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1948,
+          "line": 1949,
           "source_group": "ci",
           "text": "python -m scripts.engineering.ci.junit_duration_summary"
         },
@@ -12244,7 +12244,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1565,
+          "line": 1566,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.ci.pytest_event_journal \\"
         },
@@ -12336,7 +12336,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 2142,
+          "line": 2143,
           "source_group": "ci",
           "text": "\"python -m scripts.engineering.ci.quality_integral_gate\" \\"
         },
@@ -12568,7 +12568,7 @@
         },
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1539,
+          "line": 1540,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python scripts/engineering/ci/run_pytest_resilient.py \\"
         },
@@ -13526,7 +13526,7 @@
         },
         {
           "path": ".github/workflows/tests.yml",
-          "line": 2128,
+          "line": 2129,
           "source_group": "ci",
           "text": "\"bash scripts/engineering/dev/pretest_guardrails.sh\" \\"
         },
@@ -16031,7 +16031,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 513,
+          "line": 514,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python -m scripts.engineering.qa check-naming-pkg --check"
         },
@@ -16358,7 +16358,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 442,
+          "line": 443,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python scripts/engineering/qa/check_test_audit_preflight.py --strict"
         },
@@ -17300,7 +17300,7 @@
         },
         {
           "path": ".github/workflows/tests.yml",
-          "line": 716,
+          "line": 717,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python scripts/engineering/qa/generate_architecture_dependency_map.py --check"
         },
@@ -17482,7 +17482,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1452,
+          "line": 1453,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.qa.generate_hotspot_degradation_report \\"
         },
@@ -20040,7 +20040,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 447,
+          "line": 448,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.qa.report_test_governance_audit \\"
         },
@@ -23090,7 +23090,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 439,
+          "line": 440,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python -m scripts.engineering.repo check-catalog --catalog scripts/engineering/repo/catalog.yaml"
         },
@@ -23147,7 +23147,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 431,
+          "line": 432,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.repo check-inventory \\"
         },
@@ -26109,7 +26109,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_action_affordances.py",
-          "line": 25,
+          "line": 26,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._action_affordances import ("
         },

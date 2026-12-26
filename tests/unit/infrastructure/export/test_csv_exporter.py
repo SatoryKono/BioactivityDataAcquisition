@@ -1601,3 +1601,22 @@ async def test_finalize_arrow_ipc_does_not_resolve_delta_schema(
     assert read_raw_table(tmp_path / "target.csv.raw").to_pydict() == {
         "iuphar_family_id": ["0007"]
     }
+
+
+@pytest.mark.unit
+def test_legacy_csv_preserves_dictionary_identifier_strings() -> None:
+    schema = pa.schema([("target_id", pa.dictionary(pa.int32(), pa.string()))])
+    options = csv_exporter_io_ops.legacy_csv_convert_options(schema)
+    table = pv.read_csv(pa.BufferReader(b"target_id\n00027\n"), convert_options=options)
+    assert table.column("target_id").to_pylist() == ["00027"]
+
+
+@pytest.mark.unit
+def test_legacy_csv_rejects_duplicate_column_names(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="duplicate columns in legacy CSV header"):
+        csv_exporter_io_ops.validate_legacy_csv_header(
+            tmp_path / "legacy.csv",
+            ["target_id", "target_id"],
+            {"target_id": pa.string()},
+            has_schema=True,
+        )

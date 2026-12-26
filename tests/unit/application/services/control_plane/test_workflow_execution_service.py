@@ -1128,3 +1128,28 @@ async def test_workflow_execution_service_incremental_offset_progression() -> No
     # Offset should be 1000 + 500 = 1500 from second run
     assert state3.last_start_offset == 1500
     assert state3.last_limit == 500
+
+
+@pytest.mark.unit
+def test_resume_rejects_non_mapping_launch_context(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from unittest.mock import Mock
+
+    service = Mock(spec=WorkflowExecutionService, dependency_preflight=Mock())
+    manifest = Mock()
+    manifest.to_dict.return_value = {"launch_context": []}
+    monkeypatch.setattr(workflow_execution_module, "load_resume_state", Mock())
+    monkeypatch.setattr(
+        workflow_execution_module, "load_resume_manifest", Mock(return_value=manifest)
+    )
+    with pytest.raises(
+        ValueError, match="stored workflow launch context is not a mapping"
+    ):
+        workflow_execution_module._restore_workflow_target_dependency(
+            service=service,
+            config=_build_config(),
+            launch_context={},
+            resume_requested=True,
+        )
+    service.dependency_preflight.assert_not_called()

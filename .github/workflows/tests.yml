@@ -380,7 +380,8 @@ jobs:
   governance-preflight:
     needs: dependency-preflight
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Keep the long-window Prometheus vectors and generated audits in this gate.
+    timeout-minutes: 60
     permissions:
       contents: read
 

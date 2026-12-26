@@ -248,3 +248,63 @@ def test_live_v17_builds_stage_and_enforces_partial_pair_destination_guard(
         _bind_target_destination_guard(composite_cfg, fake_storage, stage)  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="complete Silver/Gold destination pair"):
         stage.seal("run-partial-check", targets)
+
+
+@pytest.mark.parametrize(
+    ("gold", "physical", "expected"),
+    [
+        ("2.0.0", "3.7.0", "must be paired"),
+        ("1.7.0", "3.6.0", "must be paired"),
+        ("1.6.0", "3.5.0", "must be paired"),
+        ("1.5.0", "3.4.0", "catalytic contract"),
+        ("1.4.0", "3.3.0", "subclass contract"),
+        ("1.3.0", "3.1.0", "detail contract"),
+    ],
+)
+def test_composite_gold_rejects_incompatible_physical_contract(
+    gold: str, physical: str, expected: str
+) -> None:
+    from bioetl.composition.bootstrap.assembly.storage import (
+        validate_composite_gold_version,
+    )
+
+    with pytest.raises(ValueError, match=expected):
+        validate_composite_gold_version(gold, physical)
+
+
+@pytest.mark.parametrize("pipeline", ["composite_target", "composite_assay"])
+def test_replay_rejects_unbound_pipeline_or_uncaptured_legacy_dependencies(
+    pipeline: str,
+) -> None:
+    from unittest.mock import Mock
+
+    from bioetl.composition.bootstrap.runtime.composite_merge_dependency_builder import (
+        validate_replay_config,
+    )
+
+    config = Mock()
+    config.name = "composite_target"
+    config.dependencies = ("chembl_target",)
+    with pytest.raises(ValueError, match="assay_replay_config_not_supported"):
+        validate_replay_config(
+            config, {"pipeline": pipeline, "version": "assay-parent-replay-v1"}
+        )
+
+
+@pytest.mark.asyncio
+async def test_build_candidates_requires_gold_schema_before_staging(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from unittest.mock import Mock
+
+    from bioetl.composition.bootstrap.runtime import (
+        composite_merge_dependency_builder as builder,
+    )
+
+    schema = Mock(return_value=None)
+    monkeypatch.setattr(builder, "resolve_composite_gold_schema", schema)
+    with pytest.raises(
+        ValueError, match="composite target Gold schema 1.2.0 is required"
+    ):
+        await builder.build_composite_candidates(Mock())
+    schema.assert_called_once_with("target", version="1.2.0")
