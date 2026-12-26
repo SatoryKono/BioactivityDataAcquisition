@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from hashlib import sha256
 from pathlib import Path
 from typing import Final
@@ -260,7 +261,7 @@ def test_active_config_pins_v37_and_preserves_historical_profile() -> None:
 def test_cli_exposes_isolated_rehearsal_actions() -> None:
     completed = subprocess.run(
         [
-            "python",
+            sys.executable,
             "-m",
             "scripts.ops",
             "target-classification-migration",
