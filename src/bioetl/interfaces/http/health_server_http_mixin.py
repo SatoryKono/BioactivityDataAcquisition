@@ -16,6 +16,9 @@ if TYPE_CHECKING:
     from bioetl.interfaces.http.types import HealthResponse
 
 
+_JSON_CONTENT_TYPE = "application/json"
+
+
 class _RouteRequestSupport(Protocol):
     """Typed support contract for request routing implementation."""
 
@@ -305,7 +308,7 @@ class HealthServerHTTPMixin:
         writer.write(
             _format_http_response(
                 status_code,
-                "application/json",
+                _JSON_CONTENT_TYPE,
                 response.to_json().encode("utf-8"),
                 status_text=status_text,
             )
@@ -320,7 +323,7 @@ class HealthServerHTTPMixin:
     ) -> None:
         """Send a generic JSON payload response."""
         body = json.dumps(payload, default=str).encode("utf-8")
-        writer.write(_format_http_response(status_code, "application/json", body))
+        writer.write(_format_http_response(status_code, _JSON_CONTENT_TYPE, body))
         await writer.drain()
 
     async def _send_text_response(
@@ -347,7 +350,7 @@ class HealthServerHTTPMixin:
         body = json.dumps({"error": message}).encode("utf-8")
         writer.write(
             _format_http_response(
-                status_code, "application/json", body, default_phrase="Error"
+                status_code, _JSON_CONTENT_TYPE, body, default_phrase="Error"
             )
         )
         await writer.drain()
