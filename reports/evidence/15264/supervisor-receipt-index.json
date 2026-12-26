@@ -1,0 +1,52 @@
+{
+  "issue": 15264,
+  "parent_issue": 15230,
+  "qualification_status": "BLOCKED",
+  "index_status": "SUPERVISOR_REPORTED_NOT_INDEPENDENTLY_VERIFIED",
+  "source": "D:\\github\\BioactivityDataAcquisition-worktrees\\15230-physical-qual-2984\\reports\\local\\20261224-v40-qual-2984",
+  "provenance": "Owner-decision 379 (R3): supervisor retrieved 72 JSON receipts from DESKTOP-AITNV0T and holds the originals. Hashes and values below were supplied by the supervisor, not calculated from files in this orb.",
+  "receipts": [
+    {
+      "file": "measure-103-and-gaps.json",
+      "sha256": "3e4c9675557cce387a1e3452672ce10cfad20e693ee0854a68e66609edbcfa22",
+      "bytes": 61398
+    },
+    {
+      "file": "measure-103-per-id-gap.json",
+      "sha256": "83110ad0bead6c88760c104123094e72d25251c90d931206ae842294d262b5f7",
+      "bytes": 98459
+    },
+    {
+      "file": "check-27-383.json",
+      "sha256": "dc004568696ca26ea9b0a44000f39cb6f724c6a51b36619f456574d843d41a9c",
+      "bytes": 284070,
+      "reported_values": "reg27 pin starts 1be9021e; manifest pin starts d3b680a1"
+    },
+    {
+      "file": "attempt-ai-composite-5-vs-4-business.json",
+      "sha256": "6d50ad3cddcc3d9d803ae6f8784354ba58330c25de3414127c6c4ad0937b9882",
+      "reported_values": "all_business_values_match=true; all_ids_match=true; business_value_diff_rows=0 for each of four tables"
+    },
+    {
+      "file": "attempt-v37-composite-q2984d-measure.json",
+      "sha256": "b0e567755ca3b1819b2de6a25bb4f6b8b6e699f328d870cab843bcaa7c6ea039",
+      "reported_values": "Silver 10714 v22; Gold 9142 v11; Composite Silver 10714 v0; RF-117 documented BLOCKED"
+    },
+    {
+      "file": "rollback-scope-2984-verify.json",
+      "sha256": "4a2439a15a7d51fbe3819bc8b5eae39a99f123f68c3e08b31c7c3d63efe95eb8",
+      "bytes": 7008
+    }
+  ],
+  "original_issue_files_not_in_supervisor_manifest": [
+    "attempt-ai-composite-5-measure.json",
+    "classify-shortfalls-2984.json",
+    "remeasure-named-cohorts-composite5.json",
+    "physical-772-readback-owner-composite5.json"
+  ],
+  "limitations": [
+    "Original JSON bytes and physical Delta tables were unavailable in the orb. Hashes, sizes, contents, input and output identities, per-ID comparisons, metrics and CI cannot be independently verified from this index.",
+    "This index is not an accepted qualification receipt. Mandatory acceptance criteria in issue 15230 remain open, including thresholds, physical 71 APPLY, 193 positive control and CI on the exact candidate SHA.",
+    "Orb setup failed because uv sync --locked requires an updated uv.lock; setup is being handled separately. No product code, defaults or historical passport were changed."
+  ]
+}
