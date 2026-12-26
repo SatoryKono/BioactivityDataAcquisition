@@ -256,8 +256,32 @@ class TestCiCoverageSurfaceMatrix:
         )
         assert "--min-percent 85" in producer
         assert "needs: coverage-verify" in currentness
-        assert "name: coverage-report" in currentness
         assert "cmp --silent" in currentness
+
+    def test_coverage_retry_uses_the_producing_jobs_artifact(self) -> None:
+        """A partial report from an earlier attempt must never shadow a retry."""
+        jobs = _load_yaml(ROOT / ".github/workflows/tests.yml")["jobs"]
+        producer = jobs["coverage-verify"]
+        upload = next(s for s in producer["steps"] if s.get("id") == "upload-coverage")
+        assert producer["outputs"]["report-id"] == (
+            "${{ steps.upload-coverage.outputs.artifact-id }}"
+        )
+        assert upload["with"]["name"] == (
+            "coverage-report${{ job.status != 'success' && "
+            "format('-failed-{0}', github.run_attempt) || '' }}"
+        )
+        for job, step_name in (
+            ("coverage-inventory-currentness", "Download trusted coverage report"),
+            ("proof-or-stop-advisory", "Download existing coverage evidence"),
+        ):
+            step = next(s for s in jobs[job]["steps"] if s.get("name") == step_name)
+            inputs = step["with"]
+            assert "name" not in inputs
+            assert (
+                inputs["artifact-ids"]
+                == "${{ needs.coverage-verify.outputs.report-id }}"
+            )
+            assert inputs["merge-multiple"] is True
 
     def test_blocking_confidence_lanes_have_required_assertions(self) -> None:
         matrix = _load_yaml(MATRIX_PATH)

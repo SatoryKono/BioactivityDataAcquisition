@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-26T20:21:50.115749+00:00",
+  "generated_at": "2026-12-26T20:52:51.999498+00:00",
   "summary": {
     "total_scripts": 812,
     "status_counts": {
@@ -11747,7 +11747,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1950,
+          "line": 1960,
           "source_group": "ci",
           "text": "python -m scripts.engineering.ci.junit_duration_summary"
         },
@@ -12336,7 +12336,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 2144,
+          "line": 2156,
           "source_group": "ci",
           "text": "\"python -m scripts.engineering.ci.quality_integral_gate\" \\"
         },
@@ -13526,7 +13526,7 @@
         },
         {
           "path": ".github/workflows/tests.yml",
-          "line": 2130,
+          "line": 2142,
           "source_group": "ci",
           "text": "\"bash scripts/engineering/dev/pretest_guardrails.sh\" \\"
         },
