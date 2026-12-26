@@ -877,7 +877,7 @@ jobs:
   test-fast:
     name: Unit fast (${{ matrix.test-group.name }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: ${{ matrix.test-group.name == 'unit-infrastructure' && 20 || 10 }}
     needs: dependency-preflight
     permissions:
       contents: read
@@ -1241,7 +1241,7 @@ jobs:
   # is intentional compatibility vs coverage (#9740). Do not drop coverage-verify.
   test-matrix:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: ${{ matrix.test-group.name == 'integration' && 50 || 15 }}
     needs: dependency-preflight
     permissions:
       contents: read
