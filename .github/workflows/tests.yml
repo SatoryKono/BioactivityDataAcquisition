@@ -5,6 +5,14 @@ permissions:
   contents: read
 
 on:
+  # Run the same matrix for a branch while diagnosing a failed Nightly.
+  # Nightly keeps its Actions health check and separate daily assertions.
+  workflow_dispatch:
+    inputs:
+      generated-artifacts:
+        description: Check committed generated evidence in the test matrix
+        type: boolean
+        default: true
   workflow_call:
     inputs:
       generated-artifacts:

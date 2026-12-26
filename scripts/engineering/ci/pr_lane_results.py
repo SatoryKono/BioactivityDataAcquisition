@@ -344,6 +344,7 @@ RECEPTOR_DECISION_PROFILE_TEST = (
 TAXONOMY_COMPONENT_ROLE_REVIEW_TEST = (
     "tests/contract/test_taxonomy_component_role_review.py"
 )
+PROTEIN_AXES_TEST = "tests/contract/test_protein_axes.py"
 TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS = (
     TAXONOMY_COMPONENT_ROLE_REVIEW_TEST,
     "tests/unit/iuphar_target_class/test_component_role_profile.py",
@@ -1784,7 +1785,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "src/iuphar_target_class/review_sources.py": (
         *TAXONOMY_COMPONENT_ROLE_PROFILE_TESTS,
         "tests/contract/test_subclass_dictionary_v1.py",
-        "tests/contract/test_protein_axes.py",
+        PROTEIN_AXES_TEST,
         _RF220_READBACK,
     ),
     "src/iuphar_target_class/component_role_readback.py": TAXONOMY_COMPONENT_ROLE_READBACK_TESTS,
@@ -1793,7 +1794,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_enzyme_activity_profile.py",
         ENZYME_ACTIVITY_READBACK_TEST,
     ),
-    "src/iuphar_target_class/protein_axes.py": ("tests/contract/test_protein_axes.py",),
+    "src/iuphar_target_class/protein_axes.py": (PROTEIN_AXES_TEST,),
     "src/iuphar_target_class/taxonomy_cohort_profile.py": _RF220_TESTS,
     "src/iuphar_target_class/reviewed_profile.py": (IUPHAR_REVIEWED_PROFILE_TEST,),
     "src/iuphar_target_class/reference_coverage.py": (
@@ -4401,7 +4402,7 @@ AFFECTED_TESTS_BY_PREFIX: dict[str, tuple[str, ...]] = {
         "tests/unit/iuphar_target_class/test_enzyme_activity_profile.py",
         ENZYME_ACTIVITY_READBACK_TEST,
     ),
-    "reports/evidence/14855/": ("tests/contract/test_protein_axes.py",),
+    "reports/evidence/14855/": (PROTEIN_AXES_TEST,),
     "reports/evidence/14821/": (
         "tests/unit/iuphar_target_class/test_taxonomy_eligibility.py",
     ),
