@@ -38183,7 +38183,7 @@
       "github_issue_url": null,
       "inbound_links": 0,
       "lifecycle": null,
-      "outbound_links": 1,
+      "outbound_links": 2,
       "owner": "BioETL Team",
       "path": "docs/03-guides/dashboards/dashboard-v2-updates.md",
       "recommended_action": "keep",
@@ -98689,6 +98689,34 @@
       "generator": null,
       "github_issue_number": null,
       "github_issue_url": null,
+      "inbound_links": 1,
+      "lifecycle": "docs_reports_curated_or_historical_report",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "docs/reports/dashboard-ux-checks/2026-12-26.md",
+      "recommended_action": "archive-after-migration",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Working",
+      "surface_family": "working",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "review-required",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
       "inbound_links": 0,
       "lifecycle": "docs_reports_curated_or_historical_report",
       "outbound_links": 0,
@@ -120029,6 +120057,34 @@
       "lifecycle": "working_report",
       "outbound_links": 0,
       "owner": "BioETL Team",
+      "path": "reports/review/P6-15159/15159-BLOCKED.md",
+      "recommended_action": "archive-after-migration",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Working",
+      "surface_family": "working",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "review-required",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "working_report",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
       "path": "reports/review/P6-15159/15271-BLOCKED.md",
       "recommended_action": "archive-after-migration",
       "root_doc_kind": null,
@@ -121657,7 +121713,7 @@
       "active_quality_baseline": 134,
       "closeout_evidence": 169,
       "docs_reports_curated_entrypoint": 2,
-      "docs_reports_curated_or_historical_report": 57,
+      "docs_reports_curated_or_historical_report": 58,
       "docs_reports_generated_or_route_owned": 8,
       "docs_reports_retention_sensitive_evidence": 29,
       "generated_skill_reference_mirror": 19,
@@ -121668,10 +121724,10 @@
       "published_skill_reference_redirect": 26,
       "reports_workspace_entrypoint": 1,
       "supporting_context": 6,
-      "working_report": 427
+      "working_report": 428
     },
     "by_recommended_action": {
-      "archive-after-migration": 486,
+      "archive-after-migration": 488,
       "generate-automatically": 1078,
       "keep": 2750
     },
@@ -121698,7 +121754,7 @@
       "filters": 4,
       "mkdocs.yml": 1,
       "plans": 8,
-      "reports": 833,
+      "reports": 835,
       "security": 2
     },
     "by_status": {
@@ -121706,19 +121762,19 @@
       "Archived": 1554,
       "Canonical": 85,
       "Generated": 1078,
-      "Working": 789
+      "Working": 791
     },
     "by_surface_family": {
       "active": 808,
       "archive": 1554,
       "canonical": 85,
       "generated": 1078,
-      "working": 789
+      "working": 791
     },
     "by_tracking_state": {
-      "tracked": 4314
+      "tracked": 4316
     },
-    "docs_reports_local_count": 96,
+    "docs_reports_local_count": 97,
     "duplicate_group_count": 80,
     "generated_route_count": 77,
     "generated_without_route_count": 214,
@@ -121729,8 +121785,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4314,
+    "total_doc_like": 4316,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4314
+    "total_doc_like_tracked": 4316
   }
 }

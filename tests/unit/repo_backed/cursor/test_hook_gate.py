@@ -568,7 +568,11 @@ def _posix_shell() -> str:
         return "/bin/sh"
     git = which("git")
     assert git is not None
-    shell = Path(git).resolve().parents[1] / "usr/bin/sh.exe"
+    # Git Bash puts its toolchain bin ahead of the Windows cmd shim.
+    root = Path(git).resolve().parents[1]
+    if root.name.lower() in {"ucrt64", "mingw64", "mingw32", "clangarm64", "usr"}:
+        root = root.parent
+    shell = root / "usr/bin/sh.exe"
     assert shell.is_file()
     return str(shell)
 

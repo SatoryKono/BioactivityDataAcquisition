@@ -340,18 +340,33 @@ class TestCiCoverageSurfaceMatrix:
                 assert "if-no-files-found: error" in block
                 assert "::error::" in block
 
-    def test_infrastructure_coverage_shard_installs_chemistry_extra(self) -> None:
-        """Run the RDKit-dependent cases in the canonical coverage producer."""
+    @pytest.mark.parametrize("job", ["test-matrix", "test-fast"])
+    def test_infrastructure_coverage_shard_installs_chemistry_extra(
+        self, job: str
+    ) -> None:
+        """Run the RDKit-dependent cases on both supported Python versions."""
         matrix = _load_yaml(MATRIX_PATH)
         workflow = _load_yaml(ROOT / matrix["workflow_path"])
         setup = next(
             step
-            for step in workflow["jobs"]["test-matrix"]["steps"]
+            for step in workflow["jobs"][job]["steps"]
             if step.get("uses") == "./.github/actions/setup-python-uv"
         )
         assert setup["with"].get("uv-extras") == (
             "${{ matrix.test-group.name == 'unit-infrastructure' "
             "&& 'dev tracing chemistry' || 'dev tracing' }}"
+        )
+
+    def test_affected_tests_include_chemistry_dependencies(self) -> None:
+        """The PR selection can include any parent toolkit test."""
+        workflow = _load_yaml(ROOT / ".github/workflows/pr-required.yml")
+        setup = next(
+            step
+            for step in workflow["jobs"]["class-lane"]["steps"]
+            if "/setup-python-uv@" in step.get("uses", "")
+        )
+        assert setup["with"]["uv-extras"] == (
+            "${{ matrix.shard != 'security-duplication' && 'dev chemistry' || 'dev' }}"
         )
 
     def test_coverage_shard_python_versions_match_workflow(self) -> None:

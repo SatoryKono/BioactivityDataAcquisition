@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4314 |
-| Tracked doc-like files | 4314 |
+| Doc-like files | 4316 |
+| Tracked doc-like files | 4316 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,7 +18,7 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4314 |
+| tracked | 4316 |
 
 ## Lifecycle Counts
 
@@ -28,7 +28,7 @@
 | active_quality_baseline | 134 |
 | closeout_evidence | 169 |
 | docs_reports_curated_entrypoint | 2 |
-| docs_reports_curated_or_historical_report | 57 |
+| docs_reports_curated_or_historical_report | 58 |
 | docs_reports_generated_or_route_owned | 8 |
 | docs_reports_retention_sensitive_evidence | 29 |
 | generated_skill_reference_mirror | 19 |
@@ -39,7 +39,7 @@
 | published_skill_reference_redirect | 26 |
 | reports_workspace_entrypoint | 1 |
 | supporting_context | 6 |
-| working_report | 427 |
+| working_report | 428 |
 
 ## GitHub Issue Drafts And Packs
 
@@ -56,7 +56,7 @@
 | Archived | 1554 |
 | Canonical | 85 |
 | Generated | 1078 |
-| Working | 789 |
+| Working | 791 |
 
 ## Surface Families
 
@@ -66,13 +66,13 @@
 | archive | 1554 |
 | canonical | 85 |
 | generated | 1078 |
-| working | 789 |
+| working | 791 |
 
 ## Recommended Actions
 
 | Action | Count |
 | --- | --- |
-| archive-after-migration | 486 |
+| archive-after-migration | 488 |
 | generate-automatically | 1078 |
 | keep | 2750 |
 
@@ -144,6 +144,7 @@
 | `docs/reports/dashboard-ux-checks/2026-12-17-ux15-closeout.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/2026-12-17.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/2026-12-21.md` | Working | 0 | archive-after-migration |
+| `docs/reports/dashboard-ux-checks/2026-12-26.md` | Working | 1 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/README.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/assets/2026-09-23-vis-acceptance/accepted-event-age.json` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/assets/2026-09-23-vis-acceptance/accepted-final-tests.txt` | Working | 0 | archive-after-migration |
@@ -159,7 +160,6 @@
 | `reports/12361_named_blocker.md` | Working | 0 | archive-after-migration |
 | `reports/12371-restart-c/handoff_report.md` | Working | 0 | archive-after-migration |
 | `reports/12375_b_repeat_blocker.md` | Working | 0 | archive-after-migration |
-| `reports/12375_restart_c_no_change_report.md` | Working | 0 | archive-after-migration |
 
 ## Generated Artifact Examples
 
