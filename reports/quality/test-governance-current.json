@@ -851,14 +851,7 @@
     }
   },
   "assertless_total_candidates": 71,
-  "budget_violations": [
-    {
-      "actual": 10,
-      "budget": "markerless_test_functions_max",
-      "expected_max": 0,
-      "metric": "markerless_test_functions"
-    }
-  ],
+  "budget_violations": [],
   "compatibility_examples": [],
   "compatibility_files": [],
   "compatibility_test_files": 0,
@@ -1033,19 +1026,8 @@
     ]
   },
   "intentional_no_exception_contract": 68,
-  "markerless_examples": [
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:90",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:191",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:244",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:526",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:578",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:606",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:616",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:625",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:631",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:638"
-  ],
-  "markerless_test_functions": 10,
+  "markerless_examples": [],
+  "markerless_test_functions": 0,
   "parse_errors": [],
   "refined_assertless_tests": 0,
   "repo_backed_unit_inventory": {
@@ -1797,19 +1779,8 @@
         ".yml"
       ]
     },
-    "markerless_examples": [
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:90",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:191",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:244",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:526",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:578",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:606",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:616",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:625",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:631",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:638"
-    ],
-    "markerless_test_functions": 10,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "parse_errors": [],
     "refined_assertless_tests": 0,
     "repo_backed_unit_inventory": {
@@ -1875,7 +1846,7 @@
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "af9dc167860c880ac528fdda62f5cf5c833310ce7d8d02fc02f08856ccc3a7ee",
+  "source_tree_sha256": "6a9c77d5627b9fb6fc5f9fe2527b181362a9e373c5a2ae8f6ac42d70844803ff",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 71,
@@ -1884,19 +1855,8 @@
     "duplicate_test_name_occurrences": 0,
     "duplicate_test_names": 0,
     "intentional_no_exception_contract": 68,
-    "markerless_examples": [
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:90",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:191",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:244",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:526",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:578",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:606",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:616",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:625",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:631",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:638"
-    ],
-    "markerless_test_functions": 10,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "refined_assertless_tests": 0,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0

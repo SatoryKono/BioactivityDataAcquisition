@@ -37,6 +37,8 @@ from scripts.ops.target_qualification_tooling import (
 )
 from tests.unit.iuphar_target_class.class_review_helpers import load_review_profile
 
+pytestmark = pytest.mark.unit
+
 REPO_ROOT = Path(__file__).resolve().parents[4]
 OWNER_DECISIONS_PATH = DEFAULT_CANDIDATE_ROOT / "owner-decisions-v1.jsonl"
 ADMISSION_PATH = DEFAULT_CANDIDATE_ROOT / "admission-v1.json"
@@ -374,7 +376,13 @@ def test_export_d2b_extracts_step7_and_review_required_from_delta_table(
             ),
         },
     ]
-    write_deltalake(str(delta_dir), pa.Table.from_pylist(records))
+    # The fixture has no matches. Delta still requires a concrete nullable type.
+    table = pa.Table.from_pylist(records)
+    field = table.schema.get_field_index("iuphar_class")
+    table = table.set_column(
+        field, "iuphar_class", table["iuphar_class"].cast(pa.string())
+    )
+    write_deltalake(str(delta_dir), table)
 
     out_jsonl = tmp_path / "d2b.jsonl"
     out_csv = tmp_path / "d2b.csv"
