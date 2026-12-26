@@ -38,6 +38,8 @@ from scripts.ops.target_qualification_tooling import (
 )
 from tests.unit.iuphar_target_class.class_review_helpers import load_review_profile
 
+pytestmark = pytest.mark.unit
+
 REPO_ROOT = Path(__file__).resolve().parents[4]
 OWNER_DECISIONS_PATH = DEFAULT_CANDIDATE_ROOT / "owner-decisions-v1.jsonl"
 ADMISSION_PATH = DEFAULT_CANDIDATE_ROOT / "admission-v1.json"
