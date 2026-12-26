@@ -800,10 +800,29 @@ def test_freeze_rejects_linked_delta_data_file(source_bundle):
     data = next(request.paths.silver.glob("*.parquet"))
     real = data.with_name("original.parquet")
     data.rename(real)
-    data.symlink_to(real.name)
+    paths = request.paths
+    try:
+        data.symlink_to(real.name)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) != 1314:
+            raise
+        # Without Windows symlink privilege, redirect a real Delta partition
+        # through a junction that still resolves inside the table root.
+        import _winapi
+
+        from pyarrow.parquet import read_table
+
+        paths = replace(paths, silver=paths.workspace / "partitioned-silver")
+        write_deltalake(str(paths.silver), read_table(real), partition_by="target_id")
+        partition = next(paths.silver.glob("target_id=*"))
+        original = partition.rename(paths.silver / "original-partition")
+        _winapi.CreateJunction(str(original), str(partition))
+        assert partition.is_junction()
+        assert partition.resolve(strict=True) == original.resolve(strict=True)
+
     with pytest.raises(ValueError, match="linked Delta data-file paths"):
         builder.freeze_target_inputs(
-            request.paths,
+            paths,
             legacy_include_fields=request.legacy_include_fields,
             output=request.paths.workspace / "linked-inputs.json",
         )
