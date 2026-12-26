@@ -40,11 +40,11 @@ from bioetl.infrastructure.adapters.iuphar.candidate_cascade import (
 from bioetl.infrastructure.export.xlsx_workbook import restore_xlsx_table
 from scripts.ops.target_v37_fresh_root import main as rehearsal
 from tests.unit.iuphar_target_class.class_review_helpers import load_review_profile
+from tests.unit.iuphar_target_class.rf007_business import load_business, scenarios
 
 pytestmark = pytest.mark.unit
 
 _ROOT = Path(__file__).resolve().parents[3]
-_SCENARIOS = _ROOT / "reports/evidence/14801/scenarios.csv"
 _PATHS = _ROOT / "reports/evidence/14801/paths-193.csv"
 _RF002 = _ROOT / "tests/fixtures/iuphar/target-classification-rf002/curated-v4.json"
 _WHEN = "2026-12-24T00:00:00+00:00"
@@ -85,11 +85,7 @@ def _csv(path: Path) -> list[dict[str, str]]:
 
 
 def _cases() -> list[dict[str, str]]:
-    return [
-        row
-        for row in _csv(_SCENARIOS)
-        if row["group"] in {"LABEL_BYPASS", "RECONSTRUCTED_103"}
-    ]
+    return scenarios()
 
 
 def _current_ids(rows: list[dict[str, object]]) -> set[str]:
@@ -314,24 +310,14 @@ def test_candidate_local_193_paths_when_business_jsonl_present() -> None:
     source = os.getenv("BIOETL_15159_BUSINESS_JSONL")
     if not source:
         pytest.skip("Set BIOETL_15159_BUSINESS_JSONL to frozen business inputs")
-    business = {
-        row["target_id"]: row
-        for row in (
-            json.loads(line)
-            for line in Path(source).read_text(encoding="utf-8").splitlines()
-            if line.strip()
-        )
-    }
     cases = _cases()
-    missing = [row["target_id"] for row in cases if row["target_id"] not in business]
-    assert missing == []
+    business = load_business(Path(source).read_bytes(), cases)
     adapter = _candidate_adapter()
-    items = tuple(
-        TargetClassificationInput(row["target_id"], business[row["target_id"]])
-        for row in cases
-    )
+    items = tuple(TargetClassificationInput(key, row) for key, row in business.items())
     classified = adapter.classify_batch(items, run_id=_RUN, run_started_at=_WHEN)
     by_id = {result.input_row_id: result for result in classified.results}
+    assert len(by_id) == len(classified.results)
+    assert by_id.keys() == business.keys()
     false_admits: list[tuple[str, str]] = []
     orig_fail: list[tuple[str, str]] = []
     for case in cases:
