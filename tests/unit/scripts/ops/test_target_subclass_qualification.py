@@ -1,12 +1,14 @@
 """Checks for the isolated target subclass qualification entrypoint."""
 
 import json
+import shutil
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
 
 import pytest
+import yaml
 
 from bioetl.infrastructure.storage.target_v40_qualification import (
     assert_target_qualification_pair,
@@ -16,6 +18,81 @@ from bioetl.interfaces.cli.main import cli
 from scripts.ops import target_classification_migration as runner
 
 pytestmark = pytest.mark.unit
+
+
+@pytest.fixture
+def v4_workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Copy real pinned inputs into a small independent workspace."""
+    source = runner.REPO_ROOT / "configs"
+    configs = tmp_path / "configs"
+    for rel in (
+        runner._TARGET,
+        runner._COMPOSITE,
+        Path(runner._CANDIDATE_V4) / "admission-v1.json",
+        Path(runner._CANDIDATE_V4) / "qualification-v1.json",
+    ):
+        (configs / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / rel, configs / rel)
+    profile = Path("reference/iuphar/2026.3.1")
+    shutil.copytree(source / profile, configs / profile)
+    monkeypatch.setattr(runner, "REPO_ROOT", tmp_path)
+    root = tmp_path / "reports/local/candidate"
+    root.mkdir(parents=True)
+    return root
+
+
+def test_stage_v4_explicit_pair_and_preserve_defaults(v4_workspace: Path) -> None:
+    default = runner.REPO_ROOT / "configs"
+    before = {
+        p: (default / p).read_bytes() for p in (runner._TARGET, runner._COMPOSITE)
+    }
+    args = ["prepare-v4-config", "--attempt-root", str(v4_workspace)]
+    assert runner.main(args) == 0
+    staged = v4_workspace / "configs"
+    assert runner._qualification_table_contract("workflow", staged) == "4.0.0"
+    assert runner._qualification_table_contract("composite", staged) == "4.0.0"
+    assert runner._qualification_table_contract("composite", default) == "3.7.0"
+    expected = yaml.safe_load(before[runner._TARGET])
+    expected["pipeline"]["target_classification"]["table_contract"] = "4.0.0"
+    assert yaml.safe_load((staged / runner._TARGET).read_bytes()) == expected
+    expected = yaml.safe_load(before[runner._COMPOSITE])
+    expected["composite"]["gold_contract_version"] = "2.0.0"
+    assert yaml.safe_load((staged / runner._COMPOSITE).read_bytes()) == expected
+    assert all((default / p).read_bytes() == raw for p, raw in before.items())
+    with pytest.raises(SystemExit) as exc:
+        runner.main(args)
+    assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("tamper", ["target", "gold", "hash", "admission", "outside"])
+def test_stage_v4_rejects_unbound_config(
+    v4_workspace: Path, tamper: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    folder = runner.REPO_ROOT / "configs" / runner._CANDIDATE_V4
+    path = folder / "qualification-v1.json"
+    data = json.loads(path.read_bytes())
+    root = v4_workspace
+    expected = "pinned legacy"
+    if tamper == "target":
+        data["target_classification"]["table_contract"] = "3.7.0"
+    elif tamper == "gold":
+        data["gold_contract_version"] = "1.7.0"
+        expected = "Composite contract differs"
+    elif tamper == "hash":
+        data["target_classification"]["snapshot_manifest_sha256"] = "0" * 64
+    elif tamper == "admission":
+        (folder / "admission-v1.json").write_bytes(b"{}")
+        expected = "admission SHA-256 mismatch"
+    else:
+        root = runner.REPO_ROOT / "data"
+        root.mkdir()
+        expected = "dedicated reports/local occurrence"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        runner.main(["prepare-v4-config", "--attempt-root", str(root)])
+    assert exc.value.code == 2
+    assert expected in capsys.readouterr().err
+    assert not list(root.iterdir())
 
 
 @pytest.fixture
