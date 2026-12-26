@@ -1,0 +1,204 @@
+{
+  "issue": 14845,
+  "parent": 14658,
+  "decision": "ADR-068 1.2.0",
+  "base": "90d3d460b0b6f01dfdf06bf08ef43e4062ac0c9c",
+  "sources": {
+    "docs/02-architecture/decisions/ADR-068-multidimensional-target-taxonomy.md": "a4ec67b9b4d0c4758d5dd85390942ec2867426e26b4356e80f50534a675ab7ff",
+    "docs/02-architecture/decisions/notes/TC-RF-211-axes-correspondence-table.md": "fdf0a13c6ffb1faa72dbc4ecd751f0fb715a4650308aab75fe88c8d5f7a13629",
+    "reports/evidence/target-gold-v13/rf211-taxonomy-inventory.json": "22cd774723f0f627fc4aea857a8a578428097d81a0bc7fa3a117877555d304e7",
+    "src/iuphar_target_class/rf211_taxonomy_inventory.py": "ff54d68f9ce7a13579167a1e52b1f408d89e6b6f49d576e8328d590af381cad7"
+  },
+  "target_contract": "3.7.0",
+  "composite_contract": "1.7.0",
+  "delta": {
+    "id": "1ae0e175-045e-418f-b537-e6623be4aabb",
+    "version": 13,
+    "inputs": {
+      "full": {
+        "part_sha256": [
+          "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d"
+        ],
+        "log_sha256": "b723db94cc672c55cbed0fd30b2d7676b91d216db49f15a9f39227ede627cc60"
+      },
+      "repeat": {
+        "part_sha256": [
+          "6189add1d1ac689e005fb7b894c7c717dc105dce1f77e39b0e7c41c292ccb50d"
+        ],
+        "log_sha256": "b723db94cc672c55cbed0fd30b2d7676b91d216db49f15a9f39227ede627cc60"
+      }
+    },
+    "profile": "v37-offline-005",
+    "profile_sha256": "4357fa9313cfe8cf43496d1f07babb53e8fe43021404833cd6ef58e46ecfb477",
+    "export_sha256_from_inventory": "c7824ef961f9198da61275b3af00ec41ff20057d5ca411f614fc4b940b451d2d",
+    "ids_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+    "rows": 9142,
+    "scope": "Gold v13. The two local reads have identical part and log digests. They are copies, not independent reviews. The separately published export digest is not the Delta part digest."
+  },
+  "keys": [
+    "target_id",
+    "entity_id",
+    "primary_component_id"
+  ],
+  "fields": [
+    {
+      "name": "iuphar_target_id",
+      "before_sha256": "6995ba5b183298a1acebd026d8e833229b95e9a316310ab887016d63d6785f8c",
+      "after_sha256": "6995ba5b183298a1acebd026d8e833229b95e9a316310ab887016d63d6785f8c",
+      "populated": 3850,
+      "differences": 0
+    },
+    {
+      "name": "iuphar_class",
+      "before_sha256": "764d7cae76d456d8c10daeb54cdfb86c808cf49d88821caa515be56e9c66e007",
+      "after_sha256": "764d7cae76d456d8c10daeb54cdfb86c808cf49d88821caa515be56e9c66e007",
+      "populated": 3846,
+      "differences": 0
+    },
+    {
+      "name": "iuphar_subclasses",
+      "before_sha256": "3da4b56fb9359cdbabbce5ccb896b65700ff9506cc71c7226bd5bd09ba1ccbdf",
+      "after_sha256": "3da4b56fb9359cdbabbce5ccb896b65700ff9506cc71c7226bd5bd09ba1ccbdf",
+      "populated": 9142,
+      "differences": 0
+    },
+    {
+      "name": "local_class",
+      "before_sha256": "eeb46f043865832ea600fa7bd5cceda785ad10ba370227de7cf286dc0800f2bf",
+      "after_sha256": "eeb46f043865832ea600fa7bd5cceda785ad10ba370227de7cf286dc0800f2bf",
+      "populated": 6960,
+      "differences": 0
+    },
+    {
+      "name": "local_subclasses",
+      "before_sha256": "eae0085b8089beb8cc1ef1b973a692a80f70b267c34c977e7b6afc35f7176201",
+      "after_sha256": "eae0085b8089beb8cc1ef1b973a692a80f70b267c34c977e7b6afc35f7176201",
+      "populated": 9142,
+      "differences": 0
+    },
+    {
+      "name": "effective_class",
+      "before_sha256": "9cebf90fc1e629f74cdd6baf3a3b0d532bc74e8d737f37c14cbc231340c38d58",
+      "after_sha256": "9cebf90fc1e629f74cdd6baf3a3b0d532bc74e8d737f37c14cbc231340c38d58",
+      "populated": 9099,
+      "differences": 0
+    },
+    {
+      "name": "effective_subclasses",
+      "before_sha256": "0a64c806f2dc2e6fd87fa3e1380bab02461370298a98f0a6079e1ddc7094a20a",
+      "after_sha256": "0a64c806f2dc2e6fd87fa3e1380bab02461370298a98f0a6079e1ddc7094a20a",
+      "populated": 9142,
+      "differences": 0
+    },
+    {
+      "name": "effective_source",
+      "before_sha256": "c67e5c2ef3209e5c7e4eb4b0c0cb86eaf70499c9a69dce4f8b58268e37843697",
+      "after_sha256": "c67e5c2ef3209e5c7e4eb4b0c0cb86eaf70499c9a69dce4f8b58268e37843697",
+      "populated": 9142,
+      "differences": 0
+    },
+    {
+      "name": "decision_status",
+      "before_sha256": "1d5599d54ed664cb6344f292f66ac1080696a49f563ef0d23695f5d0c43aabb5",
+      "after_sha256": "1d5599d54ed664cb6344f292f66ac1080696a49f563ef0d23695f5d0c43aabb5",
+      "populated": 9142,
+      "differences": 0
+    },
+    {
+      "name": "conflict_codes",
+      "before_sha256": "1dd2b8f7edaa22a6f7dccc0a6d7498196013f08731b1ddaa80b5e85067974442",
+      "after_sha256": "1dd2b8f7edaa22a6f7dccc0a6d7498196013f08731b1ddaa80b5e85067974442",
+      "populated": 9142,
+      "differences": 0
+    },
+    {
+      "name": "classification_evidence_refs",
+      "before_sha256": "afba1aa4d1b7af43c3eadf7683b96c23c0b8d7ada8a5cc37a07ce2c953293bf0",
+      "after_sha256": "afba1aa4d1b7af43c3eadf7683b96c23c0b8d7ada8a5cc37a07ce2c953293bf0",
+      "populated": 9142,
+      "differences": 0
+    },
+    {
+      "name": "target_working_subclass",
+      "before_sha256": "87ea9ee47035f3a734afa035a0a6eac4ca1c236c02a512008680f2da48a473e1",
+      "after_sha256": "87ea9ee47035f3a734afa035a0a6eac4ca1c236c02a512008680f2da48a473e1",
+      "populated": 6033,
+      "differences": 0
+    },
+    {
+      "name": "target_subgroup",
+      "before_sha256": "8c574283b6616486c1cfb818de29eda22942eaf6f248c1b6d62761e61f82d241",
+      "after_sha256": "8c574283b6616486c1cfb818de29eda22942eaf6f248c1b6d62761e61f82d241",
+      "populated": 848,
+      "differences": 0
+    },
+    {
+      "name": "target_subclass_status",
+      "before_sha256": "0cf8788760cac18dcef757ac27da4c1a70e24db878aecc5762de6d930e7f7673",
+      "after_sha256": "0cf8788760cac18dcef757ac27da4c1a70e24db878aecc5762de6d930e7f7673",
+      "populated": 9142,
+      "differences": 0
+    },
+    {
+      "name": "target_subclass_evidence",
+      "before_sha256": "9b24402dd6cdaa39e3aa7d483a4281e58898ebcb89fac2eb3886952b888b2485",
+      "after_sha256": "9b24402dd6cdaa39e3aa7d483a4281e58898ebcb89fac2eb3886952b888b2485",
+      "populated": 9142,
+      "differences": 0
+    }
+  ],
+  "method": "Read current rows at Delta version 13. Verify unique ID set and profile. Project the listed fields with an absent logical role reference. Reverse row order, drop the reference and join by the three-part key. For each field sort by key and hash UTF-8 JSON arrays [target_id,entity_id,primary_component_id,value], no ASCII escaping, no spaces between tokens, one LF per array. Preserve nulls and stored strings verbatim.",
+  "rejected_mutations": [
+    "missing row",
+    "duplicate row",
+    "wrong component",
+    "unreviewed reference",
+    "changed iuphar_target_id",
+    "changed iuphar_class",
+    "changed iuphar_subclasses",
+    "changed local_class",
+    "changed local_subclasses",
+    "changed effective_class",
+    "changed effective_subclasses",
+    "changed effective_source",
+    "changed decision_status",
+    "changed conflict_codes",
+    "changed classification_evidence_refs",
+    "changed target_working_subclass",
+    "changed target_subgroup",
+    "changed target_subclass_status",
+    "changed target_subclass_evidence"
+  ],
+  "route": {
+    "read": "Continue to read Target 3.7.0 and the existing subset in Composite 1.7.0. Retrieve omitted detail arrays from standalone Target.",
+    "logical_reference": "component_role_ref",
+    "cardinality": "0..1",
+    "review_key": [
+      "target",
+      "component",
+      "form",
+      "review_version"
+    ],
+    "preserve": "target_subgroup",
+    "no_review": "unknown",
+    "conflict": "CONFLICT_HOLD",
+    "rollback": "Ignore the optional reference and retain the historical projection. No reverse writes or migration."
+  },
+  "cases": {
+    "missing_reference": "accept legacy row, leave role unknown",
+    "populated_subgroup": "preserve verbatim, never infer role",
+    "reviewed_role": "read only in the matching target, component and form, keep parent and subgroup",
+    "wrong_target": "reject reference",
+    "wrong_component": "reject reference",
+    "wrong_form": "reject reference",
+    "missing_review_version": "reject reference",
+    "contradictory_reviews": "hold and retain previous effective value",
+    "reuse_subgroup": "reject change of meaning",
+    "new_column": "reject without a separate contract decision"
+  },
+  "data_writes": 0,
+  "new_columns": 0,
+  "new_assignments": 0,
+  "production": "NO_GO",
+  "remaining": "RF-212 dictionary, RF-213 assignment and RF-215 projection must preserve this route. No claim of equality for future implementations, unmeasured fields, or the standalone export."
+}

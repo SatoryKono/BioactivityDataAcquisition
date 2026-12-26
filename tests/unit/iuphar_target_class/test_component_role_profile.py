@@ -148,6 +148,8 @@ def test_loader_rejects_rewritten_inputs(tmp_path, path):
     ]:
         (tmp_path / file).parent.mkdir(exist_ok=True, parents=True)
         shutil.copyfile(ROOT / file, tmp_path / file)
+    archive = SOURCE / "before-rf005"
+    shutil.copytree(ROOT / archive, tmp_path / archive)
     original = (tmp_path / path).read_bytes()
     altered = original.replace(b"NO_ROLE_REVIEW", b"ACCEPT_ROLE").replace(
         b'"production_admitted": false', b'"production_admitted": true'
@@ -261,3 +263,24 @@ def test_optional_local_replay_matches_checked_in_receipt():
         pytest.skip("Set BIOETL_RF215_GOLD to the pinned read-only Delta checkout.")
     expected = json.loads((ROOT / OUTPUT / "connection.json").read_bytes())
     assert verify_connection(ROOT, Path(gold)) == expected
+
+
+@pytest.mark.parametrize("rewrite", ["live", "archived"])
+def test_revised_and_reviewed_sources_both_reject_drift(
+    tmp_path: Path, rewrite: str
+) -> None:
+    from iuphar_target_class.review_sources import read_review_source
+
+    name = "reports/evidence/target-gold-v13/rf211-compatibility.json"
+    digest = json.loads((ROOT / SOURCE / "manifest.json").read_bytes())[
+        "source_sha256"
+    ][name]
+    archive = SOURCE / "before-rf005" / Path(name).name
+    for path in (Path(name), archive):
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / path, tmp_path / path)
+    assert read_review_source(tmp_path, name, digest) == (ROOT / archive).read_bytes()
+    target = tmp_path / (archive if rewrite == "archived" else Path(name))
+    target.write_bytes(target.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        read_review_source(tmp_path, name, digest)
