@@ -858,14 +858,7 @@
     }
   },
   "assertless_total_candidates": 72,
-  "budget_violations": [
-    {
-      "actual": 10,
-      "budget": "markerless_test_functions_max",
-      "expected_max": 0,
-      "metric": "markerless_test_functions"
-    }
-  ],
+  "budget_violations": [],
   "compatibility_examples": [],
   "compatibility_files": [],
   "compatibility_test_files": 0,
@@ -1040,19 +1033,8 @@
     ]
   },
   "intentional_no_exception_contract": 69,
-  "markerless_examples": [
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:90",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:191",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:244",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:526",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:578",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:606",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:616",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:625",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:631",
-    "tests/unit/scripts/ops/test_target_qualification_tooling.py:638"
-  ],
-  "markerless_test_functions": 10,
+  "markerless_examples": [],
+  "markerless_test_functions": 0,
   "parse_errors": [],
   "refined_assertless_tests": 0,
   "repo_backed_unit_inventory": {
@@ -1811,19 +1793,8 @@
         ".yml"
       ]
     },
-    "markerless_examples": [
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:90",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:191",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:244",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:526",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:578",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:606",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:616",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:625",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:631",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:638"
-    ],
-    "markerless_test_functions": 10,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "parse_errors": [],
     "refined_assertless_tests": 0,
     "repo_backed_unit_inventory": {
@@ -1884,12 +1855,12 @@
     },
     "top_duplicate_test_names": [],
     "total_test_files": 3783,
-    "total_test_functions": 38111,
+    "total_test_functions": 38113,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "d4709887cbbd76841092d75ab57a7dec58bc26c7296666c76dc22e51010c3f9b",
+  "source_tree_sha256": "f21646182983a6d330effca47b814842bf5c420523adcfdcd993d9ac315f8fd8",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 72,
@@ -1898,19 +1869,8 @@
     "duplicate_test_name_occurrences": 0,
     "duplicate_test_names": 0,
     "intentional_no_exception_contract": 69,
-    "markerless_examples": [
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:90",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:191",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:244",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:526",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:578",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:606",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:616",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:625",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:631",
-      "tests/unit/scripts/ops/test_target_qualification_tooling.py:638"
-    ],
-    "markerless_test_functions": 10,
+    "markerless_examples": [],
+    "markerless_test_functions": 0,
     "refined_assertless_tests": 0,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
@@ -1963,7 +1923,7 @@
   },
   "top_duplicate_test_names": [],
   "total_test_files": 3783,
-  "total_test_functions": 38111,
+  "total_test_functions": 38113,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }

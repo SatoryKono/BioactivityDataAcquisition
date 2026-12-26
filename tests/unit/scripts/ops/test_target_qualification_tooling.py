@@ -29,6 +29,7 @@ from scripts.ops.target_qualification_tooling import (
     ReadbackSpec,
     _is_legitimate_hold_or_unassigned,
     _parse_readback_arg,
+    _validate_readback_row,
     export_d2b_diagnostics,
     load_table_rows,
     main,
@@ -36,6 +37,8 @@ from scripts.ops.target_qualification_tooling import (
     validate_d3a_readbacks,
 )
 from tests.unit.iuphar_target_class.class_review_helpers import load_review_profile
+
+pytestmark = pytest.mark.unit
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 OWNER_DECISIONS_PATH = DEFAULT_CANDIDATE_ROOT / "owner-decisions-v1.jsonl"
@@ -374,7 +377,14 @@ def test_export_d2b_extracts_step7_and_review_required_from_delta_table(
             ),
         },
     ]
-    write_deltalake(str(delta_dir), pa.Table.from_pylist(records))
+    # Delta 0.25 rejects the Arrow null type inferred for an entirely empty column.
+    table = pa.Table.from_pylist(records)
+    table = table.set_column(
+        table.schema.get_field_index("iuphar_class"),
+        "iuphar_class",
+        table.column("iuphar_class").cast(pa.string()),
+    )
+    write_deltalake(str(delta_dir), table)
 
     out_jsonl = tmp_path / "d2b.jsonl"
     out_csv = tmp_path / "d2b.csv"
@@ -601,6 +611,53 @@ def test_subclass_review_required_is_legitimate_hold_not_unexplained() -> None:
     ok, basis = _is_legitimate_hold_or_unassigned(unexplained, None)
     assert ok is False
     assert basis == "unexplained_unassigned"
+
+
+def test_d3a_native_composite_gold_recovers_bound_channel_scope() -> None:
+    """Gold omits seed component columns but retains the bound EC observation."""
+    target_id = "CHEMBL3085616"
+    name = "Voltage-gated inwardly rectifying potassium channel KCNH2"
+    raw = {
+        "target_id": target_id,
+        "entity_id": f"chembl:{target_id}",
+        "target_type": "SINGLE PROTEIN",
+        "pref_name": name,
+        "taxonomy_id": 9615,
+        "primary_component_id": 8250,
+        "component_accessions": '["Q9TSZ3"]',
+        "component_descriptions": json.dumps([name]),
+        "target_components": json.dumps(
+            {
+                "component_id": 8250,
+                "accession": "Q9TSZ3",
+                "component_type": "PROTEIN",
+                "relationship": "SINGLE PROTEIN",
+            }
+        ),
+    }
+    adapter = IupharTargetClassificationAdapter(
+        load_review_profile(), table_contract="4.0.0"
+    )
+    result = adapter.classify_batch(
+        (TargetClassificationInput(input_row_id=target_id, business_data=raw),),
+        run_id="test-d3a-gold",
+        run_started_at="2026-12-25T00:00:00+00:00",
+    )
+    gold = {"target_id": target_id, "taxonomy_id": 9615, **result.results[0].projection}
+    assert gold["effective_subclasses"] == '["Voltage-gated ion channels"]'
+
+    def valid(layer: str, **changes: object) -> bool:
+        return _validate_readback_row(
+            {**gold, **changes}, owner_layer=layer, compact_composite_gold=False
+        )
+
+    for layer in ("composite_gold", "composite_gold_classification_projection"):
+        assert valid(layer)
+        assert not valid(layer, ec_evidence=None)
+        assert not valid(layer, uniprot_accession="P00533")
+        assert not valid(layer, effective_subclasses="[]")
+    for layer in ("target_gold", "target_silver", "composite_silver"):
+        assert not valid(layer)
 
 
 def test_parse_readback_arg_handles_windows_drive_letter_and_compact_flag() -> None:
