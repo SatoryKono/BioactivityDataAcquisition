@@ -272,6 +272,20 @@
     },
     {
       "category": "intentional_no_exception_contract",
+      "line": "56",
+      "path": "tests/unit/infrastructure/observability/test_live_counter_forward.py",
+      "rationale": "explicit no-op/smoke/does-not-raise contract tests",
+      "test_name": "test_url_failure_does_not_raise"
+    },
+    {
+      "category": "intentional_no_exception_contract",
+      "line": "91",
+      "path": "tests/unit/infrastructure/observability/test_live_counter_forward.py",
+      "rationale": "explicit no-op/smoke/does-not-raise contract tests",
+      "test_name": "test_forward_helper_ignores_unreadable_children"
+    },
+    {
+      "category": "intentional_no_exception_contract",
       "line": "178",
       "path": "tests/unit/infrastructure/observability/test_logging.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
@@ -439,6 +453,13 @@
       "test_name": "test_accepts_exactly_one_delta_version"
     },
     {
+      "category": "helper_asserted",
+      "line": "226",
+      "path": "tests/unit/infrastructure/storage/test_target_v40_rollback_control_scope.py",
+      "rationale": "tests that delegate verification to check/validate/verify helper calls",
+      "test_name": "test_same_cohort_rollback_still_requires_scope_tables"
+    },
+    {
       "category": "intentional_no_exception_contract",
       "line": "118",
       "path": "tests/unit/infrastructure/storage/silver_writer/test_silver_writer_dq.py",
@@ -519,8 +540,8 @@
   "assertless_category_counts": {
     "architecture_helper_guard": 0,
     "benchmark_or_performance": 0,
-    "helper_asserted": 2,
-    "intentional_no_exception_contract": 67,
+    "helper_asserted": 3,
+    "intentional_no_exception_contract": 69,
     "weak_no_value": 0
   },
   "assertless_examples": [
@@ -679,6 +700,12 @@
         "intentional_no_exception_contract": 2
       }
     },
+    "tests/unit/infrastructure/observability/test_live_counter_forward.py": {
+      "assertless_tests": 2,
+      "categories": {
+        "intentional_no_exception_contract": 2
+      }
+    },
     "tests/unit/infrastructure/observability/test_logging.py": {
       "assertless_tests": 1,
       "categories": {
@@ -769,6 +796,12 @@
         "intentional_no_exception_contract": 1
       }
     },
+    "tests/unit/infrastructure/storage/test_target_v40_rollback_control_scope.py": {
+      "assertless_tests": 1,
+      "categories": {
+        "helper_asserted": 1
+      }
+    },
     "tests/unit/infrastructure/test_checkpoint.py": {
       "assertless_tests": 2,
       "categories": {
@@ -824,8 +857,15 @@
       }
     }
   },
-  "assertless_total_candidates": 69,
-  "budget_violations": [],
+  "assertless_total_candidates": 72,
+  "budget_violations": [
+    {
+      "actual": 10,
+      "budget": "markerless_test_functions_max",
+      "expected_max": 0,
+      "metric": "markerless_test_functions"
+    }
+  ],
   "compatibility_examples": [],
   "compatibility_files": [],
   "compatibility_test_files": 0,
@@ -999,9 +1039,20 @@
       ".yml"
     ]
   },
-  "intentional_no_exception_contract": 67,
-  "markerless_examples": [],
-  "markerless_test_functions": 0,
+  "intentional_no_exception_contract": 69,
+  "markerless_examples": [
+    "tests/unit/scripts/ops/test_target_qualification_tooling.py:90",
+    "tests/unit/scripts/ops/test_target_qualification_tooling.py:191",
+    "tests/unit/scripts/ops/test_target_qualification_tooling.py:244",
+    "tests/unit/scripts/ops/test_target_qualification_tooling.py:526",
+    "tests/unit/scripts/ops/test_target_qualification_tooling.py:578",
+    "tests/unit/scripts/ops/test_target_qualification_tooling.py:606",
+    "tests/unit/scripts/ops/test_target_qualification_tooling.py:616",
+    "tests/unit/scripts/ops/test_target_qualification_tooling.py:625",
+    "tests/unit/scripts/ops/test_target_qualification_tooling.py:631",
+    "tests/unit/scripts/ops/test_target_qualification_tooling.py:638"
+  ],
+  "markerless_test_functions": 10,
   "parse_errors": [],
   "refined_assertless_tests": 0,
   "repo_backed_unit_inventory": {
@@ -1287,6 +1338,20 @@
       },
       {
         "category": "intentional_no_exception_contract",
+        "line": "56",
+        "path": "tests/unit/infrastructure/observability/test_live_counter_forward.py",
+        "rationale": "explicit no-op/smoke/does-not-raise contract tests",
+        "test_name": "test_url_failure_does_not_raise"
+      },
+      {
+        "category": "intentional_no_exception_contract",
+        "line": "91",
+        "path": "tests/unit/infrastructure/observability/test_live_counter_forward.py",
+        "rationale": "explicit no-op/smoke/does-not-raise contract tests",
+        "test_name": "test_forward_helper_ignores_unreadable_children"
+      },
+      {
+        "category": "intentional_no_exception_contract",
         "line": "178",
         "path": "tests/unit/infrastructure/observability/test_logging.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
@@ -1454,6 +1519,13 @@
         "test_name": "test_accepts_exactly_one_delta_version"
       },
       {
+        "category": "helper_asserted",
+        "line": "226",
+        "path": "tests/unit/infrastructure/storage/test_target_v40_rollback_control_scope.py",
+        "rationale": "tests that delegate verification to check/validate/verify helper calls",
+        "test_name": "test_same_cohort_rollback_still_requires_scope_tables"
+      },
+      {
         "category": "intentional_no_exception_contract",
         "line": "118",
         "path": "tests/unit/infrastructure/storage/silver_writer/test_silver_writer_dq.py",
@@ -1534,8 +1606,8 @@
     "assertless_category_counts": {
       "architecture_helper_guard": 0,
       "benchmark_or_performance": 0,
-      "helper_asserted": 2,
-      "intentional_no_exception_contract": 67,
+      "helper_asserted": 3,
+      "intentional_no_exception_contract": 69,
       "weak_no_value": 0
     },
     "assertless_examples": [
@@ -1565,7 +1637,7 @@
       "tests/unit/infrastructure/test_storage_factory.py:820",
       "tests/unit/infrastructure/test_storage_factory.py:832"
     ],
-    "assertless_total_candidates": 69,
+    "assertless_total_candidates": 72,
     "compatibility_examples": [],
     "compatibility_files": [],
     "compatibility_test_files": 0,
@@ -1739,8 +1811,19 @@
         ".yml"
       ]
     },
-    "markerless_examples": [],
-    "markerless_test_functions": 0,
+    "markerless_examples": [
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:90",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:191",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:244",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:526",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:578",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:606",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:616",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:625",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:631",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:638"
+    ],
+    "markerless_test_functions": 10,
     "parse_errors": [],
     "refined_assertless_tests": 0,
     "repo_backed_unit_inventory": {
@@ -1758,8 +1841,8 @@
         "test_*.py"
       ],
       "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-      "test_glob_file_count": 3767,
-      "test_python_file_count": 4050,
+      "test_glob_file_count": 3783,
+      "test_python_file_count": 4067,
       "top_level_directories": [
         "tests/architecture/",
         "tests/benchmarks/",
@@ -1800,23 +1883,34 @@
       "top_level_directory_count_including_pycache": 16
     },
     "top_duplicate_test_names": [],
-    "total_test_files": 3767,
-    "total_test_functions": 38002,
+    "total_test_files": 3783,
+    "total_test_functions": 38111,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "a8bf85262b7d52f8ecff3a7bd1abbef5c3a2ed253f73b3343fadb71f01250b90",
+  "source_tree_sha256": "d4709887cbbd76841092d75ab57a7dec58bc26c7296666c76dc22e51010c3f9b",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
-    "assertless_total_candidates": 69,
+    "assertless_total_candidates": 72,
     "compatibility_test_files": 0,
     "date_today_call_sites": 0,
     "duplicate_test_name_occurrences": 0,
     "duplicate_test_names": 0,
-    "intentional_no_exception_contract": 67,
-    "markerless_examples": [],
-    "markerless_test_functions": 0,
+    "intentional_no_exception_contract": 69,
+    "markerless_examples": [
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:90",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:191",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:244",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:526",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:578",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:606",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:616",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:625",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:631",
+      "tests/unit/scripts/ops/test_target_qualification_tooling.py:638"
+    ],
+    "markerless_test_functions": 10,
     "refined_assertless_tests": 0,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
@@ -1826,8 +1920,8 @@
       "test_*.py"
     ],
     "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-    "test_glob_file_count": 3767,
-    "test_python_file_count": 4050,
+    "test_glob_file_count": 3783,
+    "test_python_file_count": 4067,
     "top_level_directories": [
       "tests/architecture/",
       "tests/benchmarks/",
@@ -1868,8 +1962,8 @@
     "top_level_directory_count_including_pycache": 16
   },
   "top_duplicate_test_names": [],
-  "total_test_files": 3767,
-  "total_test_functions": 38002,
+  "total_test_files": 3783,
+  "total_test_functions": 38111,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }
