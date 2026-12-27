@@ -55,6 +55,7 @@ def test_readiness_is_independent_from_processing(monkeypatch, readiness, expect
         root=None,
         manifest_port=None,
         resolver=None,
+        recent_page=True,
     )
 
 
@@ -213,3 +214,43 @@ def test_outside_boundary_replay_is_na_never_error_for_scored_run(monkeypatch):
     assert result["replay_readiness_status"] == "N/A"
     assert result["saved_evidence_status"] == "OK"
     assert result["data_quality_status"] == "OK"
+
+
+def test_large_replay_defers_probes_only_on_recent_pages(tmp_path, monkeypatch):
+    """A large replay must never be marked ready from the saved snapshot."""
+    from bioetl.interfaces.http import selected_run_status as status
+
+    pipeline, run_id = "composite_target", "run-large"
+    root = tmp_path / "pipeline" / pipeline / run_id
+    root.mkdir(parents=True)
+    (root / "pipeline-run-report.json").write_text("{}", encoding="utf-8")
+    artifacts = [{"kind": "composite_exact_replay"}] + [
+        {"kind": "composite_replay_object"} for _ in range(256)
+    ]
+    report = {"artifacts": artifacts}
+    saved = {
+        "domains": [{"domain": "Data Quality", "verdict": "OK"}],
+        "evidence_completeness": "COMPLETE",
+        "replay_readiness_now": "READY",
+    }
+    monkeypatch.setattr(
+        status,
+        "_load_saved_assessment",
+        Mock(return_value=(report, {}, saved, "AVAILABLE", "revision")),
+    )
+    probes = Mock(side_effect=RuntimeError("full probe requested"))
+    monkeypatch.setattr(status, "_artifact_probes", probes)
+    row = {"pipeline": pipeline, "run_id": run_id}
+    result = presentation.recent_run_presentation(
+        row, root=tmp_path, manifest_port=None
+    )
+    assert result["saved_evidence_status"] == "INCOMPLETE"
+    assert result["replay_readiness_status"] == "INCOMPLETE"
+    assert result["data_quality_status"] == "OK"
+    probes.assert_not_called()
+    with pytest.raises(RuntimeError, match="full probe requested"):
+        status.load_selected_run_status(pipeline=pipeline, run_id=run_id, root=tmp_path)
+    artifacts.pop()
+    with pytest.raises(RuntimeError, match="full probe requested"):
+        presentation.recent_run_presentation(row, root=tmp_path, manifest_port=None)
+    assert probes.call_count == 2

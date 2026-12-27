@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-27T18:52:01.724521+00:00",
+  "generated_at": "2026-12-27T19:27:27.905681+00:00",
   "summary": {
     "total_scripts": 812,
     "status_counts": {
@@ -25940,7 +25940,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 3,
+      "reference_count": 5,
       "references": [
         {
           "path": "scripts/ops/observability/campaign_report_visibility.py",
@@ -25956,9 +25956,21 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_run_report_campaign.py",
-          "line": 24,
+          "line": 25,
           "source_group": "tests",
           "text": "from scripts.ops.observability.campaign_report_artifacts import ("
+        },
+        {
+          "path": "tests/unit/scripts/ops/observability/test_run_report_campaign.py",
+          "line": 966,
+          "source_group": "tests",
+          "text": "from scripts.ops.observability.campaign_report_artifacts import replay_inventory"
+        },
+        {
+          "path": "tests/unit/scripts/ops/observability/test_run_report_campaign.py",
+          "line": 979,
+          "source_group": "tests",
+          "text": "from scripts.ops.observability.campaign_report_artifacts import replay_inventory"
         }
       ],
       "owner": "@bioetl-observability",
@@ -25981,13 +25993,13 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_run_report_campaign.py",
-          "line": 22,
+          "line": 23,
           "source_group": "tests",
           "text": "from scripts.ops.observability import campaign_report_visibility as visibility"
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_run_report_campaign.py",
-          "line": 30,
+          "line": 31,
           "source_group": "tests",
           "text": "from scripts.ops.observability.campaign_report_visibility import DashboardAccess"
         }
@@ -28943,7 +28955,7 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_run_report_campaign.py",
-          "line": 23,
+          "line": 24,
           "source_group": "tests",
           "text": "from scripts.ops.observability import run_report_campaign as campaign"
         }

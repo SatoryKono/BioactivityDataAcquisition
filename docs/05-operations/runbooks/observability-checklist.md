@@ -214,6 +214,17 @@ lookup to verify older runs that have left the recent list. A successful ETL
 run can still have `REPORT MISSING`. Check the exact report identity in Ops HTTP
 and the exact `run_id` with `AVAILABLE` in the Run Explorer panel 3010.
 
+Composite publication copies the replay files listed in the committed report.
+It verifies each SHA-256 before exposing the replay directory. A retry can add
+a missing directory to an identical published report. Conflicting files stop
+publication. Keep the complete original report directory available for retries.
+
+When a Composite replay report lists more than 256 artifacts, Run Explorer's
+recent list and exact lookup show `INCOMPLETE` for saved evidence and current
+replay readiness. They still validate the report identity and saved assessment.
+The selected-run detail endpoint retains full file verification and can time
+out on large inventories. An `AVAILABLE` report confirms visibility only.
+
 To retry publication after a completed ETL attempt, use the
 original output directory. The original `publication.json` must record
 `mode=publish` and an execution status of `success` or `failed`. The publish

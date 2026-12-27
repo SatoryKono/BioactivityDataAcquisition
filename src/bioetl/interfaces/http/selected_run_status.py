@@ -116,6 +116,23 @@ def _assessment_artifact_probes(
     return probes, inventory_present
 
 
+# Recent pages have a shared request budget. The detail endpoint must still
+# check every file, including every object in the offline verification receipt.
+_RECENT_REPLAY_PROBE_LIMIT = 256
+
+
+def _large_composite_replay(report: Mapping[str, object]) -> bool:
+    artifacts = report.get("artifacts")
+    return (
+        isinstance(artifacts, list)
+        and len(artifacts) > _RECENT_REPLAY_PROBE_LIMIT
+        and any(
+            isinstance(item, dict) and item.get("kind") == "composite_exact_replay"
+            for item in artifacts
+        )
+    )
+
+
 def load_selected_run_status(
     *,
     pipeline: str,
@@ -125,6 +142,7 @@ def load_selected_run_status(
     store: RunReportStorePort | None = None,
     resolver: EvidenceLocationResolver | None = None,
     expected_runtime_source_id: str | None = None,
+    recent_page: bool = False,
 ) -> dict[str, object]:
     """Load and revalidate the exact report, revision and bound identity each time.
 
@@ -167,6 +185,15 @@ def load_selected_run_status(
         run_id,
         heartbeat_now=_NOT_EVALUATED,
     )
+    if recent_page and _large_composite_replay(report):
+        # Preserve the verified saved fields. Neither file integrity nor current
+        # replay readiness can be inferred from the report identity alone.
+        return {
+            **summary,
+            "domains": assessment["domains"],
+            "replay_readiness_now": INSUFFICIENT,
+            "replay_checks": [],
+        }
     probes, inventory_present = _assessment_artifact_probes(
         report, assessment, path.parent, context=context
     )

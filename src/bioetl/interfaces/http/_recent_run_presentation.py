@@ -104,6 +104,7 @@ def recent_run_presentation(
         root=root,
         manifest_port=manifest_port,
         resolver=resolver,
+        recent_page=True,
     )
     quality = _quality_verdict(assessment.get("domains"))
     provider = _assessed_provider(
