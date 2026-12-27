@@ -1,0 +1,103 @@
+{
+  "accepted_manifest_sha256": "37d70dadd0a4a77fe6b4ab2f705eda04978b754ff064eac0c5b78ce47f6f74c4",
+  "as_of": "2026-12-27T17:25:26.893813+00:00",
+  "baseline_15346_sha256": "fac31e63408a07e2ce5def23a98697826c0ca3bea0b7c444f688e8406a4169cc",
+  "bronze_date": "2026-12-21",
+  "composite_A2_intent_sha256": "381002ea3adee66b48a6bfe01fc70b739939aee0ae4013e86515facf4165a7d3",
+  "composite_A2_reports": [
+    "pipeline/chembl_protein_class/11e1e24a-0e50-5096-aadc-644d6ad786be",
+    "pipeline/chembl_target/8dc0f065-4a06-5e7a-a94c-d67b76f10847",
+    "pipeline/chembl_target_component/c885805b-96a8-5333-84f8-0f75f86cf101",
+    "pipeline/chembl_target_protein_classification/3e3d2add-e39f-5524-b64a-fef013e892a7",
+    "pipeline/composite_target/40e66400-4848-5a0f-8f09-fb1dcf08dd70",
+    "pipeline/uniprot_idmapping/242f3da3-b451-5412-a155-5e5a596e7083",
+    "pipeline/uniprot_protein/e25c18ae-ee54-5e7d-ad84-2d74f4e6b912"
+  ],
+  "composite_A2_run_id": "40e66400-4848-5a0f-8f09-fb1dcf08dd70",
+  "contracts": [
+    "4.0.0",
+    "2.0.0"
+  ],
+  "issue": 15362,
+  "passport_v1_sha256": "c69ea131f4337baad0a13a0f8d79c4b7c77fee1860080fd0ae085f91723273e4",
+  "passport_v2_sha256": "dddf417bc5f403eb64222107c068ea5ecb22cadf9a6afcc93284c4419208dd10",
+  "rf007_sha256": {
+    "business.jsonl": "69f92d95a7e34f14f846b6557c43bb3e7a81290973d80e446704eac1de8b08fe",
+    "manifest.json": "9e5bb024d7b430d9ab970ed7dd8c9d5b54485f91bad4ad1c29702c07a647dad3"
+  },
+  "source_commit": "2b4a57ef364298f8ba44fde8d0f828f3c95f68bd",
+  "source_tree": "5fd7a6abb832624ae6856a0f51220e22222f1612",
+  "standalone_measurement_sha256": "4125c03257f8f3c847c529a364feefd394e89f63c33f462e3247390e72fbc09d",
+  "standalone_reports": [
+    "pipeline/chembl_target/6be7f331-4c0d-56fa-878a-fb24e5a5b342",
+    "workflow/chembl_target/84101a29-4433-5d5d-b185-61ff02c65687"
+  ],
+  "summary_sha256": {
+    "failures.json": "02458d3728a23e1c58dc9820d2f0ff66ebfc7bc0e4e4e79dfea40f3809dfc2c7",
+    "validation.json": "ae840cdc8eb33affdd21135b421ea8750e57d7a4457d675a0f98eb438887fff0"
+  },
+  "tables": {
+    "gold_chembl_target": {
+      "active_parquet_sha256": {
+        "part-00000-16e62a18-d07d-4554-9f42-86676e0a6f9a-c000.snappy.parquet": "372635528fb71100e4304d9960499d8ebbe26dd5cad8762533eb4892af8b8506",
+        "part-00000-218b90e5-6f85-4bde-b6b0-0497c22867e3-c000.snappy.parquet": "b4e1b2b0e6ab66b69a1e1b7d0c386daccd0e33472c09ae33818c4f1a9c2c205c",
+        "part-00000-31145d05-7aa2-4f3b-8f6f-138ebb476c06-c000.snappy.parquet": "8f70e4c0db4d8cd2b6930351afe9c8ef85b4b4ded94730f8e581d4e95694c2db",
+        "part-00000-5aeaf60f-ec90-4cae-86b3-72dc5ad4237e-c000.snappy.parquet": "f911d64a0026e814a48c8df325f9e862f9d03cb1c263e46e25b28e2c5ab57fdf",
+        "part-00000-63915e73-dbf9-429e-81ca-9481c1fc5f6c-c000.snappy.parquet": "5b79af1f8a9b064abd6a415111df76706781b3b9adaaf8731278b74e59b6a37c",
+        "part-00000-6c3da5d0-4122-4431-8dc8-fa7b2bc41954-c000.snappy.parquet": "f2b365b8e50f1f96ca2d08c301fdf5a480c726cbe681c0b5a4f074bb265bd9b6",
+        "part-00000-8445d248-8e89-41fc-b615-f066279f3ccd-c000.snappy.parquet": "5a5776fcf09ffec38cba1243108b136ebb0778d33e2e7cabf9c6c57d74171a75",
+        "part-00000-97eca27d-5fd9-4904-a3dc-a324c91d9e15-c000.snappy.parquet": "e399230128ec2180b6f800ebe7160b9e0921fd79307b93b3392cf359f9df752e",
+        "part-00000-a12e2bb4-a3bc-4adc-9f4d-75fa34cf0d5c-c000.snappy.parquet": "846f7fd75438189d7eccbff6107d588c9b3d5e640474e8740ed8c02606809f04",
+        "part-00000-a22045d9-e6d8-47ef-bc40-26e64aefbbd5-c000.snappy.parquet": "d4a09863cae4878f5f6801af69941969268fd91a72bee5b2cc9be32e14494d0a",
+        "part-00000-b2f4ee5a-cb44-4f90-af4e-98caad28b816-c000.snappy.parquet": "dd97768bc3011f7cb7faff5dea397dded760bdf344cb5015cd2ea7d9e981ccd0",
+        "part-00000-f690ea97-95e7-494d-997c-5801c10770ca-c000.snappy.parquet": "e7c2ee834055c62c425d76d8eb7c520e21e1d66a5a165b4c6ae711ae5c82bad0"
+      },
+      "current_rows": 9142,
+      "relative_to_flow1_15361": "A/workflow/data/output/gold/chembl/target",
+      "sorted_ids_lf_sha256": "e0155f9395124438adad81088f32a89da334aa7eabef09b9ebe81e6100b252bf",
+      "uuid": "1381bac4-2b60-4452-906e-69dcc1054899",
+      "version": 11
+    },
+    "gold_composite_target": {
+      "active_parquet_sha256": {
+        "part-00000-b649fd21-04ce-46ce-ae35-7c4158e98116-c000.snappy.parquet": "95a066be5c1c83a578fac9b5821cf6cbaf9f913fa67def57c3e3703f3dca7650"
+      },
+      "current_rows": 10714,
+      "relative_to_flow1_15361": "A2/composite/data/output/gold/composite/target",
+      "sorted_ids_lf_sha256": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "uuid": "b97d3ec4-bd62-4328-b85e-7587dd332031",
+      "version": 0
+    },
+    "silver_chembl_target": {
+      "active_parquet_sha256": {
+        "target_type=SINGLE%20PROTEIN/part-00000-045404f9-30f0-4bec-814a-e4d113596746-c000.snappy.parquet": "a364f3ec990e09f4ff2428b8ad3b47cf25672b3736cbdd04832e407c23dd238f",
+        "target_type=SINGLE%20PROTEIN/part-00000-14322678-67e3-4b1f-8771-cb7ede927df2-c000.snappy.parquet": "ac0052653d0e425c6364e0e3d2d720b3c62db94d8e221d451cd9357012d762ed",
+        "target_type=SINGLE%20PROTEIN/part-00000-1c514fc9-daa0-41f9-b663-46f56e355356-c000.snappy.parquet": "8452f9566849f92d29dadf30417d7bed6b62067f6ac47c83a574a6bd42e7dbea",
+        "target_type=SINGLE%20PROTEIN/part-00000-30ae1161-e432-4fb1-aee7-584e8c307e26-c000.snappy.parquet": "0855f3a8af29826e2fb63d59b97d29df767effcd117602787a139e63ed32163f",
+        "target_type=SINGLE%20PROTEIN/part-00000-56dd54d6-6954-48b2-9502-034d51ee54b9-c000.snappy.parquet": "888c892fd4e06e29a3a60fb3f2b3662dfe5f1de501167a8abfdc23e25aeaf4ad",
+        "target_type=SINGLE%20PROTEIN/part-00000-5b35a012-5bfc-4a36-989e-343cb51c690e-c000.snappy.parquet": "e506aa3f15664d26fa31e59b3a1929795ad856f0c7bdbbff7f950dc9f0e74b3f",
+        "target_type=SINGLE%20PROTEIN/part-00000-753add25-5de1-42be-943a-ac77a8ad56a4-c000.snappy.parquet": "dd316453f814d26b59645889d36688f8a4050dedacf5e91671f977afdf16895e",
+        "target_type=SINGLE%20PROTEIN/part-00000-a03af19e-9a61-475b-9ee5-1da89a691660-c000.snappy.parquet": "e3418840af3fbe4022fbd18d60f0443c5ced35ed3b7453e3cb28027f82d470d6",
+        "target_type=SINGLE%20PROTEIN/part-00000-a22a4dc4-efac-49ef-a9bd-d23eb9a07fce-c000.snappy.parquet": "944cdfb83dfb6c8626de44960315f2983f8f002bd69b2aa5a8b2eee9399dbd95",
+        "target_type=SINGLE%20PROTEIN/part-00000-b85906b1-6795-4b33-b623-5b62a32839c5-c000.snappy.parquet": "8daaf33f59f1e7f22b681452f37c1df7a08ec338bf1efb0619b6c9b810643a9d",
+        "target_type=SINGLE%20PROTEIN/part-00000-bef2f41c-8eb3-44a8-b019-1833b32067a3-c000.snappy.parquet": "dfcdfb5352bff70f529395ea7b31ba7a589d425bd13ce5ad1bf011945b58963b",
+        "target_type=SINGLE%20PROTEIN/part-00000-cd818399-3267-4eb7-83fd-fc12651382ad-c000.snappy.parquet": "cec8593bf891daa21f759fdd500c92576e038b22abad1d795a8a45001d97014e"
+      },
+      "current_rows": 10714,
+      "relative_to_flow1_15361": "A/workflow/data/output/silver/chembl/target",
+      "sorted_ids_lf_sha256": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "uuid": "6c4e29da-1e40-4835-8905-933a5ea53d85",
+      "version": 22
+    },
+    "silver_composite_target": {
+      "active_parquet_sha256": {
+        "part-00000-1f133f15-dfb5-4661-80ff-092d6ab24167-c000.snappy.parquet": "44fa7f78c0eb1a4cb3e7233caf1a59249f1a6ff9e69a41718e495578bd33dd6b"
+      },
+      "current_rows": 10714,
+      "relative_to_flow1_15361": "A2/composite/data/output/silver/composite/target",
+      "sorted_ids_lf_sha256": "900e41134c3a0ffc8e471b188d55923ee4d92790a2c1deea19ef61e46b48a6b4",
+      "uuid": "fa03495a-343a-4009-9d8b-42c6d26834f2",
+      "version": 0
+    }
+  }
+}
