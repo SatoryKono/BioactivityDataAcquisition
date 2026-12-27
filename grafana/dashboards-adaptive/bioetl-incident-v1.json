@@ -4461,15 +4461,7 @@
               "coverageRefId": "Coverage"
             }
           },
-          "transformations": [],
-          "links": [
-            {
-              "includeVars": false,
-              "title": "Expand all global alerts (no row truncation)",
-              "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=22005&${__url_time_range}",
-              "targetBlank": false
-            }
-          ]
+          "transformations": []
         },
         {
           "id": 2006,
