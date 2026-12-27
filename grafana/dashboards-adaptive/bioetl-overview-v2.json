@@ -1606,7 +1606,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Read at"
+              "options": "context_checked_at"
             },
             "properties": [
               {
@@ -1762,7 +1762,6 @@
             },
             "renameByName": {
               "context": "Context",
-              "context_checked_at": "Read at",
               "saved_assessment_at": "Saved at",
               "assessment_age_seconds": "Saved age"
             }
