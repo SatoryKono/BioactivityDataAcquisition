@@ -1,0 +1,37 @@
+{
+  "A2_qa_only_timeout_seconds_old_new": {
+    "chembl_protein_class": [
+      300,
+      1800
+    ],
+    "chembl_target_component": [
+      600,
+      3600
+    ],
+    "chembl_target_protein_classification": [
+      300,
+      1800
+    ],
+    "uniprot_idmapping": [
+      600,
+      1800
+    ],
+    "uniprot_protein": [
+      900,
+      3600
+    ]
+  },
+  "first_composite_A": {
+    "exit_code": 82,
+    "exit_receipt_sha256": "0ef8c5d5787587c5756ac1eb032bd461c478bf4e0753e87f387d04c6e347121b",
+    "finished": "2026-12-27T12:40:14.521955+00:00",
+    "log_sha256": "12027eebfe94d5668bbb09f2a638c1e2de6a03fa7bb7d32ac7bf1e26ce82f1fd",
+    "merge_error": "invalid candidate target decision before write",
+    "run_id": "54555061-7215-5842-ade6-70d9fec8cb27",
+    "status": "FAILED",
+    "timed_out_seconds": {
+      "chembl_target_component": 600,
+      "chembl_target_protein_classification": 300
+    }
+  }
+}

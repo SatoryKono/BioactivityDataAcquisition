@@ -23,7 +23,7 @@
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "5f3b53dd9a4f94aed8b356b7d1794f845c5026f5fbeda0e6b8e591989e2073fd",
     "bioetl-dq-v2": "0b8663f4ff2c2b12bebfc385c04f8f1bdb65206aa062334c87c250b1c114c3fb",
-    "bioetl-incident-v1": "96a8e5d779903bb67d5a03f3e258a1c8b6052f836e604ecc36099c5c65616d89",
+    "bioetl-incident-v1": "fbbbb51874f3a95420a90e756815405a3dc27f8ceb6d1fbf6c81633f0fb789cb",
     "bioetl-overview-v2": "1345ceef704cc97026611f55c548a1bc7997c90339925089a8d5a253db4e8cfe",
     "bioetl-run-explorer-v1": "4f5ddd6734c6618a6f3aa37028b1b68addf3bd9bf4cfb3f380056d79cdd6f855"
   },
@@ -1277,7 +1277,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "max(max_over_time(bioetl_stage_lag_seconds{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[15m]) or ((max_over_time(bioetl_stage_lag_seconds{run_type=~\"$run_type\"}[15m])) and on(pipeline) label_replace(label_replace(vector(1), \"pipeline_raw\", \"$pipeline\", \"\", \"\"), \"pipeline\", \"$1\", \"pipeline_raw\", \"^(?:workflow_)?(.*)$\")))"
+          "max(max_over_time(bioetl_stage_lag_seconds{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[15m]) or ((max_over_time(bioetl_stage_lag_seconds{run_type=~\"$run_type\"}[15m])) and on(pipeline) label_replace(label_replace(vector(1), \"pipeline_raw\", \"$pipeline\", \"\", \"\"), \"pipeline\", \"$1\", \"pipeline_raw\", \"^(?:workflow_)?(.*)$\")) or (max_over_time(bioetl_stage_lag_seconds{run_type=~\"$run_type\"}[15m]) and on() (label_replace(vector(1), \"pipeline\", \"$pipeline\", \"\", \"\") and on(pipeline) label_replace(vector(1), \"pipeline\", \".*\", \"\", \"\"))))"
         ],
         "target_count": 1
       }
