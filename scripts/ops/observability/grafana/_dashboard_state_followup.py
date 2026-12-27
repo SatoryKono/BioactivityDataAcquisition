@@ -349,16 +349,10 @@ def _stamp_trust_table(panel: dict[str, Any]) -> None:
     ):
         override(panel, name, **{CUSTOM_WIDTH: width})
     override(panel, "Reason count", **{"custom.inspect": True, "links": []})
-    panel["description"] = panel["description"].replace(
-        "Select Reasons to inspect", "Use the panel link to inspect"
-    )
     panel["links"] = [
-        {
-            "title": "Open Selected-Run Trust",
-            "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9418&${__url_time_range}",
-            "includeVars": False,
-            "targetBlank": False,
-        }
+        link
+        for link in panel.get("links", [])
+        if "viewPanel=9418" not in link.get("url", "")
     ]
 
 

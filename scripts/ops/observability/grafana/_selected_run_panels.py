@@ -193,6 +193,8 @@ def _stamp_control_plane_copy(panel: dict[str, object], uid: object) -> None:
             "SELECTED RUN · processing_status is the saved ETL outcome. "
             "trust_status is the historical Trust assessment and does not "
             "authorize replay. Reason count is the number of saved remarks. "
+            "Inspect the Reasons cell for the saved text, including multiple lines. "
+            "Only the text returned by the source is available. "
             "Assessed at is when that assessment was recorded."
         )
     if panel.get("id") == 9403:

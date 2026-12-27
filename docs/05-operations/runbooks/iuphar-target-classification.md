@@ -15,6 +15,33 @@ ______________________________________________________________________
 
 # IUPHAR Target Classification
 
+## Inspect restored Composite subclasses for P6
+
+Run `python -m scripts.ops target-qualification-tooling restore-subclasses`
+with the following inputs from the same isolated candidate.
+
+- `--attempt-root` points to the successful Composite attempt with its original
+  Silver, Gold, review package and write admission.
+- `--measurement` and `--measurement-sha256` identify the measured JSON and
+  its independently recorded SHA-256. Use `--trace` for its pre-owner JSONL.
+- `--parent-history` points to the pinned transitions.jsonl from #15350.
+- `--output` must be a new directory outside the attempt.
+
+The P6 snapshot contains 10,714 rows per layer. The tool checks 979 decisions
+and restores only explicit empty arrays or singleton Unresolved enzyme subclass
+arrays from the original review. It refreshes Silver content hashes and verifies
+both Delta copies by ID. There are 754 changes. CHEMBL2111 and CHEMBL3039
+already have Translocase. Recheck the original and proposed inputs under the
+same write gate using the 552 formal approvals. The replay is diagnostic.
+The output retains the original evidence, working subclass and HOLD decisions.
+
+Inspect `parent-review.json` for historical candidates and unresolved changes,
+`owner-recheck.json` for actual gate outcomes and `restoration.json` for the
+per-ID comparison. A missing `summary.json` indicates an incomplete run.
+Use a fresh destination for retries. Never publish these inspection copies as
+qualified tables or use them to replace a campaign input. Rollback consists of
+continuing to use the original attempt.
+
 ## Operating the V37 target writers
 
 The deployment selects one operating authorization at

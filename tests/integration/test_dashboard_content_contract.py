@@ -171,19 +171,59 @@ def test_service_promql_fixtures_bind_to_shipped_expressions(profile: str) -> No
     assert found == expected
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_grafana_goroutines_query_has_no_legacy_fields(profile: str) -> None:
+    root = subject.DASHBOARD_DIR.with_name(profile)
+    dashboard = json.loads((root / "service/grafana-metrics.json").read_bytes())
+    panel = next(p for p in dashboard["panels"] if p["id"] == 7)
+    query = next(t for t in panel["targets"] if t["refId"] == "A")
+    assert panel["type"] == "timeseries"
+    assert query["expr"] == 'sum(go_goroutines{job="grafana"})'
+    assert not {"type", "target"} & query.keys()
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_recorded_losses_share_stage_labels_with_processed_records(
+    profile: str,
+) -> None:
+    root = subject.DASHBOARD_DIR.with_name(profile)
+    dashboard = json.loads((root / "bioetl-dq-v2.json").read_bytes())
+    panels = {
+        p["id"]: p for row in dashboard["panels"] for p in (row, *row.get("panels", []))
+    }
+    for pid in (9403, 9473):
+        panel = panels[pid]
+        organize = next(t for t in panel["transformations"] if t["id"] == "organize")
+        assert organize["options"]["renameByName"]["parameter"] == "Stage"
+        (stage,) = [
+            o
+            for o in panel["fieldConfig"]["overrides"]
+            if o["matcher"] == {"id": "byName", "options": "Stage"}
+        ]
+        props = {prop["id"]: prop["value"] for prop in stage["properties"]}
+        assert props["custom.align"] == "left"
+        assert props["mappings"] == [
+            {
+                "type": "value",
+                "options": {
+                    "01 Bronze": {"text": "Bronze"},
+                    "02 Silver": {"text": "Silver"},
+                    "03 Gold": {"text": "Gold"},
+                },
+            }
+        ]
+
+
 def test_shipped_dashboard_content_contract_is_generator_current() -> None:
     assert generator.main(["--check"]) == 0
 
 
 def test_dq_contract_keeps_context_clocks_and_drops_saved_identity_panel() -> None:
     contract = yaml.safe_load(subject.CONTENT_CONTRACT_PATH.read_text(encoding="utf-8"))
+    for uid, pid in (("bioetl-dq-v2", "9400"), ("bioetl-overview-v2", "99")):
+        columns = contract["dashboards"][uid]["panels"][pid]["required_columns"]
+        assert columns == ["Context", "context_checked_at", "Saved at", "Saved age"]
     dq = contract["dashboards"]["bioetl-dq-v2"]["panels"]
-    assert dq["9400"]["required_columns"] == [
-        "Context",
-        "Read at",
-        "Saved at",
-        "Saved age",
-    ]
     assert "9402" in dq
     assert "9452" not in dq
 

@@ -166,12 +166,12 @@ def test_dq_context_generation_keeps_nested_disclosure_position_stable():
     assert context["type"] == "stat"
     assert context["options"]["reduceOptions"]["fields"] == "/.*/"
     organized = next(t for t in context["transformations"] if t["id"] == "organize")
-    assert list(organized["options"]["renameByName"].values()) == [
-        "Context",
-        "Read at",
-        "Saved at",
-        "Saved age",
-    ]
+    assert organized["options"]["renameByName"] == {
+        "context": "Context",
+        "saved_assessment_at": "Saved at",
+        "assessment_age_seconds": "Saved age",
+    }
+    assert organized["options"]["indexByName"]["context_checked_at"] == 1
     first = deepcopy(payload)
     assert disclosure["gridPos"]["y"] == 22
     assert disclosure["panels"][0]["gridPos"]["y"] == 23

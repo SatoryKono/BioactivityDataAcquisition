@@ -80,7 +80,7 @@ LA-12 (#12946): Overview and Data Quality expose selection provenance before
 run evidence. SELECT RUN prompts for the exact Run ID. EXPLICIT keeps the
 requested identity, including when its evidence is unavailable.
 The context includes the actual Run ID, execution state, saved verdict and
-Context checked at (Grafana query evaluation time). This clock is not run start,
+`context_checked_at` (Grafana query evaluation time). This clock is not run start,
 browser click, server cache load or catalog freshness. A refreshed query
 re-evaluates the displayed context. Empty
 catalogs say NO RUN; resolution failure says Context unavailable. Neither

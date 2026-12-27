@@ -1652,19 +1652,10 @@ def _stamp_aggregate_trust(by_id: dict[object, dict[str, Any]]) -> None:
         "authorize replay. Reason count is the number of saved remarks: 0 is no, "
         "and missing data stays —. Assessed at is when that assessment was recorded, "
         "not manifest creation time, and is unavailable when the query fails. "
-        "View trust reasons opens the full remark list for this Run ID only when "
-        "the count is positive. CURRENT telemetry does not change these values. "
+        "Inspect the Reasons cell for the saved text. CURRENT telemetry does not change these values. "
         "SELECT RUN means no run is selected. QUERY ERROR means the request failed."
     )
     for transform in panel.get("transformations", []):
-        if transform.get("id") == "filterFieldsByName":
-            names = (
-                transform.setdefault("options", {})
-                .setdefault("include", {})
-                .setdefault("names", [])
-            )
-            if "trust_reasons_action" not in names:
-                names.append("trust_reasons_action")
         if transform.get("id") == "organize":
             options = transform.setdefault("options", {})
             rename = options.setdefault("renameByName", {})
@@ -1675,10 +1666,9 @@ def _stamp_aggregate_trust(by_id: dict[object, dict[str, Any]]) -> None:
                     "trust_status": "Saved trust verdict",
                     "reasons_count": "Reason count",
                     "evidence_observed_at": "Assessed at",
-                    "trust_reasons_action": "Action",
                 }
             )
-            index["trust_reasons_action"] = 4
+            index["reasons_text"] = 4
     options = panel.setdefault("options", {})
     footer = options.setdefault("footer", {})
     footer["enablePagination"] = True
@@ -1744,24 +1734,6 @@ def _stamp_trust_override(override: dict[str, Any]) -> None:
             override,
             "mappings",
             [{"type": "value", "options": {"0": {"text": "no"}}}],
-        )
-    if field == "Action":
-        _set_override_value(override, "noValue", "No trust issues")
-        _set_override_value(
-            override,
-            "links",
-            [
-                {
-                    "title": "Open Selected-Run Trust",
-                    "url": (
-                        "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}"
-                        "&${pipeline:queryparam}&${run_type:queryparam}"
-                        "&${run_id:queryparam}&viewPanel=9418&${__url_time_range}"
-                    ),
-                    "includeVars": False,
-                    "targetBlank": False,
-                }
-            ],
         )
     if field == "reasons_text":
         _set_override_value(override, "noValue", "—")
@@ -2098,8 +2070,7 @@ def _stamp_trust_operator_surfaces(panels: list[object]) -> None:
             "Saved trust verdict is the historical Trust assessment and does not "
             "authorize replay. Reason count is the number of saved remarks: 0 is no, "
             "and missing data stays —. Assessed at is when that assessment was recorded. "
-            "View trust reasons opens the remark list for this Run ID only when the count "
-            "is positive."
+            "Inspect the Reasons cell for the saved text."
         )
 
 

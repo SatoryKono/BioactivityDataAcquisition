@@ -73,6 +73,44 @@ def _iter_field_units(panel: dict) -> list[tuple[str, str | None]]:
     return units
 
 
+@pytest.mark.parametrize(
+    ("uid", "pid", "unit"),
+    [
+        ("bioetl-dq-v2", 9400, DASHBOARD_DATETIME_UNIT),
+        ("bioetl-overview-v2", 99, DASHBOARD_OFFSET_DATETIME_UNIT),
+    ],
+)
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_context_clock_preserves_query_and_saved_time(uid, pid, unit, profile):
+    dashboard = load_dashboard(Path("grafana") / profile / f"{uid}.json")
+    panel = next(p for p in dashboard["panels"] if p["id"] == pid)
+    transforms = {t["id"]: t["options"] for t in panel["transformations"]}
+    clock = "context_checked_at"
+    visible = transforms["filterFieldsByName"]["include"]["names"]
+    assert visible.count(clock) == 1
+    assert "Read at" not in transforms["organize"]["renameByName"].values()
+    assert all(
+        override["matcher"].get("options") != "Read at"
+        for override in panel["fieldConfig"]["overrides"]
+    )
+    assert clock not in transforms["organize"]["renameByName"]
+    assert {"targetField": clock, "destinationType": "time"} in transforms[
+        "convertFieldType"
+    ]["conversions"]
+    assert panel["description"].count(clock) == 1
+    assert "Read at" not in panel["description"]
+    for name, expected in [(clock, unit), ("Saved at", unit), ("Saved age", "s")]:
+        (override,) = [
+            o
+            for o in panel["fieldConfig"]["overrides"]
+            if o["matcher"] == {"id": "byName", "options": name}
+        ]
+        props = {p["id"]: p["value"] for p in override["properties"]}
+        assert props["unit"] == expected
+        if name != clock:
+            assert props["noValue"] == "Not recorded"
+
+
 def test_timestamp_kpi_uses_compact_datetime_unit():
     """Timestamp KPI must render as YYYY-MM-DD HH:mm."""
     for dashboard_path in get_dashboard_files():

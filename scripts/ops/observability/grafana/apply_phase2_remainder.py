@@ -204,8 +204,6 @@ def _rewrite_url(url: str) -> str:
     if _github_docs_or_runbook(url):
         url = _strip_github_grafana_query(url)
     url = url.replace(VIEW_PANEL_BROKEN_REPLAY, VIEW_PANEL_REPLAY_CHECKS)
-    # Keep viewPanel=9418 as Selected-Run Trust destination; phase2.5 rewrites
-    # only the 9418 panel's own trust_reasons_action self-link to 9414.
     # F-12 Incident 9101 → DQ: do not carry page run_id into a different pipeline.
     if (
         "/d/bioetl-dq-v2/" in url
@@ -247,6 +245,19 @@ def _fix_incident_2542(panel: dict[str, Any]) -> None:
     )
 
 
+def _fix_runtime_dq_handoff(panel: dict[str, Any]) -> None:
+    # Runtime blocker rows identify a pipeline and run type, not a workflow.
+    links = panel.get("fieldConfig", {}).get("defaults", {}).get("links", [])
+    for link in links:
+        if link.get("url", "").startswith("/d/bioetl-dq-v2/4-data-quality?"):
+            link["url"] = (
+                "/d/bioetl-dq-v2/4-data-quality?var-workflow=$__all"
+                "&var-pipeline=${__data.fields.pipeline:percentencode}"
+                "&var-run_type=${__data.fields.run_type:percentencode}"
+                "&var-run_id=-&${__url_time_range}"
+            )
+
+
 def _named_f13_rule(payload: dict[str, Any]) -> None:
     """Describe the recorded workflow or the explicit All scope in row links."""
     previous = (
@@ -261,11 +272,15 @@ def _named_f13_rule(payload: dict[str, Any]) -> None:
         if panel.get("id") not in {3010, 9101}:
             continue
         description = str(panel.get("description") or "")
+        description = description.replace(previous, "")
         if panel["id"] == 3010:
-            description = description.replace(previous, "")
             workflow_note = note
         else:
-            workflow_note = previous
+            _fix_runtime_dq_handoff(panel)
+            workflow_note = (
+                " Open Data Quality uses the row pipeline and run type across all "
+                "workflows and clears the selected Run ID."
+            )
         if workflow_note.strip() not in description:
             description += workflow_note
         panel["description"] = description.strip()
