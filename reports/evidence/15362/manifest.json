@@ -1,8 +1,18 @@
 {
-  "as_of": "2026-12-27T15:16:26+00:00",
+  "accepted_manifest_sha256": "37d70dadd0a4a77fe6b4ab2f705eda04978b754ff064eac0c5b78ce47f6f74c4",
+  "as_of": "2026-12-27T17:25:26.893813+00:00",
   "baseline_15346_sha256": "fac31e63408a07e2ce5def23a98697826c0ca3bea0b7c444f688e8406a4169cc",
   "bronze_date": "2026-12-21",
   "composite_A2_intent_sha256": "381002ea3adee66b48a6bfe01fc70b739939aee0ae4013e86515facf4165a7d3",
+  "composite_A2_reports": [
+    "pipeline/chembl_protein_class/11e1e24a-0e50-5096-aadc-644d6ad786be",
+    "pipeline/chembl_target/8dc0f065-4a06-5e7a-a94c-d67b76f10847",
+    "pipeline/chembl_target_component/c885805b-96a8-5333-84f8-0f75f86cf101",
+    "pipeline/chembl_target_protein_classification/3e3d2add-e39f-5524-b64a-fef013e892a7",
+    "pipeline/composite_target/40e66400-4848-5a0f-8f09-fb1dcf08dd70",
+    "pipeline/uniprot_idmapping/242f3da3-b451-5412-a155-5e5a596e7083",
+    "pipeline/uniprot_protein/e25c18ae-ee54-5e7d-ad84-2d74f4e6b912"
+  ],
   "composite_A2_run_id": "40e66400-4848-5a0f-8f09-fb1dcf08dd70",
   "contracts": [
     "4.0.0",
@@ -24,7 +34,7 @@
   ],
   "summary_sha256": {
     "failures.json": "02458d3728a23e1c58dc9820d2f0ff66ebfc7bc0e4e4e79dfea40f3809dfc2c7",
-    "validation.json": "d96f83d1e4be121fb66b233d41087a935967e0ecce423a958c5c663f3ecaba8c"
+    "validation.json": "ae840cdc8eb33affdd21135b421ea8750e57d7a4457d675a0f98eb438887fff0"
   },
   "tables": {
     "gold_chembl_target": {
