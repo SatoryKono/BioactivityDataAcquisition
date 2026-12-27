@@ -455,8 +455,7 @@
           "intervalFactor": 3,
           "legendFormat": "{{status_class}}",
           "refId": "B",
-          "step": 15,
-          "target": "dev.grafana.cb-office.alerting.active_alerts"
+          "step": 15
         },
         {
           "datasource": {
@@ -468,8 +467,7 @@
           "intervalFactor": 3,
           "legendFormat": "{{status_class}}",
           "refId": "WS",
-          "step": 15,
-          "target": "dev.grafana.cb-office.alerting.active_alerts"
+          "step": 15
         }
       ],
       "title": "HTTP and WebSocket",
@@ -850,8 +848,7 @@
           "intervalFactor": 3,
           "legendFormat": "{{status_code}}",
           "refId": "B",
-          "step": 15,
-          "target": "dev.grafana.cb-office.alerting.active_alerts"
+          "step": 15
         }
       ],
       "title": "HTTP status labels",
