@@ -383,7 +383,7 @@ dashboards:
         render_profiles: *id001
         required_columns:
         - Context
-        - Read at
+        - context_checked_at
         - Saved at
         - Saved age
       '9402':

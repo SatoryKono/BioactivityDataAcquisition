@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-27T20:27:54.628384+00:00",
+  "generated_at": "2026-12-27T20:28:58.301941+00:00",
   "summary": {
     "total_scripts": 812,
     "status_counts": {
@@ -17451,7 +17451,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_content_contract.py",
-          "line": 381,
+          "line": 378,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.generate_dashboard_content_contract import ("
         },
