@@ -28,13 +28,14 @@ from bioetl.infrastructure.adapters._cached_bronze_support import (
     count_batch_records,
     fetch_cached_bronze_records,
     list_sorted_batches,
-    log_unsupported_fetch_params,
     raise_if_empty_batches,
+    resolve_cached_filter,
 )
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
+    from bioetl.domain.filtering import InputFilterConfig
     from bioetl.infrastructure.storage.bronze_writer import BronzeWriter
 
 
@@ -74,6 +75,7 @@ class CachedBronzeDataSource:
         entity_type: str,
         logger: LoggerPort,
         bronze_date: str | None = None,
+        filter_config: InputFilterConfig | None = None,
     ) -> None:
         """Initialize CachedBronzeDataSource.
 
@@ -83,9 +85,22 @@ class CachedBronzeDataSource:
             provider: Provider name (e.g., 'chembl').
             entity_type: Entity type (e.g., 'activity').
             logger: LoggerPort for structured logging.
+            filter_config: Direct composite IDs, independent of CSV replay settings.
             bronze_date: Optional date filter in YYYY-MM-DD format.
                 When set, only reads batches from that specific date directory.
         """
+        self._filter_ids = None
+        self._filter_field = None
+        if filter_config is not None and filter_config.enabled:
+            if (
+                filter_config.direct_multi_filter_ids is not None
+                or filter_config.direct_fallback_mapping
+            ):
+                raise ValueError(
+                    "Cached Bronze does not support multi-field or fallback IDs"
+                )
+            self._filter_ids = filter_config.direct_filter_ids
+            self._filter_field = filter_config.filter_field
         self._reader = bronze_reader
         self._provider = provider
         self._entity_type = entity_type
@@ -175,9 +190,9 @@ class CachedBronzeDataSource:
             entity_type: Entity type identifier (ignored; source is fixed at construction time).
             limit: Optional maximum number of records to yield before stopping.
             query: Optional query string (not supported; logs a warning if provided).
-            filter_ids: Optional ID filter list (not supported; logs a warning if provided).
-            filter_field: Optional filter field name (ignored for file-based source).
-            offset: Optional record offset (ignored for file-based source).
+            filter_ids: Exact IDs. An empty list selects no records.
+            filter_field: Scalar ID field required for direct filtering.
+            offset: Nonzero offsets are unsupported with direct IDs.
 
         Yields:
             Bronze records read from cached JSONL+zstd batch files.
@@ -185,12 +200,26 @@ class CachedBronzeDataSource:
         Raises:
             CachedBronzeEmptyError: If no batch files are found in Bronze storage.
         """
-        _ = entity_type, filter_field, offset
-        log_unsupported_fetch_params(
-            self._logger,
-            query=query,
-            filter_ids=filter_ids,
+        if self._filter_ids is not None and (
+            filter_ids is not None or filter_field is not None
+        ):
+            raise ValueError("Cannot override configured cached Bronze IDs")
+        if filter_ids == []:
+            return
+        selection = resolve_cached_filter(
+            self._provider,
+            self._entity_type,
+            self._filter_field if self._filter_ids is not None else filter_field,
+            self._filter_ids if self._filter_ids is not None else filter_ids,
+            query,
+            offset,
         )
+        if query:
+            self._logger.warning(
+                "cached_bronze_query_ignored",
+                query=query,
+                reason="query parameter not supported for cached Bronze",
+            )
         batches = await self._list_batches_sorted()
         raise_if_empty_batches(
             batches,
@@ -205,6 +234,7 @@ class CachedBronzeDataSource:
             batches,
             bronze_date=self._bronze_date,
             limit=limit,
+            selection=selection,
         ):
             yield record
 

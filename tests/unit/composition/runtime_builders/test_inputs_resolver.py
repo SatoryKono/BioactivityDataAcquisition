@@ -185,7 +185,9 @@ def test_prepare_runner_inputs_applies_tracing_override_before_bundle_build() ->
 
 
 @pytest.mark.unit
+@pytest.mark.parametrize("ids", [None, ("123", "456")])
 def test_prepare_runner_inputs_auto_resolves_cached_bronze_for_exact_replay_parent(
+    ids: tuple[str, ...] | None,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -235,6 +237,11 @@ def test_prepare_runner_inputs_auto_resolves_cached_bronze_for_exact_replay_pare
         ctx=_make_context(
             exact_replay=True,
             replay_of_manifest_id=parent_manifest.manifest_id,
+            input_filter=InputFilterContext.disabled()
+            if ids is None
+            else InputFilterContext.from_ids(
+                filter_ids=ids, filter_field="activity_id"
+            ),
         ),
         get_settings_fn=lambda: settings,
         load_pipeline_config_fn=lambda _pipeline: yaml_config,
@@ -246,6 +253,10 @@ def test_prepare_runner_inputs_auto_resolves_cached_bronze_for_exact_replay_pare
     assert result.cached_bronze.bronze_path == str(bronze_root / "chembl" / "activity")
     assert result.cached_bronze.bronze_date == "2026-05-08"
     assert result.runtime_config.replay_anchor_date == "2026-05-08"
+    if ids is not None:
+        assert result.filter_config is not None
+        assert result.filter_config.direct_filter_ids == ids
+        assert result.filter_config.filter_field == "activity_id"
 
 
 @pytest.mark.unit

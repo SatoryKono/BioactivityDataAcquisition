@@ -116,6 +116,22 @@ class RunOptions:
     no_control_plane_archive: bool = False
     stereo_overrides: StereoPolicyOverrides | None = None
 
+    def __post_init__(self) -> None:
+        """Reject ambiguous cached selectors before context defaults are applied."""
+        if not (self.use_cached_bronze or self.exact_replay):
+            return
+        if self.multi_filter_ids is not None:
+            raise ValueError("Cached Bronze does not support multi-field IDs")
+        if self.filter_ids is not None:
+            if not self.filter_ids or not all(self.filter_ids) or not self.filter_field:
+                raise ValueError(
+                    "Cached Bronze requires nonempty direct IDs and a field"
+                )
+            if self.input_csv or self.fallback_mapping:
+                raise ValueError(
+                    "Cannot combine cached direct IDs with CSV or fallback"
+                )
+
 
 class PipelineNotFoundError(ValueError):
     """Raised when a pipeline is not found in the registry."""

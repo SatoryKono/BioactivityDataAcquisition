@@ -220,7 +220,19 @@ class RunnerFactoryBuilder[RunOptionsT]:
                 filter_ids=filter_ids,
                 multi_filter_ids=multi_filter_ids,
             )
+            cached = bronze_opts.get("use_cached_bronze", False)
+            if (
+                cached
+                and dep_cfg is not None
+                and pipeline_name != "chembl_protein_class"
+                and dep_cfg.join_keys
+                and not filter_ids
+                and not multi_filter_ids
+            ):
+                raise ValueError(f"{pipeline_name}: empty cached dependency filter")
             limit = resolve_dependency_runner_limit(
+                pipeline_name=pipeline_name,
+                use_cached_bronze=cached,
                 keys=keys,
                 filter_ids=filter_ids,
                 multi_filter_ids=multi_filter_ids,

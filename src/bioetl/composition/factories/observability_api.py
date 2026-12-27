@@ -77,6 +77,7 @@ def _create_cached_bronze_data_source(
     logger: LoggerPort,
     metrics: MetricsPort | None = None,
     cached_bronze: CachedBronzeContext,
+    filter_config: InputFilterConfig | None = None,
 ) -> DataSourcePort:
     """Create CachedBronzeDataSource for reading from Bronze cache."""
 
@@ -102,6 +103,7 @@ def _create_cached_bronze_data_source(
         entity_type=entity_type,
         logger=logger,
         bronze_date=cached_bronze.bronze_date,
+        filter_config=filter_config,
     )
 
 
@@ -144,6 +146,7 @@ def create_data_source_with_observability(
             logger=logger,
             metrics=shared_metrics,
             cached_bronze=cached_bronze,
+            filter_config=filter_config,
         )
         logger.info(
             "using_cached_bronze_mode",
