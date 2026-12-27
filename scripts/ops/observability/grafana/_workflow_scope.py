@@ -522,8 +522,9 @@ def apply_workflow_scope(payload: dict) -> None:
                     "refId": "A",
                     "instant": True,
                     "expr": (
-                        "topk(1, label_replace("
+                        "topk(1, label_replace(label_replace("
                         f"bioetl_workflow_scope_priority_by_input{{{_SCOPE}}}, "
+                        '"workflow_key", "$1", "workflow", "(.+)"), '
                         '"workflow", "Standalone", "workflow", "__standalone__"))'
                     ),
                     "legendFormat": "{{workflow}} · {{input}}",
@@ -540,12 +541,22 @@ def apply_workflow_scope(payload: dict) -> None:
             defaults["links"] = [
                 {
                     "title": "Inspect Current Workflow Evidence and Publication Time",
-                    "url": "/d/"
-                    + payload["uid"]
-                    + "/?viewPanel=9701&var-workflow=${__field.labels.workflow:percentencode}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+                    "url": (
+                        "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701"
+                        "&var-workflow=${__field.labels.workflow_key:percentencode}"
+                        "&${pipeline:queryparam}&${run_type:queryparam}"
+                        "&${run_id:queryparam}&${__url_time_range}"
+                    ),
                     "targetBlank": False,
                 }
             ]
+            # The collapsed fleet card is an independent copy of the same query.
+            for mirror in panels:
+                if mirror.get("id") == 18940:
+                    mirror["targets"] = deepcopy(panel["targets"])
+                    mirror["fieldConfig"]["defaults"]["links"] = deepcopy(
+                        defaults["links"]
+                    )
             panel["fieldConfig"]["defaults"]["mappings"] = [
                 {"type": "value", "options": deepcopy(_PRIORITIES)},
                 {

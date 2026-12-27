@@ -23,10 +23,10 @@ current telemetry.
 ### Review Selected Run Context
 - **Type:** Stat
 - **Panel ID:** `9400`
-- Shows Context, Read at, Saved at and Saved age. SELECT RUN remains until an
+- Shows Context, `context_checked_at`, Saved at and Saved age. SELECT RUN remains until an
   exact Run ID is chosen. EXPLICIT keeps the requested Run ID and is the
   selection context, not a success verdict.
-- Read at is the Grafana query evaluation clock. Saved at is the persisted
+- `context_checked_at` is the Grafana query evaluation clock. Saved at is the persisted
   assessment clock. Saved age is elapsed evidence age since Saved at, shown as
   a neutral duration. It is not source freshness, and this panel does not claim
   a source freshness threshold. Uses the same donor frame as Review Selected

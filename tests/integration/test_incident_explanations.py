@@ -461,13 +461,14 @@ def test_incident_actions_keep_menu_boundaries_and_focus_context(profile):
     model = load_dashboard(Path("grafana", profile, "bioetl-incident-v1.json"))
     check_menus(model["panels"])
     panels = {panel["id"]: panel for panel in get_dashboard_panels(model)}
-    assert panels[2005]["links"] == panels[22005]["links"]
+    assert not panels[22005].get("links")
+    assert "viewPanel=22005" not in json.dumps(panels[22005])
     assert (
         "incident-response.md"
         in panels[2005]["fieldConfig"]["defaults"]["links"][0]["url"]
     )
-    for panel_id in (22005, 9701):
-        (action,) = panels[panel_id]["links"]
+    for source, panel_id in ((2005, 22005), (9701, 9701)):
+        (action,) = panels[source]["links"]
         assert action["title"].startswith("Expand ")
         assert action["targetBlank"] is False
         url = urlsplit(action["url"])
@@ -484,6 +485,40 @@ def test_incident_actions_keep_menu_boundaries_and_focus_context(profile):
         return panel["targets"]
 
     assert queries(panels[9401]) == queries(panels[18940])
+    for source in (9401, 18940):
+        link = panels[source]["fieldConfig"]["defaults"]["links"][0]["url"]
+        assert link.startswith(
+            "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&"
+        )
+        assert "var-workflow=${__field.labels.workflow_key:percentencode}" in link
+        for key in ("pipeline", "run_type", "run_id"):
+            assert "${" + key + ":queryparam}" in link
+        assert "${__url_time_range}" in link
+        expr = queries(panels[source])[0]["expr"]
+        assert expr.index('"workflow_key", "$1", "workflow", "(.+)"') < expr.index(
+            '"Standalone"'
+        )
+    (dq_link,) = [
+        item["url"]
+        for item in panels[9101]["fieldConfig"]["defaults"]["links"]
+        if item["url"].startswith("/d/bioetl-dq-v2/")
+    ]
+    assert parse_qs(urlsplit(dq_link).query) == {
+        "var-workflow": ["$__all"],
+        "var-pipeline": ["${__data.fields.pipeline:percentencode}"],
+        "var-run_type": ["${__data.fields.run_type:percentencode}"],
+        "var-run_id": ["-"],
+    }
+    assert "${__url_time_range}" in dq_link
+    description = panels[2542]["description"]
+    assert "8812" not in description
+    for row_id, expected in ((8808, {4, 5, 6, 2542}), (8815, {7})):
+        row = panels[row_id]
+        assert f"{row['title']} ({row_id})" in description
+        assert expected <= {item["id"] for item in row["panels"]}
+    assert panels[7]["title"] in description
+    overrides = panels[9701]["fieldConfig"]["overrides"]
+    assert sum(o["matcher"].get("options") == "Published at" for o in overrides) == 1
     for panel_id in (9401, 18940):
         assert panels[panel_id]["datasource"]["type"] == "prometheus"
         (query,) = queries(panels[panel_id])

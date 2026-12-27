@@ -111,53 +111,32 @@ def stamp_exact_replay_queries(payload: dict) -> None:
     trust_target.pop("uql", None)
 
 
+TRUST_ROWS = (
+    "[presentation_trust.($base := $sift($, function($v,$k){$k != 'trust_reasons_action'}); "
+    "$merge([$base, {'reasons_text': trust_status = 'SELECT RUN' ? 'Choose a Run ID in Run Explorer' "
+    ": (reasons_text ? reasons_text : (reasons_count = 0 ? 'No trust issues' : 'Not assessed')), "
+    "'_bioetl_frame': 'trust'}]))]"
+)
+
+
 def apply_trust_action_display(payload: dict) -> None:
-    """Only materialize a linked Action field when a saved reason exists."""
+    """Expose saved reasons through native cell inspection on the selected run."""
     trust = next(p for p in payload["panels"] if p.get("id") == 9418)
-    expression = (
-        '[presentation_trust.($base := $sift($, function($v,$k){$k != "trust_reasons_action"}); '
-        '$merge([$base, ($type(reasons_count)="number" ? reasons_count > 0 : false) ? {"trust_reasons_action":"View trust reasons"} : '
-        '{"trust_action_note": reasons_count = 0 ? "No trust issues" : "Not assessed"}]))]'
-    )
     trust["targets"][0].update(
-        parser="uql",
-        root_selector="",
-        uql='parse-json | jsonata "' + expression.replace('"', '\\"') + '"',
+        parser="uql", root_selector="", uql=f'parse-json | jsonata "{TRUST_ROWS}"'
     )
-    for transform in trust["transformations"]:
-        options = transform["options"]
-        if transform["id"] == "filterFieldsByName":
-            names = options["include"]["names"]
-            if "trust_action_note" not in names:
-                names.append("trust_action_note")
-        if transform["id"] == "organize":
-            options["renameByName"].pop("trust_reasons_action", None)
-            options["indexByName"]["trust_action_note"] = 4
     overrides = trust["fieldConfig"]["overrides"]
-    if any(item["matcher"].get("options") == "Action" for item in overrides):
-        overrides[:] = [
-            item
-            for item in overrides
-            if item["matcher"].get("options") != "trust_reasons_action"
-        ]
-    for item in overrides:
-        if item["matcher"].get("options") == "Action":
-            item["matcher"]["options"] = "trust_reasons_action"
-            item["properties"].append({"id": "displayName", "value": "Action"})
     overrides[:] = [
         item
         for item in overrides
-        if item["matcher"].get("options") != "trust_action_note"
+        if item["matcher"].get("options")
+        not in ("Action", "trust_reasons_action", "trust_action_note")
     ]
-    overrides.append(
-        {
-            "matcher": {"id": "byName", "options": "trust_action_note"},
-            "properties": [
-                {"id": "displayName", "value": "Action"},
-                {"id": "links", "value": []},
-            ],
-        }
-    )
+    trust["links"] = [
+        link
+        for link in trust.get("links", [])
+        if "viewPanel=9418" not in link.get("url", "")
+    ]
 
 
 def configure_replay_verdict_display(card: dict) -> None:

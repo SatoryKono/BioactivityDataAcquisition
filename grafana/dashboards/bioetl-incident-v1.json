@@ -687,7 +687,7 @@
         {
           "refId": "A",
           "instant": true,
-          "expr": "topk(1, label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
+          "expr": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
           "legendFormat": "{{workflow}} · {{input}}",
           "datasource": {
             "type": "prometheus",
@@ -755,7 +755,7 @@
           "links": [
             {
               "title": "Expand workflow evidence at period end",
-              "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&var-workflow=${__field.labels.workflow:percentencode}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+              "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&var-workflow=${__field.labels.workflow_key:percentencode}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
               "targetBlank": false,
               "includeVars": false
             }
@@ -6650,10 +6650,10 @@
               "unit": "none",
               "links": [
                 {
-                  "includeVars": false,
-                  "targetBlank": false,
                   "title": "Expand workflow evidence at period end",
-                  "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&var-workflow=${__field.labels.workflow:percentencode}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}"
+                  "url": "/d/bioetl-incident-v1/5-incident-workspace?viewPanel=9701&var-workflow=${__field.labels.workflow_key:percentencode}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+                  "targetBlank": false,
+                  "includeVars": false
                 }
               ]
             },
@@ -6699,7 +6699,7 @@
             {
               "refId": "A",
               "instant": true,
-              "expr": "topk(1, label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
+              "expr": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
               "legendFormat": "{{workflow}} · {{input}}",
               "datasource": {
                 "type": "prometheus",
@@ -6713,7 +6713,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT snapshot · Blockers for the selected Pipeline and Run Type at evaluation time; not a Selected Run ID result. Shows up to 3 reasons. An empty list is healthy only when Pipeline Health is OK and Metrics Coverage is complete; otherwise it is inconclusive. Open the matching detection or localization panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. F-13 workflow rule: when the row workflow label is empty/missing, handoffs omit var-workflow (do not emit null/empty workflow).",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT snapshot · Blockers for the selected Pipeline and Run Type at evaluation time; not a Selected Run ID result. Shows up to 3 reasons. An empty list is healthy only when Pipeline Health is OK and Metrics Coverage is complete; otherwise it is inconclusive. Open the matching detection or localization panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. Open Data Quality uses the row pipeline and run type across all workflows and clears the selected Run ID.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6780,7 +6780,7 @@
                 },
                 {
                   "title": "Open Data Quality",
-                  "url": "/d/bioetl-dq-v2/4-data-quality?var-pipeline=${__data.fields.pipeline:percentencode}&var-run_type=${__data.fields.run_type:percentencode}&var-run_id=-&${__url_time_range}",
+                  "url": "/d/bioetl-dq-v2/4-data-quality?var-workflow=$__all&var-pipeline=${__data.fields.pipeline:percentencode}&var-run_type=${__data.fields.run_type:percentencode}&var-run_id=-&${__url_time_range}",
                   "targetBlank": false,
                   "includeVars": false
                 },
@@ -7105,7 +7105,7 @@
             ],
             "bioetlCurrentPresentation": {
               "title": "Review Runtime Blockers",
-              "description": "CURRENT snapshot · Blockers for the selected Pipeline and Run Type at evaluation time; not a Selected Run ID result. Shows up to 3 reasons. An empty list is healthy only when Pipeline Health is OK and Metrics Coverage is complete; otherwise it is inconclusive. Open the matching detection or localization panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. F-13 workflow rule: when the row workflow label is empty/missing, handoffs omit var-workflow (do not emit null/empty workflow)."
+              "description": "CURRENT snapshot · Blockers for the selected Pipeline and Run Type at evaluation time; not a Selected Run ID result. Shows up to 3 reasons. An empty list is healthy only when Pipeline Health is OK and Metrics Coverage is complete; otherwise it is inconclusive. Open the matching detection or localization panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. Open Data Quality uses the row pipeline and run type across all workflows and clears the selected Run ID."
             }
           },
           "pluginVersion": "10.4.0",
@@ -8823,7 +8823,7 @@
             "content": "<div style=\"font-size:16px;line-height:1.25;padding:0;white-space:normal;overflow-wrap:anywhere\">Cross-domain action: inspect dependencies in <a href=\"/d/bioetl-overview-v2/3-run-overview?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\"><b>3. Run Overview</b></a>, rejects in <a href=\"/d/bioetl-dq-v2/4-data-quality?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\"><b>4. Data Quality</b></a>, replay in <a href=\"/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&amp;${pipeline:queryparam}&amp;${run_type:queryparam}&amp;${run_id:queryparam}&amp;${__url_time_range}\"><b>2. Replay Readiness</b></a>.</div>"
           },
           "transparent": true,
-          "description": "Links out to 3. Run Overview, 4. Data Quality, and 2. Replay Readiness. The Data Quality, Trust, Provider Health, and freshness evidence sits in row 8812 (Fleet platform and provider signals). These panels do not diagnose the target domain; zero is conclusive only when its telemetry anchor is present"
+          "description": "Links to 3. Run Overview, 4. Data Quality, and 2. Replay Readiness. Review DQ, Control Plane, and provider alerts in Inspect Fleet Outcomes & Provider Alerts (8808). For freshness, see Inspect Entities Stale Over 24h (7) in Inspect Fleet Storage, Process & Audit (8815). Zero is conclusive only when the corresponding telemetry anchor is present."
         },
         {
           "datasource": {

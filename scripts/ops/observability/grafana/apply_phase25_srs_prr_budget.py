@@ -20,6 +20,7 @@ Does not start Docker, touch ``.env``, or inflate tech-debt budgets.
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 import re
 from pathlib import Path
 from typing import Any
@@ -33,7 +34,7 @@ from scripts.ops.observability.grafana._provider_evidence_columns import (
 )
 from scripts.ops.observability.grafana._replay_readiness_design import (
     REPLAY_NEXT_ACTION,
-    REPLAY_SELECT_RUN,
+    TRUST_ROWS,
 )
 from scripts.ops.observability.grafana._run_selection_context import (
     RUN_SELECTION_CONTEXT,
@@ -68,7 +69,6 @@ RAW_SRS_URL = SRS_URL.replace("${selected_pipeline}", "${pipeline}").replace(
 _REQUIRE_EXACT_RUN = "&require_exact_run=1"
 EXACT_SRS_URL = RAW_SRS_URL + _REQUIRE_EXACT_RUN
 FRAME = "_bioetl_frame"
-VIEW_PANEL_TRUST_SELF = "viewPanel=9418"
 # Trust reasons live on panel 9418 (Review Selected-Run Trust). Do not rewrite
 # to 9414 (Review Manifest Validation) — Codex P2 / F-03 operator path.
 _SELECT_RUN = "SELECT RUN"
@@ -798,15 +798,6 @@ _INC_DONOR = _normalized_donor(
 
 # --- Control Plane donor --------------------------------------------------
 
-_CP_TRUST = (
-    "[presentation_trust.($base := $sift($, function($v,$k)"
-    "{$k != 'trust_reasons_action'}); $merge([$base, "
-    "($type(reasons_count)='number' ? reasons_count > 0 : false) ? {'trust_reasons_action':'View trust reasons'} : "
-    "{'trust_action_note': trust_status = 'SELECT RUN' "
-    f"? '{REPLAY_NEXT_ACTION[REPLAY_SELECT_RUN]}' "
-    ": (reasons_count = 0 ? 'No trust issues' : 'Not assessed')}"
-    f", {{'{FRAME}': 'trust'}}]))]"
-)
 _CP_REPLAY_READY = (
     "[$map(replay_readiness, function($row) {"
     "($first := $split($row.blockers ? $row.blockers : '', ', ')[0]; "
@@ -827,7 +818,7 @@ _CP_REPLAY_CHECKS = (
     "check.result='pass' ? 2 : 3, ordinal).check, function($row){"
     f"$merge([$row, {{'{FRAME}': 'replay_checks'}}])}})"
 )
-_CP_DONOR = _normalized_donor(_CP_TRUST, _CP_REPLAY_READY, _CP_REPLAY_CHECKS)
+_CP_DONOR = _normalized_donor(TRUST_ROWS, _CP_REPLAY_READY, _CP_REPLAY_CHECKS)
 
 _CP_SCOPE_HTML = (
     '<div style="padding:4px 10px;border-left:4px solid #6b7280;line-height:1.2;'
@@ -1522,6 +1513,11 @@ def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
     row = _by_id(data, 9450)
     children = row["panels"]
     children[:] = [child for child in children if child["id"] != 9473]
+    stage_overrides = [
+        deepcopy(override)
+        for override in _by_id(data, 9403)["fieldConfig"]["overrides"]
+        if override["matcher"] == {"id": "byName", "options": "Stage"}
+    ]
     bottom = max(child["gridPos"]["y"] + child["gridPos"]["h"] for child in children)
     labels = {
         "parameter": "Stage",
@@ -1562,7 +1558,7 @@ def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
             ],
             "fieldConfig": {
                 "defaults": {"custom": {"inspect": True, "minWidth": 50}},
-                "overrides": [],
+                "overrides": stage_overrides,
             },
             "options": {
                 "showHeader": True,
@@ -1884,8 +1880,6 @@ def _cp_trust_donor_transforms() -> list[dict[str, Any]]:
                         "evidence_observed_at",
                         "reasons_count",
                         "evidence_freshness",
-                        "trust_reasons_action",
-                        "trust_action_note",
                     ]
                 }
             },
@@ -1896,12 +1890,10 @@ def _cp_trust_donor_transforms() -> list[dict[str, Any]]:
                 "indexByName": {
                     "processing_status": 0,
                     "trust_status": 1,
-                    "reasons_display": 2,
+                    "reasons_text": 2,
                     "reasons_count": 3,
-                    "trust_reasons_action": 4,
-                    "trust_action_note": 5,
-                    "evidence_observed_at": 6,
-                    "evidence_freshness": 7,
+                    "evidence_observed_at": 4,
+                    "evidence_freshness": 5,
                 },
                 "renameByName": {
                     "processing_status": "Processing result",
@@ -1935,36 +1927,6 @@ def _fix_reasons_count_visibility(overrides: list[Any]) -> None:
         name = (override.get("matcher") or {}).get("options")
         if name == "reasons_count":
             _unhide_reasons_count(override)
-
-
-def _trust_reasons_link_needs_9418(link: dict[str, Any]) -> bool:
-    """True when a Trust-reasons action still points at Manifest Validation."""
-    if "trust" not in str(link.get("title", "")).lower():
-        return False
-    return "viewPanel=9414" in str(link.get("url") or "")
-
-
-def _retarget_trust_reasons_link(link: object) -> None:
-    if not isinstance(link, dict) or not _trust_reasons_link_needs_9418(link):
-        return
-    link["url"] = str(link.get("url") or "").replace(
-        "viewPanel=9414", VIEW_PANEL_TRUST_SELF
-    )
-
-
-def _retarget_trust_links_in_prop(prop: dict[str, Any]) -> None:
-    if prop.get("id") != "links":
-        return
-    for link in prop.get("value") or []:
-        _retarget_trust_reasons_link(link)
-
-
-def _preserve_trust_reasons_links(overrides: list[Any]) -> None:
-    """Keep View trust reasons on panel 9418 (not Manifest Validation 9414)."""
-    for override in overrides:
-        for prop in override.get("properties") or []:
-            if isinstance(prop, dict):
-                _retarget_trust_links_in_prop(prop)
 
 
 def _stamp_checkpoint_empty_rows(data: dict[str, Any]) -> None:
@@ -2082,7 +2044,6 @@ def apply_control_plane(data: dict[str, Any]) -> None:
 
     overrides = donor.setdefault("fieldConfig", {}).setdefault("overrides", [])
     _fix_reasons_count_visibility(overrides)
-    _preserve_trust_reasons_links(overrides)
 
     for pid, frame in ((9422, "replay_readiness"), (9423, "replay_checks")):
         panel = _by_id(data, pid)
