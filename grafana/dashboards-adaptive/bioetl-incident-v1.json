@@ -10170,7 +10170,7 @@
               "titleSize": 14
             }
           },
-          "description": "TIME RANGE · Shows the latest sampled memory-pressure state at the selected time range end by Pipeline and Stage. Mapping: 0=OK, 1=WARN, >=2=CRIT, -1=DISABLED, null=UNKNOWN; Run Type does not affect this panel. A disabled monitor is DISABLED, not OK. Review structured report files and checkpoint/resume pressure before retrying",
+          "description": "Maximum memory-pressure state over the last 15 minutes (all pipelines)",
           "targets": [
             {
               "expr": "(max((bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0)))) or ((count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode=\"disabled\"}) * 0 - 1) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0))",
