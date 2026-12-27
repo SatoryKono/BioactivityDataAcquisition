@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-27T21:39:05.482401+00:00",
+  "generated_at": "2026-12-27T23:37:44.403468+00:00",
   "summary": {
     "total_scripts": 812,
     "status_counts": {
@@ -25975,8 +25975,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-26",
-      "next_step": "Retain as the internal report validation and installation helper for the existing ops command router."
+      "review_by": "2027-01-26",
+      "next_step": "Retain as the internal report validation and installation helper for the existing ops command router. Devin lifecycle review #15425 on 2026-12-27 UTC at 94757116f73c6af4a369a1c77b049813f05e7187. Keep collect_reports and publish_reports for run_report_campaign.py:59-76 and RunReport for campaign_report_visibility.py:21. Removing validation risks publishing unrelated children or conflicting locators. Recheck on replay format changes (test_run_report_campaign.py:761,938)."
     },
     {
       "path": "scripts/ops/observability/campaign_report_visibility.py",
@@ -26006,8 +26006,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-26",
-      "next_step": "Retain as the internal Ops HTTP and Grafana readback helper for report publication."
+      "review_by": "2027-01-26",
+      "next_step": "Retain as the internal Ops HTTP and Grafana readback helper for report publication. Devin lifecycle review #15425 on 2026-12-27 UTC at 94757116f73c6af4a369a1c77b049813f05e7187. Keep DashboardAccess for run_report_campaign.py:82,310. A catalog hit alone cannot confirm pipeline visibility in panel 3010. Recheck on datasource or transport changes (test_run_report_campaign.py:658,689,807)."
     },
     {
       "path": "scripts/ops/observability/check_bioetl_prometheus_scrape.py",
@@ -28968,8 +28968,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-26",
-      "next_step": "Invoke through the existing scripts.ops run-report-campaign command router."
+      "review_by": "2027-01-26",
+      "next_step": "Invoke through the existing scripts.ops run-report-campaign command router. Devin lifecycle review #15425 on 2026-12-27 UTC at 94757116f73c6af4a369a1c77b049813f05e7187. Keep the backend behind scripts/ops/__main__.py:117-119. Publication retries must reuse the original attempt and isolated runs require confirmation before side effects. Recheck on CLI or receipt changes (test_run_report_campaign.py:125,335,426)."
     },
     {
       "path": "scripts/ops/observability/seed_dc6_pipeline_run_report.py",
