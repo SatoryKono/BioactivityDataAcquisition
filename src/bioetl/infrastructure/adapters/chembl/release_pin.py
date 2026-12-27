@@ -27,18 +27,18 @@ __all__ = [
     "normalize_chembl_release",
 ]
 
-_RELEASE_NUMBER = re.compile(r"(\d+)\s*$")
+_RELEASE_NUMBER = re.compile(r"(?:chembl[ _]?)?([0-9]+)", re.IGNORECASE | re.ASCII)
 
 
 def normalize_chembl_release(value: object) -> str | None:
     """Normalize a ChEMBL release label to the ``ChEMBL_NN`` form.
 
     Accepts ``"37"``, ``"ChEMBL 37"`` and ``"ChEMBL_37"``; returns None
-    for values without a trailing release number.
+    for unrelated text or a malformed release number.
     """
     if value is None:
         return None
-    match = _RELEASE_NUMBER.search(str(value).strip())
+    match = _RELEASE_NUMBER.fullmatch(str(value).strip())
     if match is None:
         return None
     return f"ChEMBL_{match.group(1)}"
