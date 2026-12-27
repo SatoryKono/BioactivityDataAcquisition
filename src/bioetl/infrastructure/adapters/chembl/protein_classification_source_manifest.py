@@ -8,6 +8,9 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 
 from bioetl.domain.types import JsonDict
+from bioetl.infrastructure.adapters.chembl.release_pin import (
+    chembl_release_metadata,
+)
 
 _DATASET_VERSION = "target-protein-classification-path-v2.1.0"
 _SOURCE_URL = "https://www.ebi.ac.uk/chembl/api/data/protein_classification"
@@ -44,7 +47,11 @@ def source_manifest(
         receipt_api_version,
         "chembl_api_version",
     )
+    release_pin = chembl_release_metadata(chembl_release)
     return {
+        "expected_chembl_release": release_pin["expected_chembl_release"],
+        "chembl_release_doi": release_pin["chembl_release_doi"],
+        "chembl_release_mismatch": release_pin["chembl_release_mismatch"],
         "dataset_version": _DATASET_VERSION,
         "source_url": _SOURCE_URL,
         "chembl_release": chembl_release,

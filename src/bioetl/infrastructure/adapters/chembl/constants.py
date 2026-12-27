@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-__all__ = ["CHEMBL_API_BASE", "CHEMBL_STATUS_URL"]
+__all__ = [
+    "CHEMBL_API_BASE",
+    "CHEMBL_EXPECTED_RELEASE",
+    "CHEMBL_RELEASE_DOI",
+    "CHEMBL_STATUS_URL",
+]
 
 
 from typing import TYPE_CHECKING
@@ -28,6 +33,12 @@ from bioetl.domain.entities.chembl import (
 # Note: ChEMBL API no longer supports .json extension - use format=json parameter instead
 CHEMBL_API_BASE = "https://www.ebi.ac.uk/chembl/api/data"
 CHEMBL_STATUS_URL = f"{CHEMBL_API_BASE}/status"
+
+# Pinned ChEMBL release for BioETL extractions (see issue #15389).
+# Bumping this pin is a deliberate, reviewed change: until then, a live
+# API release that differs from the pin is reported as a mismatch.
+CHEMBL_EXPECTED_RELEASE = "ChEMBL_37"
+CHEMBL_RELEASE_DOI = "10.6019/CHEMBL.database.37"
 
 # Mapping from entity_type to DTO model class
 CHEMBL_DTO_MODELS: dict[str, type[BaseModel]] = {
