@@ -27,7 +27,6 @@ from bioetl.application.composite.helpers.target_classification_values import (
 from bioetl.domain.entities.target_classification_boundary import (
     TargetClassificationInput,
 )
-from bioetl.infrastructure.adapters.iuphar.adapter_inputs import prepare_ec_inputs
 from iuphar_target_class.cascade_fallback import Protein
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
@@ -287,7 +286,7 @@ def test_frozen_joined_protein_preserves_bound_features(encode):
     assert expected.keywords == {"RNA-binding"}
     assert expected.domains == {"IPR000001", "PF00001"}
     item = TargetClassificationInput("CHEMBL99999", business)
-    prepared = prepare_ec_inputs((item,), joined=True)[0].business_data
+    prepared = item.business_data
     value = prepared["candidate_joined_protein"]
     assert isinstance(value, MappingProxyType) and "foreign" not in value
     if encode is not json.dumps:
