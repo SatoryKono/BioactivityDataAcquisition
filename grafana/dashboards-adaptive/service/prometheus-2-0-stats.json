@@ -33,7 +33,7 @@
       "icon": "info",
       "tags": [],
       "targetBlank": true,
-      "title": "Grafana Docs",
+      "title": "Grafana docs",
       "tooltip": "",
       "type": "link",
       "url": "https://grafana.com/docs/grafana/latest/"
@@ -42,7 +42,7 @@
       "icon": "info",
       "tags": [],
       "targetBlank": true,
-      "title": "Prometheus Docs",
+      "title": "Prometheus docs",
       "type": "link",
       "url": "https://prometheus.io/docs/introduction/overview/"
     }
