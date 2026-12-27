@@ -27,7 +27,7 @@ __all__ = [
     "normalize_chembl_release",
 ]
 
-_RELEASE_NUMBER = re.compile(r"(?:chembl[ _]?)?([0-9]+)", re.IGNORECASE | re.ASCII)
+_RELEASE_NUMBER = re.compile(r"(?:chembl[ _]?)?(\d+)", re.IGNORECASE | re.ASCII)
 
 
 def normalize_chembl_release(value: object) -> str | None:
