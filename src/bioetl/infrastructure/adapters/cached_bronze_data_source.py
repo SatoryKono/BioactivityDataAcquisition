@@ -1,17 +1,4 @@
-"""Cached Bronze data source adapter.
-
-Implements DataSourcePort by reading from cached Bronze layer files instead
-of making API calls. Used for re-processing without network access or
-for testing transformations on previously fetched data.
-
-ADR-014 Compliance:
-- Batches are sorted by date then filename for deterministic ordering
-- All operations are reproducible across runs
-
-RULES.md §1.2 - Infrastructure Layer:
-- Implements domain port (DataSourcePort)
-- No domain logic, only I/O operations
-"""
+"""Offline DataSourcePort adapter for deterministic Bronze replay (ADR-014)."""
 
 from __future__ import annotations
 
