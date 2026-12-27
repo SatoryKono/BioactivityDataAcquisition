@@ -67,6 +67,32 @@ def test_overview_does_not_keep_current_first_action():
     assert all(panel.get("id") != 215 for panel in payload["panels"])
 
 
+def test_incident_published_at_has_one_complete_override() -> None:
+    """Rebuilding the evidence row must retain formatting and the missing value."""
+    payload = json.loads(
+        (_DASHBOARDS / "bioetl-incident-v1.json").read_text(encoding="utf-8")
+    )
+    from scripts.ops.observability.grafana._audit_presentation import (
+        restore_native_current_presentation,
+    )
+
+    for _ in range(2):
+        restore_native_current_presentation(payload)
+        apply_workflow_scope(payload)
+        panel = _find_panel(payload["panels"], 9701)
+        published = [
+            item["properties"]
+            for item in panel["fieldConfig"]["overrides"]
+            if item["matcher"] == {"id": "byName", "options": "Published at"}
+        ]
+        assert published == [
+            [
+                {"id": "unit", "value": "time:YYYY-MM-DD HH:mm"},
+                {"id": "noValue", "value": "Not verified"},
+            ]
+        ]
+
+
 def test_workflow_freshness_is_scoped_publication_age_not_saved_run_health():
     payload = json.loads(
         (_DASHBOARDS / "bioetl-incident-v1.json").read_text(encoding="utf-8")

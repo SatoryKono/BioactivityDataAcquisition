@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from io import BytesIO
 from pathlib import Path
@@ -873,3 +874,116 @@ def test_grafana_auth_uses_https_or_loopback(monkeypatch, grafana_url):
     monkeypatch.setattr(visibility.urllib.request, "build_opener", lambda *_: Opener())
     access = DashboardAccess("http://127.0.0.1:8000", grafana_url, 10)
     assert access.request("/api/dashboards", grafana=True) == {"healthy": True}
+
+
+def _with_replay(root):
+    _stage(root)
+    payload = read_json(root / PIPELINE.commit_file)
+    del payload["selected_run_snapshot"]
+    payload["artifacts"] = []
+    for name, kind in (
+        ("parent.json", "composite_exact_replay"),
+        ("verification/verification.json", "composite_replay_object"),
+        ("inputs/rows.arrow", "composite_replay_object"),
+    ):
+        ref = "replay/" + name
+        path = root / PIPELINE.directory / ref
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(name.encode())
+        payload["artifacts"].append(
+            {
+                "ref": ref,
+                "kind": kind,
+                "sha256": hashlib.sha256(name.encode()).hexdigest(),
+            }
+        )
+    snapshot = build_snapshot(payload)
+    payload["selected_run_snapshot"] = snapshot
+    _write_json(
+        root / PIPELINE.directory / "status-revisions" / f"{snapshot['revision']}.json",
+        snapshot,
+    )
+    _write_json(root / PIPELINE.commit_file, payload)
+    return payload
+
+
+def test_replay_published_and_repaired_without_replacing_report(tmp_path):
+    source, target = tmp_path / "source", tmp_path / "target"
+    payload = _with_replay(source)
+
+    def publish():
+        publish_reports(
+            source,
+            target,
+            {PIPELINE: payload},
+            source_id=SOURCE_ID,
+            relative_data_root="batch",
+        )
+
+    publish()
+    dest = target / PIPELINE.directory
+    commit = (target / PIPELINE.commit_file).read_bytes()
+    assert (dest / "replay/inputs/rows.arrow").read_bytes() == b"inputs/rows.arrow"
+    (dest / "replay").rename(tmp_path / "first-replay")
+    publish()
+    publish()
+    assert (dest / "replay/parent.json").read_bytes() == b"parent.json"
+    assert (target / PIPELINE.commit_file).read_bytes() == commit
+    (dest / "replay/parent.json").write_bytes(b"conflict")
+    with pytest.raises(ValueError, match="digest differs"):
+        publish()
+    assert (dest / "replay/parent.json").read_bytes() == b"conflict"
+
+
+def test_replay_digest_failure_never_commits(tmp_path):
+    source, target = tmp_path / "source", tmp_path / "target"
+    payload = _with_replay(source)
+    (source / PIPELINE.directory / "replay/inputs/rows.arrow").write_bytes(b"bad")
+    with pytest.raises(ValueError, match="digest differs"):
+        publish_reports(
+            source,
+            target,
+            {PIPELINE: payload},
+            source_id=SOURCE_ID,
+            relative_data_root="batch",
+        )
+    assert not (target / PIPELINE.directory).exists()
+
+
+@pytest.mark.parametrize(
+    "ref",
+    [
+        "replay/../x",
+        "replay//x",
+        "replay/.env",
+        "/tmp/x",
+        "replay/C:/x",
+        "replay/NUL.json",
+        "replay/aux",
+    ],
+)
+def test_invalid_replay_path(ref):
+    from scripts.ops.observability.campaign_report_artifacts import replay_inventory
+
+    with pytest.raises(ValueError, match="Invalid replay"):
+        replay_inventory(
+            {
+                "artifacts": [
+                    {"ref": ref, "kind": "composite_replay_object", "sha256": "0" * 64}
+                ]
+            }
+        )
+
+
+def test_replay_rejects_duplicate_or_incomplete_inventory(tmp_path):
+    from scripts.ops.observability.campaign_report_artifacts import replay_inventory
+
+    payload = _with_replay(tmp_path)
+    artifacts = payload["artifacts"]
+    with pytest.raises(ValueError, match="duplicate replay"):
+        replay_inventory({"artifacts": [*artifacts, artifacts[0]]})
+    for missing in ("replay/parent.json", "replay/verification/verification.json"):
+        with pytest.raises(ValueError, match="Missing replay"):
+            replay_inventory(
+                {"artifacts": [a for a in artifacts if a["ref"] != missing]}
+            )

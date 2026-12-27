@@ -22,6 +22,10 @@ from bioetl.infrastructure.control_plane.evidence_location_publish import (
 from bioetl.infrastructure.control_plane.file_evidence_location_store import (
     FileEvidenceLocationStore,
 )
+from bioetl.infrastructure.control_plane.evidence_location_path_safety import (
+    assert_path_within_trusted_base,
+    reject_symlink_or_junction,
+)
 
 
 @dataclass(frozen=True, order=True)
@@ -205,12 +209,109 @@ def _verify_existing(target: Path, files: dict[Path, bytes]) -> None:
             raise ValueError(f"Published report conflicts at {relative.as_posix()}")
 
 
-def _publish_directory(target: Path, run: RunReport, files: dict[Path, bytes]) -> None:
+def _replay_path(ref: object) -> Path:
+    """Keep references portable, including on Windows hosts."""
+    if not isinstance(ref, str) or not ref.startswith("replay/"):
+        raise ValueError("Invalid replay reference")
+    for part in ref.split("/")[1:]:
+        if (
+            not re.fullmatch(r"[A-Za-z0-9_.-]+", part)
+            or part.endswith(".")
+            or part.lower().startswith(".env")
+            or re.fullmatch(
+                r"CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]", part.split(".")[0].upper()
+            )
+        ):
+            raise ValueError("Invalid replay path")
+    return Path(ref)
+
+
+def replay_inventory(payload: dict) -> dict[Path, str]:
+    """Validate portable paths before opening files or registering locators."""
+    inventory: dict[Path, str] = {}
+    for item in payload.get("artifacts", []):
+        kind = item.get("kind")
+        if kind not in {"composite_exact_replay", "composite_replay_object"}:
+            continue
+        ref, digest = item.get("ref"), item.get("sha256")
+        path = _replay_path(ref)
+        if (kind == "composite_exact_replay") != (ref == "replay/parent.json"):
+            raise ValueError("Invalid replay parent")
+        if (
+            path in inventory
+            or not isinstance(digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", digest)
+        ):
+            raise ValueError("Invalid or duplicate replay digest")
+        inventory[path] = digest
+    required = {
+        Path("replay/parent.json"),
+        Path("replay/verification/verification.json"),
+    }
+    if inventory and not required.issubset(inventory):
+        raise ValueError("Missing replay parent or verification receipt")
+    return inventory
+
+
+def _check_files(root: Path, inventory: dict[Path, str], staging: Path | None) -> None:
+    for relative, expected in inventory.items():
+        _replay_path(relative.as_posix())
+        src = assert_path_within_trusted_base(
+            root / relative, trusted_base=root, field_name="campaign replay"
+        )
+        if not src.is_file():
+            raise ValueError(f"Missing replay file: {relative}")
+        with src.open("rb") as stream:
+            if staging is None:
+                digest = hashlib.file_digest(stream, "sha256")
+            else:
+                dest = staging / relative
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                digest = hashlib.sha256()
+                with dest.open("xb") as output:
+                    while chunk := stream.read(1024 * 1024):
+                        digest.update(chunk)
+                        output.write(chunk)
+        if digest.hexdigest() != expected:
+            raise ValueError(f"Replay digest differs: {relative}")
+
+
+def publish_replay(
+    source: Path, destination: Path, inventory: dict[Path, str], *, scratch: Path
+) -> None:
+    """Stage a complete replay directory beside the index, including on retry."""
+    if not inventory:
+        return
+    for root in (source, destination, scratch):
+        if root.resolve() != root:
+            raise ValueError("Unsafe replay root")
+    target = destination / "replay"
+    reject_symlink_or_junction(target)
+    if target.exists():
+        _check_files(source, inventory, None)
+        _check_files(destination, inventory, None)
+        return
+    with TemporaryDirectory(prefix=".campaign-replay-", dir=scratch) as tmp:
+        staging = Path(tmp)
+        _check_files(source, inventory, staging)
+        if destination.resolve() != destination or target.exists():
+            raise ValueError("Replay destination changed during publication")
+        (staging / "replay").rename(target)
+
+
+def _publish_directory(
+    source: Path,
+    target: Path,
+    run: RunReport,
+    files: dict[Path, bytes],
+    replay: dict[Path, str],
+) -> None:
     destination = target / run.directory
     if destination.resolve() != destination:
         raise ValueError(f"Dashboard report path traverses a link: {run.label}")
     if destination.exists():
         _verify_existing(target, files)
+        publish_replay(source / run.directory, destination, replay, scratch=target)
         return
     destination.parent.mkdir(parents=True, exist_ok=True)
     # Stage outside the pipeline/workflow index and on the destination volume.
@@ -223,12 +324,14 @@ def _publish_directory(target: Path, run: RunReport, files: dict[Path, bytes]) -
                 trusted_base=Path(temporary),
             ):
                 raise RuntimeError(f"Duplicate staged report artifact: {relative}")
+        publish_replay(source / run.directory, staging, replay, scratch=target)
         try:
             staging.rename(destination)
         except OSError:
             if not destination.is_dir():
                 raise
             _verify_existing(target, files)
+            publish_replay(source / run.directory, destination, replay, scratch=target)
 
 
 def publish_reports(
@@ -273,7 +376,7 @@ def publish_reports(
         files = _report_files(source, run, payload)
         if (target / run.directory).exists():
             _verify_existing(target, files)
-        prepared.append((run, location, files))
-    for run, location, files in prepared:
+        prepared.append((run, location, files, replay_inventory(payload)))
+    for run, location, files, replay in prepared:
         target_locations.register(location)
-        _publish_directory(target, run, files)
+        _publish_directory(source, target, run, files, replay)
