@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 from bioetl.domain.normalization.reference_ids import normalize_target_taxon_id
@@ -96,7 +96,7 @@ class Protein:
         """Read only independently bound normalized UniProt feature columns."""
         value = row.get("candidate_joined_protein")
         scope = component_scope(row)
-        if not isinstance(value, dict) or scope is None:
+        if not isinstance(value, Mapping) or scope is None:
             return None
         digest = value.get("source_hash")
         if (
@@ -109,18 +109,20 @@ class Protein:
         go = {
             str(item["id"])
             for item in _array(value.get("go_terms"))
-            if isinstance(item, dict) and item.get("aspect") == "F" and item.get("id")
+            if isinstance(item, Mapping)
+            and item.get("aspect") == "F"
+            and item.get("id")
         }
         keywords = {
             str(item["name"])
             for item in _array(value.get("keywords"))
-            if isinstance(item, dict) and item.get("name")
+            if isinstance(item, Mapping) and item.get("name")
         }
         domains = {
             str(item["id"])
             for field in ("interpro_xrefs", "pfam_xrefs")
             for item in _array(value.get(field))
-            if isinstance(item, dict) and item.get("id")
+            if isinstance(item, Mapping) and item.get("id")
         }
         family = value.get("similarity_comment")
         return cls(

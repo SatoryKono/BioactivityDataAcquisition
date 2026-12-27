@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from types import MappingProxyType
 
 import polars as pl
 import pytest
@@ -23,6 +24,11 @@ from bioetl.application.composite.helpers.target_classification_decisions import
 from bioetl.application.composite.helpers.target_classification_values import (
     source_hashes,
 )
+from bioetl.domain.entities.target_classification_boundary import (
+    TargetClassificationInput,
+)
+from bioetl.infrastructure.adapters.iuphar.adapter_inputs import prepare_ec_inputs
+from iuphar_target_class.cascade_fallback import Protein
 from bioetl.domain.composite.enriched_target_features import (
     COMPOSITE_CLASSIFICATION_OWNER,
     COMPOSITE_CLASSIFICATION_SCALAR_FIELDS,
@@ -250,3 +256,62 @@ def test_candidate_premerge_transports_exact_joined_alias_witness(joined_row):
     }
     retain_candidate_features(source, missing, {}, {})
     assert not valid_effective_subclasses({**missing, **projection})
+
+
+@pytest.mark.parametrize("encode", [list, tuple, json.dumps])
+def test_frozen_joined_protein_preserves_bound_features(encode):
+    business = {
+        "target_id": "CHEMBL99999",
+        "target_type": "SINGLE PROTEIN",
+        "taxonomy_id": 9606,
+        "primary_component_id": 17,
+        "component_accessions": ["P12345"],
+    }
+    joined = {
+        "uniprot.idmapping.uniprot_accession": "P12345",
+        "uniprot.protein.accession": "P12345",
+        "uniprot.protein.taxonomy_id": 9606,
+        "uniprot.protein.go_terms": encode(
+            [{"aspect": "F", "id": "GO:0003723"}, {"aspect": "P", "id": "GO:0000001"}]
+        ),
+        "uniprot.protein.keywords": encode([{"name": "RNA-binding"}]),
+        "uniprot.protein.interpro_xrefs": encode([{"id": "IPR000001"}]),
+        "uniprot.protein.pfam_xrefs": encode([{"id": "PF00001"}]),
+        "uniprot.protein.foreign": "ignore",
+    }
+    retain_candidate_features(
+        joined, business, {("uniprot_protein", "P12345"): "b" * 64}, {}
+    )
+    expected = Protein.from_joined(business)
+    assert expected is not None and expected.go == ("GO:0003723",)
+    assert expected.keywords == {"RNA-binding"}
+    assert expected.domains == {"IPR000001", "PF00001"}
+    item = TargetClassificationInput("CHEMBL99999", business)
+    prepared = prepare_ec_inputs((item,), joined=True)[0].business_data
+    value = prepared["candidate_joined_protein"]
+    assert isinstance(value, MappingProxyType) and "foreign" not in value
+    if encode is not json.dumps:
+        assert isinstance(value["go_terms"], tuple)
+        assert isinstance(value["go_terms"][0], MappingProxyType)
+    with pytest.raises(TypeError):
+        value["source_hash"] = "changed"
+    assert Protein.from_joined(prepared) == expected
+    for field, bad in (
+        ("accession", "P11111"),
+        ("taxonomy_id", "9999"),
+        ("source_hash", ""),
+    ):
+        wrong = {**business, "candidate_joined_protein": {**value, field: bad}}
+        assert (
+            Protein.from_joined(TargetClassificationInput("wrong", wrong).business_data)
+            is None
+        )
+    for field, bad in (
+        ("primary_component_id", None),
+        ("component_accessions", ["P12345", "P11111"]),
+    ):
+        wrong = {**business, field: bad}
+        assert (
+            Protein.from_joined(TargetClassificationInput("wrong", wrong).business_data)
+            is None
+        )
