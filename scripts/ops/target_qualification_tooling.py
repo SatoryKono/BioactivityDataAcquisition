@@ -1,9 +1,10 @@
 """Local-run qualification tooling for D1-A rebind, D2-B diagnostics, and D3-A readback.
 
-Provides three deterministic, atomic-write subcommands designed to execute
+Provides offline qualification subcommands designed to execute
 against local Bronze/Delta/JSONL snapshots without modifying production
 defaults (3.7.0 / 1.7.0):
 
+- ``restore-subclasses``: Build isolated P6 Composite copies and recheck owner decisions.
 - ``rebind-d1a``: Re-bind and re-sign the ``before-state`` of the 848 ``APPLY``
   entries in ``owner-decisions-v1.jsonl`` against a deterministic pre-owner V40
   snapshot while preserving strict ChEMBL identity (``form_sha256``,
@@ -44,6 +45,8 @@ from bioetl.domain.normalization.target_effective_subclass import (
 from bioetl.domain.normalization.target_effective_subclass_v4 import (
     EFFECTIVE_SUBCLASS_V4_VERSION,
 )
+from bioetl.domain.normalization.target_owner_projection import project_owner
+from bioetl.domain.normalization.target_owner_qualification import OwnerQualification
 from bioetl.domain.normalization.target_owner_review import (
     OWNER_REVIEW_SHA256,
     OwnerReview,
@@ -68,7 +71,10 @@ from bioetl.infrastructure.storage.atomic import atomic_write_bytes, atomic_writ
 type Row = Mapping[str, object]
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CANDIDATE_ROOT = REPO_ROOT / "configs/reference/iuphar/candidate-v4"
+_CANDIDATE_PATH = "configs/reference/iuphar/candidate-v4"
+_ADMISSION_FILE = "admission-v1.json"
+_OWNER_DECISIONS_FILE = "owner-decisions-v1.jsonl"
+DEFAULT_CANDIDATE_ROOT = REPO_ROOT / _CANDIDATE_PATH
 DEFAULT_SCENARIOS_PATH = REPO_ROOT / "reports/evidence/14801/scenarios.csv"
 
 D1A_REPORT_SCHEMA = "bioetl_d1a_before_state_rebind_report_v1"
@@ -1452,9 +1458,461 @@ def _cmd_validate_d3a(args: argparse.Namespace) -> int:
     return 0 if report["passed"] else 2
 
 
+# Isolated Composite readback. Never modify the classifier's pre-owner state.
+_SUBCLASSES = "effective_subclasses"
+_UNRESOLVED = ["Unresolved enzyme subclass"]
+
+
+def restored_subclasses(raw: str | None, previous: Sequence[str]) -> str | None:
+    """Restore only explicit placeholders. Preserve nulls and informative arrays."""
+    if raw is None:
+        return None
+    observed = json.loads(raw)
+    if not isinstance(observed, list) or not all(isinstance(x, str) for x in observed):
+        raise ValueError("Expected a JSON array of subclass labels")
+    if observed != [] and observed != _UNRESOLVED:
+        return raw
+    if isinstance(previous, str) or not all(
+        isinstance(x, str) and x.strip() for x in previous
+    ):
+        raise ValueError("Invalid original subclasses")
+    if not previous or _UNRESOLVED[0] in previous:
+        return raw
+    return json.dumps(list(previous), ensure_ascii=False, separators=(",", ":"))
+
+
+def _file_hash(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _check_digest(path: Path, expected: str) -> None:
+    if _file_hash(path) != expected:
+        raise ValueError(f"Input fingerprint mismatch: {path.name}")
+
+
+def _parent_review_status(parent: object, old_parent: object) -> str:
+    """Describe the observed parent without proposing a replacement."""
+    if parent is None and old_parent:
+        return "missing"
+    return "changed" if parent != old_parent else "unchanged"
+
+
+def _restoration_plan(
+    silver: Mapping[str, Row], gold: Mapping[str, Row], registry: Sequence[Row]
+) -> dict[str, dict[str, Any]]:
+    """Use one decision per target for both layers, including held cases."""
+    if silver.keys() != gold.keys():
+        raise ValueError("Composite Silver and Gold IDs differ")
+    plan: dict[str, dict[str, Any]] = {}
+    for request in registry:
+        key = request["target_id"]
+        if not isinstance(key, str) or not key or key in plan or key not in silver:
+            raise ValueError(f"Duplicate or missing target: {key}")
+        row = silver[key]
+        if row != gold[key]:
+            raise ValueError(f"Composite classification mismatch: {key}")
+        before = row[_SUBCLASSES]
+        previous = request["previous_subclasses"]
+        if not isinstance(previous, list) or (
+            before is not None and not isinstance(before, str)
+        ):
+            raise ValueError(f"Invalid subclass encoding: {key}")
+        after = restored_subclasses(before, previous)
+        parent = row["effective_class"]
+        old_parent = request["previous_class"]
+        plan[key] = {
+            "target_id": key,
+            "before": before,
+            "after": after,
+            "prior_class": old_parent,
+            "current_class": parent,
+            "parent_review": _parent_review_status(parent, old_parent),
+        }
+    return plan
+
+
+def _changed_row(
+    row: dict[str, Any], replacements: Mapping[str, str], *, silver: bool
+) -> None:
+    """Refresh only the derived Silver digest. No owner decision is issued here."""
+    key = row["target_id"]
+    if key not in replacements:
+        return
+    if silver:
+        from bioetl.application.composite.helpers.target_classification_features import (
+            row_hash,
+        )
+
+        if row_hash(row) != row["content_hash"]:
+            raise ValueError(f"Stale source content_hash: {key}")
+    row[_SUBCLASSES] = replacements[key]
+    if silver:
+        new_hash = row_hash(row)
+        if not new_hash or new_hash == row["content_hash"]:
+            raise ValueError(f"Unbound classification digest: {key}")
+        row["content_hash"] = new_hash
+
+
+_SILVER = "composite_silver_classification_projection"
+_GOLD = "composite_gold_classification_projection"
+_FIELD = "effective_subclasses"
+_REQUIRED = frozenset(
+    {
+        "target_id",
+        "target_type",
+        "effective_class",
+        _FIELD,
+        "target_working_subclass",
+        "target_subclass_status",
+        "target_subclass_evidence",
+        "decision_status",
+        "iuphar_class",
+    }
+)
+
+type OwnerRow = dict[str, object]
+
+
+def _read_owner_trace(path: Path, ids: set[str]) -> dict[str, OwnerRow]:
+    """Require four identical inputs per reviewed Composite target."""
+    rows: dict[str, OwnerRow] = {}
+    counts: Counter[str] = Counter()
+    with path.open("rb") as source:
+        for line in source:
+            event = json.loads(line)
+            if event["composite"] is not True or event["method"] != "project_owner":
+                continue
+            before = event["before"]
+            target = before["target_id"]
+            if target not in ids:
+                continue
+            if (
+                not _REQUIRED <= before.keys()
+                or rows.setdefault(target, before) != before
+            ):
+                raise ValueError(
+                    f"Incomplete or conflicting pre-owner input for {target}"
+                )
+            counts[target] += 1
+    if rows.keys() != ids or set(counts.values()) != {4}:
+        raise ValueError("Expected four pre-owner observations per reviewed target")
+    return rows
+
+
+def _owner_snapshot(root: Path, trace: Path, ids: set[str]) -> dict[str, OwnerRow]:
+    from deltalake import DeltaTable
+
+    before = _read_owner_trace(trace, ids)
+    table = DeltaTable(str(root / "data/output/silver/composite/target"))
+    records: dict[str, OwnerRow] = {}
+    for batch in table.to_pyarrow_dataset().to_batches(
+        batch_size=128, use_threads=False
+    ):
+        for row in batch.to_pylist():
+            target = row["target_id"]
+            if target not in ids:
+                continue
+            if target in records or row["target_type"] != before[target]["target_type"]:
+                raise ValueError(f"Ambiguous Silver identity for {target}")
+            records[target] = {**row, **before[target]}
+    if records.keys() != ids:
+        raise ValueError("Missing reviewed target in Composite Silver")
+    return records
+
+
+def _run_owner_check(
+    scope: OwnerQualification,
+    policy: CandidatePolicy,
+    reviews: Mapping[str, OwnerReview],
+    inputs: Mapping[str, OwnerRow],
+    replacements: Mapping[str, str],
+) -> dict[str, OwnerRow]:
+    results: dict[str, OwnerRow] = {}
+    for target, before in sorted(inputs.items()):
+        review = reviews[target]
+        row = before.copy()
+        if target in replacements:
+            labels = json.loads(replacements[target])
+            if not labels or labels != sorted(review.request.previous_subclasses):
+                raise ValueError(f"Unbound replacement for {target}")
+            if json.loads(str(row[_FIELD])) not in ([], ["Unresolved enzyme subclass"]):
+                raise ValueError(f"Non-placeholder pre-owner array for {target}")
+            row[_FIELD] = replacements[target]
+        check = "PASS"
+        try:
+            review.check_original(row)
+        except ValueError as exc:
+            check = str(exc)
+        project_owner(review, row, policy, composite=True)
+        result = scope.dispositions[_GOLD][target]
+        if result != scope.dispositions[_SILVER][target]:
+            raise ValueError(f"Owner layers disagree for {target}")
+        results[target] = {
+            "target_id": target,
+            "decision_id": result["decision_id"],
+            "disposition": result["disposition"],
+            "reason": result["reason"],
+            "original_check": check,
+            "write_gate": scope.authorizations[target].verdict,
+        }
+    return results
+
+
+def recheck(
+    root: Path,
+    trace: Path,
+    pins: tuple[str, str],
+    replacements: dict[str, str],
+) -> list[OwnerRow]:
+    """Compare the original and restored inputs in separate in-memory scopes."""
+    from scripts.ops.target_classification_migration import _owner_qualification_context
+
+    registry = root / _CANDIDATE_PATH
+    policy = CandidatePolicy((registry / _ADMISSION_FILE).read_bytes())
+    reviews = owner_reviews(
+        (registry / _OWNER_DECISIONS_FILE).read_bytes(), policy, layer=_SILVER
+    )
+    if not replacements.keys() <= reviews.keys():
+        raise ValueError("Replacement outside owner registry")
+
+    options = (root, root / "configs", "4.0.0", pins)
+    reviewer = "ai-source-bound-independent"
+    with _owner_qualification_context(*options, reviewer_kind=reviewer) as scope:
+        if scope is None:
+            raise ValueError("Missing owner qualification")
+        ids = {
+            i for i, a in scope.authorizations.items() if a.formal_verdict == "APPROVED"
+        }
+        if len(ids) != 552:
+            raise ValueError("Expected 552 formally approved targets")
+        inputs = _owner_snapshot(root, trace, ids)
+        baseline = _run_owner_check(scope, policy, reviews, inputs, {})
+    audit = json.loads((root / "owner-admission-audit.json").read_bytes())[
+        "dispositions"
+    ]
+    for target, result in baseline.items():
+        for layer in (_SILVER, _GOLD):
+            record = audit[layer][target]
+            if any(
+                result[k] != record[k] for k in ("decision_id", "disposition", "reason")
+            ):
+                raise ValueError(
+                    f"Baseline does not reproduce owner audit for {target}"
+                )
+    with _owner_qualification_context(*options, reviewer_kind=reviewer) as restored:
+        if restored is None:
+            raise ValueError("Missing owner qualification")
+        actual = _run_owner_check(restored, policy, reviews, inputs, replacements)
+    return [
+        {
+            **row,
+            "baseline_disposition": baseline[target]["disposition"],
+            "baseline_original_check": baseline[target]["original_check"],
+            "baseline_reason": baseline[target]["reason"],
+        }
+        for target, row in actual.items()
+    ]
+
+
+def _composite_source(root: Path, layer: str, receipt: Row) -> Any:
+    from deltalake import DeltaTable
+
+    path = root / "data/output" / layer / "composite/target"
+    table = DeltaTable(str(path))
+    if table.metadata().id != receipt["uuid"] or table.version() != receipt["version"]:
+        raise ValueError(f"Unverified {layer} snapshot")
+    hashes = {
+        Path(f).relative_to(path).as_posix(): _file_hash(Path(f))
+        for f in table.file_uris()
+    }
+    if not hashes or hashes != receipt["files"]:
+        raise ValueError(f"Different {layer} input files")
+    return table
+
+
+def _projection_index(table: Any) -> dict[str, Row]:
+    index: dict[str, Row] = {}
+    for batch in table.to_pyarrow_dataset().to_batches(
+        columns=["target_id", _SUBCLASSES, "effective_class"], use_threads=False
+    ):
+        for row in batch.to_pylist():
+            key = row.pop("target_id")
+            if not key or key in index:
+                raise ValueError(f"Invalid or duplicate Composite key: {key}")
+            index[key] = row
+    return index
+
+
+def _copy_restored_layer(
+    source: Any, output: Path, layer: str, replacements: Mapping[str, str]
+) -> dict[str, Any]:
+    """Re-read the separate Delta copy and compare all columns in key order."""
+    import pyarrow as pa
+    from deltalake import DeltaTable, write_deltalake
+
+    data = source.to_pyarrow_dataset().to_table(use_threads=False)
+    ids = data.column("target_id").to_pylist()
+    columns = [_SUBCLASSES, "content_hash"] if layer == "silver" else [_SUBCLASSES]
+    updates = {k: data.column(k).to_pylist() for k in columns}
+    for j, key in enumerate(ids):
+        if key in replacements:
+            row = data.slice(j, 1).to_pylist()[0]
+            _changed_row(row, replacements, silver=layer == "silver")
+            for k in columns:
+                updates[k][j] = row[k]
+    for k, values in updates.items():
+        field = data.schema.field(k)
+        data = data.set_column(
+            data.schema.get_field_index(k), field, pa.array(values, type=field.type)
+        )
+    dest = output / layer / "composite/target"
+    write_deltalake(
+        dest,
+        data,
+        mode="error",
+        description="Qualification-only restoration. No owner admission or production release.",
+    )
+    copy = DeltaTable(str(dest))
+    observed = copy.to_pyarrow_dataset().to_table(use_threads=False)
+    sort = [("target_id", "ascending")]
+    if copy.metadata().id == source.metadata().id or not data.sort_by(sort).equals(
+        observed.sort_by(sort)
+    ):
+        raise ValueError(f"{layer} readback failed")
+    return {
+        "rows": len(ids),
+        "uuid": copy.metadata().id,
+        "version": copy.version(),
+        "files": {Path(f).name: _file_hash(Path(f)) for f in copy.file_uris()},
+    }
+
+
+def _restore_inputs(root: Path, measurement: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        layer: _composite_source(
+            root, layer, measurement["tables"][f"{layer}_composite_target"]
+        )
+        for layer in ("silver", "gold")
+    }
+
+
+def _parent_review(
+    plan: Mapping[str, dict[str, Any]],
+    changes: Mapping[str, str],
+    history: Path,
+    policy: CandidatePolicy,
+) -> list[dict[str, Any]]:
+    """Prepare parent candidates from the #15350 transitions, without authorizing writes."""
+    _check_digest(
+        history, "b0dde1cc4163ac76358646e0c96f26a9861c37de06dd913a07beb764e15f633a"
+    )
+    previous = {x["target_id"]: x for x in _load_jsonl_rows(history)}
+    result = []
+    for key in sorted(changes):
+        row = plan[key]
+        if row["parent_review"] == "unchanged":
+            continue
+        prior = row["prior_class"]
+        observed = previous.get(key)
+        matched = bool(
+            observed
+            and observed["prior"]["effective_class"] == prior
+            and observed["prior"]["effective_subclasses"] == json.loads(changes[key])
+        )
+        if row["parent_review"] == "missing" and not matched:
+            raise ValueError(f"No matching historical parent for {key}")
+        compatible = all(
+            (prior, label) in policy.vocabulary for label in json.loads(changes[key])
+        )
+        result.append(
+            {
+                **row,
+                "history_confirmed": matched,
+                "in_owner_vocabulary": compatible,
+                "proposed_parent": prior
+                if matched and compatible and row["parent_review"] == "missing"
+                else None,
+                "automatic_write": False,
+            }
+        )
+    return result
+
+
+def _cmd_restore(args: argparse.Namespace) -> int:
+    """Reproduce the P6 correction as a local inspection copy, never a live seal."""
+    root = args.attempt_root.resolve(strict=True)
+    out = args.output.resolve()
+    if out.exists() or out.is_relative_to(root):
+        raise ValueError("Use a new output directory outside the attempt")
+    raw = args.measurement.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != args.measurement_sha256:
+        raise ValueError("Measurement fingerprint mismatch")
+    measurement = json.loads(raw)
+    _check_digest(args.trace, measurement["trace"]["sha256"])
+    audit_path = root / "owner-admission-audit.json"
+    _check_digest(audit_path, measurement["owner_audit"])
+    audit = json.loads(audit_path.read_bytes())
+    if audit["exit_code"] != 0 or audit["production_cutover"] is not False:
+        raise ValueError("Only successful qualification attempts are supported")
+    pins = (audit["review_release_sha256"], audit["write_admission_sha256"])
+    registry = root / _CANDIDATE_PATH / _OWNER_DECISIONS_FILE
+    _check_digest(registry, OWNER_REVIEW_SHA256)
+    requests = [item["request"] for item in _load_jsonl_rows(registry)]
+    sources = _restore_inputs(root, measurement)
+    silver, gold = (_projection_index(sources[n]) for n in ("silver", "gold"))
+    plan = _restoration_plan(silver, gold, requests)
+    changes = {k: v["after"] for k, v in plan.items() if v["before"] != v["after"]}
+    if (len(silver), len(plan), len(changes)) != (10714, 979, 754):
+        raise ValueError("Unexpected P6 restoration cohort")
+    decisions = recheck(root, args.trace, pins, changes)
+    _check_digest(args.trace, measurement["trace"]["sha256"])
+    policy = CandidatePolicy(registry.with_name(_ADMISSION_FILE).read_bytes())
+    parents = _parent_review(plan, changes, args.parent_history, policy)
+    already = ["CHEMBL2111", "CHEMBL3039"]
+    if any(
+        i not in plan or i in changes or json.loads(plan[i]["after"]) != ["Translocase"]
+        for i in already
+    ):
+        raise ValueError("Expected both previously restored Translocase controls")
+    out.mkdir(parents=True)
+    layers = {n: _copy_restored_layer(t, out, n, changes) for n, t in sources.items()}
+    _restore_inputs(root, measurement)
+    _dump_json(out / "restoration.json", [plan[i] for i in sorted(plan)])
+    _dump_json(out / "parent-review.json", parents)
+    _dump_json(out / "owner-recheck.json", decisions)
+    summary = {
+        "source_sha": measurement["head"],
+        "measurement_sha256": args.measurement_sha256,
+        "qualified": False,
+        "production_cutover": False,
+        "layers": layers,
+        "changed": len(changes),
+        "already_restored": already,
+        "reviewed": len(changes) + len(already),
+        "parent_candidates": sum(x["proposed_parent"] is not None for x in parents),
+        "parents": dict(Counter(r["parent_review"] for r in parents)),
+        "owner": dict(Counter(str(r["disposition"]) for r in decisions)),
+    }
+    _dump_json(out / "summary.json", summary)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+
+    restore = sub.add_parser(
+        "restore-subclasses",
+        help="Build isolated Composite copies and recheck P6 owner decisions",
+    )
+    restore.add_argument("--attempt-root", type=Path, required=True)
+    restore.add_argument("--measurement", type=Path, required=True)
+    restore.add_argument("--measurement-sha256", required=True)
+    restore.add_argument("--trace", type=Path, required=True)
+    restore.add_argument("--parent-history", type=Path, required=True)
+    restore.add_argument("--output", type=Path, required=True)
+    restore.set_defaults(func=_cmd_restore)
 
     rebind = sub.add_parser(
         "rebind-d1a",
@@ -1463,12 +1921,12 @@ def build_parser() -> argparse.ArgumentParser:
     rebind.add_argument(
         "--owner-decisions",
         type=Path,
-        default=DEFAULT_CANDIDATE_ROOT / "owner-decisions-v1.jsonl",
+        default=DEFAULT_CANDIDATE_ROOT / _OWNER_DECISIONS_FILE,
     )
     rebind.add_argument(
         "--admission",
         type=Path,
-        default=DEFAULT_CANDIDATE_ROOT / "admission-v1.json",
+        default=DEFAULT_CANDIDATE_ROOT / _ADMISSION_FILE,
     )
     rebind.add_argument(
         "--pre-owner-snapshot",
@@ -1521,12 +1979,12 @@ def build_parser() -> argparse.ArgumentParser:
     val.add_argument(
         "--owner-decisions",
         type=Path,
-        default=DEFAULT_CANDIDATE_ROOT / "owner-decisions-v1.jsonl",
+        default=DEFAULT_CANDIDATE_ROOT / _OWNER_DECISIONS_FILE,
     )
     val.add_argument(
         "--admission",
         type=Path,
-        default=DEFAULT_CANDIDATE_ROOT / "admission-v1.json",
+        default=DEFAULT_CANDIDATE_ROOT / _ADMISSION_FILE,
     )
     val.add_argument(
         "--no-live-seal",

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-27T20:05:38.344018+00:00",
+  "generated_at": "2026-12-27T20:34:17.564654+00:00",
   "summary": {
     "total_scripts": 812,
     "status_counts": {
@@ -17845,7 +17845,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1855,
+          "line": 1882,
           "source_group": "docs",
           "text": "python -m scripts.engineering.qa.iuphar_ledger_report --check"
         }
@@ -17901,7 +17901,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1828,
+          "line": 1855,
           "source_group": "docs",
           "text": "- Acceptance CLI: `scripts/engineering/qa/iuphar_target_acceptance.py`"
         },
@@ -24491,7 +24491,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 124,
+      "reference_count": 125,
       "references": [
         {
           "path": ".github/workflows/dashboard-render-host.yml",
@@ -31181,47 +31181,47 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 23,
+      "reference_count": 24,
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 201,
+          "line": 228,
           "source_group": "docs",
           "text": "`python -m scripts.ops.target_classification_migration rehearsal-build-composite`"
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 212,
+          "line": 239,
           "source_group": "docs",
           "text": "`python -m scripts.ops.target_classification_migration` accepts `--plan`, `--rehearsal-root`,"
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 222,
+          "line": 249,
           "source_group": "docs",
           "text": "run `python -m scripts.ops.target_classification_migration rehearsal-recover`"
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1829,
+          "line": 1856,
           "source_group": "docs",
           "text": "- Physical migration and journal: `src/bioetl/infrastructure/storage/target_classification_migration.py`"
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1832,
+          "line": 1859,
           "source_group": "docs",
           "text": "- Physical migration CLI: `scripts/ops/target_classification_migration.py`"
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1892,
+          "line": 1919,
           "source_group": "docs",
           "text": "Run the following actions with `python -m scripts.ops.target_classification_migration`."
         },
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 2227,
+          "line": 2254,
           "source_group": "docs",
           "text": "running the [recovery command](../../../scripts/ops/target_classification_migration.py)"
         },
@@ -31246,7 +31246,7 @@
       "references": [
         {
           "path": "docs/05-operations/runbooks/iuphar-target-classification.md",
-          "line": 1391,
+          "line": 1418,
           "source_group": "docs",
           "text": "`python -m scripts.ops.target_classification_rehearsal_receipt` is equivalent)."
         },
@@ -31294,7 +31294,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 3,
+      "reference_count": 5,
       "references": [
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
@@ -31309,10 +31309,22 @@
           "text": "\"scripts.ops.target_qualification_tooling\""
         },
         {
+          "path": "tests/unit/scripts/ops/test_target_owner_recheck.py",
+          "line": 12,
+          "source_group": "tests",
+          "text": "from scripts.ops.target_qualification_tooling import _owner_snapshot, _read_owner_trace"
+        },
+        {
           "path": "tests/unit/scripts/ops/test_target_qualification_tooling.py",
           "line": 26,
           "source_group": "tests",
           "text": "from scripts.ops.target_qualification_tooling import ("
+        },
+        {
+          "path": "tests/unit/scripts/ops/test_target_restoration.py",
+          "line": 9,
+          "source_group": "tests",
+          "text": "from scripts.ops import target_qualification_tooling as tool"
         }
       ],
       "owner": "@bioetl-platform",
