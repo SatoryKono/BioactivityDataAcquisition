@@ -163,6 +163,58 @@ def test_standalone_and_composite_step_sets_are_explicit():
     assert cascade_steps(composite=True) == COMPOSITE_CASCADE_STEPS
 
 
+@pytest.mark.parametrize("aspect", ["F", "P", "C"])
+def test_joined_go_requires_function_and_consistent_parent(resolver, aspect):
+    row = {
+        **_row("CHEMBL99999", 1, 9606, "Q12345", "Receptor"),
+        "candidate_joined_protein": {
+            "accession": "Q12345",
+            "taxonomy_id": "9606",
+            "source_hash": "b" * 64,
+            "go_terms": [{"aspect": aspect, "id": "GO:0004930"}],
+        },
+    }
+    protein = Protein.from_joined(row)
+    assert protein is not None
+    options = {"composite": True, "protein": protein, "allow_mode": False}
+    hit = resolver.resolve(row, **options)
+    if aspect != "F":
+        assert hit is None
+        return
+    assert hit == Hit("G protein-coupled receptors", 3, "GO:0004930|GO:0004930")
+    assert resolver.resolve(row, composite=False, allow_mode=False) is None
+    for changes in (
+        {"effective_class": None},
+        {"effective_class": "Ion Channel"},
+        {"target_subclass_status": "conflicting"},
+    ):
+        assert resolver.resolve({**row, **changes}, **options) is None
+    blocked = frozenset({evidence_digest(row, hit)})
+    assert (
+        resolver.resolve(row, blocked=blocked, independent=blocked, **options) is None
+    )
+
+
+def test_joined_regulator_prevents_voltage_channel_vote(resolver):
+    row = {
+        **_row("CHEMBL99999", 1, 9606, "Q12345", "Ion Channel"),
+        "target_xref_go_function": "voltage-gated channel activity",
+        "candidate_joined_protein": {
+            "accession": "Q12345",
+            "taxonomy_id": "9606",
+            "source_hash": "b" * 64,
+            "go_terms": [{"aspect": "F", "id": "GO:0017080"}],
+        },
+    }
+    protein = Protein.from_joined(row)
+    assert protein is not None
+    standalone = resolver.resolve(row, composite=False, protein=protein)
+    assert standalone.step == 3
+    assert resolver.resolve(row, composite=True, protein=protein) == Hit(
+        standalone.label, 7, "frozen_parent_mode"
+    )
+
+
 def test_standalone_does_not_use_joined_family_or_domain_steps(resolver):
     row = {
         **_row("CHEMBL99999", 1, 9606, "Q12345", "Receptor"),
