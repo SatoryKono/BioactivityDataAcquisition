@@ -14,6 +14,7 @@
       }
     ]
   },
+  "description": "Monitor Prometheus scrape and TSDB storage health using the Prometheus data source. This dashboard provides current diagnostics; Prometheus Stats (legacy), dashboard 8, covers unsupported Prometheus 1.x storage metrics.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -33,7 +34,7 @@
       "icon": "info",
       "tags": [],
       "targetBlank": true,
-      "title": "Grafana Docs",
+      "title": "Grafana docs",
       "tooltip": "",
       "type": "link",
       "url": "https://grafana.com/docs/grafana/latest/"
@@ -42,7 +43,7 @@
       "icon": "info",
       "tags": [],
       "targetBlank": true,
-      "title": "Prometheus Docs",
+      "title": "Prometheus docs",
       "type": "link",
       "url": "https://prometheus.io/docs/introduction/overview/"
     }
