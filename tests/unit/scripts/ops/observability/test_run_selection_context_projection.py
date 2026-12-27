@@ -125,6 +125,29 @@ def _assert_query_context(requested, payload, expected, requested_pipeline="$__a
     return row
 
 
+def test_overview_keeps_raw_context_clock_name_and_offset():
+    from scripts.ops.observability.grafana._run_selection_context import (
+        stamp_run_selection_context,
+    )
+
+    root = Path(__file__).resolve().parents[5]
+    model = root / "grafana/dashboards/bioetl-overview-v2.json"
+    payload = json.loads(model.read_text(encoding="utf-8"))
+    for _ in range(2):
+        panel = next(p for p in payload["panels"] if p["id"] == 99)
+        organize = next(t for t in panel["transformations"] if t["id"] == "organize")
+        assert "context_checked_at" not in organize["options"]["renameByName"]
+        clock = next(
+            item
+            for item in panel["fieldConfig"]["overrides"]
+            if item["matcher"]["options"] == "context_checked_at"
+        )
+        assert {"id": "unit", "value": "time:YYYY-MM-DD HH:mm [UTC]Z"} in clock[
+            "properties"
+        ]
+        stamp_run_selection_context(payload)
+
+
 def test_dq_context_generation_keeps_nested_disclosure_position_stable():
     from copy import deepcopy
     from scripts.ops.observability.grafana._run_selection_context import (
