@@ -71,9 +71,10 @@ from bioetl.infrastructure.storage.atomic import atomic_write_bytes, atomic_writ
 type Row = Mapping[str, object]
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+_CANDIDATE_PATH = "configs/reference/iuphar/candidate-v4"
 _ADMISSION_FILE = "admission-v1.json"
 _OWNER_DECISIONS_FILE = "owner-decisions-v1.jsonl"
-DEFAULT_CANDIDATE_ROOT = REPO_ROOT / "configs/reference/iuphar/candidate-v4"
+DEFAULT_CANDIDATE_ROOT = REPO_ROOT / _CANDIDATE_PATH
 DEFAULT_SCENARIOS_PATH = REPO_ROOT / "reports/evidence/14801/scenarios.csv"
 
 D1A_REPORT_SCHEMA = "bioetl_d1a_before_state_rebind_report_v1"
@@ -1667,7 +1668,7 @@ def recheck(
     """Compare the original and restored inputs in separate in-memory scopes."""
     from scripts.ops.target_classification_migration import _owner_qualification_context
 
-    registry = root / "configs/reference/iuphar/candidate-v4"
+    registry = root / _CANDIDATE_PATH
     policy = CandidatePolicy((registry / _ADMISSION_FILE).read_bytes())
     reviews = owner_reviews(
         (registry / _OWNER_DECISIONS_FILE).read_bytes(), policy, layer=_SILVER
@@ -1855,7 +1856,7 @@ def _cmd_restore(args: argparse.Namespace) -> int:
     if audit["exit_code"] != 0 or audit["production_cutover"] is not False:
         raise ValueError("Only successful qualification attempts are supported")
     pins = (audit["review_release_sha256"], audit["write_admission_sha256"])
-    registry = root / "configs/reference/iuphar/candidate-v4" / _OWNER_DECISIONS_FILE
+    registry = root / _CANDIDATE_PATH / _OWNER_DECISIONS_FILE
     _check_digest(registry, OWNER_REVIEW_SHA256)
     requests = [item["request"] for item in _load_jsonl_rows(registry)]
     sources = _restore_inputs(root, measurement)
