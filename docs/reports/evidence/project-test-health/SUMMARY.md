@@ -1,6 +1,6 @@
 ---
 status: active-non-canonical
-last_verified: "2026-12-19"
+last_verified: "2026-12-27"
 freshness_window_days: 7
 owner: quality
 canonical_sources:
@@ -56,6 +56,12 @@ coverage refresh:
 2. Add security regression coverage for HTML output and recursive redaction.
 
 ## Freshness note
+
+On 2026-12-27, `git ls-files 'tests/**/test_*.py' | wc -l` counted **3,799**
+tracked test modules at `e3e80c9d31dddf0f12534a09033d9c6e2f62f920`.
+A second count from the Git tree matched. The four canonical sources in
+`metadata.yaml` were checked at that commit. This inventory leaves the
+historical test results and coverage measurements unchanged.
 
 Re-verified on 2026-12-19 at source commit `9f0a8f83edd8d151b9b98c676b9e91f02ccd659d`.
 The tracked `tests/` tree contains **3,658 `test_*.py` modules** after
