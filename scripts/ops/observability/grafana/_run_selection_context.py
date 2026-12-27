@@ -256,8 +256,8 @@ def stamp_run_selection_context(payload: dict) -> None:
     _apply_saved_clock_projection(panel, panel_id)
 
 
-def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
-    """Show the saved assessment clock and its age instead of cache freshness."""
+def _configure_context_fields(panel: dict, *, overview: bool) -> None:
+    """Project the saved clocks and preserve the raw query clock name on Overview."""
     names = [
         "context",
         "context_checked_at",
@@ -286,13 +286,18 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
                     strict=True,
                 )
             )
-            if panel_id == 99:
+            if overview:
                 del options["renameByName"]["context_checked_at"]
+
+
+def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
+    """Show the saved assessment clock and its age instead of cache freshness."""
+    overview = panel_id == 99
+    _configure_context_fields(panel, overview=overview)
     context_time_unit = (
-        "time:YYYY-MM-DD HH:mm [UTC]Z" if panel_id == 99 else _OPERATOR_TIME_UNIT
+        "time:YYYY-MM-DD HH:mm [UTC]Z" if overview else _OPERATOR_TIME_UNIT
     )
     # Allow both clock columns to flex and wrap in the half-width Overview card.
-    overview = panel_id == 99
     saved_age_width = 80 if overview else 84
     panel["fieldConfig"]["overrides"].extend(
         [
