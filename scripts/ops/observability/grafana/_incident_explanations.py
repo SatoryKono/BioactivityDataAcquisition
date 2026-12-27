@@ -1018,6 +1018,12 @@ def _incident_link_title(url: str) -> str | None:
 
 def _align_handoff_strip(panel: dict) -> None:
     """Keep the numbered portfolio titles on the Incident handoff strip."""
+    panel["description"] = (
+        "Links to 3. Run Overview, 4. Data Quality, and 2. Replay Readiness. "
+        "Review DQ, Control Plane, and provider alerts in Inspect Fleet Outcomes & Provider Alerts (8808). "
+        "For freshness, see Inspect Entities Stale Over 24h (7) in Inspect Fleet Storage, Process & Audit (8815). "
+        "Zero is conclusive only when the corresponding telemetry anchor is present."
+    )
     options = panel.get("options", {})
     for uid in _WORKSPACE_TARGETS:
         title = DASHBOARD_TITLES[uid]

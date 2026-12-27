@@ -869,9 +869,7 @@ def _organize_trust_reasons(trust: dict[str, Any]) -> None:
             options["renameByName"]["processing_status"] = "Processing result"
             options["renameByName"]["trust_status"] = "Saved trust verdict"
             options["renameByName"]["evidence_observed_at"] = "Assessed at"
-            options["renameByName"]["trust_reasons_action"] = "Action"
             options["indexByName"]["reasons_count"] = 2
-            options["indexByName"]["trust_reasons_action"] = 4
 
 
 def _organize_trust_details(details: dict[str, Any]) -> None:
@@ -927,24 +925,7 @@ def _correct_control_plane_trust(uid: str, panels: dict[int, dict[str, Any]]) ->
         "mappings",
         [{"type": "value", "options": {"0": {"text": "no"}}}],
     )
-    _override(trust, "Action", "noValue", "")
-    _override(
-        trust,
-        "Action",
-        "links",
-        [
-            {
-                "title": "Open Selected-Run Trust",
-                "url": (
-                    "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}"
-                    "&${pipeline:queryparam}&${run_type:queryparam}"
-                    "&${run_id:queryparam}&viewPanel=9418&${__url_time_range}"
-                ),
-                "includeVars": False,
-                "targetBlank": False,
-            }
-        ],
-    )
+    _override(trust, "reasons_text", _INSPECT, True)
     if 9451 in panels:
         details = panels[9451]
         _organize_trust_details(details)
