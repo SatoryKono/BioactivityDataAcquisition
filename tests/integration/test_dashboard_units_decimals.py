@@ -86,6 +86,13 @@ def test_context_clock_preserves_query_and_saved_time(uid, pid, unit, profile):
     panel = next(p for p in dashboard["panels"] if p["id"] == pid)
     transforms = {t["id"]: t["options"] for t in panel["transformations"]}
     clock = "context_checked_at"
+    visible = transforms["filterFieldsByName"]["include"]["names"]
+    assert visible.count(clock) == 1
+    assert "Read at" not in transforms["organize"]["renameByName"].values()
+    assert all(
+        override["matcher"].get("options") != "Read at"
+        for override in panel["fieldConfig"]["overrides"]
+    )
     assert clock not in transforms["organize"]["renameByName"]
     assert {"targetField": clock, "destinationType": "time"} in transforms[
         "convertFieldType"
