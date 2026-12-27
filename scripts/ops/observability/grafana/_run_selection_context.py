@@ -286,6 +286,8 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
                     strict=True,
                 )
             )
+            if panel_id == 99:
+                del options["renameByName"]["context_checked_at"]
     context_time_unit = (
         "time:YYYY-MM-DD HH:mm [UTC]Z" if panel_id == 99 else _OPERATOR_TIME_UNIT
     )
@@ -306,7 +308,10 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
                 ],
             },
             {
-                "matcher": {"id": "byName", "options": _READ_AT},
+                "matcher": {
+                    "id": "byName",
+                    "options": "context_checked_at" if overview else _READ_AT,
+                },
                 "properties": [
                     {"id": "unit", "value": context_time_unit},
                     *([] if overview else [{"id": _CUSTOM_WIDTH, "value": 142}]),
@@ -359,7 +364,7 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
 def _finalize_selection_panel(panel: dict, panel_id: int) -> None:
     if panel_id == 99:
         panel["description"] += (
-            " Read at is the query evaluation clock. Both clocks display the effective UTC offset. "
+            " context_checked_at is the query evaluation clock. Both clocks display the effective UTC offset. "
             "The saved run's start clock is shown in Review Run Identity."
         )
         return
