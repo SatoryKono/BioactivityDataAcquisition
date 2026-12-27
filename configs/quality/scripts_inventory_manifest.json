@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-27T19:31:36.349541+00:00",
+  "generated_at": "2026-12-27T19:45:14.842993+00:00",
   "summary": {
     "total_scripts": 812,
     "status_counts": {
@@ -26494,7 +26494,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_workflow_scope.py",
-          "line": 508,
+          "line": 504,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._incident_explanations import ("
         },
@@ -26672,7 +26672,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_workflow_scope.py",
-          "line": 420,
+          "line": 416,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._overview_identity import ("
         },
@@ -27130,7 +27130,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_workflow_scope.py",
-          "line": 453,
+          "line": 449,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._workflow_freshness import ("
         }
