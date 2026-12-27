@@ -1058,7 +1058,6 @@
             },
             "renameByName": {
               "context": "Context",
-              "context_checked_at": "Read at",
               "saved_assessment_at": "Saved at",
               "assessment_age_seconds": "Saved age"
             }
