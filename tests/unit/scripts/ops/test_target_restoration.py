@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from scripts.ops import target_qualification_tooling as tool
@@ -62,3 +64,101 @@ def test_missing_or_changed_parent_never_overwritten() -> None:
         tool._restoration_plan(rows, {}, registry)
     with pytest.raises(ValueError, match="classification"):
         tool._restoration_plan(rows, {**rows, "b": rows["a"]}, registry)
+
+
+def test_copy_refreshes_only_classification_digest(tmp_path: Path) -> None:
+    from bioetl.application.composite.helpers.target_classification_features import (
+        row_hash,
+    )
+    from deltalake import DeltaTable, write_deltalake
+    import pyarrow as pa
+
+    original = {
+        "target_id": "CHEMBL1",
+        "effective_subclasses": "[]",
+        "target_classification_owner": "composite.target_classification",
+        "_target_classification_source_hash": "a" * 64,
+        "target_working_subclass": "unchanged",
+        "decision_status": "requires_review",
+    }
+    original["content_hash"] = row_hash(original)
+    root = tmp_path / "original"
+    write_deltalake(root, pa.Table.from_pylist([original]))
+    info = tool._copy_restored_layer(
+        DeltaTable(str(root)), tmp_path / "new", "silver", {"CHEMBL1": '["Hydrolase"]'}
+    )
+    assert info["rows"] == 1
+    [copy] = tool.load_table_rows(tmp_path / "new/silver/composite/target")
+    assert copy["content_hash"] == row_hash(copy) != original["content_hash"]
+    assert copy == {
+        **original,
+        "effective_subclasses": '["Hydrolase"]',
+        "content_hash": copy["content_hash"],
+    }
+    assert tool.load_table_rows(root) == [original]
+    with pytest.raises(ValueError, match="Stale source"):
+        tool._changed_row(
+            {**original, "content_hash": "bad"}, {"CHEMBL1": '["X"]'}, silver=True
+        )
+
+
+def test_cli_never_writes_into_an_attempt(tmp_path: Path) -> None:
+    nested = tmp_path / "data"
+    with pytest.raises(SystemExit) as err:
+        tool.main(
+            [
+                "restore-subclasses",
+                "--attempt-root",
+                str(tmp_path),
+                "--measurement",
+                "unused",
+                "--measurement-sha256",
+                "invalid",
+                "--parent-history",
+                "unused",
+                "--trace",
+                "unused",
+                "--output",
+                str(nested),
+            ]
+        )
+    assert err.value.code == 2
+    assert not nested.exists()
+
+
+def test_parent_history_cannot_override_current_receptor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    history = tmp_path / "history.jsonl"
+    plan = {
+        k: {"target_id": k, "prior_class": "Enzyme", "parent_review": status}
+        for k, status in (("a", "missing"), ("b", "changed"), ("c", "missing"))
+    }
+    labels = {"a": "Hydrolase", "b": "Hydrolase", "c": "outside vocabulary"}
+    changes = {k: json.dumps([v]) for k, v in labels.items()}
+    history.write_text(
+        "".join(
+            json.dumps(
+                {
+                    "target_id": k,
+                    "prior": {"effective_class": "Enzyme", "effective_subclasses": [v]},
+                }
+            )
+            + "\n"
+            for k, v in labels.items()
+        ),
+        encoding="utf8",
+    )
+    policy = tool.CandidatePolicy(
+        (tool.DEFAULT_CANDIDATE_ROOT / "admission-v1.json").read_bytes()
+    )
+    with pytest.raises(ValueError, match="fingerprint"):
+        tool._parent_review(plan, changes, history, policy)
+    monkeypatch.setattr(tool, "_check_digest", lambda *args: None)
+    result = tool._parent_review(plan, changes, history, policy)
+    assert [x["proposed_parent"] for x in result] == ["Enzyme", None, None]
+    assert not any(x["automatic_write"] for x in result)
+    with pytest.raises(ValueError, match="historical parent"):
+        tool._parent_review(plan, {**changes, "a": '["Transferase"]'}, history, policy)

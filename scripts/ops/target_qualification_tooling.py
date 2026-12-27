@@ -1791,14 +1791,58 @@ def _restore_inputs(root: Path, measurement: Mapping[str, Any]) -> dict[str, Any
     }
 
 
+def _parent_review(
+    plan: Mapping[str, dict[str, Any]],
+    changes: Mapping[str, str],
+    history: Path,
+    policy: CandidatePolicy,
+) -> list[dict[str, Any]]:
+    """Prepare parent candidates from the #15350 transitions, without authorizing writes."""
+    _check_digest(
+        history, "b0dde1cc4163ac76358646e0c96f26a9861c37de06dd913a07beb764e15f633a"
+    )
+    previous = {x["target_id"]: x for x in _load_jsonl_rows(history)}
+    result = []
+    for key in sorted(changes):
+        row = plan[key]
+        if row["parent_review"] == "unchanged":
+            continue
+        prior = row["prior_class"]
+        observed = previous.get(key)
+        matched = bool(
+            observed
+            and observed["prior"]["effective_class"] == prior
+            and observed["prior"]["effective_subclasses"] == json.loads(changes[key])
+        )
+        if row["parent_review"] == "missing" and not matched:
+            raise ValueError(f"No matching historical parent for {key}")
+        compatible = all(
+            (prior, label) in policy.vocabulary for label in json.loads(changes[key])
+        )
+        result.append(
+            {
+                **row,
+                "history_confirmed": matched,
+                "in_owner_vocabulary": compatible,
+                "proposed_parent": prior
+                if matched and compatible and row["parent_review"] == "missing"
+                else None,
+                "automatic_write": False,
+            }
+        )
+    return result
+
+
 def _cmd_restore(args: argparse.Namespace) -> int:
     """Reproduce the P6 correction as a local inspection copy, never a live seal."""
     root = args.attempt_root.resolve(strict=True)
     out = args.output.resolve()
     if out.exists() or out.is_relative_to(root):
         raise ValueError("Use a new output directory outside the attempt")
-    _check_digest(args.measurement, args.measurement_sha256)
-    measurement = json.loads(args.measurement.read_bytes())
+    raw = args.measurement.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != args.measurement_sha256:
+        raise ValueError("Measurement fingerprint mismatch")
+    measurement = json.loads(raw)
     _check_digest(args.trace, measurement["trace"]["sha256"])
     audit_path = root / "owner-admission-audit.json"
     _check_digest(audit_path, measurement["owner_audit"])
@@ -1817,9 +1861,14 @@ def _cmd_restore(args: argparse.Namespace) -> int:
         raise ValueError("Unexpected P6 restoration cohort")
     decisions = recheck(root, args.trace, pins, changes)
     _check_digest(args.trace, measurement["trace"]["sha256"])
-    parents = [
-        plan[i] for i in sorted(changes) if plan[i]["parent_review"] != "unchanged"
-    ]
+    policy = CandidatePolicy(registry.with_name("admission-v1.json").read_bytes())
+    parents = _parent_review(plan, changes, args.parent_history, policy)
+    already = ["CHEMBL2111", "CHEMBL3039"]
+    if any(
+        i not in plan or i in changes or json.loads(plan[i]["after"]) != ["Translocase"]
+        for i in already
+    ):
+        raise ValueError("Expected both previously restored Translocase controls")
     out.mkdir(parents=True)
     layers = {n: _copy_restored_layer(t, out, n, changes) for n, t in sources.items()}
     _restore_inputs(root, measurement)
@@ -1833,6 +1882,9 @@ def _cmd_restore(args: argparse.Namespace) -> int:
         "production_cutover": False,
         "layers": layers,
         "changed": len(changes),
+        "already_restored": already,
+        "reviewed": len(changes) + len(already),
+        "parent_candidates": sum(x["proposed_parent"] is not None for x in parents),
         "parents": dict(Counter(r["parent_review"] for r in parents)),
         "owner": dict(Counter(str(r["disposition"]) for r in decisions)),
     }
@@ -1852,6 +1904,7 @@ def build_parser() -> argparse.ArgumentParser:
     restore.add_argument("--measurement", type=Path, required=True)
     restore.add_argument("--measurement-sha256", required=True)
     restore.add_argument("--trace", type=Path, required=True)
+    restore.add_argument("--parent-history", type=Path, required=True)
     restore.add_argument("--output", type=Path, required=True)
     restore.set_defaults(func=_cmd_restore)
 
