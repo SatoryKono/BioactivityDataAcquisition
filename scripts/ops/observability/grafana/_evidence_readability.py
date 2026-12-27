@@ -713,15 +713,14 @@ _DQ_DOMAINS_DESCRIPTION = (
     "SELECTED RUN · Domain verdicts of this Run ID; this is not the page status. "
     "Missing checks are INCOMPLETE; missing selection is SELECT RUN. "
     + SOURCE_FAILURE_COPY
-    + " N/A means explicitly inapplicable. VALID EMPTY is "
-    "an empty successful query. This saved verdict does not authorize replay."
+    + " N/A means explicitly inapplicable. "
+    "This saved verdict does not authorize replay."
 )
 _DQ_IDENTITY_DESCRIPTION = (
     "SELECTED RUN · Full identifiers of this Run ID; the short table is Inspect "
     "Run Identity on the first screen. Missing checks are INCOMPLETE; missing "
     "selection is SELECT RUN. " + SOURCE_FAILURE_COPY + " N/A means "
-    "explicitly inapplicable. VALID EMPTY is an empty successful query. This "
-    "saved verdict does not authorize replay."
+    "explicitly inapplicable. This saved verdict does not authorize replay."
 )
 
 
