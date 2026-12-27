@@ -49,7 +49,7 @@ not establish completeness of the expected entity list, which is unavailable.
 
 The Native panel evaluates at the selected period end and displays the
 dashboard's UTC offset. Adaptive evaluates at CURRENT for the selected pipeline and displays UTC.
-In Review Run Context, Read at is the query clock and Saved at is the persisted
+In Review Run Context, `context_checked_at` is the query clock and Saved at is the persisted
 assessment clock. Both display their effective UTC offset.
 
 ## Review Run Identity
@@ -156,7 +156,7 @@ Generated from the dashboard JSON. Earlier sections explain panel semantics; thi
 ## Review Run Context — LA-12 (#12946)
 
 Panel `99` shows SELECT RUN until an exact Run ID is chosen. EXPLICIT shows the
-requested Run ID, execution state, saved verdict and Context checked at
+requested Run ID, execution state, saved verdict and `context_checked_at`
 (Grafana query evaluation time). The request stays bound to that ID when its
 evidence is unavailable.
 The context reuses the same donor frame as saved evidence, so it adds no HTTP

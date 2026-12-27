@@ -71,6 +71,8 @@ from bioetl.infrastructure.storage.atomic import atomic_write_bytes, atomic_writ
 type Row = Mapping[str, object]
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+_ADMISSION_FILE = "admission-v1.json"
+_OWNER_DECISIONS_FILE = "owner-decisions-v1.jsonl"
 DEFAULT_CANDIDATE_ROOT = REPO_ROOT / "configs/reference/iuphar/candidate-v4"
 DEFAULT_SCENARIOS_PATH = REPO_ROOT / "reports/evidence/14801/scenarios.csv"
 
@@ -1488,6 +1490,13 @@ def _check_digest(path: Path, expected: str) -> None:
         raise ValueError(f"Input fingerprint mismatch: {path.name}")
 
 
+def _parent_review_status(parent: object, old_parent: object) -> str:
+    """Describe the observed parent without proposing a replacement."""
+    if parent is None and old_parent:
+        return "missing"
+    return "changed" if parent != old_parent else "unchanged"
+
+
 def _restoration_plan(
     silver: Mapping[str, Row], gold: Mapping[str, Row], registry: Sequence[Row]
 ) -> dict[str, dict[str, Any]]:
@@ -1517,11 +1526,7 @@ def _restoration_plan(
             "after": after,
             "prior_class": old_parent,
             "current_class": parent,
-            "parent_review": "missing"
-            if parent is None and old_parent
-            else "changed"
-            if parent != old_parent
-            else "unchanged",
+            "parent_review": _parent_review_status(parent, old_parent),
         }
     return plan
 
@@ -1663,9 +1668,9 @@ def recheck(
     from scripts.ops.target_classification_migration import _owner_qualification_context
 
     registry = root / "configs/reference/iuphar/candidate-v4"
-    policy = CandidatePolicy((registry / "admission-v1.json").read_bytes())
+    policy = CandidatePolicy((registry / _ADMISSION_FILE).read_bytes())
     reviews = owner_reviews(
-        (registry / "owner-decisions-v1.jsonl").read_bytes(), policy, layer=_SILVER
+        (registry / _OWNER_DECISIONS_FILE).read_bytes(), policy, layer=_SILVER
     )
     if not replacements.keys() <= reviews.keys():
         raise ValueError("Replacement outside owner registry")
@@ -1850,7 +1855,7 @@ def _cmd_restore(args: argparse.Namespace) -> int:
     if audit["exit_code"] != 0 or audit["production_cutover"] is not False:
         raise ValueError("Only successful qualification attempts are supported")
     pins = (audit["review_release_sha256"], audit["write_admission_sha256"])
-    registry = root / "configs/reference/iuphar/candidate-v4/owner-decisions-v1.jsonl"
+    registry = root / "configs/reference/iuphar/candidate-v4" / _OWNER_DECISIONS_FILE
     _check_digest(registry, OWNER_REVIEW_SHA256)
     requests = [item["request"] for item in _load_jsonl_rows(registry)]
     sources = _restore_inputs(root, measurement)
@@ -1861,7 +1866,7 @@ def _cmd_restore(args: argparse.Namespace) -> int:
         raise ValueError("Unexpected P6 restoration cohort")
     decisions = recheck(root, args.trace, pins, changes)
     _check_digest(args.trace, measurement["trace"]["sha256"])
-    policy = CandidatePolicy(registry.with_name("admission-v1.json").read_bytes())
+    policy = CandidatePolicy(registry.with_name(_ADMISSION_FILE).read_bytes())
     parents = _parent_review(plan, changes, args.parent_history, policy)
     already = ["CHEMBL2111", "CHEMBL3039"]
     if any(
@@ -1915,12 +1920,12 @@ def build_parser() -> argparse.ArgumentParser:
     rebind.add_argument(
         "--owner-decisions",
         type=Path,
-        default=DEFAULT_CANDIDATE_ROOT / "owner-decisions-v1.jsonl",
+        default=DEFAULT_CANDIDATE_ROOT / _OWNER_DECISIONS_FILE,
     )
     rebind.add_argument(
         "--admission",
         type=Path,
-        default=DEFAULT_CANDIDATE_ROOT / "admission-v1.json",
+        default=DEFAULT_CANDIDATE_ROOT / _ADMISSION_FILE,
     )
     rebind.add_argument(
         "--pre-owner-snapshot",
@@ -1973,12 +1978,12 @@ def build_parser() -> argparse.ArgumentParser:
     val.add_argument(
         "--owner-decisions",
         type=Path,
-        default=DEFAULT_CANDIDATE_ROOT / "owner-decisions-v1.jsonl",
+        default=DEFAULT_CANDIDATE_ROOT / _OWNER_DECISIONS_FILE,
     )
     val.add_argument(
         "--admission",
         type=Path,
-        default=DEFAULT_CANDIDATE_ROOT / "admission-v1.json",
+        default=DEFAULT_CANDIDATE_ROOT / _ADMISSION_FILE,
     )
     val.add_argument(
         "--no-live-seal",
