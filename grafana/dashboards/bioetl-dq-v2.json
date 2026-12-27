@@ -2611,7 +2611,39 @@
                 "wrapHeaderText": true
               }
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Stage"
+                },
+                "properties": [
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "type": "value",
+                        "options": {
+                          "01 Bronze": {
+                            "text": "Bronze"
+                          },
+                          "02 Silver": {
+                            "text": "Silver"
+                          },
+                          "03 Gold": {
+                            "text": "Gold"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "id": "custom.align",
+                    "value": "left"
+                  }
+                ]
+              }
+            ]
           },
           "options": {
             "showHeader": true,
