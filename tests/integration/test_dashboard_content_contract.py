@@ -177,13 +177,10 @@ def test_shipped_dashboard_content_contract_is_generator_current() -> None:
 
 def test_dq_contract_keeps_context_clocks_and_drops_saved_identity_panel() -> None:
     contract = yaml.safe_load(subject.CONTENT_CONTRACT_PATH.read_text(encoding="utf-8"))
+    for uid, pid in (("bioetl-dq-v2", "9400"), ("bioetl-overview-v2", "99")):
+        columns = contract["dashboards"][uid]["panels"][pid]["required_columns"]
+        assert columns == ["Context", "context_checked_at", "Saved at", "Saved age"]
     dq = contract["dashboards"]["bioetl-dq-v2"]["panels"]
-    assert dq["9400"]["required_columns"] == [
-        "Context",
-        "Read at",
-        "Saved at",
-        "Saved age",
-    ]
     assert "9402" in dq
     assert "9452" not in dq
 

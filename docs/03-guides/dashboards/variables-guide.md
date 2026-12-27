@@ -90,7 +90,7 @@ Overview shows Review Run Context and Data Quality shows Review Selected Run
 Context on the first screen.
 SELECT RUN prompts for an exact Run ID. Choosing an ID changes the context
 to EXPLICIT and keeps that exact request. Execution and Verdict remain distinct.
-Context checked at records the Grafana query evaluation. The navigation badge
+`context_checked_at` records the Grafana query evaluation. The navigation badge
 summarizes the HTTP-backed selector snapshots. Run ID options and their status
 come from the same scoped response. Retry catalog preserves the selected Run ID
 and time range.

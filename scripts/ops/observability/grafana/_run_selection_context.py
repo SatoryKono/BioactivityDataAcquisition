@@ -4,7 +4,7 @@ from __future__ import annotations
 
 # Share the offset-safe parser with Incident; never compare missing dates.
 _OPERATOR_TIME_UNIT = "time:YYYY-MM-DD HH:mm"
-_READ_AT = "Read at"
+_CONTEXT_CLOCK = "context_checked_at"
 _SAVED_AT = "Saved at"
 _SAVED_AGE = "Saved age"
 _CELL_OPTIONS = "custom.cellOptions"
@@ -124,8 +124,8 @@ def stamp_run_selection_context(payload: dict) -> None:
                 "EXPLICIT keeps the requested Run ID "
                 "and shows evidence for that run only. A concrete Pipeline limits the exact "
                 "lookup. To retry across pipelines, set Pipeline to All while keeping Run ID. "
-                "Context checked at is this Grafana query evaluation time, not run "
-                "start, browser click, server cache load or catalog freshness. Refresh "
+                "context_checked_at is the Grafana query evaluation time. It is independent of "
+                "run start, browser clicks, server cache load and catalog freshness. Refresh "
                 "re-evaluates the displayed context. UNKNOWN is missing evidence; request failure "
                 "is Source unavailable. This context assesses that run only, not a fleet verdict. "
                 "TIME RANGE telemetry never proves this run. Empty is a coverage gap, "
@@ -185,12 +185,6 @@ def stamp_run_selection_context(payload: dict) -> None:
                             },
                         ],
                     },
-                    {
-                        "matcher": {"id": "byName", "options": "Context checked at"},
-                        "properties": [
-                            {"id": "unit", "value": _OPERATOR_TIME_UNIT},
-                        ],
-                    },
                 ],
             },
             "transformations": [
@@ -217,7 +211,7 @@ def stamp_run_selection_context(payload: dict) -> None:
                         "include": {
                             "names": [
                                 "context",
-                                "context_checked_at",
+                                _CONTEXT_CLOCK,
                                 "evidence_freshness",
                             ]
                         }
@@ -228,7 +222,7 @@ def stamp_run_selection_context(payload: dict) -> None:
                     "options": {
                         "conversions": [
                             {
-                                "targetField": "context_checked_at",
+                                "targetField": _CONTEXT_CLOCK,
                                 "destinationType": "time",
                             }
                         ]
@@ -239,12 +233,11 @@ def stamp_run_selection_context(payload: dict) -> None:
                     "options": {
                         "indexByName": {
                             "context": 0,
-                            "context_checked_at": 1,
+                            _CONTEXT_CLOCK: 1,
                             "evidence_freshness": 2,
                         },
                         "renameByName": {
                             "context": "Context",
-                            "context_checked_at": "Context checked at",
                             "evidence_freshness": "Evidence freshness",
                         },
                     },
@@ -256,11 +249,11 @@ def stamp_run_selection_context(payload: dict) -> None:
     _apply_saved_clock_projection(panel, panel_id)
 
 
-def _configure_context_fields(panel: dict, *, overview: bool) -> None:
-    """Project the saved clocks and preserve the raw query clock name on Overview."""
+def _configure_context_fields(panel: dict) -> None:
+    """Project the saved clocks and retain the query clock field on both dashboards."""
     names = [
         "context",
-        "context_checked_at",
+        _CONTEXT_CLOCK,
         "saved_assessment_at",
         "assessment_age_seconds",
     ]
@@ -274,26 +267,17 @@ def _configure_context_fields(panel: dict, *, overview: bool) -> None:
             )
         elif transform["id"] == "organize":
             options["indexByName"] = {name: index for index, name in enumerate(names)}
-            options["renameByName"] = dict(
-                zip(
-                    names,
-                    [
-                        "Context",
-                        _READ_AT,
-                        _SAVED_AT,
-                        _SAVED_AGE,
-                    ],
-                    strict=True,
-                )
-            )
-            if overview:
-                del options["renameByName"]["context_checked_at"]
+            options["renameByName"] = {
+                "context": "Context",
+                "saved_assessment_at": _SAVED_AT,
+                "assessment_age_seconds": _SAVED_AGE,
+            }
 
 
 def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
     """Show the saved assessment clock and its age instead of cache freshness."""
     overview = panel_id == 99
-    _configure_context_fields(panel, overview=overview)
+    _configure_context_fields(panel)
     context_time_unit = (
         "time:YYYY-MM-DD HH:mm [UTC]Z" if overview else _OPERATOR_TIME_UNIT
     )
@@ -315,7 +299,7 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
             {
                 "matcher": {
                     "id": "byName",
-                    "options": "context_checked_at" if overview else _READ_AT,
+                    "options": _CONTEXT_CLOCK,
                 },
                 "properties": [
                     {"id": "unit", "value": context_time_unit},
@@ -369,7 +353,7 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
 def _finalize_selection_panel(panel: dict, panel_id: int) -> None:
     if panel_id == 99:
         panel["description"] += (
-            " context_checked_at is the query evaluation clock. Both clocks display the effective UTC offset. "
+            " Both clocks display the effective UTC offset. "
             "The saved run's start clock is shown in Review Run Identity."
         )
         return
@@ -384,7 +368,7 @@ def _finalize_selection_panel(panel: dict, panel_id: int) -> None:
         override
         for override in panel["fieldConfig"]["overrides"]
         if override.get("matcher", {}).get("options")
-        in {"Context", _READ_AT, _SAVED_AT, _SAVED_AGE}
+        in {"Context", _CONTEXT_CLOCK, _SAVED_AT, _SAVED_AGE}
     ]
     # Keep the four field labels and values visible without a table header.
     panel["type"] = "stat"

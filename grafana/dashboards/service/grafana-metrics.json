@@ -1215,9 +1215,7 @@
           "intervalFactor": 4,
           "legendFormat": "go routines",
           "refId": "A",
-          "step": 8,
-          "target": "select metric",
-          "type": "timeserie"
+          "step": 8
         },
         {
           "datasource": {

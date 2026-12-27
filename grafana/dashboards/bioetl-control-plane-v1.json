@@ -1549,33 +1549,6 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "trust_reasons_action"
-            },
-            "properties": [
-              {
-                "id": "noValue",
-                "value": ""
-              },
-              {
-                "id": "links",
-                "value": [
-                  {
-                    "title": "Open Selected-Run Trust",
-                    "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9418&${__url_time_range}",
-                    "includeVars": false,
-                    "targetBlank": false
-                  }
-                ]
-              },
-              {
-                "id": "displayName",
-                "value": "Action"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
               "options": "trust_action_note"
             },
             "properties": [
@@ -1660,7 +1633,6 @@
                 "evidence_observed_at",
                 "reasons_count",
                 "evidence_freshness",
-                "trust_reasons_action",
                 "trust_action_note"
               ]
             }
@@ -1674,7 +1646,6 @@
               "trust_status": 1,
               "reasons_display": 2,
               "reasons_count": 3,
-              "trust_reasons_action": 4,
               "trust_action_note": 5,
               "evidence_observed_at": 6,
               "evidence_freshness": 7
@@ -1695,14 +1666,6 @@
           "options": {
             "limitField": 1
           }
-        }
-      ],
-      "links": [
-        {
-          "title": "Open Selected-Run Trust",
-          "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&viewPanel=9418&${__url_time_range}",
-          "includeVars": false,
-          "targetBlank": false
         }
       ]
     },
