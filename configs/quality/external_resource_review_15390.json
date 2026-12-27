@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "2b4a57ef364298f8ba44fde8d0f828f3c95f68bd",
+  "source_ref": "d9537bb44ab5a760d526ddcee1626a89d4d417b1",
+  "source_reviews": {
+    "src/bioetl/infrastructure/adapters/chembl/_health_probe.py": "Read the release from the already decoded status payload. Request ownership, deadlines and cleanup are unchanged.",
+    "src/bioetl/infrastructure/adapters/chembl/constants.py": "Define a release identifier and DOI as string constants without performing I/O.",
+    "src/bioetl/infrastructure/adapters/chembl/protein_classification_source_manifest.py": "Add provenance fields to the manifest using an in-memory comparison. The existing path.read_text call still reads the same receipt and closes the file internally.",
+    "src/bioetl/infrastructure/adapters/chembl/release_pin.py": "Normalize a version label, construct metadata and call the injected logger. No network, file or session acquisition."
+  }
+}
