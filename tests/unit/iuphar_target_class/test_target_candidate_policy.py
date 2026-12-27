@@ -24,6 +24,9 @@ from bioetl.domain.normalization.target_classification_correction import (
     evaluate_correction,
     matrix_rows_for,
 )
+from bioetl.domain.normalization.target_classification_values import (
+    project_effective_class,
+)
 from bioetl.domain.normalization.target_effective_subclass import (
     project_effective_subclass,
     valid_effective_subclasses,
@@ -344,6 +347,29 @@ def test_multi_ec_allows_annotation_only(policy, review):
         correction, candidate=policy, layer=_LAYER, row=current
     )
     assert not verdict.allowed and verdict.reason == "ANNOTATE_ACTIVITY_ONLY"
+
+
+def test_legacy_nuclear_parent_requires_official_membership() -> None:
+    row = {
+        "effective_class": "Receptor.Nuclear receptor",
+        "decision_status": "resolved",
+        "iuphar_class": "Receptor",
+        "iuphar_match_status": "matched",
+        "target_subclass_status": "official",
+        "target_working_subclass": "Nuclear hormone receptors",
+    }
+    assert project_effective_class(row) == {"effective_class": "Receptor"}
+    for change in (
+        {"iuphar_class": None},
+        {"iuphar_match_status": "unmatched"},
+        {"target_subclass_status": "local"},
+        {"target_working_subclass": None},
+    ):
+        assert project_effective_class({**row, **change}) == {
+            "effective_class": None,
+            "effective_source": "none",
+            "decision_status": "requires_review",
+        }
 
 
 def test_status_and_nuclear_vocabulary_are_versioned():

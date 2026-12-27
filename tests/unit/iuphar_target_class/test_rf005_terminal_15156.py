@@ -36,7 +36,10 @@ from iuphar_target_class.rf005_admitted_rules import (
     rf005_name,
 )
 from tests.unit.iuphar_target_class.class_review_helpers import load_review_profile
-from tests.unit.iuphar_target_class.test_candidate_cascade_runtime import _input
+from tests.unit.iuphar_target_class.test_candidate_cascade_runtime import (
+    _input,
+    _regulatory_relation,
+)
 
 pytestmark = pytest.mark.unit
 _ROOT = Path("configs/reference/iuphar/candidate-v4")
@@ -166,6 +169,33 @@ def test_unknown_parent_gets_variant_b(candidate) -> None:
     composite_evidence = json.loads(composite["target_subclass_evidence"])
     assert composite["effective_class"] == "Other Protein Target"
     assert composite_evidence["candidate_step8"]["decision"] == "variant_b_fallback"
+
+
+def test_protein_class_requires_complete_identity_and_no_official_conflict(
+    candidate,
+) -> None:
+    row = {
+        **_input(candidate),
+        "candidate_protein_classifications": _regulatory_relation(),
+        "decision_status": "requires_review",
+    }
+    supported = candidate.project(row, composite=True)
+    assert supported["effective_class"] == "Enzyme"
+    assert supported["target_working_subclass"] == "Regulatory enzyme subunit"
+    assert "decision_status" not in supported and "iuphar_class" not in supported
+
+    for change, reason in (
+        ({"taxonomy_id": None}, "INCOMPLETE_IDENTITY_KEY"),
+        ({"component_accessions": ["Q8AWE3", "Q12345"]}, "INCOMPLETE_IDENTITY_KEY"),
+        ({"iuphar_class": "Receptor"}, "PARENT_REVIEW_REQUIRED"),
+    ):
+        projection = candidate.project({**row, **change}, composite=True)
+        assert set(projection) == {"target_subclass_evidence"}
+        evidence = json.loads(projection["target_subclass_evidence"])
+        assert evidence["candidate_step8"] == {
+            "reason": reason,
+            "decision": "preserve_nullable",
+        }
 
 
 def test_incomplete_identity_controls_are_explicit(candidate) -> None:
