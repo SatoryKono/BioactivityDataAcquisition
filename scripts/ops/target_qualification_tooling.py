@@ -1452,6 +1452,99 @@ def _cmd_validate_d3a(args: argparse.Namespace) -> int:
     return 0 if report["passed"] else 2
 
 
+# Isolated Composite readback. Never modify the classifier's pre-owner state.
+_SUBCLASSES = "effective_subclasses"
+_UNRESOLVED = ["Unresolved enzyme subclass"]
+
+
+def restored_subclasses(raw: str | None, previous: Sequence[str]) -> str | None:
+    """Restore only explicit placeholders. Preserve nulls and informative arrays."""
+    if raw is None:
+        return None
+    observed = json.loads(raw)
+    if not isinstance(observed, list) or not all(isinstance(x, str) for x in observed):
+        raise ValueError("Expected a JSON array of subclass labels")
+    if observed != [] and observed != _UNRESOLVED:
+        return raw
+    if isinstance(previous, str) or not all(
+        isinstance(x, str) and x.strip() for x in previous
+    ):
+        raise ValueError("Invalid original subclasses")
+    if not previous or _UNRESOLVED[0] in previous:
+        return raw
+    return json.dumps(list(previous), ensure_ascii=False, separators=(",", ":"))
+
+
+def _file_hash(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _check_digest(path: Path, expected: str) -> None:
+    if _file_hash(path) != expected:
+        raise ValueError(f"Input fingerprint mismatch: {path.name}")
+
+
+def _restoration_plan(
+    silver: Mapping[str, Row], gold: Mapping[str, Row], registry: Sequence[Row]
+) -> dict[str, dict[str, Any]]:
+    """Use one decision per target for both layers, including held cases."""
+    if silver.keys() != gold.keys():
+        raise ValueError("Composite Silver and Gold IDs differ")
+    plan: dict[str, dict[str, Any]] = {}
+    for request in registry:
+        key = request["target_id"]
+        if not isinstance(key, str) or not key or key in plan or key not in silver:
+            raise ValueError(f"Duplicate or missing target: {key}")
+        row = silver[key]
+        if row != gold[key]:
+            raise ValueError(f"Composite classification mismatch: {key}")
+        before = row[_SUBCLASSES]
+        previous = request["previous_subclasses"]
+        if not isinstance(previous, list) or (
+            before is not None and not isinstance(before, str)
+        ):
+            raise ValueError(f"Invalid subclass encoding: {key}")
+        after = restored_subclasses(before, previous)
+        parent = row["effective_class"]
+        old_parent = request["previous_class"]
+        plan[key] = {
+            "target_id": key,
+            "before": before,
+            "after": after,
+            "prior_class": old_parent,
+            "current_class": parent,
+            "parent_review": "missing"
+            if parent is None and old_parent
+            else "changed"
+            if parent != old_parent
+            else "unchanged",
+        }
+    return plan
+
+
+def _changed_row(
+    row: dict[str, Any], replacements: Mapping[str, str], *, silver: bool
+) -> None:
+    """Refresh only the derived Silver digest. No owner decision is issued here."""
+    key = row["target_id"]
+    if key not in replacements:
+        return
+    if silver:
+        from bioetl.application.composite.helpers.target_classification_features import (
+            row_hash,
+        )
+
+        if row_hash(row) != row["content_hash"]:
+            raise ValueError(f"Stale source content_hash: {key}")
+    row[_SUBCLASSES] = replacements[key]
+    if silver:
+        new_hash = row_hash(row)
+        if not new_hash or new_hash == row["content_hash"]:
+            raise ValueError(f"Unbound classification digest: {key}")
+        row["content_hash"] = new_hash
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
