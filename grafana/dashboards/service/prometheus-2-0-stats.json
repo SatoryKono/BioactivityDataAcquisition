@@ -14,6 +14,7 @@
       }
     ]
   },
+  "description": "Monitor Prometheus scrape and TSDB storage health using the Prometheus data source. This dashboard provides current diagnostics; Prometheus Stats (legacy), dashboard 8, covers unsupported Prometheus 1.x storage metrics.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
