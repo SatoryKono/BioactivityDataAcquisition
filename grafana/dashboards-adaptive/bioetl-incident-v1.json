@@ -6416,18 +6416,6 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "Published at"
-                },
-                "properties": [
-                  {
-                    "id": "unit",
-                    "value": "time:YYYY-MM-DD HH:mm"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "Publication age"
                 },
                 "properties": [
