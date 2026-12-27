@@ -142,19 +142,7 @@ class CachedBronzeDataSource:
         await asyncio.sleep(0)
 
     async def _list_batches_sorted(self) -> list[str]:
-        """List batches with deterministic sorting (ADR-014).
-
-        Bronze files are stored in date subdirectories:
-        - With flat_structure=True: {date}/batch_{date}_{uuid}.jsonl.zst
-        - With flat_structure=False: {provider}/{entity}/{date}/batch_...
-
-        Sorting by path ensures:
-        1. Earlier dates come first
-        2. Within same date, files sorted alphabetically by UUID
-
-        Returns:
-            List of relative paths, sorted lexicographically.
-        """
+        """Sort paths by date and filename for deterministic replay (ADR-014)."""
         return await list_sorted_batches(
             self._reader,
             provider=self._provider,

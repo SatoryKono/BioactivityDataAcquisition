@@ -84,19 +84,6 @@ contains the intended multi-day input. Without `--use-cached-bronze`, rebuild
 uses the live provider, not the saved snapshot. Cached recomputation is not
 strict exact replay.
 
-For cached composite dependencies, direct IDs select all matching rows across
-the sorted batches in scope, including repeated relations. The key count
-does not cap rows. An explicit row limit counts matching rows and can truncate
-the result. UniProt Protein uses the requested accessions against
-`primaryAccession`. The upstream dependency selects `found` keys. ID Mapping
-retains every requested target regardless of mapping status.
-
-Omitting IDs keeps snapshot reads unfiltered. An empty fetch list yields no
-rows. An empty direct runner request, missing scalar ID, multi-field request,
-fallback search or query/offset combined with IDs fails closed. CSV settings
-do not reselect cached snapshot rows. A filtered read alone cannot establish
-snapshot completeness or qualify exact replay.
-
 Do not invent `bioetl rollback`. Do not use Spark `RESTORE TABLE`.
 
 ## Compliance

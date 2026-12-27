@@ -341,18 +341,26 @@ def test_dependency_relation_keys_do_not_cap_rows(cached: bool) -> None:
 @pytest.mark.unit
 @pytest.mark.parametrize("exact_replay", [False, True])
 def test_cached_run_options_reject_ambiguous_filters(exact_replay: bool) -> None:
+    from bioetl.application.services.execution.pipeline_run_context_service import (
+        PipelineRunContextService,
+    )
     from bioetl.application.services.execution.pipeline_runner_models import RunOptions
 
+    service = PipelineRunContextService()
     with pytest.raises(ValueError, match="nonempty direct IDs"):
-        RunOptions(
-            use_cached_bronze=not exact_replay,
-            exact_replay=exact_replay,
-            filter_ids=(),
-            filter_field="target_id",
+        service._build_input_filter(
+            RunOptions(
+                use_cached_bronze=not exact_replay,
+                exact_replay=exact_replay,
+                filter_ids=(),
+                filter_field="target_id",
+            )
         )
     with pytest.raises(ValueError, match="multi-field"):
-        RunOptions(
-            use_cached_bronze=not exact_replay,
-            exact_replay=exact_replay,
-            multi_filter_ids={"target_id": ("CHEMBL1",)},
+        service._build_input_filter(
+            RunOptions(
+                use_cached_bronze=not exact_replay,
+                exact_replay=exact_replay,
+                multi_filter_ids={"target_id": ("CHEMBL1",)},
+            )
         )
