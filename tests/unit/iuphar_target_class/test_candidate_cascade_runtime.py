@@ -8,6 +8,13 @@ from pathlib import Path
 
 import pytest
 
+from bioetl.application.composite.helpers.candidate_cascade_features import (
+    retain_candidate_features,
+)
+from bioetl.domain.entities.target_classification_boundary import (
+    TargetClassificationInput,
+)
+from bioetl.infrastructure.adapters.iuphar.adapter_inputs import prepare_ec_inputs
 from bioetl.infrastructure.adapters.iuphar import candidate_cascade as candidate_loader
 from bioetl.domain.composite.enriched_target_features import (
     composite_classification_fields_for_version,
@@ -35,7 +42,7 @@ from bioetl.infrastructure.adapters.iuphar import IupharTargetClassificationAdap
 from bioetl.infrastructure.adapters.iuphar.candidate_cascade import (
     load_candidate_cascade,
 )
-from iuphar_target_class.cascade_fallback import Hit, evidence_digest
+from iuphar_target_class.cascade_fallback import Hit, Protein, evidence_digest
 from tests.unit.iuphar_target_class.class_review_helpers import load_review_profile
 
 pytestmark = pytest.mark.unit
@@ -517,3 +524,35 @@ def test_hold_cascade_requires_independent_direct_evidence(candidate):
     )
     unlabeled = {**row, "target_ec_numbers": None}
     assert "target_working_subclass" not in mode.project(unlabeled, composite=False)
+
+
+def test_joined_ec_survives_candidate_boundary_only_in_composite(candidate):
+    business = {**_input(candidate), "effective_class": "Enzyme"}
+    plain = candidate.project(business, composite=False)
+    retain_candidate_features(
+        {
+            "uniprot.protein.accession": "Q8AWE3",
+            "uniprot.idmapping.uniprot_accession": "Q8AWE3",
+            "uniprot.protein.taxonomy_id": 9031,
+            "uniprot.protein.protein_ec_numbers": ["3.1.1.1"],
+            "uniprot.protein.go_terms": [{"id": "GO:0003723", "aspect": "F"}],
+            "uniprot.protein.keywords": [{"name": "RNA-binding"}],
+            "uniprot.protein.pfam_xrefs": [{"id": "PF00001"}],
+        },
+        business,
+        {("uniprot_protein", "Q8AWE3"): "a" * 64},
+        {},
+    )
+    before = Protein.from_joined(business)
+    assert before is not None and before.ec == ("3.1.1.1",)
+    item = TargetClassificationInput("CHEMBL99999", business)
+    prepared = prepare_ec_inputs((item,), joined=True)[0].business_data
+    assert Protein.from_joined(prepared) == before
+    assert candidate.project(prepared, composite=False) == plain
+    result = candidate.project(prepared, composite=True)
+    assert result["target_working_subclass"] == "Hydrolase"
+    cascade = json.loads(result["target_subclass_evidence"])["candidate_cascade"]
+    assert cascade["step"] == 2
+    assert cascade["evidence_hash"] == evidence_digest(
+        business, Hit("Hydrolase", 2, "3.1.1.1")
+    )
