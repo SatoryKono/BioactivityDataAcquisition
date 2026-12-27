@@ -6,6 +6,9 @@ from typing import TYPE_CHECKING
 
 from bioetl.domain.types import HealthStatus
 from bioetl.infrastructure.adapters.chembl.constants import CHEMBL_STATUS_URL
+from bioetl.infrastructure.adapters.chembl.release_pin import (
+    log_chembl_release_mismatch,
+)
 from bioetl.infrastructure.adapters.http.request_timing import (
     HealthProbeDeadlineExceeded,
 )
@@ -44,6 +47,11 @@ def handle_chembl_health_response(
     """Process health check response from ChEMBL status endpoint."""
     if response.status_code == 200:
         data = response.json()
+        log_chembl_release_mismatch(
+            status_payload=data,
+            provider_name=provider_name,
+            logger=logger,
+        )
         if data.get("status") == "UP":
             return HealthStatus.HEALTHY
         logger.warning(

@@ -6780,7 +6780,7 @@
                 },
                 {
                   "title": "Open Data Quality",
-                  "url": "/d/bioetl-dq-v2/4-data-quality?var-workflow=${__data.fields.workflow:percentencode}&var-pipeline=${__data.fields.pipeline:percentencode}&var-run_type=${__data.fields.run_type:percentencode}&var-run_id=-&${__url_time_range}",
+                  "url": "/d/bioetl-dq-v2/4-data-quality?var-pipeline=${__data.fields.pipeline:percentencode}&var-run_type=${__data.fields.run_type:percentencode}&var-run_id=-&${__url_time_range}",
                   "targetBlank": false,
                   "includeVars": false
                 },

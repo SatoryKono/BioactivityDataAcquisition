@@ -29,7 +29,7 @@ DESCRIPTION = (
     "SELECTED RUN · Saved evidence for this Run ID. Missing checks are INCOMPLETE; "
     "missing selection is SELECT RUN. "
     + SOURCE_FAILURE_COPY
-    + " N/A means explicitly inapplicable. VALID EMPTY is an empty successful query. "
+    + " N/A means explicitly inapplicable. "
     "This saved verdict does not authorize replay."
 )
 STATUS_DESCRIPTION = (

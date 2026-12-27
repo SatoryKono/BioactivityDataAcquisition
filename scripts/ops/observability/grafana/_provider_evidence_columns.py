@@ -160,8 +160,7 @@ def _provider_evidence_columns(panel: dict) -> None:
         "is elapsed wall time from the saved completion timestamp, updated on refresh. "
         "Expand Review Provider Evidence & Checks, then choose Open report in the Evidence column "
         "for recorded response time, HTTP status and endpoint. No saved report means these details "
-        "are unavailable. VALID EMPTY is an "
-        "empty successful response. SELECT RUN requires context; QUERY ERROR is a failed request."
+        "are unavailable. SELECT RUN requires context; QUERY ERROR is a failed request."
     )
     panel["transformations"] = [
         {"id": "filterFieldsByName", "options": {"include": {"names": list(fields)}}},
