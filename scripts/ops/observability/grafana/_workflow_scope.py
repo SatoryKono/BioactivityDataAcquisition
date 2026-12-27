@@ -163,10 +163,6 @@ def _evidence_row(payload: dict, source: dict) -> None:
                     }
                 ],
             },
-            {
-                "matcher": {"id": "byName", "options": "Published at"},
-                "properties": [{"id": "unit", "value": "time:YYYY-MM-DD HH:mm"}],
-            },
         ],
     }
     evidence["options"] = {
