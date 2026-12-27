@@ -11456,7 +11456,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Pipeline and Run Type, not a single Run ID. Counts failed manifest writes during the selected range. Any non-zero value requires checking manifest persistence before replay or resume. Role: selected-range failure count ($__range); the 30m fail-rate gate on this row is Monitor Manifest Failures (132).",
+          "description": "TIME RANGE · Pipeline and Run Type, not a single Run ID. Counts failed manifest writes during the selected range. Any non-zero value requires checking manifest persistence before replay or resume. Role: selected-range failure count ($__range); the 30m fail-rate gate on this row is Monitor Manifest (30m) (132).",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11863,7 +11863,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Counts failed ledger appends during the selected range. Any non-zero value requires checking the run ledger. Run Type does not affect this panel. Role: selected-range failure count ($__range); the 30m fail-rate gate on this row is Monitor Ledger Failures (133).",
+          "description": "TIME RANGE · Counts failed ledger appends during the selected range. Any non-zero value requires checking the run ledger. Run Type does not affect this panel. Role: selected-range failure count ($__range); the 30m fail-rate gate on this row is Monitor Ledger (30m) (133).",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -12264,7 +12264,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows ledger-append failure severity over the last 30 minutes. Status mapping: 0=OK, 1=WARN, 2=CRIT, null=UNKNOWN. Run Type does not affect this panel. Role: 30m fail-rate gate (ratio), not the selected-range count in Track Ledger Append Failures (2). A measured zero total operation count is NO OBSERVATIONS; a measured nonzero total with zero failures remains OK.",
+          "description": "TIME RANGE · Shows ledger-append failure severity over the last 30 minutes. Status mapping: 0=OK, 1=WARN, 2=CRIT, null=UNKNOWN. Run Type does not affect this panel. Role: 30m fail-rate gate (ratio), not the selected-range count in Track Ledger Failures (2). A measured zero total operation count is NO OBSERVATIONS; a measured nonzero total with zero failures remains OK.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -12638,7 +12638,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Pipeline and Run Type, not a single Run ID. Shows manifest-write failure severity over the last 30 minutes. Status mapping: 0=OK, 1=WARN, 2=CRIT, null=UNKNOWN. Confirm telemetry coverage before trusting OK. Role: 30m fail-rate gate (ratio), not the selected-range count in Track Manifest Write Failures (1). A measured zero total operation count is NO OBSERVATIONS; a measured nonzero total with zero failures remains OK.",
+          "description": "TIME RANGE · Pipeline and Run Type, not a single Run ID. Shows manifest-write failure severity over the last 30 minutes. Status mapping: 0=OK, 1=WARN, 2=CRIT, null=UNKNOWN. Confirm telemetry coverage before trusting OK. Role: 30m fail-rate gate (ratio), not the selected-range count in Track Manifest Failures (1). A measured zero total operation count is NO OBSERVATIONS; a measured nonzero total with zero failures remains OK.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -13414,7 +13414,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Counts failed reads across all control-plane stores during the selected range. Pipeline and Run Type filters do not apply. Role: selected-range failure count ($__range); the 30m fail-rate gate on this row is Monitor Global Read Failures (136). No observations means this outcome has no samples in the selected window; it does not prove zero failures. A measured zero is displayed numerically. Missing counter evidence is UNKNOWN; measured zero means no observed events.",
+          "description": "TIME RANGE · Counts failed reads across all control-plane stores during the selected range. Pipeline and Run Type filters do not apply. Role: selected-range failure count ($__range); the 30m fail-rate gate on this row is Monitor Global Read Failures (30m) (136). No observations means this outcome has no samples in the selected window; it does not prove zero failures. A measured zero is displayed numerically. Missing counter evidence is UNKNOWN; measured zero means no observed events.",
           "fieldConfig": {
             "defaults": {
               "color": {
