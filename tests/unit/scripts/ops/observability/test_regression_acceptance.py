@@ -436,10 +436,34 @@ def test_operator_protocol_has_twenty_one_unique_portfolio_tasks():
     )
 
 
-def test_operator_task_panel_drift_scan_is_clean():
-    report = subject.scan_operator_task_panel_drift()
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_operator_task_panel_drift_scan_is_clean(profile: str):
+    root = subject.DASHBOARDS_DIR.with_name(profile)
+    report = subject.scan_operator_task_panel_drift(dashboards_dir=root)
     assert report["missing"] == []
     assert report["title_drift"] == []
+
+
+@pytest.mark.parametrize(
+    ("profile", "field", "other"),
+    [
+        ("dashboards", "title", "adaptive_title"),
+        ("dashboards-adaptive", "adaptive_title", "title"),
+    ],
+)
+def test_panel_drift_rejects_the_other_profiles_clock(profile, field, other):
+    from copy import deepcopy
+
+    protocol = deepcopy(subject.load_operator_task_protocol())
+    task = next(t for t in protocol["tasks"] if t["task_id"] == "bioetl-overview-v2:Q1")
+    panel = next(p for p in task["target_panels"] if p["panel_id"] == 9605)
+    panel[field] = panel[other]
+    report = subject.scan_operator_task_panel_drift(
+        protocol, dashboards_dir=subject.DASHBOARDS_DIR.with_name(profile)
+    )
+    assert report["missing"] == []
+    assert len(report["title_drift"]) == 1
+    assert report["title_drift"][0].startswith("bioetl-overview-v2:Q1: panel 9605 ")
 
 
 def test_navigation_scenarios_use_explicit_flag_not_q3_suffix():

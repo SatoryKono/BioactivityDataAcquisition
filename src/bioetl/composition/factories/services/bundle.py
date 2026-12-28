@@ -196,6 +196,7 @@ def _create_cached_bronze_data_source(
     logger: LoggerPort,
     metrics: MetricsPort | None = None,
     cached_bronze: CachedBronzeContext,
+    filter_config: InputFilterConfig | None = None,
 ) -> DataSourcePort:
     return _create_cached_bronze_data_source_impl(
         settings=settings,
@@ -203,6 +204,7 @@ def _create_cached_bronze_data_source(
         logger=logger,
         metrics=metrics,
         cached_bronze=cached_bronze,
+        filter_config=filter_config,
     )
 
 

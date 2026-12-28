@@ -9,8 +9,8 @@
     "grafana/plugins/bioetl-selectorshell-panel/src/components/AdaptiveTable.tsx": "d7676914c64ea80d1e6488786cb4643ff0128a1cc9827b499fe22bcdd1c87552",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.test.tsx": "a8cea1eeb6a0eca2662809beca902574b93f41ab5f6a84abbf2a6444246f9a20",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/CurrentPanel.tsx": "6e6130aa2b418d3e275143c3ce057d4a8fd23a8ced9016f87c41f78c021d9b52",
-    "grafana/plugins/bioetl-selectorshell-panel/src/components/ReplayVerdict.test.tsx": "95ceab695f0eaa1e3e59065780302c2b290011b5e30bd2fe575a68cdcbe32952",
-    "grafana/plugins/bioetl-selectorshell-panel/src/components/ReplayVerdict.tsx": "162f869beb50d0fc70b8483255ef02163d908768d7c0866de5c058c212786bb2",
+    "grafana/plugins/bioetl-selectorshell-panel/src/components/ReplayVerdict.test.tsx": "24a0f469627fd355063acc732b13c74324eb6b957d09b0b3993dcced39049fc8",
+    "grafana/plugins/bioetl-selectorshell-panel/src/components/ReplayVerdict.tsx": "1fe48d71699c407d919f1477f23efa4d586f9e7370bd574f3f878907933e626d",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/SimplePanel.test.tsx": "124229d28dced94a525ef31452e0252716a71cb6293a2431b38d1266716fd0d1",
     "grafana/plugins/bioetl-selectorshell-panel/src/components/SimplePanel.tsx": "9f8962b1bbe000247a588fa2c1b6cb91e0ab22f96b03beb1e9dcb2ec939a5222",
     "grafana/plugins/bioetl-selectorshell-panel/src/img/logo.svg": "1defc6f7e585c67657bcfd8fddc599ee7dfa82f8674413f49fa274c2cd453ec6",
@@ -43,21 +43,21 @@
     "grafana/plugins/bioetl-selectorshell-panel/tsconfig.json": "8e26b3d5a2e9e5d5c2636f789b0baa16e57916ed46e5776b6032c684cfa22522",
     "grafana/plugins/bioetl-selectorshell-panel/eslint.config.mjs": "f97ee55a03e678066a755a4a3d74a55266eff1c68894feb423d574580a9c3f6f",
     "grafana/plugins/bioetl-selectorshell-panel/webpack.config.ts": "4db8eb4dfc7042637cdcd201dafb0152be2d30b52fa97d497b1aabd98e552411",
-    "grafana/plugins/bioetl-selectorshell-panel/webpack.adaptive.config.ts": "7bc26ef05e36b1350ed804f1db5b10960ff7365dbd61b1b7ec621e3813c3c8d2",
+    "grafana/plugins/bioetl-selectorshell-panel/webpack.adaptive.config.ts": "866aaf57b6a4a2acdf048d21c93a790eaaa14ecbe097426179d4dd81e649e578",
     "grafana/plugins/bioetl-selectorshell-panel/adaptive-build-provenance.ts": "8e10ec22abfcc2fdcbd24a93c618cc3e799b8d0dc7550146320e594f69494369",
     "grafana/plugins/bioetl-selectorshell-panel/README.md": "21cbe16d6e1b1efb90b085f59b265d5bef9e5f55ac39a80639645245a860a672",
     "grafana/plugins/bioetl-selectorshell-panel/LICENSE": "c5accbbd8546e94c34aed24afe689a617627d18eed5a6c48277e48db57c23851",
-    "grafana/plugins/bioetl-selectorshell-panel/CHANGELOG.md": "bd93cf170e6c1ce56e2324a5a9406a325c223587ca3665328b6d343c27cdac0d",
+    "grafana/plugins/bioetl-selectorshell-panel/CHANGELOG.md": "6e17a7c2d569502480b1c8f6d0eb41a2756f00b6028902ee229167293a698d8d",
     "grafana/tooling/router-v7-bridge/webpack-public-path.cjs": "e938b87e3750165c9cb90b666ddfe0ad15a22a3a9db8c846ca3b3b20c6a0feb0",
     "grafana/tooling/router-v7-bridge/host-image.json": "e7602d9083700c5dd29cce2119913ae50124ba0999b58fe750a7b7928c06436d"
   },
   "outputs_sha256": {
-    "CHANGELOG.md": "bd93cf170e6c1ce56e2324a5a9406a325c223587ca3665328b6d343c27cdac0d",
+    "CHANGELOG.md": "6e17a7c2d569502480b1c8f6d0eb41a2756f00b6028902ee229167293a698d8d",
     "LICENSE": "c5accbbd8546e94c34aed24afe689a617627d18eed5a6c48277e48db57c23851",
     "README.md": "21cbe16d6e1b1efb90b085f59b265d5bef9e5f55ac39a80639645245a860a672",
     "img/logo.svg": "1defc6f7e585c67657bcfd8fddc599ee7dfa82f8674413f49fa274c2cd453ec6",
-    "module.js": "18d44cbb3b8ac36170da5e2826103ec8d480198499d22ea794cbc6247f87513d",
-    "module.js.map": "2f75105c33fe8e62e15cc5f37caada23e49d87cda03cb9f7883b4ba7ac8d0270",
-    "plugin.json": "97d0f64f9dbccb6dc4b341d1796b389af5bd1493136fc2fc4a63f66b4dbab669"
+    "module.js": "da85312f16bd56839d6339cdc66b75ea9f09b693cfd2f6beb52123ac8c5646bc",
+    "module.js.map": "ae1aa9b0dafc81cbc4b2cd2e810977c27d3a01d3fe0928d8bf05dd2f4073df7b",
+    "plugin.json": "dae4b0f9122160b704d3ea0c404d142e97f05d0e42e915023fba304d9ff18362"
   }
 }

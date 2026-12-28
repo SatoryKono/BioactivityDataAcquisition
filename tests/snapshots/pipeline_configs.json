@@ -4832,7 +4832,8 @@
       "range_filters": [],
       "required_fields": [
         "accession",
-        "organism_scientific"
+        "organism_scientific",
+        "sequence"
       ]
     },
     "source_profile": {

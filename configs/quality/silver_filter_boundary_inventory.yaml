@@ -986,6 +986,7 @@ pipelines:
         structural:
         - accession
         - organism_scientific
+        - sequence
       ranges:
         business_only:
         - publication_year

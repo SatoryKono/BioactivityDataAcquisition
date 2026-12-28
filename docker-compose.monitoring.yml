@@ -12,7 +12,7 @@ services:
   # Cap cgroup + TSDB retention so rule/dashboard peaks stay in-budget
   # (was mem_limit 10g with 8–10g peaks under recording-rule load).
   prometheus:
-    image: prom/prometheus:v3.13.1@sha256:3c42b892cf723fa54d2f262c37a0e1f80aa8c8ddb1da7b9b0df9455a35a7f893
+    image: prom/prometheus:v3.13.7@sha256:51c6c8c4b7866c76507995b1a16559e32ea8e96a75f77aba60d681ff40a973b9
     container_name: bioetl-prometheus
     ports:
       - "127.0.0.1:9090:9090"
@@ -66,7 +66,7 @@ services:
       { driver: json-file, options: { max-size: "200m", max-file: "10" } }
 
   pushgateway:
-    image: prom/pushgateway:v1.11.3@sha256:74fa117cef2d7e383112d25139ff1c2d2e309c35389a9e0554a47136a1482e48
+    image: prom/pushgateway:v1.11.4@sha256:91a56b89b97dd8a5e1e4fa8b5bbbd86dd57a87a2a3cee3a3ce3368b40ef158ef
     container_name: bioetl-pushgateway
     # Preserve completed CLI snapshots across container recreation.
     volumes:

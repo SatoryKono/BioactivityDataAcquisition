@@ -94,6 +94,32 @@ Follow each signal to its owner when a check fails.
 - Grafana, Renderer and Prometheus also expose their own scrape endpoints.
   Container health, scrape success and a complete panel result are separate checks.
 
+To qualify a release after a restart, wait for two uninterrupted hours plus
+two minutes for the boundary samples. Run the usual eight checks twice and
+retain both reports. Then check the full window from the same release.
+
+```bash
+python -m scripts.ops.observability.validate_live_observability --dashboard-profile adaptive --stability-2h
+```
+
+This adds an independent ninth result. The window ends 45 seconds before
+collection. The check reads raw samples for every configured job and group,
+including a baseline sample before the window. Missing samples, counter
+resets, configuration reloads and process restarts invalidate the window.
+Compare actual and expected iterations, increases in failures, missed
+iterations, notification errors and drops. Inspect the maximum duration
+and nearest-rank p95 across distinct evaluation timestamps. Investigate
+p95 at or above 30% of the interval. A duration reaching the interval fails
+the check. The current topology has one target per job and one Alertmanager.
+Multiple or missing series require a topology review.
+
+A quiet notifier cannot confirm delivery. Compare firing alert labels with
+Alertmanager separately, and record whether the window included peak load.
+When a startup probe returns HTTP 503, wait within the existing startup
+deadline for both `/-/ready` and `/api/v1/rules` to return HTTP 200 before
+checking rules and historical samples. A persistent error requires the
+rehearsed recovery procedure.
+
 Run these commands from the release checkout. Check Native and Adaptive
 separately. Both Scenes pairs are versioned. To audit the checkout without
 writing files, skip the generation command and run both checks directly.
@@ -805,6 +831,35 @@ their spaces and hash characters. This check does not prove algebraic equivalenc
 and does not replace promtool syntax and rule-vector validation. A parity check
 skipped because Prometheus is unreachable is not a pass.
 
+### Verify the installed rules against the release receipt
+
+Run the checker from the candidate checkout. Supply the receipt of the actual
+deployment and the rule directory from that same revision. For example,
+
+```bash
+python -m scripts.ops.observability.check_prometheus_rules_health \
+    --release-manifest-stdin --rules-dir "$INSTALLED_RULES_DIR" --json < "$RELEASE_RECEIPT"
+```
+
+This strict mode verifies file digests, group membership and cadence, ordered
+rule definitions, static labels, alert durations and annotations. Both groups
+and rules must have evaluated within the last two intervals. For expressions
+that differ lexically, the checker asks the same local Prometheus to format the
+tracked expression without evaluating it. An unreachable endpoint cannot pass
+this check, even with optional monitoring enabled. A receipt identifies the
+intended inputs. Verify the mounted files and deployment SHA separately.
+
+Record the cutover and first samples in UTC. Compare the raw Bronze and
+terminal counters with the recorded no-terminal condition at the group's
+evaluation timestamp. Compare Replay counters with their source by full label
+set, including risk_type. For Incident 130, elapsed wall time alone does not
+establish coverage. Check the covered seconds in bioetl_trb_s for every
+selected key over the requested interval. Report incomplete history explicitly,
+including longer ranges. Never infer zero events from missing observations.
+Repeat at the first complete 12-hour window, including an independent scope,
+and compare the actual Grafana responses and visible states of panels 242/F,
+16, 9101 and 130 before accepting the release.
+
 The live panel auditor follows each target's instant/range flags. Legacy targets
 without flags use range queries, matching the inspected shipped Grafana panels.
 Range evidence includes every returned matrix sample; an empty instant response
@@ -924,6 +979,51 @@ the transition. A healthy container alone does not prove delivery.
 
 - Revert partial changes made during mitigation, including config overrides, restored checkpoints, or rewritten data, if they worsen the situation.
 - Return to the last known good state before attempting an alternate recovery path.
+
+### Проверка и откат Prometheus и Pushgateway
+
+Обновляйте сервисы по одному. В декабре 2026 года целевая серия
+[Prometheus 3.13 LTS](https://prometheus.io/docs/introduction/release-cycle/)
+поддерживается до 31 июля 2027 года. Версия
+[3.13.7](https://github.com/prometheus/prometheus/blob/v3.13.7/CHANGELOG.md)
+включает исправления зависимостей и контейнерной сборки. Для
+[Pushgateway 1.11.4](https://github.com/prometheus/pushgateway/releases/tag/v1.11.4)
+сохраните обычный вариант образа. Сопоставьте тег и digest с Compose.
+
+1. Убедитесь, что кампании завершились и получен допуск на окно обслуживания.
+   Подготовьте образы до переключения. На общем хосте проверьте, идут ли
+   другие сборки Docker. Зафиксируйте время сборок, задержки опросов и
+   давление на память и ввод-вывод по данным Linux PSI. Если при сборке
+   пропадают выборки или растут пропуски правил, отложите переключение,
+   сохраните проблемное окно и повторите замер после восстановления.
+   Учитывайте недостающие выборки отдельно от `up=0`. Для проверки пика
+   сравните интервалы одинаковой длительности с сопоставимой нагрузкой.
+   Сохраните конфигурацию, идентификаторы образов, имена томов и контрольные
+   суммы исходных копий. Для TSDB используйте согласованную резервную копию
+   после штатной остановки либо поддерживаемый снимок. Копирование активного
+   WAL не даёт гарантии согласованности. При распаковке проверьте жёсткие
+   ссылки и права каталога данных. Процессу Prometheus нужно право создать
+   файл блокировки. Если архив не содержит запись корня тома, проверьте
+   владельца и режим корня отдельно. Исправляйте только тестовую копию.
+   В изолированном опыте 28.12.2026 Prometheus 3.13.1 и 3.13.7 прочитали
+   отдельные копии одной TSDB. На трёх временных срезах совпали все 21
+   ответа, включая метки и значения. Для проверки возврата использовали
+   копию версии 3.13.1. Для Pushgateway 1.11.3 и 1.11.4 совпали все 265
+   групп, включая время публикации, при обновлении, перезапуске и откате.
+2. На изолированных томах проверьте каждую версию и повторный запуск.
+   Для Pushgateway сравните группы, все значения и время публикации через
+   `GET /api/v1/metrics`. Публикации и удаление данных для этой проверки
+   не нужны. Для Prometheus сопоставьте ответы на одинаковых UTC-срезах
+   с одинаковыми фильтрами. Сверьте ключи, метки и значения, включая
+   старые данные и конец журнала. Проверьте конфигурацию и все векторы
+   через `promtool` той же версии. Оцените потребление памяти и CPU.
+3. При регрессии остановите обновлённый экземпляр. Запустите предыдущий
+   образ с нетронутой копией исходного тома и прежней конфигурацией.
+   Не открывайте изменённую базу старым бинарным файлом. Не удаляйте
+   новые данные. Отдельно учтите изменения за время после снимка.
+4. После согласованного переключения повторите сверку. Убедитесь в доступности
+   всех источников и проверьте загрузку и длительность групп, пропуски,
+   ошибки и очередь отправки. Отдельно подтвердите полное окно наблюдения.
 
 ## Post-incident
 
@@ -1096,9 +1196,18 @@ internal Prometheus target alertmanager:9093.
 
 ### Verify a pinned local release
 
-Use a clean complete checkout of the deployment SHA. Build the local app
-from that checkout with the image label `org.opencontainers.image.revision`
-equal to the full commit SHA. Use the same data and report roots as the
+Use a clean complete checkout of the deployment SHA. The app image must
+carry the same full SHA in `org.opencontainers.image.revision`. The Docker
+workflow sets this label from the checked-out GitHub SHA and verifies it in
+the runnable OCI configuration before scanning.
+
+To avoid a concurrent build on the monitoring host, use the scanned image
+from a successful Main Integrity push on main for that exact SHA. Check the
+artifact's source run and archive digest before loading it. Verify the
+loaded image ID against `bioetl-image-id.txt` and the revision against the
+checkout. Reject missing or mismatched evidence. Never relabel an older image.
+For a local build, use the same checkout and revision label and complete the
+build before measuring stability. Use the same data and report roots as the
 producer. Provide required Compose variables through the managed process
 environment. Keep the environment and resolved Compose output private.
 

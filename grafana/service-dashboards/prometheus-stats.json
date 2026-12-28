@@ -872,5 +872,5 @@
   "title": "Prometheus Stats (legacy)",
   "uid": "rpfmFFz7z",
   "version": 1,
-  "description": "Legacy service dashboard. Prometheus 1 local-storage metrics are unsupported on the current TSDB. Use Prometheus 2.0 Stats for storage telemetry. Unavailable legacy metrics never establish healthy storage. Архив. Метрики Prometheus 1.x не поддерживаются текущим TSDB; актуальная телеметрия — № 7 Prometheus 2.0 Stats (uid UDdpyzz7z)."
+  "description": "Legacy service dashboard. Prometheus 1 local-storage metrics are unsupported on the current TSDB. Use Prometheus 2.0 Stats for storage telemetry. Unavailable legacy metrics never establish healthy storage. Archive. Prometheus 1.x metrics are not supported by the current TSDB; current telemetry is in dashboard No. 7 Prometheus 2.0 Stats (uid UDdpyzz7z)."
 }

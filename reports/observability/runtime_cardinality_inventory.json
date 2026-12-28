@@ -2551,6 +2551,7 @@
     ],
     "bioetl_trb_s": [
       "docs/03-guides/dashboards/panel-contract-inventory.json",
+      "docs/05-operations/runbooks/observability-checklist.md",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
     "bioetl_trb_total": [

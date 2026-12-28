@@ -65,25 +65,44 @@ async def list_sorted_batches(
     return sorted(batches)
 
 
-def log_unsupported_fetch_params(
-    logger: LoggerPort,
-    *,
+# Derived ChEMBL relations keep target_id, unlike raw API responses.
+_BRONZE_ID_FIELDS = {
+    ("uniprot", "protein", "accession"): "primaryAccession",
+    ("chembl", "cell_line", "cell_id"): "cell_chembl_id",
+    ("chembl", "tissue", "tissue_id"): "tissue_chembl_id",
+    ("chembl", "target", "target_id"): "target_chembl_id",
+    ("chembl", "assay", "assay_id"): "assay_chembl_id",
+    ("chembl", "molecule", "molecule_id"): "molecule_chembl_id",
+    ("chembl", "publication", "publication_id"): "document_chembl_id",
+}
+
+
+def resolve_cached_filter(
+    provider: str,
+    entity: str,
+    field: str | None,
+    ids: list[str] | tuple[str, ...] | None,
     query: str | None,
-    filter_ids: list[str] | None,
-) -> None:
-    """Log ignored cached-Bronze fetch parameters."""
-    if query:
-        logger.warning(
-            "cached_bronze_query_ignored",
-            query=query,
-            reason="query parameter not supported for cached Bronze",
-        )
-    if filter_ids:
-        logger.warning(
-            "cached_bronze_filter_ignored",
-            filter_count=len(filter_ids),
-            reason="filter_ids not supported for cached Bronze",
-        )
+    offset: int | None,
+) -> tuple[str, frozenset[str]] | None:
+    """Translate only documented API-to-Bronze field names."""
+    if ids is None:
+        return None
+    if not field or not all(ids) or query or offset:
+        raise ValueError("Cached IDs require a field and cannot use query or offset")
+    raw_field = _BRONZE_ID_FIELDS.get((provider, entity, field), field)
+    return raw_field, frozenset(ids)
+
+
+def matches_cached_filter(
+    record: JsonDict, selection: tuple[str, frozenset[str]]
+) -> bool:
+    """Compare scalar IDs without normalizing case or removing leading zeros."""
+    field, ids = selection
+    value = record.get(field)
+    if isinstance(value, bool) or not isinstance(value, (str, int)):
+        raise ValueError(f"Missing or non-scalar cached Bronze ID field: {field}")
+    return str(value) in ids
 
 
 def resolve_bronze_path(
@@ -151,6 +170,7 @@ async def fetch_cached_bronze_records(
     *,
     bronze_date: str | None,
     limit: int | None,
+    selection: tuple[str, frozenset[str]] | None = None,
 ) -> AsyncIterator[JsonDict]:
     """Yield cached Bronze records with start/limit/complete logging."""
     logger.info(
@@ -159,8 +179,13 @@ async def fetch_cached_bronze_records(
         date_filter=bronze_date,
         limit=limit,
     )
+    if limit is not None and limit <= 0:
+        logger.info("cached_bronze_fetch_limit_reached", records_yielded=0, limit=limit)
+        return
     count = 0
     async for record in iter_batch_records(reader, logger, batches):
+        if selection is not None and not matches_cached_filter(record, selection):
+            continue
         yield record
         count += 1
         if limit is not None and count >= limit:

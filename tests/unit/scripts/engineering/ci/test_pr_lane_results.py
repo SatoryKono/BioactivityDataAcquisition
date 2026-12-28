@@ -1128,16 +1128,22 @@ def test_shadow_compare_routes_app001_audit_to_cancellation_contracts(
     }
 
 
-def test_shadow_compare_routes_silver_filter_inventory_baseline() -> None:
-    root = Path(__file__).resolve().parents[5]
-    report = build_shadow_compare(
+@pytest.mark.parametrize(
+    "paths",
+    (
+        ["configs/quality/silver_filter_boundary_inventory.yaml"],
         [
             "docs/filters/inventory-baseline.csv",
             "docs/filters/inventory-baseline.json",
             "docs/filters/inventory-baseline.md",
         ],
-        repo_root=root,
-    )
+    ),
+)
+def test_shadow_compare_routes_silver_filter_inventory_baseline(
+    paths: list[str],
+) -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(paths, repo_root=root)
     assert report["covers_full_suite"] is False
     assert report["selected"] == [
         "tests/architecture/test_silver_filter_boundary_inventory.py"
