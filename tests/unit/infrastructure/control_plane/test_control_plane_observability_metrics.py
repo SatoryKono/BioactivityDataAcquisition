@@ -50,7 +50,9 @@ pytestmark = pytest.mark.unit
 
 
 @pytest.mark.parametrize("with_ledger", [False, True])
-def test_terminal_publication_measures_persisted_integrity(tmp_path, with_ledger):
+def test_terminal_publication_measures_persisted_integrity(
+    tmp_path: Path, with_ledger: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
     from types import SimpleNamespace
 
     from prometheus_client import REGISTRY
@@ -58,7 +60,11 @@ def test_terminal_publication_measures_persisted_integrity(tmp_path, with_ledger
     from bioetl.composition.bootstrap.cli.metrics import (
         refresh_control_plane_integrity_metrics,
     )
+    from bioetl.infrastructure.observability.prometheus_metrics import GAUGES
 
+    monkeypatch.setattr(
+        GAUGES["bioetl_manifest_ledger_integrity_ratio"], "_metrics", {}
+    )
     root = tmp_path / "output" / "control"
     manifest = _make_manifest()
     FileRunManifestStore(base_path=root / "run_manifest").save(manifest)
