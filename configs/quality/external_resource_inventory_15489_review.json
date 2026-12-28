@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "c6b8d209b86f7b998fc363833bbe7373f331be66",
+  "source_ref": "1a4ca22517249ffd66ef5f4d6914acb6364be635",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_run_explorer_snapshot.py": "Issue #15443, PR #15489. The existing read_scoped asyncio.to_thread call borrows the event loop executor to check the last published page. An unusable page during refresh joins only the generation already in flight and repeats the same call once. No new executor, background task or resource owner is created. Source, deadline and state checks reject stale warm reads. The scoped pool, publisher and shielded shutdown retain their lifetimes.",
+    "src/bioetl/application/services/execution/pipeline_run_context_service.py": "#15482, already merged into main. Selector validation only rejects ambiguous cached inputs before a read. No new resource acquisition or change of ownership.",
+    "src/bioetl/composition/bootstrap/runtime/_dependency_runner_support.py": "#15482, already merged into main. Limit and filter validation on existing dependencies only. No new resource acquisition or change of ownership.",
+    "src/bioetl/composition/bootstrap/runtime/runner_factory_builder_service.py": "#15482, already merged into main. Forwards dependency metadata and cache selection to the existing limit resolver. No new resource acquisition or change of ownership.",
+    "src/bioetl/composition/factories/observability_api.py": "#15482, already merged into main. Threads filter configuration through existing factories. No new resource acquisition or change of ownership.",
+    "src/bioetl/composition/factories/services/bundle.py": "#15482, already merged into main. Passes filter configuration through an existing factory. No new resource acquisition or change of ownership.",
+    "src/bioetl/composition/runtime_builders/_runner_builder_orchestration.py": "#15482, already merged into main. Chooses existing filter configuration by execution context. No new resource acquisition or change of ownership.",
+    "src/bioetl/infrastructure/adapters/_cached_bronze_support.py": "#15482, already merged into main. Scalar ID matching and early limit return within the existing iterator. No new resource acquisition or change of ownership.",
+    "src/bioetl/infrastructure/adapters/cached_bronze_data_source.py": "#15482, already merged into main. Stores selector metadata and filters the existing path traversal. No new resource acquisition or change of ownership."
+  }
+}

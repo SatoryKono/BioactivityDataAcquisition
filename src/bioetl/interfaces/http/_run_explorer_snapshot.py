@@ -51,7 +51,9 @@ class _SnapshotSource(Protocol):
 # completed generation for at most one Run Explorer refresh interval.
 _SCOPED_MAX_AGE_SECONDS = 60.0
 _SCOPED_WORKERS = 4
+_FRESH_STATES = frozenset({"ok", "valid_empty"})
 type _Row = dict[str, object]
+type _Filter = tuple[str, ...]
 
 
 def _matches_source(meta: _Row) -> bool:
@@ -129,11 +131,7 @@ class _ScopedPages:
         self._present: Callable[[int], _Row] = checked_row
 
     def read(
-        self,
-        pipelines: tuple[str, ...],
-        workflows: tuple[str, ...],
-        run_types: tuple[str, ...],
-        limit: int,
+        self, pipelines: _Filter, workflows: _Filter, run_types: _Filter, limit: int
     ) -> _Row | None:
         """Read only matching rows, retaining the fleet ordering before limiting."""
         if time.monotonic() >= self._deadline:
@@ -147,11 +145,7 @@ class _ScopedPages:
         return self._page(pipelines, workflows, run_types, limit)
 
     def _page(
-        self,
-        pipelines: tuple[str, ...],
-        workflows: tuple[str, ...],
-        run_types: tuple[str, ...],
-        limit: int,
+        self, pipelines: _Filter, workflows: _Filter, run_types: _Filter, limit: int
     ) -> _Row | None:
         indices = (
             self._pipelines.get(pipelines[0], [])
@@ -192,7 +186,7 @@ class RunExplorerSnapshotCache:
 
     def _refresh_failed(self) -> None:
         self._scoped = None
-        if self._stored and self._stored.get("index_state") in {"ok", "valid_empty"}:
+        if self._stored and self._stored.get("index_state") in _FRESH_STATES:
             self._stored.update(
                 index_state="stale",
                 index_state_message="Refresh failed. Showing the last successful scan.",
@@ -218,27 +212,34 @@ class RunExplorerSnapshotCache:
         ):
             return None
         if not any(scope):
-            # Wait for the current scan without taking ownership of it.
             pending = self._refreshing
-            if pending is not None:
+            while True:
+                page = await asyncio.to_thread(_first_page, self, limit)
+                if pending is None:
+                    return page
+                fresh = page is not None and page.get("index_state") in _FRESH_STATES
+                if fresh and not pending.is_set() and not self._expired():
+                    return page
+                # Join at most the generation observed on entry, then revalidate.
                 await pending.wait()
-            return await asyncio.to_thread(_first_page, self, limit)
+                pending = None
         # Only one cold scoped page owns artifact readers at a time.
         async with self._read_lock:
             if self._scoped is None:
                 return None
             return await asyncio.to_thread(self._scoped.read, *scope, limit)
 
-    def materialize(self, *, now: datetime | None = None) -> dict[str, object] | None:
+    def _expired(self) -> bool:
+        return self._deadline is not None and time.monotonic() >= self._deadline
+
+    def materialize(self, *, now: datetime | None = None) -> _Row | None:
         """Recheck the source off the event loop before copying a cached page."""
         stored = self._stored
-        if stored is None or (
-            self._deadline is not None and time.monotonic() >= self._deadline
-        ):
+        if stored is None or self._expired():
             return None
         if "report_root" in stored and not _matches_source(stored):
             return None
-        if stored is not self._stored:
+        if stored is not self._stored or self._expired():
             return None
         payload = dict(stored)
         items = payload.get("items")
@@ -300,7 +301,7 @@ class RunExplorerSnapshotCache:
             return
         self._deadline = time.monotonic() + _SCOPED_MAX_AGE_SECONDS
         self._stored = _without_timing(payload)
-        if payload.get("index_state") in {"ok", "valid_empty"}:
+        if payload.get("index_state") in _FRESH_STATES:
             self._stored.update(
                 snapshot_last_success_at=current_utc_time().isoformat(),
                 snapshot_max_age_seconds=_SCOPED_MAX_AGE_SECONDS,
@@ -337,11 +338,9 @@ def take_default_recent_snapshot(
     """Read a bounded default page without admitting a scoped or exact request."""
     if not isinstance(cache, RunExplorerSnapshotCache):
         return None
-    return (
-        _first_page(cache, query["limit"])
-        if is_default_recent_browse(**query)
-        else None
-    )
+    if not is_default_recent_browse(**query):
+        return None
+    return _first_page(cache, query["limit"])
 
 
 def _first_page(cache: RunExplorerSnapshotCache, limit: int) -> _Row | None:

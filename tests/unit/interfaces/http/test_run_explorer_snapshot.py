@@ -474,6 +474,88 @@ async def test_default_request_uses_snapshot_without_another_scan(
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("state", ["ok", "valid_empty"])
+async def test_warm_browse_does_not_wait_for_an_unfinished_refresh(
+    monkeypatch: pytest.MonkeyPatch, state: str
+) -> None:
+    cache = RunExplorerSnapshotCache()
+    rows = [_row(), _row()] if state == "ok" else []
+    cache._stored = {
+        **_page(),
+        "index_state": state,
+        "items": rows,
+        "count": len(rows),
+        "report_root": "verified",
+    }
+    cache._deadline = snapshot_module.time.monotonic() + 60
+    check = Mock(return_value=True)
+    monkeypatch.setattr(snapshot_module, "_matches_source", check)
+    pending = cache._refreshing = asyncio.Event()
+    kwargs = _browse_kwargs(_parsed_default_query(), limit=1)
+    kwargs.pop("view")
+
+    result = await asyncio.wait_for(cache.read_scoped(**kwargs), 2)
+
+    assert result is not None and result["index_state"] == state
+    assert result["count"] == len(result["items"]) == min(1, len(rows))
+    check.assert_called_once()
+    assert not pending.is_set()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("reason", ["expired", "foreign", "stale"])
+async def test_unusable_page_joins_the_current_scan(
+    monkeypatch: pytest.MonkeyPatch, reason: str
+) -> None:
+    cache = RunExplorerSnapshotCache()
+    cache._stored = {**_page(), "report_root": "old"}
+    cache._deadline = (
+        0.0 if reason == "expired" else snapshot_module.time.monotonic() + 60
+    )
+    if reason == "stale":
+        cache._refresh_failed()
+    monkeypatch.setattr(
+        snapshot_module, "_matches_source", lambda _: reason != "foreign"
+    )
+
+    async def complete() -> None:
+        cache._stored = {
+            **_page(),
+            "items": [],
+            "count": 0,
+            "index_state": "valid_empty",
+        }
+        cache._deadline = snapshot_module.time.monotonic() + 60
+
+    pending = cache._refreshing = asyncio.Event()
+    wait = AsyncMock(side_effect=complete)
+    monkeypatch.setattr(pending, "wait", wait)
+    kwargs = _browse_kwargs(_parsed_default_query(), limit=1)
+    kwargs.pop("view")
+
+    page = await cache.read_scoped(**kwargs)
+
+    wait.assert_awaited_once()
+    assert page is not None and page["index_state"] == "valid_empty"
+
+
+@pytest.mark.asyncio
+async def test_source_check_cannot_extend_the_page_deadline(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cache = RunExplorerSnapshotCache()
+    cache._stored = {**_page(), "report_root": "verified"}
+    cache._deadline = snapshot_module.time.monotonic() + 60
+
+    def expire_during_read(_meta: object) -> bool:
+        cache._deadline = 0.0
+        return True
+
+    monkeypatch.setattr(snapshot_module, "_matches_source", expire_during_read)
+    assert cache.materialize() is None
+
+
+@pytest.mark.asyncio
 async def test_cold_browse_joins_the_publisher_without_sharing_an_exact_lookup(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
