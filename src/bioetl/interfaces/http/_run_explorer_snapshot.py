@@ -218,27 +218,40 @@ class RunExplorerSnapshotCache:
         ):
             return None
         if not any(scope):
-            # Wait for the current scan without taking ownership of it.
-            pending = self._refreshing
-            if pending is not None:
-                await pending.wait()
-            return await asyncio.to_thread(_first_page, self, limit)
+            return await self._read_first_page(limit)
         # Only one cold scoped page owns artifact readers at a time.
         async with self._read_lock:
             if self._scoped is None:
                 return None
             return await asyncio.to_thread(self._scoped.read, *scope, limit)
 
+    async def _read_first_page(self, limit: int) -> _Row | None:
+        """Join a running scan only when it has no usable predecessor."""
+        pending = self._refreshing
+        if pending is not None:
+            page = await asyncio.to_thread(_first_page, self, limit)
+            if (
+                page is not None
+                and page.get("index_state") in {"ok", "valid_empty"}
+                and not pending.is_set()
+                and not self._expired()
+            ):
+                return page
+            await pending.wait()
+        return await asyncio.to_thread(_first_page, self, limit)
+
+    def _expired(self) -> bool:
+        return self._deadline is not None and time.monotonic() >= self._deadline
+
     def materialize(self, *, now: datetime | None = None) -> dict[str, object] | None:
         """Recheck the source off the event loop before copying a cached page."""
         stored = self._stored
-        if stored is None or (
-            self._deadline is not None and time.monotonic() >= self._deadline
-        ):
+        if stored is None or self._expired():
             return None
         if "report_root" in stored and not _matches_source(stored):
             return None
-        if stored is not self._stored:
+        # A slow source check can span both expiry and a generation change.
+        if stored is not self._stored or self._expired():
             return None
         payload = dict(stored)
         items = payload.get("items")
