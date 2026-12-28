@@ -110,6 +110,7 @@ def test_pipeline_runtime_has_required_variables() -> None:
         "run_catalog_status",
         "alert_history",
         "alert_history_caption",
+        "trb_pipe",
         "selector_catalog_availability",
     }
     assert required <= set(variables)

@@ -212,9 +212,7 @@ def test_dq_10253_select_run_novalue_drops_hedge_tails() -> None:
     assert guidance["type"] == "stat"
     assert guidance["targets"][0]["panelId"] == 9406
     expected = {
-        9403: (
-            "SELECT RUN — no exact Run ID selected. Choose this run in Run Explorer."
-        ),
+        9403: "UNKNOWN",
         9406: "UNKNOWN",
     }
     for panel_id, expected_no_value in expected.items():
@@ -234,16 +232,15 @@ def test_dq_processed_records_use_one_exact_scope_frame(profile: str) -> None:
     panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
     losses = panels[9473]
     assert losses["targets"][0]["panelId"] == 9403
-    assert (
-        losses["fieldConfig"]["defaults"]["noValue"]
-        == "No result · check Run ID and panel 9406"
-    )
+    assert losses["fieldConfig"]["defaults"]["noValue"] == "UNKNOWN"
+    assert "9403" in losses["description"]
     processed = panels[9403]
     targets = {target["refId"]: target for target in processed["targets"]}
     assert targets["A"]["root_selector"] == _DQ_STAGE_BALANCE
     assert set(targets) == {"A"}
     assert "view=balance" in targets["A"]["url"]
-    assert "selection = 'required' ? []" in targets["A"]["root_selector"]
+    assert "selection = 'required'" in targets["A"]["root_selector"]
+    assert "'parameter':'SELECT RUN'" in targets["A"]["root_selector"]
     assert "UNKNOWN · PARTIAL" in targets["A"]["root_selector"]
     assert "SOURCE TIMEOUT" in targets["A"]["root_selector"]
     assert "SOURCE QUEUE" in targets["A"]["root_selector"]

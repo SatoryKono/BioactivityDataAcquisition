@@ -977,8 +977,7 @@ def _style_provider_check(panels: list[dict]) -> None:
         "(verdict via check_result_display). Provider evidence is saved evidence, not live state. "
         "Cached Bronze (provider API not called) shows NOT PROBED. Missing evidence stays "
         "UNKNOWN. OK/WARN/CRIT color the saved check verdict, not live fleet health."
-        " SELECT RUN means no Run ID is selected. VALID EMPTY means no saved "
-        "provider check. " + SOURCE_FAILURE_COPY
+        " SELECT RUN means no Run ID is selected. " + SOURCE_FAILURE_COPY
     )
     # Align with Review Provider Evidence: display field, not raw check_result.
     review["transformations"] = [
