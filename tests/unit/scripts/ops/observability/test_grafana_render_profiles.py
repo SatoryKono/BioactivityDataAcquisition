@@ -212,3 +212,171 @@ process.stdout.write(JSON.stringify({collapsed:collapsed.actualKiosk,expanded:ex
         timeout=20,
     )
     assert json.loads(result.stdout) == {"collapsed": "tv", "expanded": "off"}
+
+
+@pytest.mark.parametrize("profile", ["native", "adaptive"])
+def test_active_renderers_agree_on_operator_and_service_sources(profile, tmp_path):
+    from scripts.ops.observability.grafana.capture_acceptance import (
+        ACTIVE_DASHBOARD_UIDS,
+    )
+
+    config = subject.RenderConfig(
+        base_url="http://localhost",
+        username="",
+        password="",
+        service_account_token="",
+        output_dir=tmp_path,
+        width=1366,
+        height=768,
+        timeout_seconds=10,
+        selected_uids=(),
+        fallback="playwright",
+        dashboard_profile=profile,
+    )
+    sources = subject._dashboard_source_by_uid(profile)
+    assert sources.keys() == ACTIVE_DASHBOARD_UIDS
+    assert sources["isFoa0z7k"]["path"].endswith("service/grafana-metrics.json")
+    assert sources["UDdpyzz7z"]["path"].endswith("service/prometheus-2-0-stats.json")
+    assert {
+        item.uid for item in subject._load_dashboards(config)
+    } == ACTIVE_DASHBOARD_UIDS
+    assert len(subject._load_dashboards(replace(config, navigation_only=True))) == 5
+    selected = replace(config, selected_uids=("UDdpyzz7z",))
+    assert [item.uid for item in subject._load_dashboards(selected)] == ["UDdpyzz7z"]
+    for invalid in (("isFoa0z7k", "isFoa0z7k"), ("UDdpyzz7z", "rpfmFFz7z")):
+        with pytest.raises(ValueError):
+            subject._load_dashboards(replace(config, selected_uids=invalid))
+
+
+@pytest.mark.parametrize(
+    "selected", ["", "UDdpyzz7z", "UDdpyzz7z,rpfmFFz7z", "isFoa0z7k,isFoa0z7k"]
+)
+def test_node_active_profile_selection_matches_python(selected, monkeypatch):
+    from scripts.ops.observability.grafana.capture_acceptance import (
+        ACTIVE_DASHBOARD_UIDS,
+    )
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node required for the JavaScript renderer")
+    monkeypatch.setenv("GRAFANA_SCREENSHOT_UIDS", selected)
+    code = """
+const render = require(process.argv[1]);
+const results = ["native", "adaptive"].map(name => render.listDashboardsFromRepo(render.dashboardDir(name)).map(item => item.uid));
+console.log(JSON.stringify(results));
+"""
+    result = subprocess.run(
+        [node, "-e", code, str(Path(subject.__file__).with_suffix(".cjs"))],
+        text=True,
+        capture_output=True,
+        timeout=20,
+    )
+    if "," in selected:
+        assert result.returncode and "UID" in result.stderr
+    else:
+        assert result.returncode == 0, result.stderr
+        for items in json.loads(result.stdout):
+            assert sorted(items) == sorted(
+                [selected] if selected else ACTIVE_DASHBOARD_UIDS
+            )
+
+
+def test_duplicate_source_cannot_overwrite_provenance(tmp_path, monkeypatch):
+    monkeypatch.setattr(subject, "_repo_root", lambda: tmp_path)
+    directory = subject._dashboard_dir("native")
+    (directory / "service").mkdir(parents=True)
+    for path in (directory / "service" / "duplicate.json", directory / "model.json"):
+        path.write_text(json.dumps({"uid": "same", "version": 1}), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="Duplicate"):
+        subject._dashboard_source_by_uid()
+
+
+def test_full_matrix_requires_distinct_instances_and_cannot_be_filtered():
+    from scripts.ops.observability.grafana import run_grafana_render_matrix as matrix
+
+    base = [
+        "--matrix",
+        "active",
+        "--range-from",
+        "1",
+        "--range-to",
+        "2",
+        "--dashboard-profile",
+        "both",
+        "--base-url",
+        "http://localhost:3101",
+    ]
+    pair = [*base, "--adaptive-base-url", "http://localhost:3102"]
+    for invalid in (
+        base,
+        [*base, "--adaptive-base-url", "http://localhost:3101/"],
+        [*pair, "--uids", "isFoa0z7k"],
+    ):
+        with pytest.raises(SystemExit):
+            matrix._parse_args(invalid)
+    profiles = matrix._selected_profiles(matrix._parse_args(pair))
+    assert len(profiles) * 7 * 2 == 56
+    assert {p.browser_zoom for p in profiles} == {100, 200}
+    assert all(
+        p.capture_surface == "full" and p.expand_collapsed_rows for p in profiles
+    )
+    extended = matrix.build_active_profiles(extended=True)
+    assert len(extended) * 7 * 2 == 560
+    assert {p.width for p in extended} == {1366, 1440, 1920, 2560, 3840}
+
+
+def test_active_matrix_binds_nested_panel_to_zoom_and_actual_source():
+    from scripts.ops.observability.grafana import capture_acceptance as acceptance
+    from scripts.ops.observability.grafana import run_grafana_render_matrix as matrix
+
+    viewport = {"width": 1366, "height": 768}
+    requested = {
+        "browser_zoom": 200,
+        "viewport": viewport,
+        "theme": "light",
+        "capture_surface": "full",
+    }
+    expected = (1366, 768, "light", 200, "full")
+    dashboards = [
+        {
+            "uid": uid,
+            "nativeBrowserZoom": {
+                "actualFactor": 2,
+                "method": "chrome.tabs.setZoom/getZoom; chromium",
+                "browserVersion": "1",
+                "actual": {
+                    "devicePixelRatio": 2,
+                    "innerWidth": 683,
+                    "innerHeight": 384,
+                    "cssZoom": "1",
+                },
+                "physicalContentViewport": viewport,
+            },
+            "provisionedModel": {
+                "before": {
+                    "panels": [{"type": "row", "panels": [{"type": "stat", "id": 18}]}]
+                }
+            },
+            "scrollCapture": {"tiles": [{"panels": [{"panel": "panel-18"}]}]},
+        }
+        for uid in sorted(acceptance.ACTIVE_DASHBOARD_UIDS)
+    ]
+    manifest = {
+        "requested": requested,
+        "source": {"dashboard_profile": "adaptive"},
+        "capture_context": {"row_state": {"expand_collapsed_rows": True}},
+        "dashboards": dashboards,
+    }
+    check = acceptance.active_capture_errors
+    assert check(manifest, "adaptive", expected) == []
+    assert check(manifest, "native", expected)
+    for size in (5, 6):
+        assert check(dict(manifest, dashboards=dashboards[:size]), "adaptive", expected)
+    dashboards[0]["nativeBrowserZoom"]["actual"]["innerWidth"] = 1366
+    assert "zoom" in check(manifest, "adaptive", expected)[0]
+    dashboards[0]["nativeBrowserZoom"]["actual"]["innerWidth"] = 683
+    dashboards[0]["scrollCapture"]["tiles"].clear()
+    errors = check(manifest, "adaptive", expected)
+    assert "18" in errors[0]
+    result = {"exit_code": 0, "manifest_sha256": "a" * 64, "capture_errors": errors}
+    assert matrix._matrix_status([result], 1, {"status": "not-applicable"}) == "error"

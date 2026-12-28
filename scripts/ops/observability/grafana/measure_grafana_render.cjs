@@ -18,7 +18,6 @@ const targets = [
   ["bioetl-incident-v1", "5-incident-workspace", 2010, "table"],
   ["isFoa0z7k", "grafana-metrics", 40, "stat"],
   ["UDdpyzz7z", "prometheus-2-0-stats", 40, "table"],
-  ["rpfmFFz7z", "prometheus-stats-legacy", 5, "stat"],
 ];
 const recordableStates = new Set(["healthy", "valid-empty", "not-applicable", "telemetry-absent"]);
 
@@ -175,7 +174,7 @@ async function main() {
   for (const [key, value] of Object.entries({workflow: "$__all", pipeline, run_type: "$__all", run_id: runId})) {
     scoped.set("var-" + key, value);
   }
-  const report = {startedAt: new Date().toISOString(), version, browser: browser.version(), viewport,
+  const report = {scope: "pilot-panels-only", startedAt: new Date().toISOString(), version, browser: browser.version(), viewport,
     panelDeadlineMs, absoluteRange: {from, to}, runId, pipeline, views: []};
   try {
     for (const target of targets) {

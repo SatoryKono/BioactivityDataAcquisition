@@ -173,10 +173,20 @@ def _git_capture_source() -> dict[str, object]:
     return {"commit_sha": commit_sha, "working_tree_dirty": dirty}
 
 
+def dashboard_paths(root: Path) -> list[Path]:
+    """Only the profile root and its service directory contain active models."""
+    return sorted(
+        path
+        for directory in (root, root / "service")
+        for path in directory.glob("*.json")
+        if path.name != "profile.json" and path.is_file()
+    )
+
+
 def _dashboard_source_by_uid(profile: str = "native") -> dict[str, dict[str, object]]:
     result: dict[str, dict[str, object]] = {}
     repo_root = _repo_root()
-    for dashboard_path in sorted(_dashboard_dir(profile).glob("*.json")):
+    for dashboard_path in dashboard_paths(_dashboard_dir(profile)):
         try:
             payload = json.loads(dashboard_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -188,6 +198,8 @@ def _dashboard_source_by_uid(profile: str = "native") -> dict[str, dict[str, obj
             source_path = dashboard_path.relative_to(repo_root).as_posix()
         except ValueError:
             source_path = dashboard_path.name
+        if uid in result:
+            raise RuntimeError(f"Duplicate dashboard UID: {uid}")
         result[uid] = {
             "path": source_path,
             "sha256": _sha256_file(dashboard_path),
@@ -938,30 +950,46 @@ def _deduplicate_dashboard_variables(
     return tuple(sorted(values.items()))
 
 
+def _dashboard_identity(dashboard_path: Path) -> tuple[str, str] | None:
+    try:
+        payload = json.loads(dashboard_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(
+            f"Could not read local dashboard definition {dashboard_path}: {exc}"
+        ) from exc
+    uid = payload.get("uid")
+    title = payload.get("title")
+    if not isinstance(uid, str) or not uid.strip():
+        return None
+    return uid, title if isinstance(title, str) else uid
+
+
 def _load_dashboards(config: RenderConfig) -> list[DashboardRecord]:
     items: list[DashboardRecord] = []
-    for dashboard_path in sorted(
-        _dashboard_dir(config.dashboard_profile).glob("*.json")
-    ):
-        try:
-            payload = json.loads(dashboard_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            raise RuntimeError(
-                f"Could not read local dashboard definition {dashboard_path}: {exc}"
-            ) from exc
-        uid = payload.get("uid")
-        title = payload.get("title")
-        if not isinstance(uid, str) or not uid.strip():
+    if len(set(config.selected_uids)) != len(config.selected_uids):
+        raise ValueError("Duplicate requested dashboard UID")
+    seen: set[str] = set()
+    for dashboard_path in dashboard_paths(_dashboard_dir(config.dashboard_profile)):
+        if config.navigation_only and dashboard_path.parent.name == "service":
             continue
+        identity = _dashboard_identity(dashboard_path)
+        if identity is None:
+            continue
+        uid, title = identity
+        if uid in seen:
+            raise RuntimeError(f"Duplicate dashboard UID: {uid}")
+        seen.add(uid)
         if config.selected_uids and uid not in config.selected_uids:
             continue
         items.append(
             DashboardRecord(
                 uid=uid,
-                url=f"/d/{uid}/{_grafana_slugify(title if isinstance(title, str) else uid)}",
-                title=title if isinstance(title, str) else uid,
+                url=f"/d/{uid}/{_grafana_slugify(title)}",
+                title=title,
             )
         )
+    if missing := set(config.selected_uids) - seen:
+        raise ValueError(f"Unavailable dashboard UIDs: {sorted(missing)}")
     return sorted(items, key=lambda item: item.uid)
 
 

@@ -656,6 +656,8 @@ def test_operator_header_matrix_covers_320_base_combinations() -> None:
             "operator-header-v3",
             "--dashboard-profile",
             "both",
+            "--adaptive-base-url",
+            "http://127.0.0.1:39001",
         ]
     )
     assert parsed.matrix == "operator-header-v3"

@@ -154,6 +154,30 @@ At 1366×768 and 100%, Overview panel 9002 displays all six domain rows in the
 first window. Scroll to the lower Overview panel 9300 to verify its five
 identity rows. The row limit and the first-window geometry stay separate.
 
+## Active dashboards and service panels
+
+Provision a Native and an Adaptive instance from the same clean revision
+on distinct local URLs. Keep both isolated from the shared Grafana.
+Set the same absolute time range and variables for each profile. Use an
+empty output directory for every run.
+
+```bash
+python -m scripts.ops render-grafana-matrix \
+  --matrix active --dashboard-profile both \
+  --base-url "$NATIVE_URL" --adaptive-base-url "$ADAPTIVE_URL" \
+  --range-from "$FROM_MS" --range-to "$TO_MS" --output-dir "$OUTPUT"
+```
+
+The active matrix captures seven models at 1366×768 in both themes at
+100% and 200% actual tab zoom (56 captures). Use `--matrix active-extended`
+for all four zoom levels across 1366×768, 1440×900, 1920×1080, 2560×1440
+and 3840×2160 (560 captures). It verifies immutable files, the model
+before, during and after each capture, and visible tiles for every child
+panel. Inspect `capture_errors` and `covered_uids` in the matrix manifest.
+A successful capture still needs separate layout and accessibility review.
+The timing pilot covers selected panels only. RF-005 and operator header
+v3 continue to use the five operator UIDs.
+
 ## Operator header v3 acceptance (#14704)
 
 The integrated matrix is 320 base combinations: five shipped boards × Native
@@ -166,6 +190,7 @@ without those fields fail closed.
 ```bash
 python -m scripts.ops render-grafana-matrix \
   --matrix operator-header-v3 --dashboard-profile both \
+  --base-url "$NATIVE_URL" --adaptive-base-url "$ADAPTIVE_URL" \
   --range-from <unix-ms> --range-to <unix-ms>
 ```
 

@@ -578,6 +578,46 @@ SHIPPED_DASHBOARD_UIDS = frozenset(
 )
 
 
+ACTIVE_DASHBOARD_UIDS = SHIPPED_DASHBOARD_UIDS | {"isFoa0z7k", "UDdpyzz7z"}
+
+
+def expanded_panel_errors(dashboard: dict, requested: dict) -> list[str]:
+    """Require actual zoom and visible tiles for each non-row, including children."""
+    errors = []
+    if not native_zoom_matches(dashboard, requested):
+        errors.append("unverified native zoom")
+    required = set(model_panels(dashboard))
+    observed = {
+        _panel_number(item.get("panel"))
+        for tile in dashboard.get("scrollCapture", {}).get("tiles", [])
+        for item in tile.get("panels", [])
+    }
+    if not required or required - observed:
+        errors.append(f"missing panel evidence: {sorted(required - observed)}")
+    return errors
+
+
+def active_capture_errors(manifest: dict, profile: str, expected: tuple) -> list[str]:
+    """Bind a measured full-surface group to one cell of the active matrix."""
+    errors = []
+    if manifest.get("source", {}).get("dashboard_profile") != profile:
+        errors.append("wrong dashboard profile")
+    requested = manifest.get("requested", {})
+    if _requested_profile(requested) != expected:
+        errors.append("wrong viewport, theme, zoom or surface")
+    rows = manifest.get("capture_context", {}).get("row_state", {})
+    if rows.get("expand_collapsed_rows") is not True:
+        errors.append("collapsed rows not requested")
+    dashboards = manifest.get("dashboards", [])
+    if sorted(d.get("uid", "") for d in dashboards) != sorted(ACTIVE_DASHBOARD_UIDS):
+        errors.append("expected seven distinct active UIDs")
+    for dashboard in dashboards:
+        uid = dashboard.get("uid", "?")
+        for error in expanded_panel_errors(dashboard, requested):
+            errors.append(f"{uid}: {error}")
+    return errors
+
+
 def _requested_profile(requested: dict) -> tuple:
     viewport = requested.get("viewport", {})
     return (
@@ -986,7 +1026,12 @@ def main(argv: list[str] | None = None) -> int:
         )
         for path in manifest_paths
     ]
-    provenance = [verify_capture(path, repo_root=repo_root) for path in manifest_paths]
+    # RF-005 and header v3 explicitly select only the five operator models.
+    # The seven-board matrix verifies the full set in its own runner.
+    provenance = [
+        verify_capture(path, repo_root=repo_root, operator_only=True)
+        for path in manifest_paths
+    ]
     references = [
         {
             "file": str(path),
