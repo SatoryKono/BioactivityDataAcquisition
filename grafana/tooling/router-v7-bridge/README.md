@@ -1,7 +1,8 @@
 # Grafana Router 7 bridge candidate
 
-This private package is an isolated migration candidate for issues #11888 and
-#11889. The migration is prepared for plugin builds and an isolated Grafana host; the running shared host still requires rollout.
+This package supplies the compatibility bridge for the private host tracked in
+#11888 and #11889. Read the host and managed manifests together. Each new
+combination requires an independent qualification.
 
 `CompatRouter` connects legacy v5 history to public Router 7 contexts.
 `CompatRoute` preserves legacy Route rendering and supplies a matching Router 7
@@ -47,6 +48,42 @@ resulting archive as their compat dependency. The upstream Router 7 artifact
 remains unchanged; the archive contains this implemented bridge, not renamed
 Router 6 code. Rebuild the archive and lockfiles together after bridge changes.
 The host and plugin candidates must pass runtime acceptance before rollout.
+
+## Compatibility decisions for 2026-12-28
+
+Use the release manifest and verify the files served over HTTP. A matching
+plugin version alone does not establish that the browser loaded the tested
+bundle. Keep the last qualified pair of images, provisioning inputs and
+plugin archives together for rollback.
+
+| Component | Delivery under test | Decision and next check |
+| --- | --- | --- |
+| Grafana | 13.2.3 with the Router bridge | Keep SQL expressions disabled as described below. The next host candidate is [13.4.1](https://github.com/grafana/grafana/releases/tag/v13.4.1). It needs a port of the host patch, rebuilt plugins and two immutable image references from the authorized publisher. |
+| React Router | 7.18.4 with the private 0.3.0 adapter | Compare [7.18.8](https://github.com/remix-run/react-router/releases/tag/react-router@7.18.8) on the existing host before changing Grafana. Retest shared history, browser Back, direct panel URLs and URL variables in both profiles. [Router 8](https://reactrouter.com/changelog) requires a separate migration. |
+| Infinity | 3.8.0 | Hold the existing pin. [4.1.9](https://github.com/grafana/grafana-infinity-datasource/blob/v4.1.9/CHANGELOG.md) checks redirects against the allowed hosts and base URL. The isolated JSONata catalog returned 20 rows with the same 40 field names and types on each version. The early browser sample did not establish that rows were visible. Compare the fields on a fixed input and verify the rendered cells before promotion. |
+| Image Renderer | Digest `c0c920e6974b` | Retain the digest. [5.12.15](https://github.com/grafana/grafana-image-renderer/releases/tag/v5.12.15) returned the same PNG as the baseline, but the first rollback capture showed just the panel title. Qualify latency and content under comparable host pressure before switching. |
+| Selector Shell | 1.1.16, Adaptive only | Check [the generated profile](../../dashboards-adaptive/profile.json) against the compiled module and the served bytes. Verify the registered panel type, selected Run ID, cancellation of stale responses and exact-run verdict. Restore Native if the bundle fails. |
+| CompactChrome | 1.0.0 on Grafana 13.2.3 | Check the [manifest](../../plugins/bioetl-compactchrome-app/plugin.json), loaded module, Controls, keyboard focus and return to standard chrome. Roll back with the host and matching assets. |
+| Scenes | 0.1.3 source package | Keep the [pilot](../../plugins/bioetl-scenes-app/package.json) separate from provisioned dashboards. Check the generated parity ledger and run browser tests before claiming functional parity. |
+
+Change one dependency at a time on isolated volumes. Record the image digest,
+source commit, plugin hashes and UTC interval for each run. Repeat these checks
+after restoring the previous version.
+
+1. Compare all seven full models with the selected profile. Check catalog
+   responses and JSONata frame field names, types, row counts and values at
+   the same Run ID. Verify an unavailable source produces an explicit error.
+   If Infinity cannot be installed, check all five static notices and their
+   bootstrap reason, then restore the backed-up plugin and the full profile.
+2. Request a 1366 × 768 PNG of Grafana Metrics panel 4. Compare the actual
+   value and target label with the Prometheus sample. Reject a blank or
+   loading frame even on HTTP 200. Record cold and warm latency, renderer
+   memory, CPU and host pressure. Check the failure response with only the
+   test renderer stopped.
+3. Check the seven dashboard routes in both themes. Compare loaded requests
+   with the [query budgets](../../../docs/03-guides/dashboards/contracts/performance-budgets.yaml)
+   and browser timings with the render contract. Stop promotion on any
+   missing data, failed navigation, mismatched file or unverified rollback.
 
 ## SQL expressions on the managed host
 
