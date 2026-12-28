@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T10:17:54.121233+00:00",
+  "generated_at": "2026-12-28T10:36:13.205842+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -28032,7 +28032,7 @@
         },
         {
           "path": "tests/integration/test_grafana_datasource_provisioning.py",
-          "line": 450,
+          "line": 466,
           "source_group": "tests",
           "text": "recover_ps1 = Path(\"scripts/ops/observability/grafana/recover_renderer.ps1\")"
         }
@@ -28106,7 +28106,7 @@
       "references": [
         {
           "path": "tests/integration/test_grafana_datasource_provisioning.py",
-          "line": 451,
+          "line": 467,
           "source_group": "tests",
           "text": "recover_sh = Path(\"scripts/ops/observability/grafana/recover_renderer.sh\")"
         }
@@ -29597,13 +29597,13 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1153,
+          "line": 1198,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1156,
+          "line": 1201,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
@@ -30030,7 +30030,7 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1169,
+          "line": 1214,
           "source_group": "docs",
           "text": "producer root for `verify_report_bind.py` and supply the actual absolute"
         }
