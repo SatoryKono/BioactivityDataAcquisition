@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T09:40:42.140421+00:00",
+  "generated_at": "2026-12-28T10:14:30.164581+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -29597,13 +29597,13 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1182,
+          "line": 1189,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1185,
+          "line": 1192,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
@@ -30030,7 +30030,7 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1198,
+          "line": 1205,
           "source_group": "docs",
           "text": "producer root for `verify_report_bind.py` and supply the actual absolute"
         }

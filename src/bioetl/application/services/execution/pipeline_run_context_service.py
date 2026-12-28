@@ -121,6 +121,8 @@ class PipelineRunContextService:
 
     def _build_input_filter(self, options: RunOptions) -> InputFilterContext:
         """Resolve input filter mode from options."""
+        if options.use_cached_bronze or options.exact_replay:
+            _validate_cached_selector(options)
         if options.multi_filter_ids:
             return InputFilterContext.from_multi_ids(
                 multi_filter_ids=options.multi_filter_ids
@@ -159,6 +161,18 @@ class PipelineRunContextService:
                 date=options.cached_bronze_date,
             )
         return CachedBronzeContext.disabled()
+
+
+def _validate_cached_selector(options: RunOptions) -> None:
+    """Prevent empty or mixed selectors from falling through to snapshot reads."""
+    if options.multi_filter_ids is not None:
+        raise ValueError("Cached Bronze does not support multi-field IDs")
+    if options.filter_ids is None:
+        return
+    if not options.filter_ids or not all(options.filter_ids):
+        raise ValueError("Cached Bronze requires nonempty direct IDs")
+    if options.input_csv:
+        raise ValueError("Cannot combine cached direct IDs with CSV")
 
 
 def resolve_effective_run_id(

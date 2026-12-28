@@ -1,17 +1,4 @@
-"""Cached Bronze data source adapter.
-
-Implements DataSourcePort by reading from cached Bronze layer files instead
-of making API calls. Used for re-processing without network access or
-for testing transformations on previously fetched data.
-
-ADR-014 Compliance:
-- Batches are sorted by date then filename for deterministic ordering
-- All operations are reproducible across runs
-
-RULES.md §1.2 - Infrastructure Layer:
-- Implements domain port (DataSourcePort)
-- No domain logic, only I/O operations
-"""
+"""Offline DataSourcePort adapter for deterministic Bronze replay (ADR-014)."""
 
 from __future__ import annotations
 
@@ -28,13 +15,14 @@ from bioetl.infrastructure.adapters._cached_bronze_support import (
     count_batch_records,
     fetch_cached_bronze_records,
     list_sorted_batches,
-    log_unsupported_fetch_params,
     raise_if_empty_batches,
+    resolve_cached_filter,
 )
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
+    from bioetl.domain.filtering import InputFilterConfig
     from bioetl.infrastructure.storage.bronze_writer import BronzeWriter
 
 
@@ -74,6 +62,7 @@ class CachedBronzeDataSource:
         entity_type: str,
         logger: LoggerPort,
         bronze_date: str | None = None,
+        filter_config: InputFilterConfig | None = None,
     ) -> None:
         """Initialize CachedBronzeDataSource.
 
@@ -83,9 +72,22 @@ class CachedBronzeDataSource:
             provider: Provider name (e.g., 'chembl').
             entity_type: Entity type (e.g., 'activity').
             logger: LoggerPort for structured logging.
+            filter_config: Direct composite IDs, independent of CSV replay settings.
             bronze_date: Optional date filter in YYYY-MM-DD format.
                 When set, only reads batches from that specific date directory.
         """
+        self._filter_ids = None
+        self._filter_field = None
+        if filter_config is not None and filter_config.enabled:
+            if (
+                filter_config.direct_multi_filter_ids is not None
+                or filter_config.direct_fallback_mapping
+            ):
+                raise ValueError(
+                    "Cached Bronze does not support multi-field or fallback IDs"
+                )
+            self._filter_ids = filter_config.direct_filter_ids
+            self._filter_field = filter_config.filter_field
         self._reader = bronze_reader
         self._provider = provider
         self._entity_type = entity_type
@@ -140,19 +142,7 @@ class CachedBronzeDataSource:
         await asyncio.sleep(0)
 
     async def _list_batches_sorted(self) -> list[str]:
-        """List batches with deterministic sorting (ADR-014).
-
-        Bronze files are stored in date subdirectories:
-        - With flat_structure=True: {date}/batch_{date}_{uuid}.jsonl.zst
-        - With flat_structure=False: {provider}/{entity}/{date}/batch_...
-
-        Sorting by path ensures:
-        1. Earlier dates come first
-        2. Within same date, files sorted alphabetically by UUID
-
-        Returns:
-            List of relative paths, sorted lexicographically.
-        """
+        """Sort paths by date and filename for deterministic replay (ADR-014)."""
         return await list_sorted_batches(
             self._reader,
             provider=self._provider,
@@ -175,9 +165,9 @@ class CachedBronzeDataSource:
             entity_type: Entity type identifier (ignored; source is fixed at construction time).
             limit: Optional maximum number of records to yield before stopping.
             query: Optional query string (not supported; logs a warning if provided).
-            filter_ids: Optional ID filter list (not supported; logs a warning if provided).
-            filter_field: Optional filter field name (ignored for file-based source).
-            offset: Optional record offset (ignored for file-based source).
+            filter_ids: Exact IDs. An empty list selects no records.
+            filter_field: Scalar ID field required for direct filtering.
+            offset: Nonzero offsets are unsupported with direct IDs.
 
         Yields:
             Bronze records read from cached JSONL+zstd batch files.
@@ -185,12 +175,30 @@ class CachedBronzeDataSource:
         Raises:
             CachedBronzeEmptyError: If no batch files are found in Bronze storage.
         """
-        _ = entity_type, filter_field, offset
-        log_unsupported_fetch_params(
-            self._logger,
-            query=query,
-            filter_ids=filter_ids,
+        if entity_type != self._entity_type:
+            self._logger.debug(
+                "cached_bronze_entity_ignored", requested_entity_type=entity_type
+            )
+        if self._filter_ids is not None and (
+            filter_ids is not None or filter_field is not None
+        ):
+            raise ValueError("Cannot override configured cached Bronze IDs")
+        if filter_ids == []:
+            return
+        selection = resolve_cached_filter(
+            self._provider,
+            self._entity_type,
+            self._filter_field if self._filter_ids is not None else filter_field,
+            self._filter_ids if self._filter_ids is not None else filter_ids,
+            query,
+            offset,
         )
+        if query:
+            self._logger.warning(
+                "cached_bronze_query_ignored",
+                query=query,
+                reason="query parameter not supported for cached Bronze",
+            )
         batches = await self._list_batches_sorted()
         raise_if_empty_batches(
             batches,
@@ -205,6 +213,7 @@ class CachedBronzeDataSource:
             batches,
             bronze_date=self._bronze_date,
             limit=limit,
+            selection=selection,
         ):
             yield record
 
