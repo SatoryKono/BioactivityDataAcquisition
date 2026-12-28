@@ -2472,6 +2472,8 @@ def _convert_overview_canvas_to_table(payload: dict[str, Any]) -> None:
 
 _EXCLUSION_REGEX_COLORS = {"^OK.*": "semi-dark-green", "^WARN.*": "text"}
 _VERDICT_CONTRAST_COLORS = {
+    "SOURCE TIMEOUT": "text",
+    "SOURCE QUEUE": "text",
     "OK": "semi-dark-green",
     "WARN": "text",
     "DEGRADED": "text",

@@ -709,12 +709,12 @@ def test_runtime_domain_thresholds_match_alert_rule_policy() -> None:
     expected_steps = {
         "Monitor Runtime Error Rate": [
             {"color": "green", "value": None},
-            {"color": "orange", "value": 0.05},
+            {"color": "dark-orange", "value": 0.05},
             {"color": "red", "value": 0.2},
         ],
         "Monitor Worst Stage Lag": [
             {"color": "green", "value": None},
-            {"color": "orange", "value": 300},
+            {"color": "dark-orange", "value": 300},
             {"color": "red", "value": 900},
         ],
         "Monitor Active Blocker Count": [
@@ -731,6 +731,8 @@ def test_runtime_domain_thresholds_match_alert_rule_policy() -> None:
     for panel_title, steps in expected_steps.items():
         defaults = panels[panel_title].get("fieldConfig", {}).get("defaults", {})
         assert defaults.get("thresholds", {}).get("steps") == steps
+        if any(s["color"] == "dark-orange" for s in steps):
+            assert panels[panel_title]["options"]["text"]["valueSize"] >= 24
 
     error_defaults = (
         panels["Monitor Runtime Error Rate"].get("fieldConfig", {}).get("defaults", {})

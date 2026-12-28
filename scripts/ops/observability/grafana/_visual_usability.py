@@ -619,6 +619,44 @@ def _adjust_text_verdicts(value: object, palette: dict[str, str]) -> None:
             _adjust_text_verdicts(child, palette)
 
 
+def _qualify_numeric_warnings(defaults: dict, options: dict) -> None:
+    """Keep a distinct threshold hue when Grafana renders the raw number."""
+    mapped = {
+        key
+        for mapping in defaults.get("mappings", [])
+        if mapping.get("type") == "value"
+        for key, item in mapping["options"].items()
+        if item.get("color") and item.get("text")
+    }
+    for step in defaults.get("thresholds", {}).get("steps", []):
+        if step.get("color") not in {"orange", "dark-orange"}:
+            continue
+        if str(step.get("value")) in mapped:
+            continue
+        step["color"] = "dark-orange"
+        text = options.setdefault("text", {})
+        # At 40 CSS px the measured Stat suffix is 24 px. At 30 it is only 18.
+        unit = defaults.get("unit", "")
+        has_suffix = unit in {"s", "percentunit"} or unit.startswith("suffix:")
+        text["valueSize"] = max(text.get("valueSize", 0), 40 if has_suffix else 24)
+
+
+def _apply_table_text_palette(config: dict, normal: dict[str, str]) -> None:
+    """Apply normal text contrast to defaults and visible table field overrides."""
+    defaults = config.get("defaults", {})
+    mode = defaults.get("custom", {}).get("cellOptions", {}).get("type")
+    if mode == "color-text":
+        _adjust_text_verdicts(defaults.get("mappings", []), normal)
+    for entry in config.get("overrides", []):
+        props = {item["id"]: item["value"] for item in entry["properties"]}
+        if props.get(_CELL, {}).get("type", mode) != "color-text":
+            continue
+        _adjust_text_verdicts(props.get("mappings", []), normal)
+        if not props.get("custom.hidden"):
+            for key in ("mappings", "thresholds"):
+                _adjust_status_colors(props.get(key), {"orange": "text"})
+
+
 def _apply_status_text_palette(panel: dict) -> None:
     """Keep text contrast without introducing a new status or area fill."""
     config = panel.get("fieldConfig", {})
@@ -630,8 +668,9 @@ def _apply_status_text_palette(panel: dict) -> None:
         "DEGRADED": "text",
     }
     if panel.get("type") == "stat" and options.get("colorMode") == "value":
+        _qualify_numeric_warnings(config.get("defaults", {}), options)
         large = options.get("text", {}).get("valueSize", 0) >= 24
-        palette = {"WARN": "dark-orange"} if large else normal
+        palette = {"WARN": "dark-orange", "OK": "green"} if large else normal
         if panel["id"] == 9422:
             palette = {
                 **palette,
@@ -641,14 +680,7 @@ def _apply_status_text_palette(panel: dict) -> None:
             }
         _adjust_text_verdicts(config, palette)
     elif panel.get("type") == "table":
-        defaults = config.get("defaults", {})
-        mode = defaults.get("custom", {}).get("cellOptions", {}).get("type")
-        if mode == "color-text":
-            _adjust_text_verdicts(defaults.get("mappings", []), normal)
-        for entry in config.get("overrides", []):
-            props = {item["id"]: item["value"] for item in entry["properties"]}
-            if props.get(_CELL, {}).get("type", mode) == "color-text":
-                _adjust_text_verdicts(props.get("mappings", []), normal)
+        _apply_table_text_palette(config, normal)
 
 
 def _apply_coverage_text_palette(panel: dict) -> None:
