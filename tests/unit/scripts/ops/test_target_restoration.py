@@ -8,6 +8,8 @@ import pytest
 
 from scripts.ops import target_qualification_tooling as tool
 
+pytestmark = pytest.mark.unit
+
 
 @pytest.mark.parametrize("value", ["[]", '[ "Unresolved enzyme subclass" ]'])
 def test_restore_explicit_placeholders_once(value: str) -> None:
