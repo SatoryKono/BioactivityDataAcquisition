@@ -4083,6 +4083,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     **dict.fromkeys(
         (
+            "configs/quality/silver_filter_boundary_inventory.yaml",
             "docs/filters/inventory-baseline.csv",
             "docs/filters/inventory-baseline.json",
             "docs/filters/inventory-baseline.md",
