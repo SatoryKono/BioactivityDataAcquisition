@@ -12,9 +12,9 @@ pytestmark = pytest.mark.integration
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def _dashboard(uid):
+def _dashboard(uid, folder="dashboards"):
     return json.loads(
-        (ROOT / "grafana/dashboards" / f"{uid}.json").read_text(encoding="utf-8")
+        (ROOT / "grafana" / folder / f"{uid}.json").read_text(encoding="utf-8")
     )
 
 
@@ -50,9 +50,10 @@ def test_retention_unavailable_mappings_use_theme_text_color():
         assert unavailable["checkpoint_scope_manifest_parse_error"]["color"] == "text"
 
 
-def test_provider_status_uses_filtered_vectors_in_severity_order():
+@pytest.mark.parametrize("folder", ["dashboards", "dashboards-adaptive"])
+def test_provider_status_uses_filtered_vectors_in_severity_order(folder):
     """Saved provider check stays categorical and never fabricates a healthy fleet."""
-    dashboard = _dashboard("bioetl-overview-v2")
+    dashboard = _dashboard("bioetl-overview-v2", folder)
     panel = next(
         item for item in get_dashboard_panels(dashboard) if item.get("id") == 9481
     )
@@ -69,7 +70,9 @@ def test_provider_status_uses_filtered_vectors_in_severity_order():
     description = panel["description"]
     assert "not live fleet health" in description
     assert "SOURCE ERROR" in description or "SOURCE TIMEOUT" in description
-    assert "VALID EMPTY" in description
+    assert description.count("VALID EMPTY") == 1
+    assert "VALID EMPTY means an empty successful response" in description
+    assert "Missing evidence stays UNKNOWN" in description
     assert "SELECT RUN" in description
     # Workspace v5: accessible 1-row table replaces canvas while preserving the
     # saved categorical result and probe reason/time note.
