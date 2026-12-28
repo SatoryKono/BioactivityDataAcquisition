@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T06:30:25.452792+00:00",
+  "generated_at": "2026-12-28T06:41:38.140040+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -26035,7 +26035,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 5,
+      "reference_count": 7,
       "references": [
         {
           "path": "docs/DOCKER_QUICKSTART.md",
@@ -26054,6 +26054,18 @@
           "line": 243,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.check_prometheus_rules_health import ("
+        },
+        {
+          "path": "scripts/ops/observability/validate_live_observability.py",
+          "line": 668,
+          "source_group": "scripts",
+          "text": "from scripts.ops.observability.check_prometheus_rules_health import ("
+        },
+        {
+          "path": "tests/unit/scripts/ops/observability/test_stability_window.py",
+          "line": 9,
+          "source_group": "tests",
+          "text": "from scripts.ops.observability import check_prometheus_rules_health as window"
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_validate_live_observability.py",
@@ -29077,7 +29089,7 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 856,
+          "line": 882,
           "source_group": "docs",
           "text": "python -m scripts.ops.observability.start_read_only_audit_stack \\"
         },
@@ -29149,8 +29161,14 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 5,
+      "reference_count": 7,
       "references": [
+        {
+          "path": "docs/05-operations/runbooks/observability-checklist.md",
+          "line": 102,
+          "source_group": "docs",
+          "text": "python -m scripts.ops.observability.validate_live_observability --dashboard-profile adaptive --stability-2h"
+        },
         {
           "path": "docs/DOCKER_QUICKSTART.md",
           "line": 218,
@@ -29174,6 +29192,12 @@
           "line": 211,
           "source_group": "tests",
           "text": "from scripts.ops.observability.validate_live_observability import ("
+        },
+        {
+          "path": "tests/unit/scripts/ops/observability/test_stability_window.py",
+          "line": 10,
+          "source_group": "tests",
+          "text": "from scripts.ops.observability import validate_live_observability as live"
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_validate_live_observability.py",
@@ -29561,13 +29585,13 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1089,
+          "line": 1115,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1092,
+          "line": 1118,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
@@ -29988,13 +30012,13 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 204,
+          "line": 230,
           "source_group": "docs",
           "text": ".\\.venv-win\\Scripts\\python.exe scripts/ops/runtime/docker/verify_report_bind.py --pipeline chembl_assay --require-ops"
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1105,
+          "line": 1131,
           "source_group": "docs",
           "text": "producer root for `verify_report_bind.py` and supply the actual absolute"
         }
