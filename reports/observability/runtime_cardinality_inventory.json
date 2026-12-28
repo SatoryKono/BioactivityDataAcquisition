@@ -411,6 +411,7 @@
     "bioetl_runtime_pipeline_alert_count",
     "bioetl_runtime_pipeline_run_type_universe",
     "bioetl_runtime_pipeline_run_type_universe_scoped",
+    "bioetl_runtime_pipeline_selector",
     "bioetl_runtime_provider_alert_complete",
     "bioetl_runtime_provider_alert_count",
     "bioetl_runtime_required_rule_age_seconds",
@@ -860,6 +861,7 @@
     "bioetl_runtime_pipeline_alert_count",
     "bioetl_runtime_pipeline_run_type_universe",
     "bioetl_runtime_pipeline_run_type_universe_scoped",
+    "bioetl_runtime_pipeline_selector",
     "bioetl_runtime_provider_alert_complete",
     "bioetl_runtime_provider_alert_count",
     "bioetl_runtime_provider_alert_observation",
@@ -2343,6 +2345,10 @@
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
+    "bioetl_runtime_pipeline_selector": [
+      "docs/03-guides/dashboards/panel-contract-inventory.json",
+      "grafana/dashboards/bioetl-incident-v1.json"
+    ],
     "bioetl_runtime_provider_alert_complete": [
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/dashboards/bioetl-incident-v1.json"
@@ -3523,6 +3529,7 @@
     "bioetl_runtime_pipeline_alert_count",
     "bioetl_runtime_pipeline_run_type_universe",
     "bioetl_runtime_pipeline_run_type_universe_scoped",
+    "bioetl_runtime_pipeline_selector",
     "bioetl_runtime_provider_alert_complete",
     "bioetl_runtime_provider_alert_count",
     "bioetl_runtime_provider_alert_observation",

@@ -134,6 +134,7 @@ recording_rule_metrics:
   - bioetl_runtime_pipeline_alert_count
   - bioetl_runtime_pipeline_run_type_universe
   - bioetl_runtime_pipeline_run_type_universe_scoped
+  - bioetl_runtime_pipeline_selector
   - bioetl_runtime_provider_alert_complete
   - bioetl_runtime_provider_alert_count
   - bioetl_runtime_provider_alert_observation

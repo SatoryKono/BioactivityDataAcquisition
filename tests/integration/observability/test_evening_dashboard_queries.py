@@ -50,6 +50,80 @@ def _evaluate(tmp_path, fixture):
     return result
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_blocker_drilldown_scope_matches_condition(tmp_path, profile):
+    model = json.loads(Path("grafana", profile, "bioetl-incident-v1.json").read_bytes())
+    panels = {p["id"]: p for p in _walk_panels(model["panels"])}
+    checks = []
+    inputs = []
+    for metric in (
+        "bioetl_runtime_current_blocker_reason_scoped",
+        "bioetl_runtime_alert_condition_no_terminal_run_30m",
+    ):
+        for pipeline, kind in (
+            ("audit", "backfill"),
+            ("other", "backfill"),
+            ("audit", "incremental"),
+        ):
+            inputs.append(
+                {
+                    "series": f'{metric}{{pipeline="{pipeline}",run_type="{kind}"}}',
+                    "values": "1x2",
+                }
+            )
+    inputs.append(
+        {
+            "series": 'bioetl_runtime_current_status_trusted{pipeline="clean",run_type="backfill"}',
+            "values": "0x2",
+        }
+    )
+    for name in ("audit", "clean", "other"):
+        inputs.append(
+            {
+                "series": f'bioetl_runtime_pipeline_selector{{pipeline="{name}",pipeline_alias="workflow_{name}"}}',
+                "values": "1x2",
+            }
+        )
+    for panel_id in (16, 242, 9101):
+        panel = panels[panel_id]
+        queries = panel["targets"] or panel["options"]["currentView"]["queries"]
+        expr = next(q["expr"] for q in queries if panel_id != 242 or q["refId"] == "F")
+        for selection, count in (
+            (".*", 2),
+            ("audit", 1),
+            ("workflow_audit", 1),
+            ("workflow_clean", 0),
+            ("absent", None),
+        ):
+            scoped = expr.replace("$pipeline", selection).replace(
+                "$run_type", "backfill"
+            )
+            expected = count
+            if panel_id != 16:
+                scoped = f"count({scoped})"
+                if not count:
+                    expected = None
+            checks.append(
+                {
+                    "expr": scoped,
+                    "eval_time": "2m",
+                    "exp_samples": []
+                    if expected is None
+                    else [{"labels": "{}", "value": expected}],
+                }
+            )
+    result = _evaluate(
+        tmp_path,
+        {
+            "rule_files": [],
+            "tests": [
+                {"interval": "1m", "input_series": inputs, "promql_expr_test": checks}
+            ],
+        },
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_overview_alert_list_keeps_more_than_two_firing_alerts(tmp_path):
     overview = json.loads(
         Path("grafana/dashboards/bioetl-overview-v2.json").read_text()

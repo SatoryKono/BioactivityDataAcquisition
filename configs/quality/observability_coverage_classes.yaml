@@ -155,6 +155,7 @@ metric_coverage_classes:
   bioetl_runtime_missing_stage_signal: required_current
   bioetl_runtime_pipeline_run_type_universe: required_current
   bioetl_runtime_pipeline_run_type_universe_scoped: required_current
+  bioetl_runtime_pipeline_selector: required_current
   bioetl_runtime_required_rule_age_seconds: required_current
   bioetl_runtime_stage_evidence_detail: required_current
   bioetl_runtime_stage_evidence_present_ratio: required_current

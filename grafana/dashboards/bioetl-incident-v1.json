@@ -7111,7 +7111,7 @@
           "pluginVersion": "10.4.0",
           "targets": [
             {
-              "expr": "topk(3, bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0)",
+              "expr": "topk(3, (bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_runtime_current_blocker_reason_scoped{run_type=~\"$run_type\"} and on(pipeline) bioetl_runtime_pipeline_selector{pipeline_alias=~\"$pipeline\"})) > 0)",
               "format": "table",
               "instant": true,
               "legendFormat": "{{pipeline}} {{run_type}} {{reason}} {{severity}} {{action_target}}",
@@ -9921,7 +9921,7 @@
           },
           "targets": [
             {
-              "expr": "sum((bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0) or ((max(bioetl_runtime_current_status_trusted{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 0) * 0))",
+              "expr": "sum(((bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_runtime_current_blocker_reason_scoped{run_type=~\"$run_type\"} and on(pipeline) bioetl_runtime_pipeline_selector{pipeline_alias=~\"$pipeline\"})) > 0) or ((max((bioetl_runtime_current_status_trusted{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_runtime_current_status_trusted{run_type=~\"$run_type\"} and on(pipeline) bioetl_runtime_pipeline_selector{pipeline_alias=~\"$pipeline\"}))) == 0) * 0))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",

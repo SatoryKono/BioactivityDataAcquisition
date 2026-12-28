@@ -240,7 +240,8 @@ def test_typed_observability_inventory_is_bidirectional_and_source_specific() ->
     # Audit 15127 adds two separately scoped alert counts and the histogram observation count.
     # Panel 130 tracks seconds of coverage since the counter alias cutover.
     assert "bioetl_trb_s" in report["recording_rule_outputs"]
-    assert len(report["recording_rule_outputs"]) == 162
+    assert "bioetl_runtime_pipeline_selector" in report["recording_rule_outputs"]
+    assert len(report["recording_rule_outputs"]) == 163
     assert len(report["policy_alias_metrics"]) == 19
     assert report["recording_outputs_without_declaration"] == []
     assert report["recording_declarations_without_output"] == []
