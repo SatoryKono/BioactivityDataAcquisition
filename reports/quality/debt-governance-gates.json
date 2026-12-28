@@ -427,7 +427,7 @@
       "status": "pass"
     },
     {
-      "current": "a7cc955174267344e433c872677cfa77985ef50d98df71c4e82b5c03fc581b15",
+      "current": "b7bd135941daa8e9a0b297299806a0a8884e8a0219bf13ac4eee668edd022294",
       "limit": "clean remote-main artifact blobs",
       "metric": "baseline_artifact_fingerprint",
       "name": "remote_main_architecture_debt_baseline",
