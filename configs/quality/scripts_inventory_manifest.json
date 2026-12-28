@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T08:50:43.422829+00:00",
+  "generated_at": "2026-12-28T09:01:54.813403+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -27537,7 +27537,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/regression_acceptance.py",
-          "line": 840,
+          "line": 849,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.capture_acceptance import ("
         },
