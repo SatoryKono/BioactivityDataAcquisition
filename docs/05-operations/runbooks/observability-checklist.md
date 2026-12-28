@@ -954,3 +954,59 @@ session confirmed 22 data rows in the rendered table. In a controlled check
 through the Prometheus datasource at one instant, an explicitly supplied
 `run_type=~"(incremental|backfill)"` returned 27 series for each query. The
 deployed browser selector uses the single-value contract described above.
+
+
+### Verify the optional Alertmanager receiver
+
+Keep the default host binding on 127.0.0.1 port 9093. Inspect the effective
+Compose configuration and the published port before probing. A local override
+can map a different loopback port, for example 19093. Preserve that override,
+the corresponding external URL, the named alertmanager-data volume and the
+internal Prometheus target alertmanager:9093.
+
+1. Record the image digest, routes, receiver list and silence count. Validate
+   the mounted configuration with the candidate image's amtool check-config.
+   Back up the notification log and silences. Rehearse recovery on a separate
+   volume using a compatible patched build. Keep the receiver list local.
+2. Check GET /-/ready and GET /api/v2/status on the effective host port. Match
+   versionInfo.version to the approved digest. For GHSA-w5g2-x24w-p3fq use
+   0.34.2 or newer. A read with an unrelated Origin must receive no
+   Access-Control-Allow-Origin header under the default policy.
+3. Match firing entries from Prometheus /api/v1/alerts with the received
+   /api/v2/alerts after applying external labels and allowing for handoff
+   delay. Exclude pending alerts. Report suppressed entries separately.
+   If nothing fires, mark reception unverified and use an isolated test alert
+   on the stand. Check changes in prometheus_notifications_errors_total and
+   prometheus_notifications_dropped_total across the window.
+4. Recheck after restart. The default receiver has no external destination,
+   so external delivery is not applicable. If the receiver fails, restore
+   the tested patched image and compatible snapshot together. Keep loopback
+   access restricted and verify readiness and alert reception again.
+
+### Verify a pinned local release
+
+Use a clean complete checkout of the deployment SHA. Build the local app
+from that checkout with the image label `org.opencontainers.image.revision`
+equal to the full commit SHA. Use the same data and report roots as the
+producer. Provide required Compose variables through the managed process
+environment. Keep the environment and resolved Compose output private.
+
+From the release root, set `APP_IMAGE`, `DATA_ROOT` and `REPORT_ROOT` in the
+current shell to the local image reference and approved absolute paths.
+Use a fresh receipt file in an existing ignored directory.
+
+```bash
+python -m scripts.ops.runtime.docker.observability_release \
+  --app-image "$APP_IMAGE" --data "$DATA_ROOT" --reports "$REPORT_ROOT" \
+  --profile dashboards-adaptive > reports/local/observability-release.json
+python -m scripts.ops.runtime.docker.observability_release \
+  --app-image "$APP_IMAGE" --data "$DATA_ROOT" --reports "$REPORT_ROOT" \
+  --profile dashboards-adaptive --check reports/local/observability-release.json
+```
+
+Require both exit codes to be zero before rehearsal. Use `dashboards`
+for a Native candidate and keep its receipt separate. The check covers
+the three tracked Compose definitions. Compare each deployment override
+against the receipt before applying it. Stop on drift. Independently check
+the served models, loaded rules, HTTP plugin bytes and report binding after
+startup. The receipt cannot establish live readiness.

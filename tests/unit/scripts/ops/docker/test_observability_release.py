@@ -107,3 +107,37 @@ def test_read_only_preflight_never_accepts_drift_or_swallows_missing_inputs(
     assert release.main() == 2
     p.write_text('{"revision":"abc"}')
     assert release.main() == 0
+
+
+def test_docker_receipt_excludes_environment_and_checks_volume_identity(monkeypatch):
+    digest = "sha256:" + "a" * 64
+    ref = "prom/prometheus@" + digest
+    cfg = {
+        "services": {
+            "prometheus": {
+                "image": ref,
+                "environment": {"UNRELATED": "private-value"},
+                "volumes": [
+                    {"type": "volume", "target": "/prometheus", "source": "tsdb"}
+                ],
+            }
+        },
+        "volumes": {"tsdb": {"name": "dev_tsdb"}},
+    }
+
+    def run(*args, **kwargs):
+        if args[1] == "compose":
+            return json.dumps(cfg)
+        return json.dumps([{"Id": digest, "RepoDigests": [ref]}])
+
+    monkeypatch.setattr(release, "_run", run)
+    first = release._stack(
+        "testing.yml", {"OBS_RELEASE_REVISION": "a" * 40}, {}, "local"
+    )
+    assert "private-value" not in json.dumps(first)
+    assert first["prometheus"]["volumes"]["/prometheus"] == "dev_tsdb"
+    cfg["volumes"]["tsdb"]["name"] = "other_tsdb"
+    second = release._stack(
+        "testing.yml", {"OBS_RELEASE_REVISION": "a" * 40}, {}, "local"
+    )
+    assert first != second

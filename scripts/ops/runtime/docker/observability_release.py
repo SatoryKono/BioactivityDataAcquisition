@@ -232,6 +232,11 @@ def _stack(
         image = json.loads(_run("docker", "image", "inspect", "--", ref))[0]
         version = _verify_image(name, image, ref, env["OBS_RELEASE_REVISION"])
         item: Json = {"image_id": version, "mounts": _binds(ROOT, svc, state)}
+        item["volumes"] = {
+            v["target"]: rendered["volumes"][v["source"]]["name"]
+            for v in svc.get("volumes", [])
+            if v["type"] == "volume"
+        }
         if name != "bioetl":
             item["digest"] = ref.partition("@")[2]
         if name in {"bioetl", "grafana"}:
@@ -308,6 +313,7 @@ def build(app_image: str, data: Path, reports: Path, profile: str) -> Json:
         k: json.loads(_read(ROOT, k + "/plugin.json"))["info"]["version"]
         for k in (SELECTOR, CHROME)
     }
+    models = _models(ROOT)
     if _run("git", "rev-parse", "HEAD") != revision or _run(
         "git", "status", "--porcelain"
     ):
@@ -317,7 +323,7 @@ def build(app_image: str, data: Path, reports: Path, profile: str) -> Json:
         "services": services,
         "profile": profile,
         "files": files,
-        "models": _models(ROOT),
+        "models": models,
         "plugin_versions": versions,
     }
 
