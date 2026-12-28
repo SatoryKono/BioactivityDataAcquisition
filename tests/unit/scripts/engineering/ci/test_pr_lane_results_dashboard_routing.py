@@ -19,6 +19,7 @@ pytestmark = pytest.mark.unit
         "dashboard_improvements.test.yml",
         "dashboard_state_followup.test.yml",
         "telemetry_coverage_panel.test.yml",
+        "replay_counter_history.test.yml",
     ],
 )
 def test_monitoring_rule_fixtures_route_to_prometheus_gates(fixture: str) -> None:
@@ -37,7 +38,10 @@ def test_alertmanager_compose_routes_to_docker_runtime_contracts() -> None:
     root = Path(__file__).resolve().parents[5]
     changed = "scripts/ops/runtime/docker/compose/alertmanager.yml"
     report = build_shadow_compare([changed], repo_root=root)
-    assert "tests/architecture/test_docker_runtime_contracts.py" in report["selected"]
+    assert {
+        "tests/architecture/test_docker_runtime_contracts.py",
+        "tests/integration/test_prometheus_rules_config.py",
+    } <= set(report["selected"])
     assert report["covers_full_suite"] is False
 
 
