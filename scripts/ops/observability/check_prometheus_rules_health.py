@@ -578,11 +578,11 @@ def _duration_seconds(value: str) -> int:
 
 
 def _release_groups(
-    manifest: Path, directory: Path
+    manifest: bytes, directory: Path
 ) -> tuple[str, dict[tuple[str, str], Any]]:
     import yaml
 
-    receipt = json.loads(manifest.read_bytes())
+    receipt = json.loads(manifest)
     revision = receipt["revision"]
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("Invalid release revision")
@@ -685,7 +685,7 @@ def _compare_release_group(
 
 
 def _release_parity(
-    manifest: Path,
+    manifest: bytes,
     directory: Path,
     payload: Mapping[str, Any] | None,
     prometheus_url: str,
@@ -747,7 +747,7 @@ def check_rules_health(
     expr_parity: bool = False,
     rules_dir: Path | None = None,
     skip_if_unreachable: bool = False,
-    release_manifest: Path | None = None,
+    release_manifest: bytes | None = None,
 ) -> HealthReport:
     """Inspect /api/v1/rules + evaluation counters for silent partial failures."""
     query_errors: list[str] = []
@@ -830,9 +830,9 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Compare live /api/v1/rules expressions against tracked YAML sentinels",
     )
     parser.add_argument(
-        "--release-manifest",
-        type=Path,
-        help="Require all groups and rules to match a local release receipt",
+        "--release-manifest-stdin",
+        action="store_true",
+        help="Require all groups and rules to match a release receipt read from stdin",
     )
     parser.add_argument(
         "--rules-dir",
@@ -908,7 +908,9 @@ def main(argv: list[str] | None = None) -> int:
         fail_on_metric_signals=not args.allow_metric_signals,
         expr_parity=args.expr_parity,
         rules_dir=Path(args.rules_dir),
-        release_manifest=args.release_manifest,
+        release_manifest=sys.stdin.buffer.read()
+        if args.release_manifest_stdin
+        else None,
         skip_if_unreachable=skip_if_unreachable,
     )
     if args.json:

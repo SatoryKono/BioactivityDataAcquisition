@@ -809,7 +809,7 @@ deployment and the rule directory from that same revision. For example,
 
 ```bash
 python -m scripts.ops.observability.check_prometheus_rules_health \
-    --release-manifest "$RELEASE_RECEIPT" --rules-dir "$INSTALLED_RULES_DIR" --json
+    --release-manifest-stdin --rules-dir "$INSTALLED_RULES_DIR" --json < "$RELEASE_RECEIPT"
 ```
 
 This strict mode verifies file digests, group membership and cadence, ordered

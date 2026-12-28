@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from pathlib import Path
+from unittest.mock import Mock
 
 import hashlib
 import json
@@ -361,7 +362,11 @@ def release_rules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict:
         },
     }
     (tmp_path / "release.json").write_text(json.dumps(receipt), encoding="utf-8")
-    stamp = datetime.now(UTC).isoformat()
+    instant = datetime(2026, 12, 28, 7, 0, tzinfo=UTC)
+    clock = Mock(wraps=datetime)
+    clock.now.return_value = instant
+    monkeypatch.setattr(mod, "datetime", clock)
+    stamp = instant.isoformat()
     live = [
         {
             "name": "x",
@@ -407,7 +412,9 @@ def release_rules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict:
 
 def _check_release(path: Path) -> mod.HealthReport:
     return mod.check_rules_health(
-        rules_dir=path, release_manifest=path / "release.json", skip_if_unreachable=True
+        rules_dir=path,
+        release_manifest=(path / "release.json").read_bytes(),
+        skip_if_unreachable=True,
     )
 
 
@@ -472,3 +479,11 @@ def test_release_never_skips_unreachable(
     report = _check_release(tmp_path)
     assert not report.ok and not report.skipped_unreachable
     assert report.query_errors
+
+
+@pytest.mark.parametrize("receipt", [b"", b"{}", b"null"])
+def test_invalid_manifest_never_falls_back_to_health_only(
+    tmp_path: Path, release_rules: dict, receipt: bytes
+) -> None:
+    report = mod.check_rules_health(rules_dir=tmp_path, release_manifest=receipt)
+    assert not report.ok and report.release_issues
