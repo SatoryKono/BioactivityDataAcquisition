@@ -4268,7 +4268,7 @@ tests:
       - series: scrape_timeout_seconds{job="grafana",instance="first"}
         values: 10x6
     promql_expr_test:
-      - expr: &scrape_health '((min by (job) (up) == 0) * 0 + 4) or ((((sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")) > 0) unless ((count by (job) (group by (job, instance) (up)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))) and (count by (job) (group by (job, instance) (scrape_duration_seconds)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))) and (count by (job) (group by (job, instance) (up) and on (job, instance) group by (job, instance) (scrape_duration_seconds)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))) and (max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"})) and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) or (count by (job) (up) unless sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")))) * 0 + 3) or ((max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])) >= (0.8 * (max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"})) and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) * 0 + 2) or ((sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")) == 0) * 0 + 1) or ((min by (job) (up) == 1) * 0 + 0)'
+      - expr: &scrape_health '((min by (job) (up) == 0) * 0 + 4) or ((((sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")) > 0) unless ((count by (job) (group by (job, instance) (up)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))) and (count by (job) (group by (job, instance) (scrape_duration_seconds)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))) and (count by (job) (group by (job, instance) (up) and on (job, instance) group by (job, instance) (scrape_duration_seconds)) == sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)"))) and ((max by (job) (scrape_timeout_seconds > 0) == min by (job) (scrape_timeout_seconds)) unless on (job) (count by (job) (up unless on (job, instance) (scrape_timeout_seconds > 0)))))) or (count by (job) (up) unless sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")))) * 0 + 3) or ((max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])) >= (0.8 * ((max by (job) (scrape_timeout_seconds > 0) == min by (job) (scrape_timeout_seconds)) unless on (job) (count by (job) (up unless on (job, instance) (scrape_timeout_seconds > 0)))))) * 0 + 2) or ((sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")) == 0) * 0 + 1) or ((min by (job) (up) == 1) * 0 + 0)'
         eval_time: 5m
         exp_samples:
           - labels: '{job="grafana"}'
@@ -4380,11 +4380,11 @@ tests:
       - series: scrape_duration_seconds{job="grafana",instance="first"}
         values: 0.5x6
     promql_expr_test:
-      - expr: &timeout_reference '(max((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"})) and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == min((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"})) and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))))) and on() (count((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"})) and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))) == count(((max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"bioetl|grafana|grafana\\-image\\-renderer|prometheus|pushgateway"},"job","$1","scrape_job","(.+)")) + 10.0)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"})) and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1)))) or sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")) or count by (job) (up) or max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])))))'
+      - expr: &timeout_reference '(max(((max by (job) (scrape_timeout_seconds > 0) == min by (job) (scrape_timeout_seconds)) unless on (job) (count by (job) (up unless on (job, instance) (scrape_timeout_seconds > 0))))) == min(((max by (job) (scrape_timeout_seconds > 0) == min by (job) (scrape_timeout_seconds)) unless on (job) (count by (job) (up unless on (job, instance) (scrape_timeout_seconds > 0)))))) and on() (count(((max by (job) (scrape_timeout_seconds > 0) == min by (job) (scrape_timeout_seconds)) unless on (job) (count by (job) (up unless on (job, instance) (scrape_timeout_seconds > 0))))) == count((((max by (job) (scrape_timeout_seconds > 0) == min by (job) (scrape_timeout_seconds)) unless on (job) (count by (job) (up unless on (job, instance) (scrape_timeout_seconds > 0)))) or sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus"},"job","$1","scrape_job","(.+)")) or count by (job) (up) or max by (job) (quantile_over_time(0.95, scrape_duration_seconds[5m])))))'
         eval_time: 5m
         exp_samples: []
 
-  - name: scrape-timeout-fallback-reload-evidence
+  - name: scrape-timeout-measured-only-even-after-reload
     interval: 1m
     input_series:
       - series: prometheus_target_scrape_pool_targets{job="prometheus",scrape_job="grafana"}
@@ -4400,13 +4400,13 @@ tests:
       - series: scrape_timeout_seconds{job="grafana",instance="first"}
         values: '_ _ _ _ _ 9'
     promql_expr_test:
-      # A successful reload with a new timestamp keeps the configured fallback.
+      # Successful reloads alone never establish an observed timeout.
       - expr: *timeout_reference
         eval_time: 1m
-        exp_samples: [{labels: '{}', value: 10}]
+        exp_samples: []
       - expr: *timeout_reference
         eval_time: 2m
-        exp_samples: [{labels: '{}', value: 10}]
+        exp_samples: []
       # A failed reload or a missing timestamp cannot establish a timeout.
       - expr: *timeout_reference
         eval_time: 3m
@@ -4418,6 +4418,46 @@ tests:
       - expr: *timeout_reference
         eval_time: 5m
         exp_samples: [{labels: '{}', value: 9}]
+      # The temporary plugin utility alone can attest a specific reload.
+      - expr: &verified_plugin_limit '(max by (job) (scrape_timeout_seconds > 0) or (((0 * sum by (job) (label_replace(prometheus_target_scrape_pool_targets{job="prometheus",scrape_job=~"grafana"},"job","$1","scrape_job","(.+)")) + 10)) and on() ((min(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 100) and on() (max(prometheus_config_last_reload_success_timestamp_seconds{job="prometheus"}) == 100) and on() (min(prometheus_config_last_reload_successful{job="prometheus"}) == 1))))'
+        eval_time: 1m
+        exp_samples: [{labels: '{job="grafana"}', value: 10}]
+      - expr: *verified_plugin_limit
+        eval_time: 2m
+        exp_samples: []
+      - expr: *verified_plugin_limit
+        eval_time: 5m
+        exp_samples: [{labels: '{job="grafana"}', value: 9}]
+  - name: service-dashboard-ambiguous-timeout-and-threshold
+    interval: 1m
+    input_series:
+      - series: prometheus_target_scrape_pool_targets{job="prometheus",scrape_job="mixed"}
+        values: 2x6
+      - series: up{job="mixed",instance="a"}
+        values: 1x6
+      - series: up{job="mixed",instance="b"}
+        values: 1x6
+      - series: scrape_duration_seconds{job="mixed",instance="a"}
+        values: 4x6
+      - series: scrape_duration_seconds{job="mixed",instance="b"}
+        values: 1x6
+      - series: scrape_timeout_seconds{job="mixed",instance="a"}
+        values: 5x6
+      - series: scrape_timeout_seconds{job="mixed",instance="b"}
+        values: '_ 10 5 5 5 5 5'
+    promql_expr_test:
+      - expr: *scrape_health
+        eval_time: 0m
+        exp_samples: [{labels: '{job="mixed"}', value: 3}]
+      - expr: *scrape_health
+        eval_time: 1m
+        exp_samples: [{labels: '{job="mixed"}', value: 3}]
+      - expr: *scrape_health
+        eval_time: 5m
+        exp_samples: [{labels: '{job="mixed"}', value: 2}]
+      - expr: *timeout_reference
+        eval_time: 5m
+        exp_samples: [{labels: '{}', value: 5}]
   - name: prometheus-scrape-p95-missing-third-timeout,-up-absent
     interval: 1m
     input_series:
