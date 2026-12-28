@@ -823,8 +823,8 @@
   "passport_schema_version": "1.0.0",
   "provenance": {
     "projector_version": "1.1.0",
-    "semantic_content_hash": "sha256:396f9a18821a6ca7aa0fa3a62703055b952f62edf0197180b14498e49f9c78b9",
-    "source_revision": "sha256:64669f56536299b0b9510d481e87ca51a78e63b401dbea0b7ab391ce29bdb5b3"
+    "semantic_content_hash": "sha256:5c567e718d667aa9e08e2896477ec89e2ba4efd8e81402f9776d600c30cdcfa4",
+    "source_revision": "sha256:82abfe5a3af041cec70a54a53f6015b1e3d8db3ebde0445a70978450d5059b99"
   },
   "silver": {
     "column_projection": {

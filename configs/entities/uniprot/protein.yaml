@@ -187,7 +187,7 @@ quality:
   - field: organism_scientific
     type: pattern
     # Keep the genus rule. Viral names can start with a code or hyphenated words.
-    pattern: '^(?:[A-Z][A-Za-z]+ [A-Za-z0-9].*|[A-Z][A-Za-z0-9]+(?:-[A-Za-z0-9]+)* (?:[A-Za-z0-9-]+ )*virus(?: .+)?)$'
+    pattern: '^(?:[A-Z][A-Za-z]+ [A-Za-z0-9].*$|[A-Z][A-Za-z0-9]+(?:-[A-Za-z0-9]+)* (?:[A-Za-z0-9]+(?:-[A-Za-z0-9]+)* )*virus(?: .+)?\Z)'
     nullable: true
     error_message: Scientific organism name must include a genus or virus name and qualifier
   - field: taxonomy_id
