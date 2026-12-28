@@ -2611,6 +2611,12 @@
       "owner": "@bioetl-platform",
       "review_by": "2027-02-10"
     },
+    "scripts/ops/runtime/docker/_observability_release.py": {
+      "decision": "shared_helper_module",
+      "next_step": "Keep release inventory checks private to docker_runtime_preflight release. This module has no standalone command.",
+      "owner": "@bioetl-platform",
+      "review_by": "2027-02-10"
+    },
     "scripts/ops/runtime/docker/_rf017_finalize_observation.py": {
       "decision": "shared_helper_module",
       "next_step": "Retain as an RF-017 Docker restore observation helper; keep private underscore modules supporting and do not promote them to public ops commands.",

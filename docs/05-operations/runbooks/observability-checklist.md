@@ -982,3 +982,31 @@ internal Prometheus target alertmanager:9093.
    so external delivery is not applicable. If the receiver fails, restore
    the tested patched image and compatible snapshot together. Keep loopback
    access restricted and verify readiness and alert reception again.
+
+### Verify a pinned local release
+
+Use a clean complete checkout of the deployment SHA. Build the local app
+from that checkout with the image label `org.opencontainers.image.revision`
+equal to the full commit SHA. Use the same data and report roots as the
+producer. Provide required Compose variables through the managed process
+environment. Keep the environment and resolved Compose output private.
+
+From the release root, set `APP_IMAGE`, `DATA_ROOT` and `REPORT_ROOT` in the
+current shell to the local image reference and approved absolute paths.
+Use a fresh receipt file in an existing ignored directory.
+
+```bash
+python -m scripts.ops.runtime.docker.docker_runtime_preflight release \
+  --app-image "$APP_IMAGE" --data "$DATA_ROOT" --reports "$REPORT_ROOT" \
+  --profile dashboards-adaptive > reports/local/observability-release.json
+python -m scripts.ops.runtime.docker.docker_runtime_preflight release \
+  --app-image "$APP_IMAGE" --data "$DATA_ROOT" --reports "$REPORT_ROOT" \
+  --profile dashboards-adaptive --check reports/local/observability-release.json
+```
+
+Require both exit codes to be zero before rehearsal. Use `dashboards`
+for a Native candidate and keep its receipt separate. The check covers
+the three tracked Compose definitions. Compare each deployment override
+against the receipt before applying it. Stop on drift. Independently check
+the served models, loaded rules, HTTP plugin bytes and report binding after
+startup. The receipt cannot establish live readiness.
