@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
+import re
 import subprocess
 import time
 from collections.abc import Callable, Sequence
@@ -13,8 +15,14 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any, NamedTuple
 from urllib.request import urlopen
+from uuid import uuid4
+
+import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+DATA_TARGET = "/app/data"
+REPORT_TARGET = "/app/reports"
+LOG_TARGET = "/app/logs"
 BASE_COMPOSE = REPO_ROOT / "docker-compose.monitoring.yml"
 AUDIT_COMPOSE = (
     REPO_ROOT
@@ -61,23 +69,184 @@ def require_absolute_directory(value: str, *, option_name: str) -> Path:
     return resolved
 
 
-def build_compose_command() -> tuple[str, ...]:
-    """Build the compose invocation for the opt-in monitoring stack.
-
-    Loki/Promtail/Tempo/Quarantine Explorer audit overlays were removed.
-    """
+def build_compose_command(project: str) -> tuple[str, ...]:
+    """Consume the isolated in-memory plan, never the shared Compose project."""
+    if not re.fullmatch(r"bioetl-audit-[0-9a-f]{12}", project):
+        raise ValueError("Expected a fresh audit project name")
     return (
         "docker",
         "compose",
+        "--project-name",
+        project,
         "-f",
-        str(BASE_COMPOSE),
+        "-",
         "up",
+        "--no-build",
+        "--pull",
+        "never",
         "-d",
+    )
+
+
+def _checkout_config(config: Path, environment: dict[str, str]) -> dict:
+    result = subprocess.run(
+        ["docker", "compose", "-f", str(config), "config", "--format", "json"],
+        cwd=REPO_ROOT,
+        env=environment,
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf8",
+        timeout=90,
+    )
+    return json.loads(result.stdout)
+
+
+def _isolated_mounts(name: str, mounts: list[dict], roots: dict[str, Path]) -> None:
+    for mount in mounts:
+        if mount["type"] == "volume":
+            mount["source"] = name + "-state"
+            continue
+        if mount["type"] != "bind":
+            raise ValueError("Unexpected audit mount type")
+        _audit_bind(name, mount, roots)
+
+
+def _audit_bind(name: str, mount: dict, roots: dict[str, Path]) -> None:
+    target = mount["target"]
+    if name == "bioetl" and target in roots:
+        mount["source"] = str(roots[target])
+        mount["read_only"] = target != LOG_TARGET
+    elif (
+        name in {"grafana", "adaptive"}
+        and target == "/etc/bioetl-grafana/dashboard-providers/full"
+    ):
+        profile = "dashboards" if name == "grafana" else "dashboards-adaptive"
+        mount["source"] = str(REPO_ROOT / "grafana/provisioning" / profile)
+    source = Path(mount["source"]).resolve(strict=True)
+    if source != roots.get(target) and not source.is_relative_to(REPO_ROOT):
+        raise ValueError("Foreign configuration mount")
+    if not mount.get("read_only") and (name != "bioetl" or source != roots[LOG_TARGET]):
+        raise ValueError("Unexpected writable audit bind")
+    mount["bind"] = {"create_host_path": False}
+
+
+def _isolate_service(
+    name: str, service: dict, roots: dict[str, Path], ports: dict
+) -> None:
+    for option in ("build", "container_name", "extra_hosts", "networks", "ports"):
+        service.pop(option, None)
+    service["networks"] = {"audit": {}}
+    service["restart"] = "no"
+    service["pull_policy"] = "never"
+    if name in ports:
+        host, container = ports[name]
+        service["ports"] = [f"127.0.0.1:{host}:{container}"]
+    if name in {"grafana", "adaptive"}:
+        service["environment"].update(
+            {
+                # Fresh SQLite volumes can contend during provisioning on slower hosts.
+                "GF_DATABASE_QUERY_RETRIES": "15",
+                "GF_DATABASE_TRANSACTION_RETRIES": "15",
+                "GF_PLUGINS_PREINSTALL_DISABLED": "true",
+                "GF_SERVER_ROOT_URL": f"http://127.0.0.1:{ports[name][0]}",
+                "GF_RENDERING_CALLBACK_URL": f"http://{name}:3000/",
+                "GF_RENDERING_SERVER_URL": "http://renderer:8081/render",
+                "BIOETL_OPS_HTTP_URL": "http://bioetl:8000",
+                "BIOETL_GRAFANA_REQUIRE_OPS_HTTP": "1",
+                "BIOETL_GRAFANA_OPS_READY_ATTEMPTS": "120",
+                "BIOETL_GRAFANA_OPS_READY_SLEEP_SEC": "2",
+            }
+        )
+    _isolated_mounts(name, service.get("volumes", []), roots)
+
+
+def _audit_image_id(image: str) -> str:
+    """Resolve a local, revision-labelled image once so a retag cannot swap it."""
+    result = subprocess.run(
+        ["docker", "image", "inspect", "--", image],
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf8",
+        timeout=30,
+    )
+    info = json.loads(result.stdout)[0]
+    labels = info["Config"].get("Labels") or {}
+    revision = labels.get("org.opencontainers.image.revision", "")
+    if (
+        not re.fullmatch("[0-9a-f]{40}", revision)
+        or image != "bioetl:obs-" + revision[:12]
+    ):
+        raise ValueError("Wrong local audit image revision")
+    digest = info["Id"]
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+        raise ValueError("Missing immutable local image ID")
+    return digest
+
+
+def _audit_plan(roots: dict[str, Path], image: str) -> tuple[dict, str]:
+    from scripts.ops.runtime.docker.docker_runtime_preflight import (
+        DEFAULT_CONTRACT,
+        dashboard_source_environment,
+    )
+
+    if not re.fullmatch(r"bioetl:obs-[a-f0-9]{12}", image):
+        raise ValueError("A locally built audit image is required")
+    if any(roots[LOG_TARGET].iterdir()):
+        raise ValueError("Use a fresh empty audit log directory")
+    if any(
+        roots[LOG_TARGET].is_relative_to(roots[key])
+        for key in (DATA_TARGET, REPORT_TARGET)
+    ):
+        raise ValueError("Keep audit logs separate from the read-only sources")
+    identity = dashboard_source_environment(
+        REPO_ROOT,
+        yaml.safe_load((REPO_ROOT / DEFAULT_CONTRACT).read_text(encoding="utf8")),
+        process_environment={
+            "BIOETL_DASHBOARD_DATA_ROOT": str(roots[DATA_TARGET]),
+            "BIOETL_DASHBOARD_REPORT_ROOT": str(roots[REPORT_TARGET]),
+        },
+        repository_environment={},
+    )
+    env = {**os.environ, **identity, "BIOETL_REPORT_ROOT": "/app/reports/run-reports"}
+    services = {}
+    for path in (
+        REPO_ROOT / "docker-compose.yml",
+        BASE_COMPOSE,
+        REPO_ROOT / "scripts/ops/runtime/docker/compose/alertmanager.yml",
+    ):
+        services.update(_checkout_config(path, env)["services"])
+    if set(services) != {
+        "bioetl",
+        "grafana",
         "prometheus",
         "pushgateway",
-        "grafana",
         "renderer",
-    )
+        "alertmanager",
+    }:
+        raise ValueError("Unexpected audit services")
+    services["bioetl"]["image"] = _audit_image_id(image)
+    services["adaptive"] = copy.deepcopy(services["grafana"])
+    ports = yaml.safe_load(AUDIT_COMPOSE.read_text(encoding="utf8"))["x-audit-ports"]
+    for name, svc in services.items():
+        _isolate_service(name, svc, roots, ports)
+    volumes = {
+        m["source"]: {}
+        for svc in services.values()
+        for m in svc.get("volumes", [])
+        if m["type"] == "volume"
+    }
+    if set(volumes) != {
+        s + "-state"
+        for s in ("grafana", "adaptive", "prometheus", "pushgateway", "alertmanager")
+    }:
+        raise ValueError("Missing isolated state volume")
+    return {
+        "services": services,
+        "networks": {"audit": {}},
+        "volumes": volumes,
+    }, identity["BIOETL_RUNTIME_SOURCE_ID"]
 
 
 def _read_json_payload(
@@ -110,6 +279,7 @@ def _bounded_request_timeout(
 def probe_audit_backend(
     *,
     expected_data_root: Path,
+    expected_source_id: str | None = None,
     opener: Callable[..., Any] = urlopen,
     deadline: float | None = None,
     monotonic: Callable[[], float] = time.monotonic,
@@ -137,13 +307,18 @@ def probe_audit_backend(
 
     raw_root = ready_payload.get("data_root")
     served_root = str(raw_root) if raw_root is not None else None
-    if served_root != str(expected_data_root):
+    target = DATA_TARGET if expected_source_id else str(expected_data_root)
+    if (
+        expected_source_id
+        and ready_payload.get("runtime_source_id") != expected_source_id
+    ):
+        return AuditBackendProbeResult(
+            AuditBackendState.WRONG_ROOT, "backend served a different runtime source"
+        )
+    if served_root != target:
         return AuditBackendProbeResult(
             AuditBackendState.WRONG_ROOT,
-            (
-                f"backend served data_root={served_root!r}; "
-                f"expected {str(expected_data_root)!r}"
-            ),
+            (f"backend served data_root={served_root!r}; expected {target!r}"),
             data_root=served_root,
         )
 
@@ -189,6 +364,8 @@ def start_and_verify_audit_stack(
     *,
     data_root: Path,
     log_root: Path,
+    reports_root: Path,
+    app_image: str,
     timeout_seconds: float,
     run: Callable[..., subprocess.CompletedProcess[object]] = subprocess.run,
     opener: Callable[..., Any] = urlopen,
@@ -196,14 +373,23 @@ def start_and_verify_audit_stack(
     sleep: Callable[[float], None] = time.sleep,
 ) -> AuditBackendProbeResult:
     """Start the audit stack and prove backend routing and catalog access."""
-    environment = os.environ.copy()
-    environment["BIOETL_AUDIT_DATA_ROOT"] = str(data_root)
-    environment["BIOETL_AUDIT_LOG_ROOT"] = str(log_root)
+    roots = {
+        DATA_TARGET: data_root,
+        REPORT_TARGET: reports_root,
+        LOG_TARGET: log_root,
+    }
+    plan, source_id = _audit_plan(roots, app_image)
+    project = "bioetl-audit-" + uuid4().hex[:12]
+    print(f"Isolated audit project {project}", flush=True)
+    # The resolved plan may contain credentials. Never write it to disk or logs.
     run(
-        build_compose_command(),
+        build_compose_command(project),
         cwd=REPO_ROOT,
-        env=environment,
+        input=json.dumps(plan).replace("$", "$$"),
+        text=True,
         check=True,
+        capture_output=True,
+        timeout=max(600, timeout_seconds),
     )
 
     deadline = monotonic() + timeout_seconds
@@ -217,6 +403,7 @@ def start_and_verify_audit_stack(
             break
         last_result = probe_audit_backend(
             expected_data_root=data_root,
+            expected_source_id=source_id,
             opener=opener,
             deadline=deadline,
             monotonic=monotonic,
@@ -242,7 +429,9 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-root", required=True)
     parser.add_argument("--log-root", required=True)
-    parser.add_argument("--timeout-seconds", type=float, default=90.0)
+    parser.add_argument("--reports-root", required=True)
+    parser.add_argument("--app-image", required=True)
+    parser.add_argument("--timeout-seconds", type=float, default=300.0)
     return parser
 
 
@@ -261,9 +450,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         start_and_verify_audit_stack(
             data_root=data_root,
             log_root=log_root,
+            reports_root=require_absolute_directory(
+                args.reports_root, option_name="--reports-root"
+            ),
+            app_image=args.app_image,
             timeout_seconds=args.timeout_seconds,
         )
-    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         _build_parser().error(str(exc))
     return 0
 
