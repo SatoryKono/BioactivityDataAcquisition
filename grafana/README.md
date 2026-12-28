@@ -99,8 +99,10 @@ and run the documented Windows capture matrix with
 When an approved visual-baseline refresh is required, regenerate only the
 gitignored JSON-source evidence with
 `python scripts/ops/observability/refresh_visual_json_baseline.py`.
-The fixtures are validation inputs only; neither command changes the shipped
-dashboard or starts the optional monitoring stack. Exact states and selectors
+The JSON baseline checks seven Native models and the current Replay panels.
+Historical fixture 9417 is reported separately. Panel 9418 uses selected-run
+status in the shipped model. PNG hashes alone cannot establish visual acceptance.
+Neither command changes dashboards or starts monitoring. States and selectors
 are documented in
 `tests/fixtures/grafana/control_plane_validation/README.md`.
 
