@@ -640,3 +640,52 @@ tests:
             value: 0
           - labels: '{job="web"}'
             value: 1
+
+  - name: obs32-terminal-failure-preserves-its-own-blocker
+    interval: 1m
+    input_series:
+      # Supply both pipeline-wide prerequisites to isolate the terminal signal.
+      - series: 'bioetl_pipeline_health_check_passed{pipeline="workflow_demo",component="data_source"}'
+        values: '1x30'
+      - series: 'bioetl_infrastructure_validated{pipeline="workflow_demo"}'
+        values: '1x30'
+      - series: 'bioetl_records_processed_total{pipeline="workflow_demo",run_type="incremental",stage="bronze"}'
+        values: '10x10 0 1+1x18'
+      - series: 'bioetl_records_processed_total{pipeline="workflow_demo",run_type="backfill",stage="bronze"}'
+        values: '0+1x30'
+      - series: 'bioetl_pipeline_runs_total{pipeline="workflow_demo",run_type="backfill",status="failed"}'
+        values: '0x22 1x7'
+    promql_expr_test:
+      - expr: bioetl_runtime_current_degraded_signals_15m
+        eval_time: 30m
+        exp_samples:
+          - labels: 'bioetl_runtime_current_degraded_signals_15m{pipeline="workflow_demo",run_type="incremental"}'
+            value: 1
+      - expr: bioetl_runtime_current_status
+        eval_time: 30m
+        exp_samples:
+          - labels: 'bioetl_runtime_current_status{pipeline="workflow_demo",run_type="incremental"}'
+            value: 1
+          - labels: 'bioetl_runtime_current_status{pipeline="workflow_demo",run_type="backfill"}'
+            value: 2
+      - expr: bioetl_runtime_current_status_scoped
+        eval_time: 30m
+        exp_samples:
+          - labels: 'bioetl_runtime_current_status_scoped{pipeline="workflow_demo",run_type="incremental"}'
+            value: 1
+          - labels: 'bioetl_runtime_current_status_scoped{pipeline="workflow_demo",run_type="backfill"}'
+            value: 2
+      - expr: sum by (pipeline,run_type,reason,action_scope) (bioetl_runtime_current_blocker_reason{reason=~"failed_run|no_terminal_run"} > 0)
+        eval_time: 30m
+        exp_samples:
+          - labels: '{pipeline="workflow_demo",run_type="incremental",reason="no_terminal_run",action_scope="var-pipeline=workflow_demo"}'
+            value: 1
+          - labels: '{pipeline="workflow_demo",run_type="backfill",reason="failed_run",action_scope="var-pipeline=workflow_demo"}'
+            value: 1
+      - expr: sum by (pipeline,run_type,reason,action_scope) (bioetl_runtime_current_blocker_reason_scoped{reason=~"failed_run|no_terminal_run"} > 0)
+        eval_time: 30m
+        exp_samples:
+          - labels: '{pipeline="workflow_demo",run_type="incremental",reason="no_terminal_run",action_scope="var-pipeline=workflow_demo"}'
+            value: 1
+          - labels: '{pipeline="workflow_demo",run_type="backfill",reason="failed_run",action_scope="var-pipeline=workflow_demo"}'
+            value: 1
