@@ -186,6 +186,22 @@ def test_alertmanager_helper_binds_the_tracked_root_config_directory() -> None:
     assert "--config.file=/etc/bioetl-grafana/alertmanager.yml" in service["command"]
 
 
+def test_alertmanager_keeps_patched_release_and_local_access() -> None:
+    stack = _load_yaml(CONTRACT_PATH)["stacks"]["alertmanager"]
+    service = _load_yaml(ROOT / stack["compose_file"])["services"]["alertmanager"]
+    pin = re.fullmatch(
+        r"prom/alertmanager:v(\d+)\.(\d+)\.(\d+)@sha256:[0-9a-f]{64}",
+        service["image"],
+    )
+    assert pin is not None
+    assert tuple(map(int, pin.groups())) >= (0, 34, 2)  # GHSA-w5g2-x24w-p3fq
+    assert service["ports"] == ["127.0.0.1:9093:9093"]
+    assert stack["readiness"]["alertmanager"] == "http://127.0.0.1:9093/-/healthy"
+    assert "alertmanager-data:/alertmanager" in service["volumes"]
+    assert "--storage.path=/alertmanager" in service["command"]
+    assert not any(arg.startswith("--web.cors.origin") for arg in service["command"])
+
+
 def test_explicit_container_names_are_unique_and_justified() -> None:
     contract = _load_yaml(CONTRACT_PATH)
     retained = contract["retained_container_names"]

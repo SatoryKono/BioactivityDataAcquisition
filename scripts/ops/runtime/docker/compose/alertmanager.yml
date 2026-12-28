@@ -2,7 +2,7 @@ name: bioetl-alertmanager
 
 services:
   alertmanager:
-    image: prom/alertmanager:latest@sha256:9e082985f56f4c8c9f724e18f2288c6708f472e56a5286b8863d080434ea065d
+    image: prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
     ports:
       - "127.0.0.1:9093:9093"
     volumes:
