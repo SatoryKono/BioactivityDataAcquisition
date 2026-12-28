@@ -89,5 +89,5 @@ tests:
       - expr: topk(1,bioetl_incident_alert_priority{alertname=~"BioETLAudit.*"})
         eval_time: 1m
         exp_samples:
-          - labels: '{__name__="bioetl_incident_alert_priority",alertname="BioETLAuditCritical",alertstate="pending",severity="critical",pipeline="audit",history_key="BioETLAuditCritical;audit;;;;critical;;;;;;;;;;;;;;;;;;;;;;;"}'
+          - labels: '{__name__="bioetl_incident_alert_priority",alertname="BioETLAuditCritical",alertstate="pending",severity="critical",pipeline="audit",history_key="BioETLAuditCritical;audit;;;;critical;;;;;;;;;;;;;;;;;;;;;;;;;;v2"}'
             value: 50
