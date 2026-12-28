@@ -33,6 +33,14 @@ def test_monitoring_rule_fixtures_route_to_prometheus_gates(fixture: str) -> Non
     assert report["covers_full_suite"] is False
 
 
+def test_alertmanager_compose_routes_to_docker_runtime_contracts() -> None:
+    root = Path(__file__).resolve().parents[5]
+    changed = "scripts/ops/runtime/docker/compose/alertmanager.yml"
+    report = build_shadow_compare([changed], repo_root=root)
+    assert "tests/architecture/test_docker_runtime_contracts.py" in report["selected"]
+    assert report["covers_full_suite"] is False
+
+
 def test_dashboard_query_duplicate_allowlist_routes_to_promql_gates() -> None:
     root = Path(__file__).resolve().parents[5]
     changed = "configs/quality/dashboard_query_duplicate_allowlist.yaml"

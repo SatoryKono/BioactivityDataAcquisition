@@ -1474,9 +1474,6 @@ def test_shadow_compare_routes_quality_move_governance_inputs() -> None:
             "tests/unit/scripts/ci/test_test_telemetry_provenance.py",
             "tests/architecture/test_external_resource_inventory_catalog.py",
         },
-        "scripts/ops/runtime/docker/compose/alertmanager.yml": {
-            "tests/architecture/test_docker_runtime_contracts.py",
-        },
         "docker-compose.monitoring.yml": {
             "tests/architecture/test_docker_runtime_contracts.py",
             "tests/integration/test_grafana_datasource_provisioning.py",
