@@ -2107,7 +2107,7 @@
           }
         ],
         "enablePagination": false,
-        "maxRowHeight": 39
+        "maxRowHeight": 36
       },
       "targets": [
         {
