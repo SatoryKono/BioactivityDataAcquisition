@@ -753,13 +753,31 @@ def test_playwright_screenshot_script_uses_multiple_panel_readiness_selectors() 
     assert "waitForDashboardContent" in script
     assert "materializeLazyPanels" in script
     assert "settleDashboardAfterViewportChange" in script
-    assert (
-        script.index("await collectVerifiedTerminalState")
-        < script.index("dashboard.preCaptureTerminalStateValidation")
-        < script.index(".capturePageScreenshot(page, screenshotOptions")
+    # The helper also reads the original viewport evidence while combining tiles.
+    # Check the actual capture sequence inside the caller, including both paths.
+    render = script.split("async function renderDashboard(", 1)[1].split(
+        "async function writeManifest(", 1
+    )[0]
+    saved = render.index(
+        "dashboard.preCaptureTerminalStateValidation = dashboard.terminalStateValidation"
     )
-    assert script.index("await settleDashboardAfterViewportChange") < script.rindex(
-        "await collectVerifiedTerminalState"
+    settled = render.index("await settleDashboardAfterViewportChange")
+    after = render.rindex("await collectVerifiedTerminalState")
+    assert (
+        render.index("await collectVerifiedTerminalState")
+        < saved
+        < settled
+        < render.index(".capturePageScreenshot(page, screenshotOptions")
+        < after
+    )
+    assert (
+        render.index("await validateVisibleTerminalState")
+        < saved
+        < settled
+        < render.index("await captureScrollSurface")
+        < render.index("verify: () => validateVisibleTerminalState")
+        < render.index("const terminal = await validateVisibleTerminalState")
+        < after
     )
     assert "dashboard.terminalStateValidation = CONFIG.navigationOnly" in script
     assert (
