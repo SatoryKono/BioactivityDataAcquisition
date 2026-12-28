@@ -144,21 +144,38 @@ async function captureScrollSurface(page, {filePath, timeout, pngEvidence, measu
     target=next;
   }
   const composition=compositionSlices(surface,tiles);
-  const buffers=await Promise.all(tiles.map(t=>fs.promises.readFile(path.join(path.dirname(filePath),t.file))));
+  // DOM, accessibility and terminal evidence belongs in the manifest. Passing
+  // it through Playwright again can dwarf the PNGs on fully expanded boards.
+  const width = tiles[0].width;
+  const images = [];
+  for (const tile of tiles) {
+    images.push(await fs.promises.readFile(path.join(path.dirname(filePath), tile.file), 'base64'));
+  }
   const compositor=await page.context().newPage();
   try {
-    const png=await compositor.evaluate(async({composition,tiles,images})=>{
-      const canvas=document.createElement('canvas');canvas.width=tiles[0].width;
-      canvas.height=composition.canvasHeight;
-      const context=canvas.getContext('2d');
-      for(let i=0;i<images.length;i++){
-        const img=new Image();img.src='data:image/png;base64,'+images[i];await img.decode();
-        const {sourceY,destinationY,height}=composition.slices[i];
-        if(height===0)continue;
-        context.drawImage(img,0,sourceY,img.width,height,0,destinationY,img.width,height);
+    const png = await compositor.evaluate(async ({composition, width, images}) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = composition.canvasHeight;
+      const context = canvas.getContext('2d');
+      for (let i = 0; i < images.length; i++) {
+        const {sourceY, destinationY, height} = composition.slices[i];
+        if (height === 0) continue;
+        const img = new Image();
+        img.src = 'data:image/png;base64,' + images[i];
+        await img.decode();
+        if (img.width !== width || sourceY + height > img.height) {
+          throw new Error('Scroll tile dimensions differ from capture geometry');
+        }
+        context.drawImage(img, 0, sourceY, width, height, 0, destinationY, width, height);
+        img.removeAttribute('src');
       }
-      return canvas.toDataURL('image/png').split(',')[1];
-    },{composition,tiles,images:buffers.map(b=>b.toString('base64'))});
+      const result = canvas.toDataURL('image/png');
+      if (!result.startsWith('data:image/png;base64,')) {
+        throw new Error('Browser could not encode the complete scroll surface');
+      }
+      return result.split(',')[1];
+    }, {composition, width, images});
     await fs.promises.writeFile(filePath,Buffer.from(png,'base64'));
   } finally {await compositor.close();}
   await page.evaluate(()=>{

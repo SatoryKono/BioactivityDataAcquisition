@@ -426,3 +426,34 @@ def test_provisioned_scrape_budget_uses_observed_limits() -> None:
     assert all(
         job.get("extra_scrape_metrics", True) for job in config["scrape_configs"]
     )
+
+
+@pytest.mark.parametrize("folder", ["dashboards", "dashboards-adaptive"])
+def test_service_scrape_labels_and_rule_series_remain_distinguishable(
+    folder: str,
+) -> None:
+    path = Path("grafana") / folder / "service/prometheus-2-0-stats.json"
+    panels = {p["id"]: p for p in json.loads(path.read_bytes())["panels"]}
+    fields = panels[40]["fieldConfig"]
+    assert fields["defaults"]["custom"]["cellOptions"]["wrapText"] is True
+    (targets,) = (
+        o for o in fields["overrides"] if o["matcher"]["options"] == "Targets"
+    )
+    assert any(
+        p["id"] == "custom.width" and p["value"] >= 68 for p in targets["properties"]
+    )
+
+    graph = panels[39]
+    queries = {q["refId"]: q for q in graph["targets"]}
+    assert "prometheus_rule_group_iterations_missed_total" in queries["B"]["expr"]
+    assert "prometheus_rule_group_iterations_total" in queries["A"]["expr"]
+    assert queries["B"]["legendFormat"] == "Missed · {{rule_group}}"
+    assert queries["A"]["legendFormat"] == "Scheduled · {{rule_group}}"
+    defaults = graph["fieldConfig"]["defaults"]
+    assert defaults["custom"]["fillOpacity"] == 0
+    (missed,) = graph["fieldConfig"]["overrides"]
+    assert missed["matcher"] == {"id": "byFrameRefID", "options": "B"}
+    props = {p["id"]: p["value"] for p in missed["properties"]}
+    assert props["custom.lineStyle"]["fill"] == "dash"
+    assert props["color"]["fixedColor"] != defaults["color"]["fixedColor"]
+    assert graph["options"]["tooltip"]["mode"] == "multi"

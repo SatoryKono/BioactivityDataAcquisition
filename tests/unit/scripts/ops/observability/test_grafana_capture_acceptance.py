@@ -110,6 +110,66 @@ def test_reported_first_panel_list_cannot_hide_missing_model_coverage():
     assert result["accessibility"]["color_only_encoding_count"] is None
 
 
+def test_first_window_matches_root_fold_without_dropping_expanded_children():
+    panels = [
+        {"id": 1, "type": "table", "gridPos": {"y": 15}},
+        {"id": 2, "type": "stat", "gridPos": {"y": 16}},
+        {
+            "id": 3,
+            "type": "row",
+            "gridPos": {"y": 17},
+            "panels": [{"id": 4, "type": "stat", "gridPos": {"y": 1}}],
+        },
+    ]
+    board = {
+        "provisionedModel": {"before": {"panels": panels}},
+        "panelContainment": {"status": "ok", "panels": [{"id": 1, "status": "ok"}]},
+        "criticalPanelScreenshots": [{"panelId": 1}],
+    }
+    report = assess_dashboard(board, {})
+    assert report["layout"]["required_first_window_panels"] == [1]
+    assert len(report["panels"]) == 3
+    assert not any("missing first-window" in r for r in report["layout"]["reasons"])
+    board["criticalPanelScreenshots"] = []
+    assert any(
+        "missing first-window" in r
+        for r in assess_dashboard(board, {})["layout"]["reasons"]
+    )
+
+
+@pytest.mark.parametrize("uid", ["isFoa0z7k", "UDdpyzz7z", *_SHIPPED_UIDS, "other"])
+def test_service_navigation_requires_an_explicit_negative_dom_probe(uid):
+    before = {"uid": uid, "panels": [{"id": 1, "type": "stat", "gridPos": {"y": 1}}]}
+    board = {
+        "uid": uid,
+        "provisionedModel": {"before": before, "after": copy.deepcopy(before)},
+        "navigationExpected": False,
+        "navigationLinkCount": 0,
+        "navigationHtml": "",
+        "navigationValidation": {
+            "status": "not_applicable",
+            "reason": "canonical_dashboard_has_no_navigation_panel",
+        },
+    }
+
+    def failed(item):
+        return (
+            "navigationValidation failed or unavailable"
+            in assess_dashboard(item, {})["layout"]["reasons"]
+        )
+
+    assert failed(board) == (uid not in {"isFoa0z7k", "UDdpyzz7z"})
+    assert failed({**board, "navigationExpected": True})
+    assert failed({**board, "navigationValidation": {}})
+    assert failed({**board, "navigationValidation": {"status": "not_applicable"}})
+    assert failed({**board, "navigationLinkCount": 5})
+    assert failed({**board, "navigationValidation": {"status": "ok"}})
+    assert failed({**board, "uid": "isFoa0z7k" if uid == "UDdpyzz7z" else "UDdpyzz7z"})
+    assert failed({**board, "provisionedModel": {"before": before}})
+    before["panels"].append({"type": "row", "panels": [{"id": 1000, "type": "text"}]})
+    assert failed({**board, "provisionedModel": {"before": before, "after": before}})
+
+
 def _dashboard(uid: str, theme: str, *, width: int, height: int, zoom: int) -> dict:
     return {
         "uid": uid,

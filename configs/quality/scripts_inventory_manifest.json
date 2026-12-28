@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T15:01:20.949098+00:00",
+  "generated_at": "2026-12-28T17:16:54.008076+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -27567,7 +27567,7 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_grafana_capture_acceptance.py",
-          "line": 235,
+          "line": 295,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.capture_acceptance import ("
         }
@@ -27623,7 +27623,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/capture_acceptance.py",
-          "line": 989,
+          "line": 1028,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.capture_provenance import verify_capture"
         },
