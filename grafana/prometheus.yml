@@ -1,5 +1,7 @@
 global:
   scrape_interval: 15s
+  # Expose the configured timeout at each scrape for Stats panels 40 and 14.
+  extra_scrape_metrics: true
   # 30s default evaluation: large BioETL recording monogroup + alerts.
   # Groups may override (control-plane / dashboard already set interval: 30s).
   # 15s doubled peak RSS and same-timestamp ingest WARNs under rule load.

@@ -1128,16 +1128,22 @@ def test_shadow_compare_routes_app001_audit_to_cancellation_contracts(
     }
 
 
-def test_shadow_compare_routes_silver_filter_inventory_baseline() -> None:
-    root = Path(__file__).resolve().parents[5]
-    report = build_shadow_compare(
+@pytest.mark.parametrize(
+    "paths",
+    (
+        ["configs/quality/silver_filter_boundary_inventory.yaml"],
         [
             "docs/filters/inventory-baseline.csv",
             "docs/filters/inventory-baseline.json",
             "docs/filters/inventory-baseline.md",
         ],
-        repo_root=root,
-    )
+    ),
+)
+def test_shadow_compare_routes_silver_filter_inventory_baseline(
+    paths: list[str],
+) -> None:
+    root = Path(__file__).resolve().parents[5]
+    report = build_shadow_compare(paths, repo_root=root)
     assert report["covers_full_suite"] is False
     assert report["selected"] == [
         "tests/architecture/test_silver_filter_boundary_inventory.py"
@@ -1437,36 +1443,24 @@ def test_shadow_compare_routes_quality_move_governance_inputs() -> None:
             "tests/architecture/test_external_resource_inventory_catalog.py",
             "tests/unit/scripts/engineering/qa/test_external_resource_inventory.py",
         },
-        "configs/quality/external_resource_inventory_qm08_review.json": (
-            catalog_and_requalify_tests
-        ),
-        "configs/quality/external_resource_inventory_qm09_review.json": (
-            catalog_and_requalify_tests
-        ),
-        "configs/quality/external_resource_inventory_issue13547_review.json": (
-            catalog_and_requalify_tests
-        ),
-        "configs/quality/external_resource_inventory_pr12688_rf002_review.json": (
-            catalog_and_requalify_tests
-        ),
-        "configs/quality/external_resource_inventory_pr12728_main_merge_12737_review.json": (
-            catalog_and_requalify_tests
-        ),
-        "configs/quality/external_resource_inventory_pr12728_mypy_types_review.json": (
-            catalog_and_requalify_tests
-        ),
-        "configs/quality/external_resource_inventory_pr12748_status_cache_review.json": (
-            catalog_and_requalify_tests
-        ),
-        "configs/quality/external_resource_inventory_pr12751_main_merge_review.json": (
-            catalog_and_requalify_tests
-        ),
-        "configs/quality/external_resource_inventory_pr12755_main_merge_review.json": (
-            catalog_and_requalify_tests
-        ),
-        "configs/quality/external_resource_inventory_pr12730_rf001_004_review.json": (
-            catalog_and_requalify_tests
-        ),
+        **{
+            f"configs/quality/external_resource_inventory_{review}_review.json": (
+                catalog_and_requalify_tests
+            )
+            for review in (
+                "qm08",
+                "qm09",
+                "issue13547",
+                "pr12688_rf002",
+                "pr12728_main_merge_12737",
+                "pr12728_mypy_types",
+                "pr12748_status_cache",
+                "pr12751_main_merge",
+                "pr12755_main_merge",
+                "15443",
+                "pr12730_rf001_004",
+            )
+        },
         "configs/quality/quality_move_qm09_reference_decisions.json": {
             "tests/unit/scripts/engineering/qa/test_verify_quality_move.py",
         },

@@ -508,6 +508,7 @@ shipped_selector_registry:
     - run_catalog_status
     - alert_history
     - alert_history_caption
+    - trb_pipe
     - workflow_evidence_freshness
     top_bar_order:
     - workflow
@@ -529,6 +530,7 @@ shipped_selector_registry:
       read_latency_quantile: custom
       alert_history: incident_alert_scope
       alert_history_caption: incident_alert_scope_caption
+      trb_pipe: prometheus_replay_pipeline
       workflow_evidence_freshness: prometheus_publication_age
   bioetl-run-explorer-v1:
     family: exact_run_explorer
@@ -593,6 +595,7 @@ hidden_handoff_contract:
   - workflow_evidence_freshness
   - alert_history
   - alert_history_caption
+  - trb_pipe
   reserved_future_vars:
   - selected_manifest_id
   - selected_started_at
@@ -604,6 +607,7 @@ hidden_handoff_contract:
   rules:
   - Hidden vars preserve navigation or detail-only scope and do not automatically become visible top-level selectors.
   - workflow_evidence_freshness is a derived publication-age heading, hidden and excluded from URL sync; it is not a health or navigation selector.
+  - trb_pipe normalizes the selected pipeline for panel 130 only and is excluded from URL sync.
   - alert_history_caption is derived from the exact alert_history scope, hidden and excluded from URL sync.
   - Visible selectors MUST NOT be propagated implicitly with blanket includeVars semantics.
   - >-

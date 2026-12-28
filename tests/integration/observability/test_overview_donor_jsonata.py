@@ -407,6 +407,23 @@ def test_saved_assessment_age_uses_its_clock_not_reader_cache(
     assert context["assessment_age_seconds"] == seconds
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_selected_run_without_manifest_keeps_missing_state(profile):
+    path = Path("grafana") / profile / "bioetl-control-plane-v1.json"
+    panels = json.loads(path.read_bytes())["panels"]
+    target = next(p for p in panels if p["id"] == 9408)["targets"][0]
+    for anchors in ([], [{"present": False, "status": "TELEMETRY MISSING"}] * 44):
+        payload = {
+            "summary": {"overall_status": "TELEMETRY MISSING"},
+            "selected_run_id": "example",
+            "rows": anchors,
+        }
+        (prompt,) = evaluate_donor(payload, target["root_selector"])
+        assert prompt["status"] == "TELEMETRY MISSING"
+        assert prompt["present"] is None
+        assert "manifest" in prompt["value_full"]
+
+
 def test_cached_bronze_note_does_not_invent_a_probe_time_from_completion():
     payload = donor_payload("2026-11-11T07:00:00Z", "2026-11-11T08:00:00Z")
     payload["presentation_domains"] = [
@@ -459,6 +476,10 @@ def test_replay_evidence_collapses_unselected_anchors_without_inventing_a_pass(p
     [
         ({"status": "scope_resolve_timeout"}, "SOURCE TIMEOUT"),
         ({"status": "evidence_build_timeout"}, "SOURCE TIMEOUT"),
+        ({"status": "unavailable", "reason": "deadline_exceeded"}, "SOURCE TIMEOUT"),
+        ({"status": "unavailable", "reason": "capacity_exhausted"}, "SOURCE QUEUE"),
+        ({"status": "unavailable", "reason": "shutting_down"}, "SOURCE QUEUE"),
+        ({"status": "unavailable", "reason": "backend_unavailable"}, "SOURCE ERROR"),
         ({"summary": {"overall_status": "QUERY ERROR"}}, "SOURCE ERROR"),
     ],
 )
@@ -498,10 +519,17 @@ def test_full_replay_donor_preserves_gap_and_error_frames_with_null_reason_count
     trust = next(row for row in rows if row["_bioetl_frame"] == "trust")
     assert readiness["verdict"] == state
     assert trust["trust_status"] == display
+    # The retired self-link field remains null. Verify the visible column.
+    panel = next(p for p in dashboard["panels"] if p["id"] == 9418)
+    transform = {step["id"]: step["options"] for step in panel["transformations"]}
+    columns = transform["filterFieldsByName"]["include"]["names"]
+    assert "reasons_text" in columns and "trust_action_note" not in columns
+    assert not transform["organize"]["excludeByName"].get("reasons_text")
+    assert trust["trust_action_note"] is None
     if state == "SELECT RUN":
         action = "Choose a Run ID in Run Explorer"
         assert readiness["explanation"] == action
-        assert trust["trust_action_note"] == action
+        assert trust["reasons_text"] == action
         checks_panel = next(p for p in dashboard["panels"] if p["id"] == 9423)
         reason_override = next(
             item
@@ -515,7 +543,11 @@ def test_full_replay_donor_preserves_gap_and_error_frames_with_null_reason_count
         )
         assert mappings[0]["options"][reason]["text"] == action
     else:
-        assert trust["trust_action_note"] == "Not assessed"
+        assert (
+            payload["presentation_trust"][0]["trust_reasons_action"] == "Not assessed"
+        )
+        assert trust["reasons_text"] == reason
+        assert trust["reasons_count"] is None
     if state == "QUERY ERROR":
         assert readiness["explanation"] == "Retry the evidence query"
     checks = [row for row in rows if row["_bioetl_frame"] == "replay_checks"]
@@ -1252,9 +1284,11 @@ def test_processed_balance_preserves_zero_and_missing_counts(
     assert gold["value"] == "UNKNOWN"
     assert gold["excluded"] == "7"
     assert gold["quarantined"] == "UNKNOWN"
-    assert (
-        evaluate_donor({"selection": "required", "rows": []}, _DQ_STAGE_BALANCE) == []
-    )
+    (prompt,) = evaluate_donor({"selection": "required", "rows": []}, _DQ_STAGE_BALANCE)
+    assert prompt["parameter"] == "SELECT RUN"
+    assert prompt["count in"] == prompt["excluded"] == "Run Explorer"
+    assert set(prompt) == set(silver)
+    assert "0" not in prompt.values()
     empty = evaluate_donor({"rows": []}, _DQ_STAGE_BALANCE)
     assert [row["value"] for row in empty] == ["UNKNOWN"] * 3
     assert [row["count in"] for row in empty] == ["UNKNOWN · PARTIAL"] * 3
@@ -1293,6 +1327,7 @@ def test_processed_balance_preserves_silver_deduplication_provenance(
         (None, "SOURCE ERROR"),
         ("deadline_exceeded", "SOURCE TIMEOUT"),
         ("capacity_exhausted", "SOURCE QUEUE"),
+        ("shutting_down", "SOURCE QUEUE"),
         ("other", "SOURCE ERROR"),
     ],
 )
@@ -1365,7 +1400,18 @@ def test_shipped_balance_zero_and_no_selection(profile: str) -> None:
     target = next(p for p in panels if p["id"] == 9403)["targets"][0]
     query = target["root_selector"]
     assert "view=balance" in target["url"]
-    assert evaluate_donor({"selection": "required", "rows": []}, query) == []
+    (prompt,) = evaluate_donor({"selection": "required", "rows": []}, query)
+    assert prompt["parameter"] == "SELECT RUN"
+    assert prompt["excluded"] == prompt["count in"] == "Run Explorer"
+    # 9473 consumes the raw frame from 9403. Every visible field must exist.
+    row = next(p for p in panels if p["id"] == 9450)
+    losses = next(p for p in row["panels"] if p["id"] == 9473)
+    names = next(
+        step["options"]["include"]["names"]
+        for step in losses["transformations"]
+        if step["id"] == "filterFieldsByName"
+    )
+    assert all(prompt[name] for name in names)
     rows = evaluate_donor(
         {
             "rows": [
@@ -1521,3 +1567,37 @@ def test_overview_status_card_keeps_selection_and_source_states(
         assert (
             "SOURCE TIMEOUT" in card or "SOURCE QUEUE" in card or "SOURCE ERROR" in card
         )
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_anchors_prioritize_required_missing_values_without_truncating(profile):
+    root = Path(__file__).resolve().parents[3]
+    data = json.loads(
+        (root / "grafana" / profile / "bioetl-control-plane-v1.json").read_bytes()
+    )
+    table = next(panel for panel in data["panels"] if panel["id"] == 9408)
+    rows = [
+        {"name": "aa_replay_only", "priority": "P0", "present": False, "status": "N/A"},
+        {"name": "minor", "priority": "P2", "present": False, "status": "WARN"},
+        *[
+            {
+                "name": f"anchor_{idx}",
+                "priority": "P0",
+                "present": True,
+                "status": "OK",
+                "value_full": 0,
+            }
+            for idx in range(41)
+        ],
+        {"name": "required", "priority": "P0", "present": False, "status": "CRIT"},
+    ]
+    selector = table["targets"][0]["root_selector"]
+    full, single, empty = (
+        evaluate_donor({"rows": batch}, selector) for batch in [rows, rows[-1:], []]
+    )
+    assert [item["name"] for item in full[:2]] == ["required", "minor"]
+    assert full[-1]["name"] == "aa_replay_only"
+    assert len(full) == len({item["name"] for item in full}) == 44
+    assert all(item["value_full"] == 0 for item in full[2:-1])
+    assert single == rows[-1:]
+    assert empty[0]["status"] == "UNKNOWN"

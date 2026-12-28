@@ -14,7 +14,7 @@
 
 Pipeline for ingesting UniProt proteins. Источник — `uniprot:protein` на `https://rest.uniprot.org`; применяемые extraction/input filters: accession=IDs from data/input/protein.csv column uniprot_id; CLI may override the input CSV.
 В business-проекцию входят `accession`, `entry_name`, `entry_type`, `secondary_accessions`, `protein_name`, `protein_short_names`, `protein_alternative_names`, `protein_ec_numbers` и ещё 84 полей.
-Silver использует профиль `uniprot.protein` и проверяет обязательные поля `accession`, `organism_scientific`; невалидные записи направляются в `quarantine`.
+Silver использует профиль `uniprot.protein` и проверяет обязательные поля `accession`, `organism_scientific`, `sequence`; невалидные записи направляются в `quarantine`.
 Перед Gold применяется строгий Pandera-контракт `uniprot.protein`; Gold filters/constraints заданы в entity config (6 групп правил).
 
 ## Извлечение данных

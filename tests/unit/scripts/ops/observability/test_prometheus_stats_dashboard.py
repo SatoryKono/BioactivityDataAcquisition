@@ -5,6 +5,7 @@ from copy import deepcopy
 import pytest
 
 from scripts.ops.observability.grafana.repair_prometheus_stats_dashboard import (
+    configure_provisioned_scrapes,
     repair_dashboard,
 )
 
@@ -128,3 +129,8 @@ def test_history_keeps_absolute_p95_without_unless_on_gate():
     } in percent_override["properties"]
     assert "always kept" in graph["description"]
     assert "absolute seconds only" in graph["description"]
+
+
+def test_provisioning_needs_a_known_dashboard():
+    with pytest.raises(ValueError, match="provisioned"):
+        configure_provisioned_scrapes({"uid": "another-dashboard"})

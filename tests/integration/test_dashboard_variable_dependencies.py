@@ -81,6 +81,7 @@ def test_runtime_variable_dependencies():
     assert {
         "alert_history",
         "alert_history_caption",
+        "trb_pipe",
         "workflow",
         "pipeline",
         "run_type",
