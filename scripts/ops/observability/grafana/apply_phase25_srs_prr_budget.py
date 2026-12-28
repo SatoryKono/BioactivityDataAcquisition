@@ -1557,7 +1557,10 @@ def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
                 },
             ],
             "fieldConfig": {
-                "defaults": {"custom": {"inspect": True, "minWidth": 50}},
+                "defaults": {
+                    "custom": {"inspect": True, "minWidth": 50},
+                    "noValue": "No result · check Run ID and panel 9406",
+                },
                 "overrides": stage_overrides,
             },
             "options": {

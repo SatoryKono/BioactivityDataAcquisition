@@ -188,6 +188,10 @@ def test_runtime_provider_dq_first_screens_use_canonical_current_status() -> Non
     current = next(p for p in get_dashboard_panels(incident) if p["id"] == 9401)
     assert "bioetl_workflow_scope_priority_by_input" in current["targets"][0]["expr"]
     assert "Run ID does not filter" in current["description"]
+    # DASH-COLOR-001: both lines need large text on the verdict background.
+    if current["options"]["colorMode"].startswith("background"):
+        for key in ("titleSize", "valueSize"):
+            assert current["options"]["text"][key] >= 24
     for filename, pid in (
         ("bioetl-overview-v2.json", 9002),
         ("bioetl-dq-v2.json", 9406),

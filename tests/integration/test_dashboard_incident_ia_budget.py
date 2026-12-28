@@ -64,6 +64,23 @@ def _incident_dashboard(profile: str) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_incident_detail_rows_fill_each_grid_band(profile: str) -> None:
+    """Expanded incident rows should leave no internal gaps or overlaps."""
+    for row in _collapsed_rows(_incident_dashboard(profile)):
+        grids = [panel["gridPos"] for panel in row_children(row)]
+        top = min(grid["y"] for grid in grids)
+        bottom = max(grid["y"] + grid["h"] for grid in grids)
+        for y in range(top, bottom):
+            columns = [
+                x
+                for grid in grids
+                if grid["y"] <= y < grid["y"] + grid["h"]
+                for x in range(grid["x"], grid["x"] + grid["w"])
+            ]
+            assert sorted(columns) == list(range(24)), (profile, row["id"], y)
+
+
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
 def test_no_row_hides_more_panels_than_the_ia_budget(profile: str) -> None:
     """DASH-IA-001: a collapsed row stays inside the child-panel budget."""
     budget = ia_budget()["max_children_per_row"]
