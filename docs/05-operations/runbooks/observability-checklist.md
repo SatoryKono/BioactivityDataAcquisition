@@ -802,6 +802,35 @@ their spaces and hash characters. This check does not prove algebraic equivalenc
 and does not replace promtool syntax and rule-vector validation. A parity check
 skipped because Prometheus is unreachable is not a pass.
 
+### Verify the installed rules against the release receipt
+
+Run the checker from the candidate checkout. Supply the receipt of the actual
+deployment and the rule directory from that same revision. For example,
+
+```bash
+python -m scripts.ops.observability.check_prometheus_rules_health \
+    --release-manifest-stdin --rules-dir "$INSTALLED_RULES_DIR" --json < "$RELEASE_RECEIPT"
+```
+
+This strict mode verifies file digests, group membership and cadence, ordered
+rule definitions, static labels, alert durations and annotations. Both groups
+and rules must have evaluated within the last two intervals. For expressions
+that differ lexically, the checker asks the same local Prometheus to format the
+tracked expression without evaluating it. An unreachable endpoint cannot pass
+this check, even with optional monitoring enabled. A receipt identifies the
+intended inputs. Verify the mounted files and deployment SHA separately.
+
+Record the cutover and first samples in UTC. Compare the raw Bronze and
+terminal counters with the recorded no-terminal condition at the group's
+evaluation timestamp. Compare Replay counters with their source by full label
+set, including risk_type. For Incident 130, elapsed wall time alone does not
+establish coverage. Check the covered seconds in bioetl_trb_s for every
+selected key over the requested interval. Report incomplete history explicitly,
+including longer ranges. Never infer zero events from missing observations.
+Repeat at the first complete 12-hour window, including an independent scope,
+and compare the actual Grafana responses and visible states of panels 242/F,
+16, 9101 and 130 before accepting the release.
+
 The live panel auditor follows each target's instant/range flags. Legacy targets
 without flags use range queries, matching the inspected shipped Grafana panels.
 Range evidence includes every returned matrix sample; an empty instant response
