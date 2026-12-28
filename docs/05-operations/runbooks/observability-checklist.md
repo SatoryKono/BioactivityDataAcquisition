@@ -809,6 +809,52 @@ timeout budgets unchanged.
 - Confirm the triggering condition is cleared or understood with evidence.
 - Verify logs, manifests, datasets, or alerts reflect the expected post-procedure state.
 
+### Rehearse a local monitoring release
+
+Use a clean, complete checkout with a locally built app image labelled
+with its full Git revision and tagged `bioetl:obs-<first-12-hex>`. Record
+the approved release receipt, the rollback image and the source identity.
+Confirm there is no competing Docker operation or active ETL campaign.
+Use the producer's absolute data and report paths or an approved fixture
+pair and a fresh empty log directory outside both roots. Keep Compose
+credentials in the managed process environment. Check free memory and
+the five local ports in `scripts/ops/observability/docker-compose.monitoring.audit.yml`.
+
+```bash
+python -m scripts.ops.observability.start_read_only_audit_stack \
+  --data-root "$DATA_ROOT" --reports-root "$REPORT_ROOT" \
+  --log-root "$AUDIT_LOGS" --app-image "$APP_IMAGE"
+```
+
+Record the printed project name. The launcher resolves the three base
+files independently, replaces shared names, ports and networks, and
+creates five project-local state volumes. It passes the resolved plan to
+Compose in memory. The log directory is the only writable host bind.
+The readiness check on port 18081 verifies the mounted data root, runtime
+identity and catalog. Wait separately for Grafana on 18300 (Native) and
+18301 (Adaptive), Prometheus on 18900 and Alertmanager on 18903. Use the
+project label to scope every subsequent operation to this rehearsal.
+Keep the shared services and their volumes untouched.
+
+Record normalized API model hashes, browser plugin hashes, loaded rule
+groups and counters before each restart. Rehearse both cold and repeated
+starts. For the static profile check the five operator UIDs, zero queries
+and explicit notices. A failed identity or plugin check must prevent
+full provisioning. Restore the validated bundle and compare all seven
+models, rules and state again. Keep the prior compatible image and the
+volume backups together. Abort on any unexpected mount or state loss.
+Do not rely on HTTP reload when lifecycle support is disabled. For an
+approved in-place rule change, signal only the identified rehearsal
+Prometheus process with SIGHUP and verify the loaded rules via its API.
+On a fresh SQLite volume allow time for schema migrations. The audit
+instances retry locked queries and transactions and disable background
+plugin preinstallation. Verify Infinity and both local plugins separately.
+If provisioning reports SQLITE_BUSY, preserve the volumes and logs, check
+the project labels and start only the failed audit instances sequentially.
+Recheck both APIs before claiming recovery. The startup probe covers Ops.
+Measure elapsed time to first usable data and check alert receipt across
+the transition. A healthy container alone does not prove delivery.
+
 ## Rollback
 
 - Revert partial changes made during mitigation, including config overrides, restored checkpoints, or rewritten data, if they worsen the situation.

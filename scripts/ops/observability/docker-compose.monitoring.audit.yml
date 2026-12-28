@@ -1,6 +1,10 @@
-# Audit overlay for the OPT-IN monitoring stack.
-# Loki, Promtail, Tempo, and Quarantine Explorer were removed from shipping.
-# This file is retained only as a thin marker / future extension point.
-# Prefer: docker compose -f docker-compose.monitoring.yml ...
-
+# Settings for start_read_only_audit_stack.py. All published ports bind to loopback.
+# The launcher reads each base stack separately and derives private state volumes
+# and one project-local network before handing the plan to Compose on stdin.
 services: {}
+x-audit-ports:
+  bioetl: [18081, 8000]
+  grafana: [18300, 3000]
+  adaptive: [18301, 3000]
+  prometheus: [18900, 9090]
+  alertmanager: [18903, 9093]
