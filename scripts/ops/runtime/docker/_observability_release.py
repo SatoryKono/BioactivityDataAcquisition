@@ -6,7 +6,6 @@ health separately. Never persist the expanded Compose configuration.
 
 from __future__ import annotations
 
-import argparse
 import hashlib
 import json
 import os
@@ -38,7 +37,8 @@ STACKS = (
 SELECTOR = "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive"
 CHROME = "grafana/plugins/bioetl-compactchrome-app"
 MODELS = ("dashboards", "dashboards-adaptive", "dashboards-prometheus-only")
-STATE = {"/app/reports", "/app/data", "/app/logs"}
+LOGS = "/app/logs"
+STATE = {"/app/reports", "/app/data", LOGS}
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 Json = dict[str, Any]
 
@@ -132,6 +132,18 @@ def _verify_image(name: str, image: Json, expected: str, revision: str) -> str:
     return config_id
 
 
+def _origin(root: Path, mount: Json, state: dict[str, Path]) -> str:
+    target = mount["target"]
+    source = Path(mount["source"]).resolve(strict=target != LOGS)
+    if target in STATE:
+        if source != state[target] or (target != LOGS and not mount.get("read_only")):
+            raise ValueError("Unexpected external state binding")
+        return "external:" + _sha(source.as_posix().encode())
+    if not source.is_relative_to(root) or not mount.get("read_only"):
+        raise ValueError("Foreign or writable configuration")
+    return source.relative_to(root).as_posix()
+
+
 def _binds(root: Path, service: Json, state: dict[str, Path]) -> dict[str, str]:
     result = {}
     for mount in service.get("volumes", []):
@@ -143,17 +155,7 @@ def _binds(root: Path, service: Json, state: dict[str, Path]) -> dict[str, str]:
             continue
         if mount["type"] != "bind":
             raise ValueError("Unknown mount type")
-        source = Path(mount["source"]).resolve(strict=target != "/app/logs")
-        if target in STATE:
-            if source != state[target] or (
-                target != "/app/logs" and not mount.get("read_only")
-            ):
-                raise ValueError("Unexpected external state binding")
-            result[target] = "external:" + _sha(source.as_posix().encode())
-        else:
-            if not source.is_relative_to(root) or not mount.get("read_only"):
-                raise ValueError("Foreign or writable configuration")
-            result[target] = source.relative_to(root).as_posix()
+        result[target] = _origin(root, mount, state)
     return result
 
 
@@ -262,7 +264,7 @@ def build(app_image: str, data: Path, reports: Path, profile: str) -> Json:
     state = {
         "/app/reports": reports.resolve(strict=True),
         "/app/data": data.resolve(strict=True),
-        "/app/logs": ROOT / "logs",
+        LOGS: ROOT / "logs",
     }
     explicit = {
         "BIOETL_DASHBOARD_DATA_ROOT": str(data.resolve()),
@@ -328,32 +330,6 @@ def build(app_image: str, data: Path, reports: Path, profile: str) -> Json:
     }
 
 
-def main() -> int:
-    """Print a fresh receipt or require exact equality to a previous receipt."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--app-image", required=True)
-    parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("--reports", type=Path, required=True)
-    parser.add_argument("--profile", choices=MODELS[:2], required=True)
-    parser.add_argument("--check", type=Path)
-    args = parser.parse_args()
-    try:
-        receipt = build(args.app_image, args.data, args.reports, args.profile)
-        if args.check and json.loads(_read(ROOT, args.check.as_posix())) != receipt:
-            raise ValueError("Release changed")
-    except (
-        ValueError,
-        KeyError,
-        TypeError,
-        OSError,
-        subprocess.SubprocessError,
-        yaml.YAMLError,
-    ) as exc:
-        print(f"Observability release blocked ({type(exc).__name__})")
-        return 2
-    print(json.dumps(receipt, sort_keys=True, indent=2))
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+def load_receipt(path: Path) -> Json:
+    """Load a previous receipt only from this release tree."""
+    return json.loads(_read(ROOT, path.as_posix()))

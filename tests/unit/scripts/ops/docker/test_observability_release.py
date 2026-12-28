@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 
 import pytest
-from scripts.ops.runtime.docker import observability_release as release
+from scripts.ops.runtime.docker import _observability_release as release
+from scripts.ops.runtime.docker import docker_runtime_preflight as preflight
 
 pytestmark = pytest.mark.unit
 
@@ -86,7 +87,8 @@ def test_read_only_preflight_never_accepts_drift_or_swallows_missing_inputs(
     import sys
 
     args = [
-        "check",
+        "preflight",
+        "release",
         "--data",
         "data",
         "--reports",
@@ -101,12 +103,12 @@ def test_read_only_preflight_never_accepts_drift_or_swallows_missing_inputs(
     monkeypatch.setattr(sys, "argv", args)
     monkeypatch.setattr(release, "ROOT", tmp_path)
     monkeypatch.setattr(release, "build", lambda *_: {"revision": "abc"})
-    assert release.main() == 2
+    assert preflight.main() == 2
     p = tmp_path / "release.json"
     p.write_text('{"revision":"stale"}')
-    assert release.main() == 2
+    assert preflight.main() == 2
     p.write_text('{"revision":"abc"}')
-    assert release.main() == 0
+    assert preflight.main() == 0
 
 
 def test_docker_receipt_excludes_environment_and_checks_volume_identity(monkeypatch):

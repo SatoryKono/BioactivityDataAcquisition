@@ -996,10 +996,10 @@ current shell to the local image reference and approved absolute paths.
 Use a fresh receipt file in an existing ignored directory.
 
 ```bash
-python -m scripts.ops.runtime.docker.observability_release \
+python -m scripts.ops.runtime.docker.docker_runtime_preflight release \
   --app-image "$APP_IMAGE" --data "$DATA_ROOT" --reports "$REPORT_ROOT" \
   --profile dashboards-adaptive > reports/local/observability-release.json
-python -m scripts.ops.runtime.docker.observability_release \
+python -m scripts.ops.runtime.docker.docker_runtime_preflight release \
   --app-image "$APP_IMAGE" --data "$DATA_ROOT" --reports "$REPORT_ROOT" \
   --profile dashboards-adaptive --check reports/local/observability-release.json
 ```
