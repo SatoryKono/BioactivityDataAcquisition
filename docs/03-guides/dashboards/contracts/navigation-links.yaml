@@ -347,7 +347,8 @@ required_panel_links_by_uid:
     link_titles:
     - Return to selected run
     required_view_panel: 9002
-  # This static link is separate from the row's Open domain diagnostics.
+  # Severity retains the four context links, including Open Replay Readiness.
+  # Action has only Open domain diagnostics so Enter follows the row directly.
   # The row receives one pipeline via action_scope, preserves from/to and
   # resets the selected run. Overview needs no viewPanel. DQ adds stage.
   # This policy does not deduplicate multivalue dashboard selectors.

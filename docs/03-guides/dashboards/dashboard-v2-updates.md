@@ -16,6 +16,11 @@ Inspect Provider Suspects. В колонке provider оставлено мес�
 6 для этого провайдера за выбранный период. Сценарии проверки приведены
 в `docs/reports/dashboard-ux-checks/2026-12-28.md`.
 
+В таблице Review Runtime Blockers (9101) выберите значение Action для
+прямого перехода к диагностике строки. Ссылки на остальные дашборды
+доступны в меню колонки severity. При переходе в Run Overview выбранный
+пайплайн сохраняется, а Run ID нужно выбрать заново.
+
 ## Счётчики Grafana Metrics, #15450
 
 В строке Grafana inventory подписи Dashboards, Users и Playlists помещаются

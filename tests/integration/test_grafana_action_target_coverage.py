@@ -83,9 +83,21 @@ def test_runtime_blocker_action_target_is_allowlisted_and_complete() -> None:
         m.get("type") == "special" and m.get("options", {}).get("match") == "nan"
         for m in mappings
     )
-    # Defaults.links now holds allowlisted required panel links per navigation-links.yaml (fail-closed via row-aware action_target)
-    defaults_links = panel.get("fieldConfig", {}).get("defaults", {}).get("links", [])
-    assert isinstance(defaults_links, list) and len(defaults_links) >= 1
+    # Inheriting other links turns the keyboard-accessible Action into a menu.
+    assert not panel["fieldConfig"]["defaults"].get("links")
+    severity = next(
+        rule
+        for rule in panel["fieldConfig"]["overrides"]
+        if rule["matcher"] == {"id": "byName", "options": "severity"}
+    )
+    (menu,) = [p["value"] for p in severity["properties"] if p["id"] == "links"]
+    assert len(menu) == 4
+    assert {link["title"] for link in menu} == {
+        "Open Incident Workspace",
+        "Open Replay Readiness",
+        "Open Data Quality",
+        "Open Run Explorer",
+    }
     links = props.get("links", [])
     assert len(links) == 1
     assert "${__data.fields.action_dashboard_uid}" in links[0]["url"]

@@ -498,9 +498,19 @@ def test_incident_actions_keep_menu_boundaries_and_focus_context(profile):
         assert expr.index('"workflow_key", "$1", "workflow", "(.+)"') < expr.index(
             '"Standalone"'
         )
+    blocker_fields = panels[9101]["fieldConfig"]
+    assert not blocker_fields["defaults"].get("links")
+    (context_links,) = [
+        prop["value"]
+        for rule in blocker_fields["overrides"]
+        if rule["matcher"] == {"id": "byName", "options": "severity"}
+        for prop in rule["properties"]
+        if prop["id"] == "links"
+    ]
+    assert len(context_links) == 4
     (dq_link,) = [
         item["url"]
-        for item in panels[9101]["fieldConfig"]["defaults"]["links"]
+        for item in context_links
         if item["url"].startswith("/d/bioetl-dq-v2/")
     ]
     assert parse_qs(urlsplit(dq_link).query) == {

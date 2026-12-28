@@ -6837,7 +6837,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "CURRENT snapshot · Blockers for the selected Pipeline and Run Type at evaluation time; not a Selected Run ID result. Shows up to 3 reasons. An empty list is healthy only when Pipeline Health is OK and Metrics Coverage is complete; otherwise it is inconclusive. Open the matching detection or localization panel. TELEMETRY MISSING is not a zero and not VALID EMPTY. Open Data Quality uses the row pipeline and run type across all workflows and clears the selected Run ID. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
+          "description": "CURRENT snapshot · Blockers for the selected Pipeline and Run Type at evaluation time; not a Selected Run ID result. Shows up to 3 reasons. An empty list is healthy only when Pipeline Health is OK and Metrics Coverage is complete; otherwise it is inconclusive. Select Action for domain diagnostics. Select severity for other dashboards. TELEMETRY MISSING is not a zero and not VALID EMPTY. Open Data Quality uses the row pipeline and run type across all workflows and clears the selected Run ID. Managed CURRENT queries use an independent clock and refresh every 30s. The timestamp is query evaluation time, not publication or event time. The historical dashboard interval does not set the current query end; current trends retain the selected duration and end at now. Timeouts, failed queries and unverified response time remain unavailable.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6888,33 +6888,7 @@
                 ]
               },
               "unit": "short",
-              "noValue": "None observed",
-              "links": [
-                {
-                  "title": "Open Incident Workspace",
-                  "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-                  "targetBlank": false,
-                  "includeVars": false
-                },
-                {
-                  "title": "Open Replay Readiness",
-                  "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-                  "targetBlank": false,
-                  "includeVars": false
-                },
-                {
-                  "title": "Open Data Quality",
-                  "url": "/d/bioetl-dq-v2/4-data-quality?var-workflow=$__all&var-pipeline=${__data.fields.pipeline:percentencode}&var-run_type=${__data.fields.run_type:percentencode}&var-run_id=-&${__url_time_range}",
-                  "targetBlank": false,
-                  "includeVars": false
-                },
-                {
-                  "title": "Open Run Explorer",
-                  "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
-                  "targetBlank": false,
-                  "includeVars": false
-                }
-              ]
+              "noValue": "None observed"
             },
             "overrides": [
               {
@@ -6952,7 +6926,36 @@
                   },
                   {
                     "id": "custom.width",
-                    "value": 110
+                    "value": 144
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open Incident Workspace",
+                        "url": "/d/bioetl-incident-v1/5-incident-workspace?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+                        "targetBlank": false,
+                        "includeVars": false
+                      },
+                      {
+                        "title": "Open Replay Readiness",
+                        "url": "/d/bioetl-control-plane-v1/2-replay-readiness?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+                        "targetBlank": false,
+                        "includeVars": false
+                      },
+                      {
+                        "title": "Open Data Quality",
+                        "url": "/d/bioetl-dq-v2/4-data-quality?var-workflow=$__all&var-pipeline=${__data.fields.pipeline:percentencode}&var-run_type=${__data.fields.run_type:percentencode}&var-run_id=-&${__url_time_range}",
+                        "targetBlank": false,
+                        "includeVars": false
+                      },
+                      {
+                        "title": "Open Run Explorer",
+                        "url": "/d/bioetl-run-explorer-v1/1-run-explorer?${workflow:queryparam}&${pipeline:queryparam}&${run_type:queryparam}&${run_id:queryparam}&${__url_time_range}",
+                        "targetBlank": false,
+                        "includeVars": false
+                      }
+                    ]
                   }
                 ]
               },
@@ -7074,7 +7077,7 @@
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 110
+                    "value": 168
                   }
                 ]
               },
