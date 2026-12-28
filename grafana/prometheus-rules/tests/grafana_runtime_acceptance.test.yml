@@ -641,6 +641,22 @@ tests:
           - labels: '{job="web"}'
             value: 1
 
+  - name: obs32-pipeline-selector-keeps-one-canonical-key
+    interval: 1m
+    input_series:
+      - series: 'bioetl_pipeline_runs_total{pipeline="audit",run_type="backfill",status="success"}'
+        values: '1x4'
+      - series: 'bioetl_pipeline_runs_total{pipeline="audit",run_type="full",status="success"}'
+        values: '1x4'
+      - series: 'bioetl_pipeline_runs_total{pipeline="workflow_other",run_type="full",status="success"}'
+        values: '1x4'
+    promql_expr_test:
+      - expr: bioetl_runtime_pipeline_selector
+        eval_time: 3m
+        exp_samples:
+          - labels: 'bioetl_runtime_pipeline_selector{pipeline="audit",pipeline_alias="workflow_audit"}'
+            value: 1
+
   - name: obs32-terminal-failure-preserves-its-own-blocker
     interval: 1m
     input_series:

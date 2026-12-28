@@ -23,13 +23,13 @@ RULES = (
     ROOT / "grafana" / "prometheus-rules" / "bioetl_control_plane_current_status.yml"
 )
 PROM_TEST = (
-    ROOT / "grafana" / "prometheus-rules" / "tests" / "bioetl_observability.test.yml"
+    ROOT / "grafana" / "prometheus-rules" / "tests" / "replay_counter_history.test.yml"
 )
 
 PANEL_EXPR = (
-    'round(sum(increase(bioetl_trb_total{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range])>0 '
-    'or (max_over_time(bioetl_trb_i{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range])>bool 0)>0)) '
-    'or (min(min_over_time(bioetl_trb_c{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range]))==1)*0'
+    'round(sum(increase(bioetl_trb_total{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range])'
+    'or sgn(max_over_time(bioetl_trb_i{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range])))>0)'
+    'or(min(sum_over_time(bioetl_trb_s{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range]))>=$__range)*0'
 )
 
 
@@ -125,7 +125,7 @@ def test_q01_promtool_executes_reset_cases(tmp_path: Path) -> None:
         case for case in payload.pop("tests") if str(case["name"]).startswith("q01-")
     ]
     assert len(cases) == 4
-    payload["evaluation_interval"] = "30s"
+    assert payload["evaluation_interval"] == "30s"
 
     # Each 12-hour case has its own series and evaluates the complete rule set.
     def run_case(index: int) -> None:
