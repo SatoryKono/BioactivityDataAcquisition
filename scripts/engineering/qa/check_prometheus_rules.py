@@ -19,8 +19,8 @@ CONTROL_PLANE_RULES_FILE = Path(
 DEFAULT_RULES_FILES = (OBSERVABILITY_RULES_FILE, CONTROL_PLANE_RULES_FILE)
 TESTS_FILE = Path("grafana/prometheus-rules/tests/bioetl_observability.test.yml")
 PROMETHEUS_IMAGE = (
-    "prom/prometheus:v3.13.1@sha256:"
-    "3c42b892cf723fa54d2f262c37a0e1f80aa8c8ddb1da7b9b0df9455a35a7f893"
+    "prom/prometheus:v3.13.7@sha256:"
+    "51c6c8c4b7866c76507995b1a16559e32ea8e96a75f77aba60d681ff40a973b9"
 )
 PROMETHEUS_COMPATIBILITY_SERIES = "3.13.x"
 PUSHGATEWAY_COMPATIBILITY_SERIES = "1.11.x"

@@ -39,6 +39,16 @@ tests:
     series: bioetl_l0_input_status_selected{input="control_plane",pipeline="chembl_publication",run_type="backfill"}
     values: 0+0x30
   promql_expr_test:
+  - expr: >-
+      max(bioetl_workflow_scope_action{
+        workflow="chembl_reference_pack",action_reason="workflow_scope_critical",
+        action_dashboard_uid="bioetl-incident-v1",
+        action_scope="var-pipeline=chembl_publication&viewPanel=9701"
+      })
+    eval_time: 16m
+    exp_samples:
+    - labels: '{}'
+      value: 60
   - expr: max(bioetl_workflow_scope_priority{workflow="chembl_publication"})
     eval_time: 16m
     exp_samples:
@@ -326,6 +336,16 @@ tests:
   - series: bioetl_l0_input_status_selected{input="control_plane",pipeline="chembl_publication",run_type="backfill"}
     values: 0+0x30
   promql_expr_test:
+  - expr: >-
+      max(bioetl_workflow_scope_action{
+        workflow="chembl_publication",action_reason="workflow_evidence_stale",
+        action_dashboard_uid="bioetl-incident-v1",
+        action_scope="var-pipeline=chembl_publication&viewPanel=9701"
+      })
+    eval_time: 16m
+    exp_samples:
+    - labels: '{}'
+      value: 15
   - expr: max(bioetl_workflow_scope_priority{workflow="chembl_publication"})
     eval_time: 16m
     exp_samples:

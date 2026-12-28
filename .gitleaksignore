@@ -570,3 +570,7 @@ ef3a5a0b0fea8b7eb123c5a489e3737fbabf364d:tests/unit/infrastructure/adapters/iuph
 1a2f0ab65ece174c7f8014d09b991922f9f640ae:tests/unit/iuphar_target_class/test_rf005b_writer_qualification.py:generic-api-key:33
 # tests/unit/iuphar_target_class/test_rf108_technical_14792.py
 b52f53d0643cb41ef3f8cbf85c017d9f45be78fe:tests/unit/iuphar_target_class/test_rf108_technical_14792.py:generic-api-key:223
+
+# Issue #15423: reviewed Git blob OID and SHA-256 for observability_api.py.
+75be6333fe2a5b87a6d398b9be23a6150442f659:configs/quality/external_resource_inventory.json:generic-api-key:3186
+75be6333fe2a5b87a6d398b9be23a6150442f659:configs/quality/external_resource_inventory.json:generic-api-key:13305

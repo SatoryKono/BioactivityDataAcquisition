@@ -240,7 +240,7 @@ def test_dq_duplicate_validation_fact_is_removed_and_grid_is_compacted() -> None
 
 @pytest.mark.parametrize("directory", ["dashboards", "dashboards-adaptive"])
 def test_dq_selected_status_leaves_remaining_width_for_reason(directory: str) -> None:
-    """Domain and aggregate explanations wrap independently on the first screen."""
+    """Keep six flexible columns in the measured 572 px viewport at 200%."""
     path = Path("grafana") / directory / "bioetl-dq-v2.json"
     panel = _panel(json.loads(path.read_text(encoding="utf-8")), 9406)
     overrides = {
@@ -250,10 +250,26 @@ def test_dq_selected_status_leaves_remaining_width_for_reason(directory: str) ->
         for override in panel["fieldConfig"]["overrides"]
         if override["matcher"]["id"] == "byName"
     }
-    assert {
-        field: overrides[field]["custom.width"]
-        for field in ("Data Quality", "Run verdict", "Processing", "Trust")
-    } == {"Data Quality": 138, "Run verdict": 138, "Processing": 112, "Trust": 140}
+    options = {step["id"]: step["options"] for step in panel["transformations"]}
+    columns = options["filterFieldsByName"]["include"]["names"]
+    layout = options["organize"]
+    visible = [layout["renameByName"][name] for name in columns]
+    assert visible == [
+        "Data Quality",
+        "DQ reason",
+        "Run verdict",
+        "Processing",
+        "Trust",
+        "Run reason",
+    ]
+    assert not any(layout["excludeByName"].get(name) for name in columns)
+    defaults = panel["fieldConfig"]["defaults"]["custom"]
+    assert defaults["wrapHeaderText"] is True and defaults["inspect"] is True
+    assert "width" not in defaults
+    assert 50 <= defaults["minWidth"] <= 572 // len(visible)
+    for name in visible:
+        assert "custom.width" not in overrides[name]
+        assert "custom.minWidth" not in overrides[name]
     for field in ("DQ reason", "Run reason"):
         assert "custom.width" not in overrides[field]
         assert overrides[field]["custom.cellOptions"] == {

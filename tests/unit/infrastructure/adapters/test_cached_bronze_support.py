@@ -33,7 +33,6 @@ from collections.abc import AsyncIterator
 from tests.helpers.synthetic_paths import synthetic_test_root
 from datetime import datetime
 from pathlib import Path
-from unittest.mock import MagicMock
 
 import pytest
 
@@ -41,7 +40,7 @@ from bioetl.domain.exceptions import StorageError
 from bioetl.domain.types import JsonDict
 from bioetl.infrastructure.adapters._cached_bronze_support import (
     BronzeBatchReader,
-    log_unsupported_fetch_params,
+    resolve_cached_filter,
     raise_if_empty_batches,
     resolve_bronze_path,
 )
@@ -159,18 +158,11 @@ def test_raise_if_empty_batches_is_noop_when_batches_exist() -> None:
 
 
 @pytest.mark.unit
-def test_log_unsupported_fetch_params_emits_only_for_present_fields() -> None:
-    """Unsupported cached-Bronze fetch params should log only when provided."""
-    logger = MagicMock()
-
-    log_unsupported_fetch_params(
-        logger,
-        query="kinase",
-        filter_ids=["CHEMBL1", "CHEMBL2"],
-    )
-
-    warning_events = [call.args[0] for call in logger.warning.call_args_list]
-    assert warning_events == [
-        "cached_bronze_query_ignored",
-        "cached_bronze_filter_ignored",
-    ]
+@pytest.mark.parametrize(
+    "field,query,offset", [(None, None, None), ("id", "kinase", None), ("id", None, 2)]
+)
+def test_ambiguous_cached_ids_fail_closed(
+    field: str | None, query: str | None, offset: int | None
+) -> None:
+    with pytest.raises(ValueError, match="Cached IDs"):
+        resolve_cached_filter("chembl", "activity", field, ["1"], query, offset)

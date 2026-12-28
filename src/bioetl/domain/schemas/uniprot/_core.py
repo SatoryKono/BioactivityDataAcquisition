@@ -142,7 +142,7 @@ class UniprotCoreSchema(ETLRecordSchema):
         - U (Selenocysteine), O (Pyrrolysine)
         - B, J, X, Z (ambiguity codes used in UniProt)
         """
-        return cast(Series[bool], series.str.match(r"^[ACDEFGHIKLMNOPQRSTUVWXYZ]+$"))
+        return cast(Series[bool], series.str.fullmatch(r"[A-Z]+"))
 
     sequence_length: Series[pd.Int64Dtype] = pa.Field(
         nullable=False, description="Sequence length"

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -27,9 +28,9 @@ PROM_TEST = (
 )
 
 PANEL_EXPR = (
-    'round(sum(increase(bioetl_trb_total{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range])'
-    'or sgn(max_over_time(bioetl_trb_i{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range])))>0)'
-    'or(min(sum_over_time(bioetl_trb_s{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range]))>=$__range)*0'
+    'round(sum(increase(bioetl_trb_total{pipeline=~"$trb_pipe",run_type=~"$run_type"}[$__range])'
+    'or sgn(max_over_time(bioetl_trb_i{pipeline=~"$trb_pipe",run_type=~"$run_type"}[$__range])))>0)'
+    'or(min(sum_over_time(bioetl_trb_s{pipeline=~"$trb_pipe",run_type=~"$run_type"}[$__range]))>=$__range)*0'
 )
 
 
@@ -95,12 +96,12 @@ def test_q01_promtool_fixture_covers_reset_acceptance() -> None:
     }
     native = (
         _panel_expr(NATIVE)
-        .replace("$pipeline", "chembl")
+        .replace("$trb_pipe", "chembl")
         .replace("$run_type", "incremental")
     )
     adaptive = (
         _panel_expr(ADAPTIVE)
-        .replace("$pipeline", "chembl")
+        .replace("$trb_pipe", "chembl")
         .replace("$run_type", "incremental")
     )
     assert native == adaptive
@@ -153,3 +154,34 @@ def test_normalized_panel_130_query_hash_matches_across_profiles() -> None:
     native = json.dumps(_panel_expr(NATIVE), sort_keys=True)
     adaptive = json.dumps(_panel_expr(ADAPTIVE), sort_keys=True)
     assert native == adaptive
+
+
+@pytest.mark.parametrize("path", [NATIVE, ADAPTIVE])
+def test_replay_selector_applies_one_canonical_pipeline_to_count_and_coverage(
+    path: Path,
+) -> None:
+    model = load_dashboard(path)
+    variables = model["templating"]["list"]
+    by_name = {item["name"]: item for item in variables}
+    selector = by_name["trb_pipe"]
+    assert variables.index(selector) > variables.index(by_name["pipeline"])
+    assert selector["skipUrlSync"] and selector["hide"] == 2
+    assert selector["current"]["value"] == "unknown"
+    assert (
+        selector["query"]["query"]
+        == 'query_result(label_replace(vector(1), "src", "$pipeline", "", ""))'
+    )
+    pattern = re.compile(selector["regex"].strip("/"))
+    for value, expected in (
+        (".*", ".*"),
+        ("audit", "audit"),
+        ("workflow_audit", "audit"),
+    ):
+        match = pattern.fullmatch(f'{{src="{value}"}} 1')
+        assert match and match[1] == expected
+    assert not pattern.fullmatch('{src="a|b"} 1')
+    panel = next(p for p in get_dashboard_panels(model) if p["id"] == 130)
+    assert [q["expr"].count('pipeline=~"$trb_pipe"') for q in panel["targets"]] == [
+        3,
+        1,
+    ]

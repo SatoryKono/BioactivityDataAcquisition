@@ -277,16 +277,13 @@ class TestCachedBronzeDataSourceFetch:
                 "activity",
                 limit=2,
                 query="ignored-query",
-                filter_ids=["1", "2"],
-                filter_field="id",
                 offset=10,
             )
         )
 
         assert records == [{"id": 1}, {"id": 2}]
         warning_events = [call.args[0] for call in bound_logger.warning.call_args_list]
-        assert "cached_bronze_query_ignored" in warning_events
-        assert "cached_bronze_filter_ignored" in warning_events
+        assert warning_events == ["cached_bronze_query_ignored"]
 
     @pytest.mark.asyncio
     async def test_fetch_completes_without_limit(

@@ -191,11 +191,7 @@ class RunnerFactoryBuilder[RunOptionsT]:
         dependencies: list[DependencyConfig],
         bronze_opts: BronzeRunOptions,
     ) -> Callable[[str, pl.DataFrame], PipelineRunner]:
-        """Build dependency phase runner factory.
-
-        Returns:
-            Callable that creates a configured PipelineRunner for a named dependency.
-        """
+        """Build the runner factory for named dependencies."""
         dependency_configs = {
             dependency.pipeline: dependency for dependency in dependencies
         }
@@ -221,6 +217,9 @@ class RunnerFactoryBuilder[RunOptionsT]:
                 multi_filter_ids=multi_filter_ids,
             )
             limit = resolve_dependency_runner_limit(
+                pipeline_name=pipeline_name,
+                dep_cfg=dep_cfg,
+                use_cached_bronze=bronze_opts.get("use_cached_bronze", False),
                 keys=keys,
                 filter_ids=filter_ids,
                 multi_filter_ids=multi_filter_ids,

@@ -172,6 +172,33 @@
         "description": "Core scope: pipeline option list from the local control-plane catalog (/ops/control-plane/filter-options?dimension=pipeline), not the Prometheus universe. PromQL current-state panels still match $pipeline against the shared universe metrics. Single-select unless this board documents All. Default selection is All pipelines until the operator narrows to a concrete pipeline. A pasted var-pipeline value that exists in the catalog remains selectable even when Prometheus has no series."
       },
       {
+        "name": "trb_pipe",
+        "label": "Replay counter pipeline",
+        "description": "Canonical pipeline for Replay counters. Strip the workflow_ selector prefix before applying the time range.",
+        "type": "query",
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "refresh": 1,
+        "skipUrlSync": true,
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "options": [],
+        "current": {
+          "selected": false,
+          "text": "unknown",
+          "value": "unknown"
+        },
+        "regex": "/.*src=\"(?:workflow_)?([A-Za-z0-9_]+|[.][*])\".*/",
+        "definition": "query_result(label_replace(vector(1), \"src\", \"$pipeline\", \"\", \"\"))",
+        "query": {
+          "query": "query_result(label_replace(vector(1), \"src\", \"$pipeline\", \"\", \"\"))",
+          "refId": "StandardVariableQuery"
+        }
+      },
+      {
         "name": "run_type_catalog_snapshot",
         "type": "query",
         "datasource": {
@@ -7031,7 +7058,7 @@
                     "value": [
                       {
                         "title": "Open domain diagnostics",
-                        "url": "/d/${__data.fields.action_dashboard_uid}/?var-workflow=$__all&var-pipeline=${__data.fields.pipeline:percentencode}&var-run_type=$__all&var-run_id=-&${__data.fields.action_scope}&from=${__from}&to=${__to}",
+                        "url": "/d/${__data.fields.action_dashboard_uid}/?var-workflow=$__all&var-run_type=$__all&var-run_id=-&${__data.fields.action_scope}&from=${__from}&to=${__to}",
                         "targetBlank": false,
                         "includeVars": false
                       }
@@ -12217,7 +12244,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "round(sum(increase(bioetl_trb_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])or sgn(max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])))>0)or(min(sum_over_time(bioetl_trb_s{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))>=$__range)*0",
+              "expr": "round(sum(increase(bioetl_trb_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range])or sgn(max_over_time(bioetl_trb_i{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range])))>0)or(min(sum_over_time(bioetl_trb_s{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range]))>=$__range)*0",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -12228,7 +12255,7 @@
               "range": false
             },
             {
-              "expr": "min(sum_over_time(bioetl_trb_s{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])/$__range)or vector(-1)",
+              "expr": "min(sum_over_time(bioetl_trb_s{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range])/$__range)or vector(-1)",
               "instant": true,
               "refId": "B",
               "datasource": {

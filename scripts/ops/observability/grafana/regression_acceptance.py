@@ -227,9 +227,13 @@ def _collect_panel_drift(
     uid: str,
     row: dict[str, Any],
     shipped: dict[int, str],
+    *,
+    adaptive: bool,
 ) -> tuple[str | None, str | None]:
     panel_id = int(row["panel_id"])
-    expected_title = str(row.get("title") or "")
+    override = adaptive and "adaptive_title" in row
+    title_key = "adaptive_title" if override else "title"
+    expected_title = str(row.get(title_key) or "")
     if row.get("status") == "not_applicable":
         replacement = int(row["replacement_panel_id"])
         if replacement in shipped:
@@ -244,7 +248,9 @@ def _collect_panel_drift(
     native_title = (
         expected_title.removesuffix(" · Period End") + PERIOD_END_TITLE_SUFFIX
     )
-    if actual_title in (expected_title, native_title):
+    if actual_title == expected_title or (
+        not override and actual_title == native_title
+    ):
         return None, None
     return None, (
         f"{task_id}: panel {panel_id} title {expected_title!r} != "
@@ -260,6 +266,7 @@ def scan_operator_task_panel_drift(
     """Compare protocol target panels to shipped dashboard JSON titles/ids."""
     source = protocol if protocol is not None else load_operator_task_protocol()
     validate_operator_task_protocol(source)
+    adaptive = dashboards_dir.name == "dashboards-adaptive"
     by_uid, missing = _load_shipped_panel_index(dashboards_dir)
     title_drift: list[str] = []
     for task in source["tasks"]:
@@ -267,7 +274,9 @@ def scan_operator_task_panel_drift(
         uid = str(task["dashboard_uid"])
         shipped = by_uid.get(uid, {})
         for row in task["target_panels"]:
-            miss, drift = _collect_panel_drift(task_id, uid, row, shipped)
+            miss, drift = _collect_panel_drift(
+                task_id, uid, row, shipped, adaptive=adaptive
+            )
             if miss:
                 missing.append(miss)
             if drift:
