@@ -59,7 +59,11 @@
         "defaults": {
           "custom": {
             "align": "left",
-            "minWidth": 48
+            "minWidth": 48,
+            "cellOptions": {
+              "type": "auto",
+              "wrapText": true
+            }
           },
           "noValue": "MISSING"
         },
@@ -113,7 +117,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 55
+                "value": 68
               }
             ]
           },
@@ -1834,14 +1838,15 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
+            "mode": "fixed",
+            "fixedColor": "blue"
           },
           "custom": {
             "axisLabel": "Evaluations/s",
             "axisPlacement": "auto",
             "barAlignment": 0,
             "drawStyle": "line",
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "gradientMode": "none",
             "hideFrom": {
               "legend": false,
@@ -1849,7 +1854,7 @@
               "viz": false
             },
             "lineInterpolation": "linear",
-            "lineWidth": 1,
+            "lineWidth": 2,
             "pointSize": 5,
             "scaleDistribution": {
               "type": "linear"
@@ -1880,7 +1885,33 @@
           },
           "unit": "suffix: evaluations/s"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    8,
+                    5
+                  ]
+                }
+              }
+            ]
+          }
+        ]
       },
       "gridPos": {
         "h": 7,
@@ -1897,7 +1928,7 @@
           "showLegend": true
         },
         "tooltip": {
-          "mode": "single"
+          "mode": "multi"
         }
       },
       "pluginVersion": "8.1.0-pre",
@@ -1910,7 +1941,7 @@
           "expr": "rate(prometheus_rule_group_iterations_missed_total{job=\"prometheus\"}[5m])",
           "format": "time_series",
           "intervalFactor": 2,
-          "legendFormat": "{{rule_group}} missed",
+          "legendFormat": "Missed · {{rule_group}}",
           "refId": "B",
           "step": 10
         },
@@ -1922,13 +1953,22 @@
           "expr": "rate(prometheus_rule_group_iterations_total{job=\"prometheus\"}[5m])",
           "format": "time_series",
           "intervalFactor": 2,
-          "legendFormat": "{{rule_group}} iterations",
+          "legendFormat": "Scheduled · {{rule_group}}",
           "refId": "A",
           "step": 10
         }
       ],
       "title": "Rule evaluations",
-      "type": "timeseries"
+      "type": "timeseries",
+      "transformations": [
+        {
+          "id": "renameByRegex",
+          "options": {
+            "regex": "^(Missed|Scheduled) · .+;([^;]+)$",
+            "renamePattern": "$1 · $2"
+          }
+        }
+      ]
     }
   ],
   "refresh": "1m",

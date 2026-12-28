@@ -7,8 +7,12 @@ import hashlib
 import json
 import math
 from collections import Counter
+from collections.abc import Iterator
 from itertools import pairwise
 from pathlib import Path
+
+# layout-budgets.yaml:first_window_y, also used by selectFirstWindowPanels in JS.
+_FIRST_WINDOW_Y = 16
 
 
 def contrast_summary(pairs: list[dict]) -> dict:
@@ -41,18 +45,19 @@ def contrast_summary(pairs: list[dict]) -> dict:
     }
 
 
-def model_panels(dashboard: dict) -> dict[int, dict]:
-    """Derive required IDs from the provisioned model, not a reported count."""
-    result = {}
-    stack = list(
-        dashboard.get("provisionedModel", {}).get("before", {}).get("panels", [])
-    )
+def _panel_tree(dashboard: dict) -> Iterator[dict]:
+    """Include row IDs when validating the absence of navigation."""
+    before = dashboard.get("provisionedModel", {}).get("before", {})
+    stack = list(before.get("panels", []))
     while stack:
         panel = stack.pop()
         stack.extend(panel.get("panels", []))
-        if panel.get("type") != "row":
-            result[panel["id"]] = panel
-    return result
+        yield panel
+
+
+def model_panels(dashboard: dict) -> dict[int, dict]:
+    """Derive required IDs from the provisioned model, not a reported count."""
+    return {p["id"]: p for p in _panel_tree(dashboard) if p.get("type") != "row"}
 
 
 def canvas_samples(dashboard: dict) -> list[dict]:
@@ -258,6 +263,28 @@ def _table_page_reasons(dashboard: dict) -> list[str]:
     return reasons
 
 
+def _service_without_navigation(dashboard: dict) -> bool:
+    """Accept the renderer’s explicit absence probe only for stable service models."""
+    uid = dashboard.get("uid")
+    model = dashboard.get("provisionedModel", {})
+    before = model.get("before", {})
+    return (
+        uid in ACTIVE_DASHBOARD_UIDS - SHIPPED_DASHBOARD_UIDS
+        and before.get("uid") == uid
+        and model.get("after") == before
+        and bool(before.get("panels"))
+        and all(p.get("id") != 1000 for p in _panel_tree(dashboard))
+        and dashboard.get("navigationExpected") is False
+        and dashboard.get("navigationLinkCount") == 0
+        and dashboard.get("navigationHtml") == ""
+        and dashboard.get("navigationValidation")
+        == {
+            "status": "not_applicable",
+            "reason": "canonical_dashboard_has_no_navigation_panel",
+        }
+    )
+
+
 def _layout_reasons(dashboard: dict, requested: dict, first: set[int]) -> list[str]:
     reasons = []
     reasons.extend(_terminal_capture_reasons(dashboard, first))
@@ -278,9 +305,15 @@ def _layout_reasons(dashboard: dict, requested: dict, first: set[int]) -> list[s
         reasons.append("actual kiosk does not match requested profile")
     if dashboard.get("layoutGeometry", {}).get("horizontalOverflow") is not False:
         reasons.append("page horizontal overflow or missing measurement")
-    for key in ("typographyValidation", "navigationValidation"):
-        if dashboard.get(key, {}).get("status") != "ok":
-            reasons.append(f"{key} failed or unavailable")
+    if dashboard.get("typographyValidation", {}).get("status") != "ok":
+        reasons.append("typographyValidation failed or unavailable")
+    navigation = dashboard.get("navigationValidation", {})
+    if dashboard.get("navigationExpected") is False:
+        valid = _service_without_navigation(dashboard)
+    else:
+        valid = navigation.get("status") == "ok"
+    if not valid:
+        reasons.append("navigationValidation failed or unavailable")
     reasons.extend(_table_page_reasons(dashboard))
     return reasons
 
@@ -402,8 +435,14 @@ def assess_dashboard(
 ) -> dict:
     """Keep critical measurement coverage distinct from the full inventory."""
     panels = model_panels(dashboard)
+    # Only top-level panels participate in the first viewport. Expanded
+    # children remain mandatory in model_panels and expanded_panel_errors.
+    model = dashboard.get("provisionedModel", {}).get("before", {})
     first = {
-        id_ for id_, p in panels.items() if p.get("gridPos", {}).get("y", 1000) < 18
+        panel["id"]
+        for panel in model.get("panels", [])
+        if panel.get("type") != "row"
+        and panel.get("gridPos", {}).get("y", _FIRST_WINDOW_Y) < _FIRST_WINDOW_Y
     }
     reasons = _layout_reasons(dashboard, requested, first)
     observed = {

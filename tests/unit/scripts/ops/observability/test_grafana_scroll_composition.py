@@ -45,14 +45,21 @@ const {captureScrollSurface}=require(modulePath);
 const page={
   evaluate:async(fn,arg)=>fn(arg),waitForTimeout:async()=>{},
   context:()=>({newPage:async()=>({
-    evaluate:async()=>Buffer.from('synthetic composite').toString('base64'),close:async()=>{},
+    evaluate:async(_fn,payload)=>{
+      if(Object.keys(payload).sort().join()!=='composition,images,width')
+        throw new Error('Compositor should not receive DOM or measurement evidence');
+      if(payload.width!==Math.round(1366*scale)||payload.images.length!==payload.composition.slices.length)
+        throw new Error('Incomplete composition payload');
+      return Buffer.from('synthetic composite').toString('base64');
+    },close:async()=>{},
   })}),
 };
 captureScrollSurface(page,{
   filePath:path.join(directory,'dashboard.png'),timeout:1000,
   pngEvidence:()=>({width:Math.round(1366*scale),height:Math.round(916*scale)}),
-  measure:async()=>({}),
+  measure:async()=>({terminalMarker:42}),
 }).then(result=>{
+  if(!result.tiles.every(t=>t.evidence.terminalMarker===42))throw new Error('Evidence missing from manifest');
   if(height>684)throw new Error('Accepted an incomplete container clipped below the viewport');
   const positions=result.tiles.map(tile=>tile.scrollTop);
   if(positions.at(-1)!==maximum)throw new Error(`Missing actual scroll limit: ${positions}`);

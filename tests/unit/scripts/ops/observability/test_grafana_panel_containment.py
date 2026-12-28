@@ -768,3 +768,30 @@ console.log(JSON.stringify({plain:pattern.test('value [exact].'),
 """)
     )
     assert result == {"plain": True, "hovered": True, "other": False, "literal": False}
+
+
+def test_scroll_pre_capture_summary_requires_each_visible_panel_on_both_sides() -> None:
+    output = _node_eval("""
+const {scrollReadiness} = require(process.argv[1]);
+const {throws} = require('node:assert/strict');
+const ready = (id,classification='healthy') => ({status:'ok',panelStates:[{id,classification}]});
+const tile = (id,terminal=ready(id),terminalAfter=ready(id)) => ({
+  panels:[{panel:'panel-'+id}],evidence:{terminal,terminalAfter},
+});
+const check = (...tiles) => scrollReadiness({
+  uid:'test',requiredPanels:[{id:1},{id:2}],requiredTerminalPanelIds:[1,2],
+  scrollCapture:{tiles},
+});
+throws(()=>check(tile(1)), /Incomplete/);
+const extra = {status:'ok', panelStates:[...ready(1).panelStates,...ready(2).panelStates]};
+throws(()=>check(tile(1,extra,extra)), /Unverified/);
+throws(()=>check(tile(1),tile(2,null)), /Unverified/);
+throws(()=>check(tile(1),tile(2,ready(2),null)), /Unverified/);
+throws(()=>check(tile(1),tile(2,ready(1)),tile(2)), /Unverified/);
+throws(()=>check(tile(1),tile(2,ready(2,'loading')),tile(2)), /Incomplete/);
+throws(()=>check(tile(1),tile(2,ready(2),ready(2,'loading'))), /Incomplete/);
+console.log(JSON.stringify(check(tile(1),tile(2,ready(2,'valid-empty'),ready(2)))));
+""")
+    result = json.loads(output)
+    assert result["before"]["classificationCounts"] == {"healthy": 1, "valid-empty": 1}
+    assert result["combined"]["classificationCounts"] == {"healthy": 2}
