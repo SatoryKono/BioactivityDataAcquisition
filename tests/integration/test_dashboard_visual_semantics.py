@@ -317,6 +317,13 @@ def test_explicit_status_mappings_use_semantic_or_neutral_foreground_colors(
                 groups.append((properties.get("mappings", []), mode))
             for value_mappings, mode in groups:
                 for status, color in mappings(value_mappings):
+                    if status in {"PENDING", "DEGRADED"}:
+                        if (visual_type == "table" and mode == "color-text") or (
+                            visual_type == "stat"
+                            and visual_options.get("colorMode") == "value"
+                            and visual_options.get("text", {}).get("valueSize", 0) < 24
+                        ):
+                            assert color == "text", (path.name, panel["id"], status)
                     if status not in expected:
                         continue
                     observed.add(status)

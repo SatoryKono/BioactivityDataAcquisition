@@ -12,12 +12,17 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 import json
 from pathlib import Path
 from typing import Any
 
 import pytest
 import yaml
+
+from scripts.ops.observability.grafana.repair_prometheus_stats_dashboard import (
+    configure_provisioned_scrapes,
+)
 
 pytestmark = pytest.mark.integration
 
@@ -392,3 +397,32 @@ def test_grafana_prometheus_alert_states_follow_acceptance_vectors(
         [],
         [],
     ]
+
+
+@pytest.mark.parametrize("folder", ["dashboards", "dashboards-adaptive"])
+def test_provisioned_timeout_never_embeds_a_verified_reload(folder: str) -> None:
+    path = Path("grafana") / folder / "service/prometheus-2-0-stats.json"
+    model = json.loads(path.read_bytes())
+    regenerated = deepcopy(model)
+    configure_provisioned_scrapes(regenerated)
+    assert regenerated == model
+    queries = {
+        (panel["id"], query["refId"]): query["expr"]
+        for panel in model["panels"]
+        for query in panel.get("targets", [])
+    }
+    assert "scrape_timeout_seconds" in queries[40, "D"]
+    assert "scrape_duration_seconds" in queries[14, "A"]
+    assert all(
+        "prometheus_config_last_reload" not in query for query in queries.values()
+    )
+    assert all("1796815537.6714857" not in query for query in queries.values())
+    assert "quantile" in queries[38, "A"] and "0.99" in queries[38, "A"]
+
+
+def test_provisioned_scrape_budget_uses_observed_limits() -> None:
+    config = yaml.safe_load(Path("grafana/prometheus.yml").read_bytes())
+    assert config["global"]["extra_scrape_metrics"] is True
+    assert all(
+        job.get("extra_scrape_metrics", True) for job in config["scrape_configs"]
+    )

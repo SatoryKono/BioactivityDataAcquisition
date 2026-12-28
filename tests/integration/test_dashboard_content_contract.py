@@ -150,6 +150,9 @@ def test_service_promql_fixtures_bind_to_shipped_expressions(profile: str) -> No
         "missing-scrape-target": _service_expression(
             root, "prometheus-2-0-stats.json", 40, "A"
         ),
+        "ambiguous-timeout-and-threshold": _service_expression(
+            root, "prometheus-2-0-stats.json", 40, "A"
+        ),
         "p95-without-timeout": _service_expression(
             root, "prometheus-2-0-stats.json", 14, "A"
         ),
