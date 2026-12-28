@@ -720,3 +720,36 @@ async def test_identity_missing_from_both_catalogs_keeps_gap(route, owner):
     assert payload["summary"]["overall_status"] == "TELEMETRY MISSING"
     assert ("resolve_args" in seen) == (owner != "All")
     assert seen["global_reads"] == seen["bound_reads"] == 0
+
+
+@pytest.mark.parametrize(
+    "view,allowed",
+    [("checkpoint_compare", True), ("anchors", False), ("overview", False)],
+)
+def test_checkpoint_only_root_never_attests_to_selected_ledger(route, view, allowed):
+    from bioetl.interfaces.http._health_server_control_plane_evidence_scope import (
+        IdentitySourceError,
+        resolve_identity_source,
+    )
+
+    host, seen = route
+    host._run_manifest_port = SimpleNamespace(get_by_run_id=lambda _: seen["manifest"])
+    host._checkpoint_port_for_selected_run = lambda *_args: None
+    host._read_scope_csv_param = lambda q, k: (q[k],)
+    seen["context"] = SimpleNamespace(get_manifest_by_run_id=lambda _: None)
+    query = {
+        "pipeline": "chembl_activity",
+        "run_type": "backfill",
+        "view": view,
+        "run_id": str(RUN),
+    }
+    if allowed:
+        scope, bound = resolve_identity_source(host, query)
+        assert scope.resolved_manifest is seen["manifest"]
+        assert bound is not None and bound.ledger_port is None
+        with pytest.raises(IdentitySourceError):
+            resolve_identity_source(host, {**query, "run_type": "incremental"})
+        seen["code"] = EvidenceLocationLookupCode.IDENTITY_CONFLICT
+    with pytest.raises(IdentitySourceError):
+        resolve_identity_source(host, query)
+    assert seen["global_reads"] == seen["bound_reads"] == 0

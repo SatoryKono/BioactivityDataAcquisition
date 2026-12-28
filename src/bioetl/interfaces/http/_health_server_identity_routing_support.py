@@ -17,6 +17,7 @@ from bioetl.interfaces.http._health_server_checkpoint_lookup import (
 from bioetl.interfaces.http._health_server_control_plane_evidence_scope import (
     SOURCE_READ_ERRORS,
     IdentitySourceError,
+    identity_source_error,
     resolve_identity_source,
 )
 from bioetl.interfaces.http._health_server_control_plane_scope import _IdentityScope
@@ -73,7 +74,7 @@ async def handle_control_plane_identity_table(
             timeout=_IDENTITY_SCOPE_RESOLVE_TIMEOUT_SECONDS,
         )
     except IdentitySourceError:
-        await host._send_payload_response(writer, 200, _identity_source_error())
+        await host._send_payload_response(writer, 200, identity_source_error())
         return
     except TimeoutError:
         await host._send_payload_response(
@@ -92,7 +93,7 @@ async def handle_control_plane_identity_table(
             checkpoint_metadata=checkpoint_metadata,
         )
     except SOURCE_READ_ERRORS:
-        await host._send_payload_response(writer, 200, _identity_source_error())
+        await host._send_payload_response(writer, 200, identity_source_error())
         return
 
     await host._send_payload_response(
@@ -127,7 +128,7 @@ async def handle_control_plane_identity_evidence(
             timeout=_IDENTITY_SCOPE_RESOLVE_TIMEOUT_SECONDS,
         )
     except IdentitySourceError:
-        await host._send_payload_response(writer, 200, _identity_source_error())
+        await host._send_payload_response(writer, 200, identity_source_error())
         return
     except TimeoutError:
         await host._send_payload_response(
@@ -188,25 +189,13 @@ async def handle_control_plane_identity_evidence(
         )
         return
     except SOURCE_READ_ERRORS:
-        evidence_payload = _identity_source_error()
+        evidence_payload = identity_source_error()
 
     await host._send_payload_response(
         writer,
         200,
         evidence_payload,
     )
-
-
-def _identity_source_error() -> dict[str, object]:
-    """Keep a refused root distinct from a missing observation or a timeout."""
-    return {
-        "status": "unavailable",
-        "reason": "control_plane_source_read_failed",
-        "message": "SOURCE ERROR",
-        "summary": {"overall_status": "QUERY ERROR"},
-        "rows": [],
-        "display_rows": [],
-    }
 
 
 def _require_run_manifest_port(host: _HealthRoutingHost) -> None:

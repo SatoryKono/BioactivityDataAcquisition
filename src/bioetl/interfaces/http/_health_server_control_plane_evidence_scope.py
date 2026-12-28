@@ -164,6 +164,7 @@ __all__ = [
     "EvidenceScopeHost",
     "IdentitySourceError",
     "evidence_service_unavailable_payload",
+    "identity_source_error",
     "resolve_evidence_scope",
     "resolve_identity_source",
     "to_evidence_scope",
@@ -218,6 +219,8 @@ def _bind_selected_validation(
     host: EvidenceScopeHost,
     scope: _IdentityScope,
     service: ControlPlaneEvidenceService,
+    *,
+    checkpoint_reference: bool = False,
 ) -> tuple[_IdentityScope, ControlPlaneEvidenceService]:
     """Keep validation, lifecycle and ledger ports on the selected locator root."""
     resolver = getattr(host, "_evidence_location_resolver", None)
@@ -251,6 +254,13 @@ def _bind_selected_validation(
     }:
         # The selected root was checked; no evidence ports exist for this UUID.
         return scope, service
+    if manifest is None and checkpoint_reference:
+        # A checkpoint-only directory can be compared to the indexed manifest.
+        # It cannot attest to the ledger or to any validation checks.
+        _validate_bound_manifest(
+            scope.resolved_manifest, scope=scope, pipeline=pipeline
+        )
+        return scope, ControlPlaneEvidenceService()
     manifest = _validate_bound_manifest(manifest, scope=scope, pipeline=pipeline)
     getter = getattr(context, "get_validation_service", None)
     bound = getter() if callable(getter) else None
@@ -327,17 +337,29 @@ class IdentitySourceError(LookupError):
     """The configured selected-run source could not be verified or opened."""
 
 
+def identity_source_error() -> dict[str, object]:
+    """Keep a refused root distinct from a missing observation or a timeout."""
+    return {
+        "status": "unavailable",
+        "reason": "control_plane_source_read_failed",
+        "message": "SOURCE ERROR",
+        "summary": {"overall_status": "QUERY ERROR"},
+        "rows": [],
+        "display_rows": [],
+    }
+
+
 def resolve_identity_source(
     host: EvidenceScopeHost, query: dict[str, str]
 ) -> tuple[_IdentityScope, ControlPlaneEvidenceService | None]:
     """Bind identity and ledger to the same verified root as manifest validation."""
-    scope = resolve_control_plane_identity_scope(host, query)
-    resolver = getattr(host, "_evidence_location_resolver", None)
-    if scope.selected_run_id is None or not isinstance(
-        resolver, EvidenceLocationResolver
-    ):
-        return scope, None
     try:
+        scope = resolve_control_plane_identity_scope(host, query)
+        resolver = getattr(host, "_evidence_location_resolver", None)
+        if scope.selected_run_id is None or not isinstance(
+            resolver, EvidenceLocationResolver
+        ):
+            return scope, None
         scope = reconcile_manifest_validation_scope(
             scope, report_store=getattr(host, "_run_report_store", None)
         )
@@ -346,7 +368,13 @@ def resolve_identity_source(
             scope.requested_pipeline
         ):
             return scope, None
-        return _bind_selected_validation(host, scope, ControlPlaneEvidenceService())
+        return _bind_selected_validation(
+            host,
+            scope,
+            ControlPlaneEvidenceService(),
+            checkpoint_reference=query.get("view") == "checkpoint_compare"
+            and callable(getattr(host, "_checkpoint_port_for_selected_run", None)),
+        )
     except TimeoutError:
         raise
     except SOURCE_READ_ERRORS as error:
