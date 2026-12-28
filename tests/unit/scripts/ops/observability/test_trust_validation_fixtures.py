@@ -13,6 +13,7 @@ import pytest
 from bioetl.application.observability.control_plane_evidence.models import (
     FIRST_SCREEN_TRUST_REASONS_CAP,
 )
+from scripts.ops.observability import refresh_visual_json_baseline as baseline
 from scripts.ops.observability.grafana.serve_trust_validation_fixtures import (
     FixtureHandler,
     _preload_fixtures,
@@ -231,3 +232,40 @@ def test_materialize_writes_outside_grafana_tooling_boundary(tmp_path: Path) -> 
     written = tmp_path / "checkpoint-validation" / "populated.json"
     assert written.is_file()
     assert (tmp_path / "INDEX.json").is_file()
+
+
+def test_visual_baseline_uses_the_seven_provisioned_models(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("sys.argv", ["baseline", "--output-dir", str(tmp_path)])
+    assert baseline.main() == 0
+    report = json.loads((tmp_path / "json-source-baseline.json").read_bytes())
+    entries = report["dashboards"]
+    actual = {item["path"]: item["uid"] for item in entries}
+    expected = {
+        path.as_posix(): json.loads(path.read_bytes())["uid"]
+        for path in Path("grafana/dashboards").rglob("*.json")
+    }
+    assert len(actual) == len(entries) == 7
+    assert actual == expected
+    assert "rpfmFFz7z" not in actual.values()
+    summary = json.loads((tmp_path / "RF002_BASELINE_STATUS.json").read_bytes())
+    assert summary["trust_validation_panels_missing"] == []
+    assert summary["historical_fixture_ids_absent"] == [9417]
+    assert summary["human_visual_acceptance"] == "NOT_VERIFIED"
+    assert summary["render_error_count"] is None
+
+
+def test_visual_baseline_rejects_wrong_or_missing_service_uid(tmp_path: Path) -> None:
+    root = tmp_path / "grafana/dashboards"
+    for uid, relative in baseline.SHIPPED.items():
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if uid != "UDdpyzz7z":
+            path.write_text(json.dumps({"uid": uid}), encoding="utf-8")
+    with pytest.raises(FileNotFoundError):
+        baseline.build_baseline(tmp_path)
+    service = root / "service/prometheus-2-0-stats.json"
+    service.write_text('{"uid":"rpfmFFz7z"}', encoding="utf-8")
+    with pytest.raises(ValueError, match="UDdpyzz7z"):
+        baseline.build_baseline(tmp_path)

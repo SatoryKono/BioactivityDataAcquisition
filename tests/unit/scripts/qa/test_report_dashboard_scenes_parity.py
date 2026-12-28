@@ -133,7 +133,7 @@ def test_check_fails_on_tracked_ledger_hash_drift() -> None:
         json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
-    with pytest.raises(SystemExit, match="Scenes parity ledger is stale"):
+    with pytest.raises(SystemExit, match="Scenes parity ledger is stale") as exc:
         subject.main(
             [
                 "--check",
@@ -141,6 +141,16 @@ def test_check_fails_on_tracked_ledger_hash_drift() -> None:
                 f"--md-out={_TEST_MD}",
             ]
         )
+    assert _TEST_JSON in str(exc.value).replace("\\", "/")
+    assert json.loads(json_path.read_bytes()) == payload
+
+
+def test_check_identifies_missing_report_without_creating_it() -> None:
+    missing = _REPO_ROOT / "reports/observability/_pytest_missing_ledger.md"
+    with pytest.raises(SystemExit, match="Scenes parity ledger is missing") as exc:
+        subject.main(["--check", f"--json-out={_TRACKED_JSON}", f"--md-out={missing}"])
+    assert missing.name in str(exc.value)
+    assert not missing.exists()
 
 
 def test_cli_rejects_ledger_paths_outside_repo_root(tmp_path: Path) -> None:

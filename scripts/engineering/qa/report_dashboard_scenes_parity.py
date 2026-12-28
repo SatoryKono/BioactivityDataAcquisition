@@ -464,13 +464,15 @@ def main(argv: list[str] | None = None) -> int:
     json_text = json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
     md_text = _render_markdown(payload)
     if args.check:
-        if (
-            not json_out.exists()
-            or read_text_confined(json_out, root=REPO_ROOT) != json_text
-            or not md_out.exists()
-            or read_text_confined(md_out, root=REPO_ROOT) != md_text
-        ):
-            raise SystemExit("Scenes parity ledger is stale; rerun without --check")
+        for path, expected in ((json_out, json_text), (md_out, md_text)):
+            if not path.is_file():
+                raise SystemExit(
+                    f"Scenes parity ledger is missing at {path.relative_to(REPO_ROOT)}"
+                )
+            if read_text_confined(path, root=REPO_ROOT) != expected:
+                raise SystemExit(
+                    f"Scenes parity ledger is stale at {path.relative_to(REPO_ROOT)}"
+                )
         summary = payload["summary"]
         assert isinstance(summary, dict)
         if summary.get("parity_status") != "pass":
