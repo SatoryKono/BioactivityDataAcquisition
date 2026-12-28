@@ -815,7 +815,7 @@
         "type": "datasource",
         "uid": "-- Dashboard --"
       },
-      "description": "SELECTED RUN · SELECT RUN prompts for an exact Run ID. EXPLICIT keeps the requested Run ID and shows evidence for that run only. A concrete Pipeline limits the exact lookup. To retry across pipelines, set Pipeline to All while keeping Run ID. context_checked_at is the Grafana query evaluation time. It is independent of run start, browser clicks, server cache load and catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection. EXPLICIT is the selection context, not a success verdict. Saved age is elapsed evidence age, not source freshness. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
+      "description": "SELECTED RUN · SELECT RUN prompts for an exact Run ID. EXPLICIT keeps the requested Run ID and shows evidence for that run only. A concrete Pipeline limits the exact lookup. To retry across pipelines, set Pipeline to All while keeping Run ID. context_checked_at is the Grafana query evaluation time. It is independent of run start, browser clicks, server cache load and catalog freshness. Refresh re-evaluates the displayed context. UNKNOWN is missing evidence. This context assesses that run only, not a fleet verdict. TIME RANGE telemetry never proves this run. Backend failure indicates an unavailable source and must not be interpreted as an empty successful response. Saved at is the persisted assessment clock, and Saved age is elapsed time since that clock. No cadence or freshness threshold for the run's source data is provided by this endpoint: source freshness remains Not verified. The reader cache policy does not establish source freshness and is available only in raw context inspection. Both clocks display the effective UTC offset. EXPLICIT is the selection context, not a success verdict. Saved age is elapsed evidence age, not source freshness. Empty is a coverage gap: required saved evidence is missing, not a pass. SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed.",
       "targets": [
         {
           "refId": "A",
@@ -829,7 +829,7 @@
       ],
       "options": {
         "graphMode": "none",
-        "orientation": "vertical",
+        "orientation": "horizontal",
         "wideLayout": true,
         "textMode": "value_and_name",
         "text": {
@@ -903,7 +903,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "time:YYYY-MM-DD HH:mm"
+                "value": "time:YYYY-MM-DD HH:mm [UTC]Z"
               },
               {
                 "id": "custom.width",
@@ -934,7 +934,7 @@
             "properties": [
               {
                 "id": "unit",
-                "value": "time:YYYY-MM-DD HH:mm"
+                "value": "time:YYYY-MM-DD HH:mm [UTC]Z"
               },
               {
                 "id": "noValue",
@@ -1213,7 +1213,7 @@
               "wrapText": false
             },
             "inspect": true,
-            "wrapText": false,
+            "wrapText": true,
             "minWidth": 50,
             "wrapHeaderText": true
           },
@@ -1243,10 +1243,6 @@
                   "type": "auto",
                   "wrapText": false
                 }
-              },
-              {
-                "id": "custom.width",
-                "value": 140
               },
               {
                 "id": "links",
@@ -1279,10 +1275,6 @@
             },
             "properties": [
               {
-                "id": "custom.width",
-                "value": 112
-              },
-              {
                 "id": "links",
                 "value": []
               },
@@ -1312,10 +1304,6 @@
               "options": "Data Quality"
             },
             "properties": [
-              {
-                "id": "custom.width",
-                "value": 138
-              },
               {
                 "id": "custom.cellOptions",
                 "value": {
@@ -1397,10 +1385,6 @@
               "options": "Run verdict"
             },
             "properties": [
-              {
-                "id": "custom.width",
-                "value": 138
-              },
               {
                 "id": "custom.cellOptions",
                 "value": {

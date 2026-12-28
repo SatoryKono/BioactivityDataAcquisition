@@ -160,7 +160,11 @@ def test_recent_report_link_preserves_row_url_through_transforms(profile: str) -
         for name in ("Workflow", "Duration", "Data Quality"):
             assert not overrides[name].get("custom.hidden")
     else:
-        assert panel["options"]["maxRowHeight"] == 39
+        # Include both the three-line header and the sticky count footer.
+        assert panel["options"]["maxRowHeight"] == 36
+        assert 20 * (panel["options"]["maxRowHeight"] + 12) + 106 <= 1082
+        assert panel["options"]["footer"]["show"] is True
+        assert panel["options"]["footer"]["enablePagination"] is False
         assert overrides["Pipeline"]["mappings"] == [
             {
                 "type": "regex",
