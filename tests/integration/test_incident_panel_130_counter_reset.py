@@ -27,9 +27,9 @@ PROM_TEST = (
 )
 
 PANEL_EXPR = (
-    'round(sum(increase(bioetl_trb_total{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range])>0 '
-    'or (max_over_time(bioetl_trb_i{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range])>bool 0)>0)) '
-    'or (min(min_over_time(bioetl_trb_c{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range]))==1)*0'
+    'round(sum(increase(bioetl_trb_total{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range])'
+    'or sgn(max_over_time(bioetl_trb_i{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range])))>0)'
+    'or(min(sum_over_time(bioetl_trb_s{pipeline=~"$pipeline",run_type=~"$run_type"}[$__range]))>=$__range)*0'
 )
 
 

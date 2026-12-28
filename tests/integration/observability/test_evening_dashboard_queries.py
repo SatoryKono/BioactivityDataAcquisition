@@ -1129,6 +1129,76 @@ def test_incident_observed_count_and_coverage_share_period_end(
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_replay_blocker_alias_cutover_preserves_lower_bounds(tmp_path, profile):
+    model = json.loads(Path("grafana", profile, "bioetl-incident-v1.json").read_bytes())
+    panel = next(p for p in _walk_panels(model["panels"]) if p["id"] == 130)
+    expressions = [target["expr"] for target in panel["targets"]]
+    cases = []
+    for duration, ticks in (("30m", 60), ("12h", 1440)):
+        half = ticks // 2
+        for pipeline in ("audit", ".*"):
+            count, coverage = [
+                expr.replace("$pipeline", pipeline)
+                .replace("$run_type", "backfill")
+                .replace("$__range", duration)
+                for expr in expressions
+            ]
+            for complete, events, integrity in (
+                (False, 0, 0),
+                (False, 1, 1),
+                (True, 0, 0),
+                (True, 1, 1),
+            ):
+                labels = 'pipeline="audit",run_type="backfill"'
+                # The old counter can coexist in the TSDB and must not contribute.
+                inputs = [
+                    {
+                        "series": f"bioetl_trb_e{{{labels}}}",
+                        "values": f"0+5x{ticks}",
+                    },
+                    {
+                        "series": f'bioetl_trb_i{{{labels},family="integrity"}}',
+                        "values": f"{integrity * 0.5}x{ticks}",
+                    },
+                    {
+                        "series": f'bioetl_trb_total{{{labels},family="risk"}}',
+                        "values": f"0x{half} {events}x{half - 1}",
+                    },
+                    {
+                        "series": f"bioetl_trb_s{{{labels}}}",
+                        "values": (
+                            f"30x{ticks}" if complete else f"_x{half + 1} 30x{half - 1}"
+                        ),
+                    },
+                ]
+                total = events + integrity
+                cases.append(
+                    {
+                        "interval": "30s",
+                        "input_series": inputs,
+                        "promql_expr_test": [
+                            {
+                                "expr": count,
+                                "eval_time": duration,
+                                "exp_samples": [{"labels": "{}", "value": total}]
+                                if complete or total
+                                else [],
+                            },
+                            {
+                                "expr": coverage,
+                                "eval_time": duration,
+                                "exp_samples": [
+                                    {"labels": "{}", "value": 1 if complete else 0.5}
+                                ],
+                            },
+                        ],
+                    }
+                )
+    result = _evaluate(tmp_path, {"rule_files": [], "tests": cases})
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 def test_replay_blocker_count_distinguishes_missing_coverage(tmp_path, profile):
     dashboard = json.loads(
         Path("grafana", profile, "bioetl-incident-v1.json").read_bytes()
@@ -1154,19 +1224,19 @@ def test_replay_blocker_count_distinguishes_missing_coverage(tmp_path, profile):
             inputs.append(
                 {
                     "series": 'bioetl_trb_i{pipeline="audit",run_type="backfill",family="integrity"}',
-                    "values": f"{signal}+0x2",
+                    "values": f"{signal}+0x4",
                 }
             )
         if coverage is not None:
             inputs.append(
                 {
-                    "series": 'bioetl_trb_c{pipeline="audit",run_type="backfill"}',
-                    "values": f"{coverage}+0x2",
+                    "series": 'bioetl_trb_s{pipeline="audit",run_type="backfill"}',
+                    "values": f"{coverage * 30}+0x4",
                 }
             )
         cases.append(
             {
-                "interval": "1m",
+                "interval": "30s",
                 "input_series": inputs,
                 "promql_expr_test": [
                     {
