@@ -663,6 +663,49 @@ def check_prometheus_query(prometheus_url: str, timeout: float) -> ValidationRes
         )
 
 
+def check_stability_window(prometheus_url: str, timeout: float) -> ValidationResult:
+    """Require complete raw observations in addition to instantaneous checks."""
+    from scripts.ops.observability.check_prometheus_rules_health import (
+        ObservationError,
+        observe_stability,
+    )
+
+    name = "prometheus_stability_2h"
+    # Allow the latest scrape to finish before fixing the evaluation instant.
+    end = int(datetime.now(tz=UTC).timestamp()) - 45
+    try:
+        details = observe_stability(
+            REPO_ROOT / "grafana", _fetch_json, prometheus_url, timeout, end
+        )
+    except (
+        KeyError,
+        IndexError,
+        TypeError,
+        ValueError,
+        AttributeError,
+        OSError,
+        yaml.YAMLError,
+    ) as error:
+        return ValidationResult(
+            name,
+            "fail",
+            "Two-hour stability could not be verified",
+            {
+                "end_epoch": end,
+                "reason": str(error)
+                if isinstance(error, ObservationError)
+                else type(error).__name__,
+            },
+        )
+    if not details["ok"]:
+        return ValidationResult(
+            name, "fail", "Stability violation in the two-hour window", details
+        )
+    return ValidationResult(
+        name, "pass", "Continuous two-hour observation verified", details
+    )
+
+
 def run_validation(
     prometheus_url: str,
     grafana_url: str,
@@ -671,6 +714,7 @@ def run_validation(
     timeout: float,
     *,
     dashboard_profile: str = "native",
+    stability_2h: bool = False,
 ) -> ValidationReport:
     """Run complete observability validation."""
     results = []
@@ -698,6 +742,9 @@ def run_validation(
             dashboard_profile=dashboard_profile,
         )
     )
+
+    if stability_2h:
+        results.append(check_stability_window(prometheus_url, timeout))
 
     # Calculate summary
     passed = sum(1 for r in results if r.status == "pass")
@@ -760,6 +807,10 @@ def main():
         help="Explicit source profile for deployed dashboard model parity",
     )
     parser.add_argument(
+        "--stability-2h", action="store_true",
+        help="Also require a continuous two-hour window of raw target, rule and notifier samples",
+    )
+    parser.add_argument(
         "--output-dir",
         type=Path,
         default=DEFAULT_OUTPUT_DIR,
@@ -784,6 +835,7 @@ def main():
         grafana_password=args.grafana_password,
         timeout=args.timeout,
         dashboard_profile=args.dashboard_profile,
+        stability_2h=args.stability_2h,
     )
 
     # Print results
