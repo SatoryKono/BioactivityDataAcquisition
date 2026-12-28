@@ -4,7 +4,7 @@
 
 - evidence_source: `remote_main_git_tree`
 - remote_main_ref: `refs/heads/main`
-- baseline_artifact_fingerprint: `8c6a85d2823d950804bd6b5747ce597992aebc0303f2e7f9746eb15d20bd293d`
+- baseline_artifact_fingerprint: `3ae6c597e7ec0279a3e170c2a7fbb9b5cc0e0e902ddb7554c9cc027f7322e2f5`
 - local_tracking_ref_matches_remote: `True`
 
 | artifact | blob_sha256 | available | required_on_remote | introduced_after_remote_main |
@@ -14,4 +14,4 @@
 | `reports/quality/compatibility-importer-census.json` | `91633cc61edffec44aaf53539dc50772d1283948fc859d8a812d1bb2ba3d6fb2` | `True` | `True` | `False` |
 | `reports/quality/dead-code-inventory.json` | `b00c1cdbe847a78c59013adfe99c241f6afae66c6ce102ac9b641b235123f9d4` | `True` | `True` | `False` |
 | `reports/quality/contract-registry-diagnostics.json` | `691ae784ed4f90f7835fed4706fbb586e7d7184b8ddc965a7fd5cab6ef3a2dce` | `True` | `True` | `False` |
-| `reports/observability/runtime_cardinality_inventory.json` | `941fdf7da6b94675dcfeacb6de527eee255ab4cba217f59a5c3539aafaf1db78` | `True` | `False` | `False` |
+| `reports/observability/runtime_cardinality_inventory.json` | `7b14484d0780d928b0878360e09bcd4e497b57521309d076e7bfe65a97aa9ee7` | `True` | `False` | `False` |
