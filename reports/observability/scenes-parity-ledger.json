@@ -23,7 +23,7 @@
   "dashboard_sha256": {
     "bioetl-control-plane-v1": "dd4cea8b02b603b1498551b5963f3eb2a3ca801ef260e76c6286202ed70f546b",
     "bioetl-dq-v2": "09936555571d428a494a4b388c0808d1543e16069187598da4b995a78369b315",
-    "bioetl-incident-v1": "de3b767d4c992fddd93f68c1ba9652ecd3382535af5feb007aad08877524eede",
+    "bioetl-incident-v1": "52cb355448d0626f0f747c9748cb7b8f6c19e75554f4f172e6f12f1b39637f11",
     "bioetl-overview-v2": "ba2ae42e678fad521192fd939f08874b7991bd5c031779339d2f71d8e277410b",
     "bioetl-run-explorer-v1": "be74c14931efc7c92a2e5451f49fdc2c61bfda486d9d49c6f69f3389f575cdf2"
   },
@@ -1601,8 +1601,8 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "round(sum(increase(bioetl_trb_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])or sgn(max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])))>0)or(min(sum_over_time(bioetl_trb_s{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))>=$__range)*0",
-          "min(sum_over_time(bioetl_trb_s{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])/$__range)or vector(-1)"
+          "round(sum(increase(bioetl_trb_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range])or sgn(max_over_time(bioetl_trb_i{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range])))>0)or(min(sum_over_time(bioetl_trb_s{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range]))>=$__range)*0",
+          "min(sum_over_time(bioetl_trb_s{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range])/$__range)or vector(-1)"
         ],
         "target_count": 2
       }
