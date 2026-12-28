@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T12:57:20.406722+00:00",
+  "generated_at": "2026-12-28T15:01:20.949098+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -27234,7 +27234,7 @@
         },
         {
           "path": "tests/integration/test_grafana_action_target_coverage.py",
-          "line": 147,
+          "line": 159,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.action_target_routes import ("
         },
