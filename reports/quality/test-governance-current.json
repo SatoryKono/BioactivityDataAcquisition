@@ -209,7 +209,7 @@
     },
     {
       "category": "intentional_no_exception_contract",
-      "line": "145",
+      "line": "144",
       "path": "tests/unit/infrastructure/adapters/test_cached_bronze_support.py",
       "rationale": "explicit no-op/smoke/does-not-raise contract tests",
       "test_name": "test_raise_if_empty_batches_is_noop_when_batches_exist"
@@ -1224,7 +1224,7 @@
       },
       {
         "category": "intentional_no_exception_contract",
-        "line": "145",
+        "line": "144",
         "path": "tests/unit/infrastructure/adapters/test_cached_bronze_support.py",
         "rationale": "explicit no-op/smoke/does-not-raise contract tests",
         "test_name": "test_raise_if_empty_batches_is_noop_when_batches_exist"
@@ -1758,8 +1758,8 @@
         "test_*.py"
       ],
       "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-      "test_glob_file_count": 3803,
-      "test_python_file_count": 4090,
+      "test_glob_file_count": 3808,
+      "test_python_file_count": 4096,
       "top_level_directories": [
         "tests/architecture/",
         "tests/benchmarks/",
@@ -1800,13 +1800,13 @@
       "top_level_directory_count_including_pycache": 16
     },
     "top_duplicate_test_names": [],
-    "total_test_files": 3803,
-    "total_test_functions": 38297,
+    "total_test_files": 3808,
+    "total_test_functions": 38348,
     "unreviewed_assertion_bypass_count": 0,
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "cfc584097143f25443490e0de0f5823a32a1c210db6b04318e215cea88351429",
+  "source_tree_sha256": "dbbaac6ef63829e3c2e2c80ab56376998f75cac6cfa318e9cadb3766effc052b",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 69,
@@ -1826,8 +1826,8 @@
       "test_*.py"
     ],
     "test_file_count_definition": "tests/**/test_*.py matching pyproject tool.pytest.ini_options.python_files",
-    "test_glob_file_count": 3803,
-    "test_python_file_count": 4090,
+    "test_glob_file_count": 3808,
+    "test_python_file_count": 4096,
     "top_level_directories": [
       "tests/architecture/",
       "tests/benchmarks/",
@@ -1868,8 +1868,8 @@
     "top_level_directory_count_including_pycache": 16
   },
   "top_duplicate_test_names": [],
-  "total_test_files": 3803,
-  "total_test_functions": 38297,
+  "total_test_files": 3808,
+  "total_test_functions": 38348,
   "unreviewed_assertion_bypass_count": 0,
   "uuid4_call_sites": 0
 }
