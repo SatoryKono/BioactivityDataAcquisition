@@ -721,3 +721,38 @@ def test_service_models_follow_file_providers(
                     f"provider=BioETL-Service-{path.stem} folder=bioetl-details "
                     f"provisioned=true sha256={digest}"
                 )
+
+
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_grafana_inventory_fits_one_row_with_room_for_the_build(profile: str) -> None:
+    """Protect the four headings measured with the sidebar open at 1366 px."""
+    path = next(p for p in service_files(profile) if p.name == "grafana-metrics.json")
+    dashboard = load_layout_dashboard(path)
+    row = next(panel for panel in dashboard["panels"] if panel["id"] == 42)
+    assert row["collapsed"] is True
+    items = sorted(row["panels"], key=lambda panel: panel["gridPos"]["x"])
+    assert [(item["id"], item["title"]) for item in items] == [
+        (8, "Dashboards"),
+        (9, "Users"),
+        (10, "Playlists"),
+        (17, "Grafana build"),
+    ]
+    x = 0
+    for item, width in zip(items, (7, 5, 5, 7), strict=True):
+        pos = item["gridPos"]
+        assert (pos["x"], pos["w"]) == (x, width)
+        assert (pos["y"], pos["h"]) == (row["gridPos"]["y"] + 1, 5)
+        x += width
+    assert x == 24
+    build = items[-1]
+    assert "autoMigrateFrom" not in build
+    assert build["targets"][0]["instant"] is True
+    assert build["targets"][0]["legendFormat"] == "{{version}}"
+    series, columns = build["transformations"]
+    assert series["id"] == "seriesToRows"
+    assert columns["id"] == "organize"
+    assert columns["options"]["excludeByName"] == {"Time": True}
+    assert columns["options"]["renameByName"] == {"Metric": "Version"}
+    (value,) = build["fieldConfig"]["overrides"]
+    assert value["matcher"] == {"id": "byName", "options": "Value"}
+    assert value["properties"] == [{"id": "custom.width", "value": 80}]

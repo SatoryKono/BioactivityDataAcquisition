@@ -1286,7 +1286,7 @@
           },
           "gridPos": {
             "h": 5,
-            "w": 4,
+            "w": 7,
             "x": 0,
             "y": 37
           },
@@ -1322,7 +1322,7 @@
               "step": 60
             }
           ],
-          "title": "Dashboard count",
+          "title": "Dashboards",
           "type": "stat"
         },
         {
@@ -1365,8 +1365,8 @@
           },
           "gridPos": {
             "h": 5,
-            "w": 4,
-            "x": 4,
+            "w": 5,
+            "x": 7,
             "y": 37
           },
           "id": 9,
@@ -1401,7 +1401,7 @@
               "step": 60
             }
           ],
-          "title": "User count",
+          "title": "Users",
           "type": "stat"
         },
         {
@@ -1444,8 +1444,8 @@
           },
           "gridPos": {
             "h": 5,
-            "w": 4,
-            "x": 8,
+            "w": 5,
+            "x": 12,
             "y": 37
           },
           "id": 10,
@@ -1480,55 +1480,22 @@
               "step": 60
             }
           ],
-          "title": "Playlist count",
+          "title": "Playlists",
           "type": "stat"
         },
         {
-          "autoMigrateFrom": "table-old",
-          "columns": [],
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "description": "Identify one Grafana build at the selected range end. topk(1) selects one info series by value. The version is a label and the unitless 1 marks presence. Ties can hide other builds. Check both info metrics per instance for mixed versions, missing data or query errors.",
-          "fontSize": "100%",
           "gridPos": {
             "h": 5,
-            "w": 12,
-            "x": 12,
+            "w": 7,
+            "x": 17,
             "y": 37
           },
           "id": 17,
-          "scroll": false,
-          "showHeader": true,
-          "sort": {
-            "col": 0,
-            "desc": true
-          },
-          "styles": [
-            {
-              "alias": "Time",
-              "align": "auto",
-              "dateFormat": "YYYY-MM-DD HH:mm:ss",
-              "link": false,
-              "pattern": "Time",
-              "type": "hidden"
-            },
-            {
-              "alias": "",
-              "align": "auto",
-              "colors": [
-                "rgba(245, 54, 54, 0.9)",
-                "rgba(237, 129, 40, 0.89)",
-                "rgba(50, 172, 45, 0.97)"
-              ],
-              "decimals": 0,
-              "pattern": "/.*/",
-              "thresholds": [],
-              "type": "number",
-              "unit": "short"
-            }
-          ],
           "targets": [
             {
               "datasource": {
@@ -1545,8 +1512,55 @@
             }
           ],
           "title": "Grafana build",
-          "transform": "timeseries_to_rows",
-          "type": "table"
+          "type": "table",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "align": "left",
+                "inspect": true,
+                "minWidth": 64
+              },
+              "noValue": "Unknown"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Value"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 80
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "showHeader": true
+          },
+          "transformations": [
+            {
+              "id": "seriesToRows",
+              "options": {}
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {
+                  "Time": true
+                },
+                "indexByName": {
+                  "Metric": 0,
+                  "Value": 1
+                },
+                "renameByName": {
+                  "Metric": "Version"
+                }
+              }
+            }
+          ]
         }
       ]
     }

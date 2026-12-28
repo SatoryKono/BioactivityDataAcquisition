@@ -3616,7 +3616,7 @@ dashboards:
             partial: show_available_evidence_without_inferring_health
             error: show_source_failure
       '8':
-        title: Dashboard count
+        title: Dashboards
         role: indicator
         tier: 3
         scope: time_range
@@ -3665,7 +3665,7 @@ dashboards:
             partial: show_available_evidence_without_inferring_health
             error: show_source_failure
       '9':
-        title: User count
+        title: Users
         role: indicator
         tier: 3
         scope: time_range
@@ -3714,7 +3714,7 @@ dashboards:
             partial: show_available_evidence_without_inferring_health
             error: show_source_failure
       '10':
-        title: Playlist count
+        title: Playlists
         role: indicator
         tier: 3
         scope: time_range
