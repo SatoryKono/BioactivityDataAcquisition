@@ -850,10 +850,11 @@ def _assert_cross_dashboard_link_policy(
     if target_uid == "${__data.fields.action_dashboard_uid}":
         assert current_uid == "bioetl-incident-v1"
         assert link.get("title") == "Open domain diagnostics"
+        # The blocker recording rules own the whole row scope, including pipeline.
         for resolved_uid, scope in {
-            "bioetl-incident-v1": "",
-            "bioetl-dq-v2": "var-stage=%24__all",
-            "bioetl-overview-v2": "viewPanel=9480",
+            "bioetl-control-plane-v1": "var-pipeline=chembl_assay",
+            "bioetl-dq-v2": "var-pipeline=chembl_assay&var-stage=%24__all",
+            "bioetl-overview-v2": "var-pipeline=chembl_assay",
         }.items():
             resolved_url = url.replace(
                 "${__data.fields.action_dashboard_uid}", resolved_uid

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T07:23:24.180392+00:00",
+  "generated_at": "2026-12-28T07:30:06.214731+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -26081,7 +26081,7 @@
         },
         {
           "path": "tests/unit/scripts/ops/test_check_prometheus_rules_health.py",
-          "line": 14,
+          "line": 15,
           "source_group": "tests",
           "text": "from scripts.ops.observability import check_prometheus_rules_health as mod"
         }
@@ -27222,13 +27222,13 @@
         },
         {
           "path": "tests/integration/test_grafana_action_target_coverage.py",
-          "line": 13,
+          "line": 15,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.action_target_routes import ("
         },
         {
           "path": "tests/integration/test_grafana_action_target_coverage.py",
-          "line": 110,
+          "line": 147,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.action_target_routes import ("
         },
