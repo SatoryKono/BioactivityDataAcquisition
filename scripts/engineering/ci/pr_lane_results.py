@@ -3683,7 +3683,9 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/repo_backed/scripts/ops/docker/test_runtime_manager.py",
         "tests/unit/scripts/ops/docker/test_runtime_identity.py",
     ),
-    "scripts/ops/runtime/docker/compose/alertmanager.yml": (DOCKER_RUNTIME_CONTRACT_TEST,),
+    "scripts/ops/runtime/docker/compose/alertmanager.yml": (
+        DOCKER_RUNTIME_CONTRACT_TEST,
+    ),
     "scripts/ops/runtime/docker/compose.ghcr.yml": (
         DOCKER_RUNTIME_CONTRACT_TEST,
         "tests/unit/repo_backed/scripts/ops/docker/test_runtime_manager_recovery_networks.py",
