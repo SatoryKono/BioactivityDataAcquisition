@@ -36,6 +36,9 @@ CATALOG_URL = (
     "http://127.0.0.1:18081/ops/control-plane/filter-options"
     "?dimension=pipeline&response_shape=list"
 )
+REPORTS_URL = (
+    "http://127.0.0.1:18081/ops/observability/pipeline-run-reports?limit=1&view=recent"
+)
 MAX_PROBE_REQUEST_TIMEOUT_SECONDS = 3.0
 # The two renderer callbacks stay inside the private audit network. Neither
 # the host environment nor a caller may redirect the renderer to a remote URL.
@@ -191,10 +194,14 @@ def _audit_image_id(image: str) -> str:
     return digest
 
 
-def _audit_plan(roots: dict[str, Path], image: str) -> tuple[dict, str]:
+def _audit_plan(
+    roots: dict[str, Path],
+    image: str,
+    producer_root: Path | None = None,
+) -> tuple[dict, str]:
     from scripts.ops.runtime.docker.docker_runtime_preflight import (
         DEFAULT_CONTRACT,
-        dashboard_source_environment,
+        verified_dashboard_source,
     )
 
     if not re.fullmatch(r"bioetl:obs-[a-f0-9]{12}", image):
@@ -206,14 +213,12 @@ def _audit_plan(roots: dict[str, Path], image: str) -> tuple[dict, str]:
         for key in (DATA_TARGET, REPORT_TARGET)
     ):
         raise ValueError("Keep audit logs separate from the read-only sources")
-    identity = dashboard_source_environment(
+    identity = verified_dashboard_source(
         REPO_ROOT,
         yaml.safe_load((REPO_ROOT / DEFAULT_CONTRACT).read_text(encoding="utf8")),
-        process_environment={
-            "BIOETL_DASHBOARD_DATA_ROOT": str(roots[DATA_TARGET]),
-            "BIOETL_DASHBOARD_REPORT_ROOT": str(roots[REPORT_TARGET]),
-        },
-        repository_environment={},
+        roots[DATA_TARGET],
+        roots[REPORT_TARGET],
+        producer_root,
     )
     env = {**os.environ, **identity, "BIOETL_REPORT_ROOT": "/app/reports/run-reports"}
     services = {}
@@ -329,6 +334,24 @@ def probe_audit_backend(
         )
 
     try:
+        if expected_source_id:
+            reports = _read_json_payload(
+                REPORTS_URL,
+                opener=opener,
+                timeout_seconds=_bounded_request_timeout(
+                    deadline=deadline, monotonic=monotonic
+                ),
+            )
+            if (
+                reports.get("source_identity_status") != "healthy"
+                or reports.get("source_identity_actual") != expected_source_id
+                or reports.get("source_identity_expected") != expected_source_id
+            ):
+                return AuditBackendProbeResult(
+                    AuditBackendState.WRONG_ROOT,
+                    "backend served unverified report source",
+                    data_root=served_root,
+                )
         catalog_payload = _read_json_payload(
             CATALOG_URL,
             opener=opener,
@@ -372,6 +395,7 @@ def start_and_verify_audit_stack(
     log_root: Path,
     reports_root: Path,
     app_image: str,
+    producer_root: Path | None = None,
     timeout_seconds: float,
     run: Callable[..., subprocess.CompletedProcess[object]] = subprocess.run,
     opener: Callable[..., Any] = urlopen,
@@ -384,7 +408,7 @@ def start_and_verify_audit_stack(
         REPORT_TARGET: reports_root,
         LOG_TARGET: log_root,
     }
-    plan, source_id = _audit_plan(roots, app_image)
+    plan, source_id = _audit_plan(roots, app_image, producer_root)
     project = "bioetl-audit-" + uuid4().hex[:12]
     print(f"Isolated audit project {project}", flush=True)
     # The resolved plan may contain credentials. Never write it to disk or logs.
@@ -437,6 +461,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--log-root", required=True)
     parser.add_argument("--reports-root", required=True)
     parser.add_argument("--app-image", required=True)
+    parser.add_argument("--producer-root", type=Path)
     parser.add_argument("--timeout-seconds", type=float, default=300.0)
     return parser
 
@@ -460,6 +485,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.reports_root, option_name="--reports-root"
             ),
             app_image=args.app_image,
+            producer_root=args.producer_root,
             timeout_seconds=args.timeout_seconds,
         )
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:

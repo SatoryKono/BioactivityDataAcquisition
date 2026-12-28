@@ -25,7 +25,7 @@ from scripts.ops.observability.grafana.render_nav_bus import (
 )
 from scripts.ops.runtime.docker.docker_runtime_preflight import (
     DEFAULT_CONTRACT,
-    dashboard_source_environment,
+    verified_dashboard_source,
 )
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -37,8 +37,10 @@ STACKS = (
 SELECTOR = "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive"
 CHROME = "grafana/plugins/bioetl-compactchrome-app"
 MODELS = ("dashboards", "dashboards-adaptive", "dashboards-prometheus-only")
+DATA_TARGET = "/app/data"
+REPORTS_TARGET = "/app/reports"
 LOGS = "/app/logs"
-STATE = {"/app/reports", "/app/data", LOGS}
+STATE = {REPORTS_TARGET, DATA_TARGET, LOGS}
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 Json = dict[str, Any]
 
@@ -252,7 +254,13 @@ def _stack(
     return info
 
 
-def build(app_image: str, data: Path, reports: Path, profile: str) -> Json:
+def build(
+    app_image: str,
+    data: Path,
+    reports: Path,
+    profile: str,
+    producer_root: Path | None = None,
+) -> Json:
     """Require a complete clean release tree, then return only safe identity fields."""
     if (
         _run("git", "status", "--porcelain")
@@ -262,17 +270,13 @@ def build(app_image: str, data: Path, reports: Path, profile: str) -> Json:
         raise ValueError("Require a clean full release checkout")
     revision = _run("git", "rev-parse", "HEAD")
     state = {
-        "/app/reports": reports.resolve(strict=True),
-        "/app/data": data.resolve(strict=True),
+        REPORTS_TARGET: reports.resolve(strict=True),
+        DATA_TARGET: data.resolve(strict=True),
         LOGS: ROOT / "logs",
     }
-    explicit = {
-        "BIOETL_DASHBOARD_DATA_ROOT": str(data.resolve()),
-        "BIOETL_DASHBOARD_REPORT_ROOT": str(reports.resolve()),
-    }
     contract = yaml.safe_load(_read(ROOT, DEFAULT_CONTRACT.as_posix()))
-    identity = dashboard_source_environment(
-        ROOT, contract, process_environment=explicit, repository_environment={}
+    identity = verified_dashboard_source(
+        ROOT, contract, state[DATA_TARGET], state[REPORTS_TARGET], producer_root
     )
     env = {
         **os.environ,

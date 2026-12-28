@@ -417,6 +417,49 @@ def dashboard_source_environment(
     return environment
 
 
+def verified_dashboard_source(
+    release_root: Path,
+    contract: Mapping[str, object],
+    data: Path,
+    reports: Path,
+    producer_root: Path | None = None,
+) -> dict[str, str]:
+    """Bind a release or rehearsal to the producer of its read-only evidence."""
+    from bioetl.application.services.run_reports.paths import (
+        report_root_source_identity_path,
+    )
+    from bioetl.composition.observability_runtime import create_run_report_store
+
+    root = release_root if producer_root is None else producer_root
+    if not root.is_absolute() or root.resolve(strict=True) != root or not root.is_dir():
+        raise ValueError("Expected a physical absolute producer root")
+    data, reports = data.resolve(strict=True), reports.resolve(strict=True)
+    if not data.is_dir() or not reports.is_dir() or data == reports:
+        raise ValueError("Expected separate data and report directories")
+    env = dashboard_source_environment(
+        root,
+        contract,
+        process_environment={
+            "BIOETL_DASHBOARD_DATA_ROOT": str(data),
+            "BIOETL_DASHBOARD_REPORT_ROOT": str(reports),
+        },
+        repository_environment={},
+    )
+    expected = env.get("BIOETL_RUNTIME_SOURCE_ID")
+    report_root = reports / "run-reports"
+    marker = report_root_source_identity_path(report_root=report_root)
+    if not expected or marker.is_symlink() or marker.resolve() != marker:
+        raise ValueError("Invalid report source attestation")
+    result = inspect_report_root_source_identity(
+        report_root=report_root,
+        expected_source_id=expected,
+        store=create_run_report_store(),
+    )
+    if result.get("source_identity_status") != "healthy":
+        raise ValueError("Reports do not match the producer root and mount pair")
+    return env
+
+
 def _is_discouraged_bind_source(path: str, discouraged: Sequence[str]) -> bool:
     normalized = path.replace("\\", "/").lower()
     comparable = _normalise_path(normalized, root=_repo_root())
@@ -2094,11 +2137,16 @@ def _release_preflight(argv: Sequence[str]) -> int:
     parser.add_argument("--app-image", required=True)
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--reports", type=Path, required=True)
+    parser.add_argument(
+        "--producer-root", type=Path, help="Absolute root of the report producer"
+    )
     parser.add_argument("--profile", choices=release.MODELS[:2], required=True)
     parser.add_argument("--check", type=Path)
     args = parser.parse_args(argv)
     try:
-        receipt = release.build(args.app_image, args.data, args.reports, args.profile)
+        receipt = release.build(
+            args.app_image, args.data, args.reports, args.profile, args.producer_root
+        )
         if args.check and release.load_receipt(args.check) != receipt:
             raise ValueError("Release changed")
     except (
