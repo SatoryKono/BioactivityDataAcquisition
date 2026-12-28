@@ -1,9 +1,4 @@
-"""Per-server snapshots for default and filtered Run Explorer pages.
-
-The background scan owns catalog and report-index reads. A default browse
-request recomputes event ages from the request clock and does not start a
-second full index scan while a snapshot is already published.
-"""
+"""Share one background Run Explorer scan and recompute ages on each read."""
 
 from __future__ import annotations
 
@@ -13,7 +8,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from functools import lru_cache
-from typing import Protocol
+from typing import Protocol, TypedDict, Unpack
 
 from bioetl.application.runtime_clock import current_utc_time
 from bioetl.application.services.evidence_location.resolver import (
@@ -223,15 +218,12 @@ class RunExplorerSnapshotCache:
         ):
             return None
         if not any(scope):
-            # A default browse missed the hot page. Join this one generation
-            # without blocking the event loop or cancelling the owner's scan.
+            # Wait for the current scan without taking ownership of it.
             pending = self._refreshing
             if pending is not None:
                 await pending.wait()
-            # Publication may also have won the race with the first read.
             return await asyncio.to_thread(_first_page, self, limit)
-        # Serialize cold pages per server so concurrent requests share work
-        # and never multiply the number of artifact readers.
+        # Only one cold scoped page owns artifact readers at a time.
         async with self._read_lock:
             if self._scoped is None:
                 return None
@@ -316,49 +308,40 @@ class RunExplorerSnapshotCache:
         self._scoped = scoped
 
 
-def is_default_recent_browse(
-    *,
-    view: str | None,
-    limit: int,
-    pipeline: str | None,
-    workflow: str | None,
-    run_type: str | None,
-    run_id: str | None,
-    lookup_run_id: str | None,
-) -> bool:
+class _BrowseRequest(TypedDict):
+    view: str | None
+    limit: int
+    pipeline: str | None
+    workflow: str | None
+    run_type: str | None
+    run_id: str | None
+    lookup_run_id: str | None
+
+
+def is_default_recent_browse(**query: Unpack[_BrowseRequest]) -> bool:
     """Match unscoped browse requests covered completely by the bounded snapshot."""
-    if view != "recent" or not 1 <= limit <= DEFAULT_RECENT_LIMIT:
-        return False
-    if _concrete_run_id(run_id) is not None or (lookup_run_id or "").strip():
-        return False
-    return not (_scope(pipeline) or _scope(workflow) or _scope(run_type))
+    return (
+        query["view"] == "recent"
+        and 1 <= query["limit"] <= DEFAULT_RECENT_LIMIT
+        and _concrete_run_id(query["run_id"]) is None
+        and not (query["lookup_run_id"] or "").strip()
+        and not _scope(query["pipeline"])
+        and not _scope(query["workflow"])
+        and not _scope(query["run_type"])
+    )
 
 
 def take_default_recent_snapshot(
-    cache: object,
-    *,
-    view: str | None,
-    limit: int,
-    pipeline: str | None,
-    workflow: str | None,
-    run_type: str | None,
-    run_id: str | None,
-    lookup_run_id: str | None,
-) -> dict[str, object] | None:
-    """Return a request-timed page when ``cache`` already holds the default browse."""
+    cache: object, **query: Unpack[_BrowseRequest]
+) -> _Row | None:
+    """Read a bounded default page without admitting a scoped or exact request."""
     if not isinstance(cache, RunExplorerSnapshotCache):
         return None
-    if not is_default_recent_browse(
-        view=view,
-        limit=limit,
-        pipeline=pipeline,
-        workflow=workflow,
-        run_type=run_type,
-        run_id=run_id,
-        lookup_run_id=lookup_run_id,
-    ):
-        return None
-    return _first_page(cache, limit)
+    return (
+        _first_page(cache, query["limit"])
+        if is_default_recent_browse(**query)
+        else None
+    )
 
 
 def _first_page(cache: RunExplorerSnapshotCache, limit: int) -> _Row | None:
@@ -381,8 +364,7 @@ async def run_periodic_run_explorer_snapshot(
     while True:
         started = time.monotonic()
         await cache.refresh_once(source)
-        elapsed = time.monotonic() - started
-        remaining = interval_seconds - elapsed
+        remaining = interval_seconds - (time.monotonic() - started)
         await asyncio.sleep(remaining if remaining > 0 else interval_seconds)
 
 
@@ -412,22 +394,17 @@ async def stop_run_explorer_snapshot(task: asyncio.Task[None] | None) -> None:
         raise
 
 
-def _without_timing(payload: dict[str, object]) -> dict[str, object]:
-    stored = dict(payload)
-    items = stored.get("items")
+def _without_timing(payload: _Row) -> _Row:
+    items = payload.get("items")
     if not isinstance(items, list):
-        return stored
-    stripped: list[object] = []
-    for item in items:
-        if not isinstance(item, dict):
-            stripped.append(item)
-            continue
-        row = dict(item)
-        for key in RECENT_TIMING_FIELDS:
-            row.pop(key, None)
-        stripped.append(row)
-    stored["items"] = stripped
-    return stored
+        return dict(payload)
+    stripped = [
+        {k: v for k, v in item.items() if k not in RECENT_TIMING_FIELDS}
+        if isinstance(item, dict)
+        else item
+        for item in items
+    ]
+    return {**payload, "items": stripped}
 
 
 __all__ = [
