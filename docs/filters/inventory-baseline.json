@@ -5,8 +5,8 @@
     "entities_total": 27,
     "entities_with_silver_filters": 27,
     "entities_with_gold_filters": 27,
-    "rules_total": 104,
-    "keep_in_silver": 104,
+    "rules_total": 105,
+    "keep_in_silver": 105,
     "move_to_gold": 0,
     "duplicate": 0,
     "conflict": 0
@@ -1461,7 +1461,7 @@
       "has_silver_filters": true,
       "has_gold_filters": true,
       "counts_by_action": {
-        "keep_in_silver": 2,
+        "keep_in_silver": 3,
         "move_to_gold": 0,
         "duplicate": 0,
         "conflict": 0
@@ -1486,6 +1486,16 @@
           "gold_value": "\"organism_scientific\"",
           "action": "keep_in_silver",
           "notes": "also present in gold_filters (informational)"
+        },
+        {
+          "provider": "uniprot",
+          "entity": "protein",
+          "rule_type": "required_fields",
+          "field": "sequence",
+          "silver_value": "\"sequence\"",
+          "gold_value": "",
+          "action": "keep_in_silver",
+          "notes": "structural rule stays in silver_filters"
         }
       ]
     }
@@ -1673,7 +1683,7 @@
       "symbol": "silver_filter_rejects",
       "path": "grafana/prometheus-rules/bioetl_observability.yml",
       "occurrence_count": 2,
-      "first_line": 1081,
+      "first_line": 1097,
       "role": "Operator summary alias for Silver rejects",
       "migration_relevance": "Summary key is a compatibility alias while semantic/business rejects move to Gold taxonomy.",
       "notes": ""
@@ -1684,7 +1694,7 @@
       "symbol": "silver_filter_rejects",
       "path": "grafana/prometheus-rules/tests/bioetl_observability.test.yml",
       "occurrence_count": 9,
-      "first_line": 3799,
+      "first_line": 3840,
       "role": "Operator summary alias for Silver rejects",
       "migration_relevance": "Summary key is a compatibility alias while semantic/business rejects move to Gold taxonomy.",
       "notes": ""
@@ -1772,7 +1782,7 @@
       "symbol": "bioetl_silver_filter_rejections_total",
       "path": "grafana/README.md",
       "occurrence_count": 6,
-      "first_line": 990,
+      "first_line": 1001,
       "role": "Silver filter rejection metric",
       "migration_relevance": "Metric semantics are narrowed to Silver structural rejects during compatibility cleanup.",
       "notes": ""
@@ -1783,7 +1793,7 @@
       "symbol": "bioetl_silver_filter_rejections_total",
       "path": "grafana/prometheus-rules/bioetl_observability.yml",
       "occurrence_count": 7,
-      "first_line": 1019,
+      "first_line": 1035,
       "role": "Silver filter rejection metric",
       "migration_relevance": "Metric semantics are narrowed to Silver structural rejects during compatibility cleanup.",
       "notes": ""
@@ -1794,7 +1804,7 @@
       "symbol": "bioetl_silver_filter_rejections_total",
       "path": "grafana/prometheus-rules/tests/bioetl_observability.test.yml",
       "occurrence_count": 12,
-      "first_line": 3671,
+      "first_line": 3712,
       "role": "Silver filter rejection metric",
       "migration_relevance": "Metric semantics are narrowed to Silver structural rejects during compatibility cleanup.",
       "notes": ""
@@ -1849,7 +1859,7 @@
       "symbol": "bioetl_silver_filter_reject_total_mismatch_15m",
       "path": "grafana/README.md",
       "occurrence_count": 2,
-      "first_line": 1408,
+      "first_line": 1419,
       "role": "Silver reject accounting reconciliation",
       "migration_relevance": "Recording rule reconciles stage totals with bounded Silver reject breakdowns.",
       "notes": ""
@@ -1860,7 +1870,7 @@
       "symbol": "bioetl_silver_filter_reject_total_mismatch_15m",
       "path": "grafana/prometheus-rules/bioetl_observability.yml",
       "occurrence_count": 2,
-      "first_line": 1230,
+      "first_line": 1246,
       "role": "Silver reject accounting reconciliation",
       "migration_relevance": "Recording rule reconciles stage totals with bounded Silver reject breakdowns.",
       "notes": ""
@@ -1871,7 +1881,7 @@
       "symbol": "bioetl_silver_filter_reject_total_mismatch_15m",
       "path": "grafana/prometheus-rules/tests/bioetl_observability.test.yml",
       "occurrence_count": 15,
-      "first_line": 3676,
+      "first_line": 3717,
       "role": "Silver reject accounting reconciliation",
       "migration_relevance": "Recording rule reconciles stage totals with bounded Silver reject breakdowns.",
       "notes": ""
@@ -2542,7 +2552,7 @@
       "symbol": "filters.extraction_params",
       "path": "configs/entities/uniprot/protein.yaml",
       "occurrence_count": 1,
-      "first_line": 340,
+      "first_line": 353,
       "role": "Entity source-profile policy for uniprot.protein",
       "migration_relevance": "Provider API request narrowing is source-profile policy, not Silver structural filtering.",
       "notes": "empty; parameter_count=0"

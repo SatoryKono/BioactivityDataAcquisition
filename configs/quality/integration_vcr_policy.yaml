@@ -363,6 +363,7 @@ tracked_suite_inventory:
     - tests/integration/config/test_semantic_governance_policy.py
     - tests/integration/config/test_semantic_pair_matrix_budget.py
     - tests/integration/config/test_semantic_registry_drift.py
+    - tests/integration/config/test_uniprot_protein_input_validation.py
     - tests/integration/config/test_uniprot_semantic_payload_vocabulary_inventory.py
     - tests/integration/config/test_uniprot_structured_reference_dq.py
     - tests/integration/config/test_validate_pipeline_configs.py
