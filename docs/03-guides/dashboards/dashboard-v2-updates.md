@@ -716,3 +716,8 @@ Incident Workspace. Контракты `DASH-TITLE-001` и `DASH-LINK-003` за�
 `navigation-links.yaml`. UX-отчёт:
 `docs/reports/dashboard-ux-checks/2026-12-14.md`.
 
+
+## Run Overview 9481, #15455
+
+Для проверки провайдера без обязательных доказательств указан статус `UNKNOWN`.
+Пояснение `VALID EMPTY` осталось только у успешного пустого ответа.
