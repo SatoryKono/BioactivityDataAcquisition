@@ -1145,6 +1145,11 @@ tests:
       - series: 'bioetl_pipeline_runs_total{pipeline="chembl",run_type="incremental",status="success"}'
         values: "0+0x10 1+0x10"
     promql_expr_test:
+      - expr: bioetl_runtime_pipeline_selector{pipeline="chembl"}
+        eval_time: 19m
+        exp_samples:
+          - labels: 'bioetl_runtime_pipeline_selector{pipeline="chembl",pipeline_alias="workflow_chembl"}'
+            value: 1
       - expr: bioetl_processed_records_silver_delta_current{pipeline="chembl",run_type="incremental"}
         eval_time: 19m
         exp_samples:
@@ -4935,6 +4940,11 @@ tests:
           - labels: '{}'
             value: 1
       - expr: max(bioetl_trust_replay_blocker_family_complete{pipeline="audit",family="replay_drift"})
+        eval_time: 10m
+        exp_samples:
+          - labels: '{}'
+            value: 0
+      - expr: max(bioetl_trb_s{pipeline="audit"})
         eval_time: 10m
         exp_samples:
           - labels: '{}'

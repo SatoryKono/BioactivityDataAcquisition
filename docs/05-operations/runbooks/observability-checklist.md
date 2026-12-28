@@ -110,6 +110,38 @@ python -m scripts.engineering.qa report-dashboard-scenes-parity --check
 python -m scripts.engineering.qa report-dashboard-scenes-parity --check --json-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json --md-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md
 ```
 
+For a release, run the same four static checks below from the same commit.
+The last command requires the repository-compatible promtool on PATH.
+The Docker runner uses the pinned image in CI. Both modes check the core
+alert and recording fixtures first, then check all top-level rule files
+and run every test vector. Review the printed paths and the exit status.
+
+```bash
+python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles
+python -m scripts.engineering.qa check-dashboard-performance-budgets --strict --compare-profiles
+python -m pytest tests/unit/scripts/qa/test_check_prometheus_rules.py tests/unit/scripts/qa/test_observability_regression.py tests/unit/scripts/test_adaptive_dashboard_profile.py tests/unit/scripts/qa/test_report_dashboard_scenes_parity.py tests/unit/scripts/qa/test_check_dashboard_performance_budgets.py
+python -m scripts.engineering.qa check-prometheus-rules --runner local --all-vectors
+```
+
+The integration lane loads `-p tests.integration._observability_regression`
+in the existing serial integration process. The plugin collects the union
+of `test_*dashboard*.py`, `test_grafana*.py`, `test_prometheus_*.py` and
+`test_incident_panel_130_*.py` under `tests/integration`. It checks node IDs
+before deselection against actual results. A missing file from the run,
+deselected test, duplicate node or mandatory skip fails the lane. Compare
+the terminal summary with that commit's JUnit artifact. Load this plugin
+only for the entire union or integration suite. Keep Selector Shell
+`npm run typecheck`, `npm run test:ci` and distribution provenance in the
+adaptive profile job.
+
+Report two conditional cases separately. The UX change note can be
+inapplicable when Native JSON did not change. The live panel-fill test is
+opt-in. Run it separately against the approved Grafana with
+`BIOETL_GRAFANA_PANEL_FILL=true` and `GRAFANA_BASE_URL` set explicitly.
+A skipped runtime test or missing browser manifest leaves that evidence
+outstanding. Record the release SHA, loaded profiles, capture identifiers,
+and the result of each step independently.
+
 Check the path in any missing or stale ledger error. Regenerate the reporting
 copy independently. Investigate the dashboard and route diff before
 regenerating a committed reference. These checks work with Scenes disabled.

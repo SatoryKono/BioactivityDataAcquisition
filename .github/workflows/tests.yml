@@ -586,13 +586,9 @@ jobs:
           retention-days: 7
 
       - name: Prometheus rules syntax + promtool test vectors
-        run: uv run --frozen --no-build python -m scripts.engineering.qa check-prometheus-rules --runner docker
-      - name: Runtime Grafana exposure acceptance vectors
         run: >-
           uv run --frozen --no-build python -m scripts.engineering.qa
-          check-prometheus-rules --runner docker
-          --rules-file grafana/prometheus-rules/bioetl_observability.yml
-          --test-file grafana/prometheus-rules/tests/grafana_runtime_acceptance.test.yml
+          check-prometheus-rules --runner docker --all-vectors
 
       - name: "Quality ratchet (fail-fast: domain)"
         run: |
@@ -1325,6 +1321,9 @@ jobs:
           mkdir -p reports/coverage
           mkdir -p reports/test-telemetry
           export COVERAGE_FILE="reports/coverage/.coverage.${{ matrix.test-group.name }}"
+          if [ "${{ matrix.test-group.name }}" = "integration" ]; then
+            export PYTEST_ADDOPTS="${PYTEST_ADDOPTS:-} -p tests.integration._observability_regression"
+          fi
           uv run --frozen --no-build pytest ${{ matrix.test-group.path }} \
             -m "not serial and not memory and not fs_contract and not subprocess_backed" \
             ${{ matrix.test-group.xdist_args }} \

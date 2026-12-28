@@ -51,7 +51,7 @@ def test_rule_test_coverage_is_measured_and_regression_guarded() -> None:
     assert coverage["directly_tested_records"] >= (
         check_prometheus_rules.MIN_DIRECTLY_TESTED_RECORDS
     )
-    assert len(coverage["control_plane_records"]) == 22
+    assert len(coverage["control_plane_records"]) == 23
     assert coverage["untested_control_plane_records"] == []
     assert coverage["undefined_fixture_alerts"] == []
     assert check_prometheus_rules.validate_rule_test_coverage(coverage) == []
@@ -87,7 +87,10 @@ def test_rule_test_coverage_rejects_vacuous_expected_results(
         f"firing alert fixtures regressed below {check_prometheus_rules.MIN_TESTED_ALERTS}: 0"
         in violations
     )
-    assert "directly tested records regressed below 29: 0" in violations
+    assert (
+        f"directly tested records regressed below {check_prometheus_rules.MIN_DIRECTLY_TESTED_RECORDS}: 0"
+        in violations
+    )
 
 
 def test_rule_test_coverage_rejects_new_untested_record(
@@ -249,3 +252,36 @@ def test_check_prometheus_rules_rules_file_override_checks_selected_file(
         "rules",
         "grafana/prometheus-rules/bioetl_control_plane_current_status.yml",
     ]
+
+
+@pytest.mark.parametrize("runner", ["docker", "local"])
+def test_all_vectors_checks_every_rule_and_propagates_failure(monkeypatch, runner):
+    commands = []
+    monkeypatch.setattr(check_prometheus_rules.shutil, "which", lambda name: name)
+
+    def run(command, **kwargs):
+        commands.append(command)
+        return SimpleNamespace(
+            returncode=1 if "test" in command else 0, stdout="", stderr=""
+        )
+
+    monkeypatch.setattr(check_prometheus_rules.subprocess, "run", run)
+    assert check_prometheus_rules.main(["--runner", runner, "--all-vectors"]) == 1
+    syntax, vectors = commands
+    directory = Path("grafana/prometheus-rules")
+    assert syntax[syntax.index("rules") + 1 :] == [
+        p.as_posix() for p in check_prometheus_rules.list_shipped_rule_files(directory)
+    ]
+    paths = vectors[vectors.index("rules") + 1 :]
+    assert sorted(paths) == sorted(
+        p.as_posix() for p in (directory / "tests").glob("*.test.y*ml")
+    )
+    assert paths[0] == check_prometheus_rules.TESTS_FILE.as_posix()
+    assert (directory / "tests/grafana_runtime_acceptance.test.yml").as_posix() in paths
+
+
+def test_all_vectors_rejects_partial_override_and_missing_fixtures(monkeypatch):
+    with pytest.raises(SystemExit):
+        check_prometheus_rules.main(["--all-vectors", "--rules-file", "subset.yml"])
+    monkeypatch.setattr(check_prometheus_rules, "list_shipped_rule_files", lambda _: [])
+    assert check_prometheus_rules.main(["--all-vectors"]) == 1
