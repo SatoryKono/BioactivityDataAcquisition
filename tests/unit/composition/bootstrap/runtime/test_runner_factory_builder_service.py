@@ -302,3 +302,65 @@ def test_seed_runoptions_uses_explicit_builder_persistence_profile() -> None:
     )
     _ = factory()
     assert recorder.calls[-1]["required_persistence_profile"] == ("degraded_observable")
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("cached", [True, False])
+def test_dependency_relation_keys_do_not_cap_rows(cached: bool) -> None:
+    recorder = _RunOptionsRecorder()
+    builder = RunnerFactoryBuilder(
+        logger=MagicMock(),
+        run_options_cls=recorder,
+        build_context=_build_context,
+        pipeline_runner_builder=_build_runner,
+        filter_extraction_service=CompositeFilterExtractor(),
+    )
+    pipeline = "chembl_target_protein_classification"
+    dependency = SimpleNamespace(
+        pipeline=pipeline,
+        join_keys=("target_id",),
+        is_multi_field_filter=False,
+        filter_field=None,
+        key_source=None,
+    )
+    factory = builder.build_dependency_factory(
+        dependencies=[dependency],
+        bronze_opts=resolve_bronze_opts(
+            _make_runtime(use_cached_bronze=cached), phase_override=None
+        ),
+    )
+    factory(pipeline, pl.DataFrame({"target_id": ["CHEMBL1", "CHEMBL1", "CHEMBL2"]}))
+    assert recorder.calls[-1]["filter_ids"] == ("CHEMBL1", "CHEMBL2")
+    assert recorder.calls[-1]["filter_field"] == "target_id"
+    assert recorder.calls[-1]["limit"] is None
+    if cached:
+        with pytest.raises(ValueError, match="empty cached dependency filter"):
+            factory(pipeline, pl.DataFrame({"target_id": []}))
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("exact_replay", [False, True])
+def test_cached_run_options_reject_ambiguous_filters(exact_replay: bool) -> None:
+    from bioetl.application.services.execution.pipeline_run_context_service import (
+        PipelineRunContextService,
+    )
+    from bioetl.application.services.execution.pipeline_runner_models import RunOptions
+
+    service = PipelineRunContextService()
+    with pytest.raises(ValueError, match="nonempty direct IDs"):
+        service._build_input_filter(
+            RunOptions(
+                use_cached_bronze=not exact_replay,
+                exact_replay=exact_replay,
+                filter_ids=(),
+                filter_field="target_id",
+            )
+        )
+    with pytest.raises(ValueError, match="multi-field"):
+        service._build_input_filter(
+            RunOptions(
+                use_cached_bronze=not exact_replay,
+                exact_replay=exact_replay,
+                multi_filter_ids={"target_id": ("CHEMBL1",)},
+            )
+        )
