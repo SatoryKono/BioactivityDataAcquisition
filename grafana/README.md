@@ -67,6 +67,8 @@ retired dashboards must be removed explicitly after backup.
 2.0 Stats (`UDdpyzz7z`) помогает проверить сбор и обработку метрик.
 Для Adaptive генерируйте все семь копий из Native. Резервный профиль
 Prometheus-only содержит пять статических операторских страниц.
+Архивный Prometheus Stats (`rpfmFFz7z`, решение #14112) остаётся в базе Grafana
+вне provisioning. Учитывайте его отдельно при сверке семи поставляемых моделей.
 
 Retired (do not reintroduce without architecture review): `bioetl-runtime` (Pipeline Diagnostics, incl. retired Workflow band evidence), `bioetl-provider-health-v2` (Provider Health / Provider Explorer), Workflow Overview, Alerts & SLO, Silver Reject Explorer, Loki/Tempo Explore-only surfaces.
 

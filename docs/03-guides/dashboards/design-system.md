@@ -802,8 +802,11 @@ Workspace v5 standardizes visual hierarchy, accessibility, and progressive
 disclosure across all five operator dashboards and all provisioned profiles:
 
 - **Two-tier Hero `stat` typography (`DASH-AUD-010`)**:
-  - Primary single-verdict Hero cards (`9422` on Replay Readiness, `9401` on
-    Incident Workspace): `options.text.titleSize = 16`, `valueSize = 24`.
+  - Replay Readiness (`9422`): `options.text.titleSize = 16`, `valueSize = 24`.
+  - Incident Workspace (`9401`): use 24 px for both the scope and the verdict.
+    Both appear on the same gradient. The light-theme CRIT background meets the
+    large-text threshold of 3:1 but falls below 4.5:1 for a 16 px scope label.
+    Keep the field name visible and verify both lines at 100% and 200% zoom.
   - Multi-field or secondary Hero cards (`9604` on Run Overview, `9400` and
     `9402` on Data Quality): `options.text.titleSize = 16`, `valueSize = 16`.
 - **Zero `canvas` panels (`DASH-AUD-005`)**: Overview panels `9481`

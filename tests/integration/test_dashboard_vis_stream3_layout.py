@@ -181,7 +181,7 @@ def test_coherent_operator_workspace_v5_contracts(profile: str) -> None:
     # 2. Two-tier Hero stat typography (DASH-AUD-010).
     expected_hero_sizes = {
         ("bioetl-control-plane-v1.json", 9422): (16, 24),
-        ("bioetl-incident-v1.json", 9401): (16, 24),
+        ("bioetl-incident-v1.json", 9401): (24, 24),
         ("bioetl-overview-v2.json", 9604): (16, 16),
         ("bioetl-dq-v2.json", 9400): (16, 16),
         ("bioetl-dq-v2.json", 9402): (16, 16),

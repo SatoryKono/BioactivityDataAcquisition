@@ -302,6 +302,8 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
                     "options": _CONTEXT_CLOCK,
                 },
                 "properties": [
+                    # Preserve the wire name for transforms and shorten the header.
+                    *([{"id": "displayName", "value": "Checked"}] if overview else []),
                     {"id": "unit", "value": context_time_unit},
                     *([] if overview else [{"id": _CUSTOM_WIDTH, "value": 142}]),
                     {"id": _CUSTOM_MIN_WIDTH, "value": 72 if overview else 142},
