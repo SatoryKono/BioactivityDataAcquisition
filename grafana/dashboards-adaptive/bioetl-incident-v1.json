@@ -7031,7 +7031,7 @@
                     "value": [
                       {
                         "title": "Open domain diagnostics",
-                        "url": "/d/${__data.fields.action_dashboard_uid}/?var-workflow=$__all&var-pipeline=${__data.fields.pipeline:percentencode}&var-run_type=$__all&var-run_id=-&${__data.fields.action_scope}&from=${__from}&to=${__to}",
+                        "url": "/d/${__data.fields.action_dashboard_uid}/?var-workflow=$__all&var-run_type=$__all&var-run_id=-&${__data.fields.action_scope}&from=${__from}&to=${__to}",
                         "targetBlank": false,
                         "includeVars": false
                       }

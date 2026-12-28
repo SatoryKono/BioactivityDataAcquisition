@@ -326,6 +326,8 @@ required_panel_links_by_uid:
     link_titles:
     - Choose a run for this pipeline
     required_view_panel: 3010
+  # Provider row carries the encoded provider and time range to panel 6.
+  # Workflow, pipeline and run type reset to All and exact Run ID resets to '-'.
   - panel_id: 2003
     target_uid: bioetl-incident-v1
     link_titles:
@@ -345,6 +347,10 @@ required_panel_links_by_uid:
     link_titles:
     - Return to selected run
     required_view_panel: 9002
+  # This static link is separate from the row's Open domain diagnostics.
+  # The row receives one pipeline via action_scope, preserves from/to and
+  # resets the selected run. Overview needs no viewPanel. DQ adds stage.
+  # This policy does not deduplicate multivalue dashboard selectors.
   - panel_id: 9101
     target_uid: bioetl-control-plane-v1
     link_titles:
