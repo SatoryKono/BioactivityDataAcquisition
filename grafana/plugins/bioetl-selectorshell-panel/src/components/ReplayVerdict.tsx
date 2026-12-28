@@ -88,6 +88,7 @@ function pillStyle(tone: SemanticTone): React.CSSProperties {
 }
 
 type SavedVerdict = {
+  run_id?: string;
   verdict?: string;
   status_display?: string;
   blockers?: string;
@@ -121,12 +122,13 @@ type VerdictState =
 type VerdictProps = PanelProps<AdaptiveTableOptions>;
 
 const SavedReadiness: React.FC<{
+  runId: string;
   requestHref: string;
   checksHref: string;
   checksLabel: string;
   eventBus: VerdictProps['eventBus'];
   nextActions?: Readonly<Record<string, string>>;
-}> = ({ requestHref, checksHref, checksLabel, eventBus, nextActions }) => {
+}> = ({ runId, requestHref, checksHref, checksLabel, eventBus, nextActions }) => {
   const theme = useTheme2();
   const [result, setResult] = useState<VerdictState>({ status: 'loading' });
 
@@ -148,11 +150,15 @@ const SavedReadiness: React.FC<{
       fetch(requestHref, { credentials: 'same-origin', signal })
         .then(async (response) => {
           if (!response.ok) { throw new Error('Saved readiness query failed'); }
-          const payload = (await response.json()) as { replay_readiness?: SavedVerdict[]; status_cache?: CacheStatus };
+          const payload = (await response.json()) as { run_id?: string; replay_readiness?: SavedVerdict[]; status_cache?: CacheStatus };
           if (signal.aborted) { return; }
           const readiness = payload.replay_readiness?.[0];
           const verdict = readiness?.verdict;
-          if (verdict === 'READY' && !usableReadinessCache(payload.status_cache)) {
+          // Reject a mismatched envelope or assessment even if the cache is fresh.
+          const wrongRun = payload.run_id !== runId || (readiness && readiness.run_id !== runId);
+          const unsafeReady = verdict === 'READY' && !usableReadinessCache(payload.status_cache);
+          const conflictingLabel = readiness?.status_display === 'READY' && verdict !== 'READY';
+          if (wrongRun || unsafeReady || conflictingLabel || (payload.replay_readiness?.length ?? 0) > 1) {
             setResult({ status: 'error' });
             return;
           }
@@ -176,7 +182,7 @@ const SavedReadiness: React.FC<{
       clearTimeout(refreshTimer);
       cancel?.();
     };
-  }, [eventBus, requestHref]);
+  }, [eventBus, requestHref, runId]);
 
   if (result.status === 'loading') {
     return <output style={messageStyle}>Loading saved readiness</output>;
@@ -258,6 +264,7 @@ export const ReplayVerdict: React.FC<VerdictProps> = ({ eventBus, options, repla
   return (
     <SavedReadiness
       key={requestHref}
+      runId={runId}
       requestHref={requestHref}
       checksHref={replaceVariables(replay.checksHref)}
       checksLabel={replay.checksLabel ?? 'Review Exact Replay Checks'}
