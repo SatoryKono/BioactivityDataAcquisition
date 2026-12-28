@@ -201,6 +201,15 @@ def test_audit_plan_disjoins_services_and_confines_mutable_state(tmp_path, monke
         assert env["GF_DATABASE_QUERY_RETRIES"] == "15"
         assert env["GF_DATABASE_TRANSACTION_RETRIES"] == "15"
         assert env["GF_PLUGINS_PREINSTALL_DISABLED"] == "true"
+    for name in ("grafana", "adaptive"):
+        from urllib.parse import urlsplit
+
+        callback = urlsplit(
+            plan["services"][name]["environment"]["GF_RENDERING_CALLBACK_URL"]
+        )
+        assert callback.hostname == name
+        assert callback.port == 3000
+        assert callback.username is None and not callback.query
     assert len(plan["volumes"]) == 5
     assert plan["networks"] == {"audit": {}}
     for name, service in plan["services"].items():

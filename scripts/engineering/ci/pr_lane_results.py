@@ -3707,6 +3707,16 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         DOCKER_RUNTIME_CONTRACT_TEST,
         *DOCUMENTATION_CLEANUP_INVENTORY_TESTS,
     ),
+    "scripts/ops/observability/docker-compose.monitoring.audit.yml": (
+        DOCKER_RUNTIME_CONTRACT_TEST,
+        GRAFANA_DATASOURCE_PROVISIONING_TEST,
+        "tests/unit/scripts/ops/observability/test_start_read_only_audit_stack.py",
+    ),
+    "scripts/ops/observability/start_read_only_audit_stack.py": (
+        DOCKER_RUNTIME_CONTRACT_TEST,
+        GRAFANA_DATASOURCE_PROVISIONING_TEST,
+        "tests/unit/scripts/ops/observability/test_start_read_only_audit_stack.py",
+    ),
     "docker-compose.monitoring.yml": (
         DOCKER_RUNTIME_CONTRACT_TEST,
         GRAFANA_DATASOURCE_PROVISIONING_TEST,

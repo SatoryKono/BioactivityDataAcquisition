@@ -37,6 +37,12 @@ CATALOG_URL = (
     "?dimension=pipeline&response_shape=list"
 )
 MAX_PROBE_REQUEST_TIMEOUT_SECONDS = 3.0
+# The two renderer callbacks stay inside the private audit network. Neither
+# the host environment nor a caller may redirect the renderer to a remote URL.
+_RENDERER_CALLBACKS = {
+    "grafana": "http://grafana:3000/",
+    "adaptive": "http://adaptive:3000/",
+}
 
 
 class AuditBackendState(StrEnum):
@@ -142,7 +148,7 @@ def _isolate_service(
     if name in ports:
         host, container = ports[name]
         service["ports"] = [f"127.0.0.1:{host}:{container}"]
-    if name in {"grafana", "adaptive"}:
+    if name in _RENDERER_CALLBACKS:
         service["environment"].update(
             {
                 # Fresh SQLite volumes can contend during provisioning on slower hosts.
@@ -150,7 +156,7 @@ def _isolate_service(
                 "GF_DATABASE_TRANSACTION_RETRIES": "15",
                 "GF_PLUGINS_PREINSTALL_DISABLED": "true",
                 "GF_SERVER_ROOT_URL": f"http://127.0.0.1:{ports[name][0]}",
-                "GF_RENDERING_CALLBACK_URL": f"http://{name}:3000/",
+                "GF_RENDERING_CALLBACK_URL": _RENDERER_CALLBACKS[name],
                 "GF_RENDERING_SERVER_URL": "http://renderer:8081/render",
                 "BIOETL_OPS_HTTP_URL": "http://bioetl:8000",
                 "BIOETL_GRAFANA_REQUIRE_OPS_HTTP": "1",
