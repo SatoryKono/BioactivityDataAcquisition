@@ -5,6 +5,8 @@ from types import SimpleNamespace
 import pytest
 from tests.integration._observability_regression import _Audit, _paths
 
+pytestmark = pytest.mark.unit
+
 
 def test_discovery_deduplicates_paths_and_keeps_supplementary_suites(tmp_path):
     root = tmp_path / "tests/integration"

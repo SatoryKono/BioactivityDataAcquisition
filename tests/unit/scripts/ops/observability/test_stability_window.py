@@ -9,6 +9,8 @@ import pytest
 from scripts.ops.observability import check_prometheus_rules_health as window
 from scripts.ops.observability import validate_live_observability as live
 
+pytestmark = pytest.mark.unit
+
 END = 10_000
 
 
