@@ -192,6 +192,7 @@ class RunExplorerSnapshotCache:
         self._stored: dict[str, object] | None = None
         self._scoped: _ScopedPages | None = None
         self._read_lock = asyncio.Lock()
+        self._refreshing: asyncio.Event | None = None
         self._deadline: float | None = None
 
     def _refresh_failed(self) -> None:
@@ -216,12 +217,19 @@ class RunExplorerSnapshotCache:
         """Use the last full ordering only for bounded, non-exact browse requests."""
         scope = (_scope(pipeline), _scope(workflow), _scope(run_type))
         if (
-            not any(scope)
-            or _concrete_run_id(run_id) is not None
+            _concrete_run_id(run_id) is not None
             or (lookup_run_id or "").strip()
             or not 1 <= limit <= DEFAULT_RECENT_LIMIT
         ):
             return None
+        if not any(scope):
+            # A default browse missed the hot page. Join this one generation
+            # without blocking the event loop or cancelling the owner's scan.
+            pending = self._refreshing
+            if pending is not None:
+                await pending.wait()
+            # Publication may also have won the race with the first read.
+            return await asyncio.to_thread(_first_page, self, limit)
         # Serialize cold pages per server so concurrent requests share work
         # and never multiply the number of artifact readers.
         async with self._read_lock:
@@ -255,6 +263,17 @@ class RunExplorerSnapshotCache:
 
     async def refresh_once(self, source: _SnapshotSource) -> None:
         """Replace the snapshot from one catalog scan, keeping the last good page."""
+        if self._refreshing is not None:
+            await self._refreshing.wait()
+            return
+        pending = self._refreshing = asyncio.Event()
+        try:
+            await self._publish(source)
+        finally:
+            self._refreshing = None
+            pending.set()
+
+    async def _publish(self, source: _SnapshotSource) -> None:
         manifest_port = source._run_manifest_port
         if manifest_port is None:
             self._refresh_failed()
@@ -339,6 +358,10 @@ def take_default_recent_snapshot(
         lookup_run_id=lookup_run_id,
     ):
         return None
+    return _first_page(cache, limit)
+
+
+def _first_page(cache: RunExplorerSnapshotCache, limit: int) -> _Row | None:
     payload = cache.materialize()
     items = payload.get("items") if payload is not None else None
     if payload is not None and isinstance(items, list):
@@ -354,13 +377,13 @@ async def run_periodic_run_explorer_snapshot(
     *,
     interval_seconds: float = RUN_EXPLORER_SNAPSHOT_INTERVAL_SECONDS,
 ) -> None:
-    """Scan once, then sleep only the remainder of the interval."""
+    """Keep the normal cadence and let the disk recover after a slow scan."""
     while True:
         started = time.monotonic()
         await cache.refresh_once(source)
-        remaining = interval_seconds - (time.monotonic() - started)
-        if remaining > 0:
-            await asyncio.sleep(remaining)
+        elapsed = time.monotonic() - started
+        remaining = interval_seconds - elapsed
+        await asyncio.sleep(remaining if remaining > 0 else interval_seconds)
 
 
 async def stop_run_explorer_snapshot(task: asyncio.Task[None] | None) -> None:
