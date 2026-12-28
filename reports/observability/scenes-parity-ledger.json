@@ -21,10 +21,10 @@
     "round_trip_test": "src/kernel/contracts.test.ts"
   },
   "dashboard_sha256": {
-    "bioetl-control-plane-v1": "5f3b53dd9a4f94aed8b356b7d1794f845c5026f5fbeda0e6b8e591989e2073fd",
-    "bioetl-dq-v2": "0b8663f4ff2c2b12bebfc385c04f8f1bdb65206aa062334c87c250b1c114c3fb",
-    "bioetl-incident-v1": "0f96f0d56960949a3ecbbe8e57334cc5c161c1534a96ab4da4e7794fa76483a5",
-    "bioetl-overview-v2": "ed04dfbf15d74b49d5aeee2429fcccec46e3c3b1e1ae3d99747b08f812c9cddc",
+    "bioetl-control-plane-v1": "d701d4ac45a1873357c03491eb3b4ca3da2d1218bc15bac5134a6c9518eac981",
+    "bioetl-dq-v2": "ec173776c34821f8005424633f8b710459fb6b33afaa85b3ce1502d8bbc35bec",
+    "bioetl-incident-v1": "203e9e017f20e6f867f98512ef9c9ac789bbdf9668b64522ae21c51cd3913608",
+    "bioetl-overview-v2": "b8121c7c8f26120520e5f2ea0b2816bfefd479a9a4b68e1bd089408104819510",
     "bioetl-run-explorer-v1": "4f5ddd6734c6618a6f3aa37028b1b68addf3bd9bf4cfb3f380056d79cdd6f855"
   },
   "panels": [
@@ -400,7 +400,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "topk(1, label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))"
+          "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))"
         ],
         "target_count": 1
       }
@@ -832,7 +832,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "topk(1, label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))"
+          "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))"
         ],
         "target_count": 1
       }
@@ -1277,7 +1277,7 @@
         "datasource_type": "prometheus",
         "datasource_uid": "prometheus",
         "expressions": [
-          "max(max_over_time(bioetl_stage_lag_seconds{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[15m]) or ((max_over_time(bioetl_stage_lag_seconds{run_type=~\"$run_type\"}[15m])) and on(pipeline) label_replace(label_replace(vector(1), \"pipeline_raw\", \"$pipeline\", \"\", \"\"), \"pipeline\", \"$1\", \"pipeline_raw\", \"^(?:workflow_)?(.*)$\")))"
+          "max(max_over_time(bioetl_stage_lag_seconds{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[15m]) or ((max_over_time(bioetl_stage_lag_seconds{run_type=~\"$run_type\"}[15m])) and on(pipeline) label_replace(label_replace(vector(1), \"pipeline_raw\", \"$pipeline\", \"\", \"\"), \"pipeline\", \"$1\", \"pipeline_raw\", \"^(?:workflow_)?(.*)$\")) or (max_over_time(bioetl_stage_lag_seconds{run_type=~\"$run_type\"}[15m]) and on() (label_replace(vector(1), \"pipeline\", \"$pipeline\", \"\", \"\") and on(pipeline) label_replace(vector(1), \"pipeline\", \".*\", \"\", \"\"))))"
         ],
         "target_count": 1
       }

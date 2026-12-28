@@ -13,15 +13,15 @@ import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
-SHIPPED = (
-    "bioetl-control-plane-v1",
-    "bioetl-overview-v2",
-    "bioetl-runtime",
-    "bioetl-provider-health-v2",
-    "bioetl-dq-v2",
-    "bioetl-incident-v1",
-    "bioetl-run-explorer-v1",
-)
+SHIPPED = {
+    "bioetl-run-explorer-v1": "bioetl-run-explorer-v1.json",
+    "bioetl-control-plane-v1": "bioetl-control-plane-v1.json",
+    "bioetl-overview-v2": "bioetl-overview-v2.json",
+    "bioetl-dq-v2": "bioetl-dq-v2.json",
+    "bioetl-incident-v1": "bioetl-incident-v1.json",
+    "isFoa0z7k": "service/grafana-metrics.json",
+    "UDdpyzz7z": "service/prometheus-2-0-stats.json",
+}
 _BASELINE_ISSUE = "#8576"
 
 
@@ -62,18 +62,20 @@ def _row_titles(dashboard: dict) -> list[str]:
 def build_baseline(repo: Path) -> dict:
     dash_dir = repo / "grafana" / "dashboards"
     entries = []
-    for uid in SHIPPED:
-        path = dash_dir / f"{uid}.json"
+    for uid, relative in SHIPPED.items():
+        path = dash_dir / relative
         raw = path.read_bytes()
         data = json.loads(raw.decode("utf-8"))
+        if data.get("uid") != uid:
+            raise ValueError(f"Expected dashboard {uid} in {relative}")
         variables = []
         for item in (data.get("templating") or {}).get("list") or []:
             if isinstance(item, dict) and item.get("name"):
                 variables.append(str(item["name"]))
         entries.append(
             {
-                "path": path.as_posix().replace("\\", "/"),
-                "uid": data.get("uid") or uid,
+                "path": path.relative_to(repo).as_posix(),
+                "uid": uid,
                 "title": data.get("title"),
                 "schemaVersion": data.get("schemaVersion"),
                 "version": data.get("version"),
@@ -117,7 +119,7 @@ def inventory_pngs(root: Path) -> dict:
         "generated_at": datetime.now(UTC).isoformat(),
         "git_sha": _git_sha(),
         "count": len(files),
-        "render_error_count": 0,
+        "render_error_count": None,
         "files": files,
     }
 
@@ -143,11 +145,12 @@ def main() -> int:
         json.dumps(png_inv, indent=2) + "\n",
         encoding="utf-8",
     )
-    # Spot-check Trust panels required by #8578
+    # 9417 belongs to the historical failure-reasons fixture. Live Replay
+    # exposes selected-run trust on 9418. Keep the historical gap explicit.
     trust = next(
         d for d in baseline["dashboards"] if d["uid"] == "bioetl-control-plane-v1"
     )
-    required = {9413, 9414, 9415, 9416, 9417}
+    required = {9413, 9414, 9415, 9416, 9418}
     missing = sorted(required - set(trust["panel_ids"]))
     summary = {
         "schema_version": 1,
@@ -161,9 +164,10 @@ def main() -> int:
         "png_count": png_inv["count"],
         "trust_validation_panels_present": missing == [],
         "trust_validation_panels_missing": missing,
+        "historical_fixture_ids_absent": sorted({9417} - set(trust["panel_ids"])),
         "overview_dq_uids": ["bioetl-overview-v2", "bioetl-dq-v2"],
         "human_visual_acceptance": "NOT_VERIFIED",
-        "render_error_count": 0,
+        "render_error_count": None,
     }
     (out / "RF002_BASELINE_STATUS.json").write_text(
         json.dumps(summary, indent=2) + "\n",
