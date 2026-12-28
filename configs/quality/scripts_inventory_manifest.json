@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T05:50:16.123235+00:00",
+  "generated_at": "2026-12-28T06:00:52.488697+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -26424,19 +26424,19 @@
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 1231,
+          "line": 1242,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 1277,
+          "line": 1288,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 1302,
+          "line": 1313,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         },
@@ -26783,7 +26783,7 @@
         },
         {
           "path": "tests/integration/test_dashboard_replay_layout.py",
-          "line": 119,
+          "line": 117,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._replay_layout import ("
         }
@@ -26908,7 +26908,7 @@
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 1003,
+          "line": 1014,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._run_selection_context import ("
         },
@@ -27308,7 +27308,7 @@
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 598,
+          "line": 609,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         }

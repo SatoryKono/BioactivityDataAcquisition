@@ -498,10 +498,17 @@ def test_full_replay_donor_preserves_gap_and_error_frames_with_null_reason_count
     trust = next(row for row in rows if row["_bioetl_frame"] == "trust")
     assert readiness["verdict"] == state
     assert trust["trust_status"] == display
+    # The retired self-link field remains null. Verify the visible column.
+    panel = next(p for p in dashboard["panels"] if p["id"] == 9418)
+    transform = {step["id"]: step["options"] for step in panel["transformations"]}
+    columns = transform["filterFieldsByName"]["include"]["names"]
+    assert "reasons_text" in columns and "trust_action_note" not in columns
+    assert not transform["organize"]["excludeByName"].get("reasons_text")
+    assert trust["trust_action_note"] is None
     if state == "SELECT RUN":
         action = "Choose a Run ID in Run Explorer"
         assert readiness["explanation"] == action
-        assert trust["trust_action_note"] == action
+        assert trust["reasons_text"] == action
         checks_panel = next(p for p in dashboard["panels"] if p["id"] == 9423)
         reason_override = next(
             item
@@ -515,7 +522,11 @@ def test_full_replay_donor_preserves_gap_and_error_frames_with_null_reason_count
         )
         assert mappings[0]["options"][reason]["text"] == action
     else:
-        assert trust["trust_action_note"] == "Not assessed"
+        assert (
+            payload["presentation_trust"][0]["trust_reasons_action"] == "Not assessed"
+        )
+        assert trust["reasons_text"] == reason
+        assert trust["reasons_count"] is None
     if state == "QUERY ERROR":
         assert readiness["explanation"] == "Retry the evidence query"
     checks = [row for row in rows if row["_bioetl_frame"] == "replay_checks"]
@@ -1521,3 +1532,37 @@ def test_overview_status_card_keeps_selection_and_source_states(
         assert (
             "SOURCE TIMEOUT" in card or "SOURCE QUEUE" in card or "SOURCE ERROR" in card
         )
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_anchors_prioritize_required_missing_values_without_truncating(profile):
+    root = Path(__file__).resolve().parents[3]
+    data = json.loads(
+        (root / "grafana" / profile / "bioetl-control-plane-v1.json").read_bytes()
+    )
+    table = next(panel for panel in data["panels"] if panel["id"] == 9408)
+    rows = [
+        {"name": "aa_replay_only", "priority": "P0", "present": False, "status": "N/A"},
+        {"name": "minor", "priority": "P2", "present": False, "status": "WARN"},
+        *[
+            {
+                "name": f"anchor_{idx}",
+                "priority": "P0",
+                "present": True,
+                "status": "OK",
+                "value_full": 0,
+            }
+            for idx in range(41)
+        ],
+        {"name": "required", "priority": "P0", "present": False, "status": "CRIT"},
+    ]
+    selector = table["targets"][0]["root_selector"]
+    full, single, empty = (
+        evaluate_donor({"rows": batch}, selector) for batch in [rows, rows[-1:], []]
+    )
+    assert [item["name"] for item in full[:2]] == ["required", "minor"]
+    assert full[-1]["name"] == "aa_replay_only"
+    assert len(full) == len({item["name"] for item in full}) == 44
+    assert all(item["value_full"] == 0 for item in full[2:-1])
+    assert single == rows[-1:]
+    assert empty[0]["status"] == "UNKNOWN"
