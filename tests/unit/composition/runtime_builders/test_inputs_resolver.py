@@ -540,3 +540,33 @@ def test_validate_pk_contract_requires_technical_primary_key() -> None:
 
     with pytest.raises(ValueError, match="technical_primary_key must be non-empty"):
         _assembly.validate_pk_contract(config)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("mode", "cached", "forward"),
+    [
+        ("enricher", True, False),
+        ("enricher", False, True),
+        ("dependency", True, True),
+        ("isolated", True, True),
+    ],
+)
+def test_cached_enricher_keeps_snapshot_and_filter_provenance(
+    mode: str, cached: bool, forward: bool
+) -> None:
+    from bioetl.composition.runtime_builders._runner_builder_orchestration import (
+        create_runner,
+    )
+    from bioetl.domain.context import CachedBronzeContext
+    from bioetl.domain.types import ExecutionContext
+
+    ctx, inputs, factory = MagicMock(), MagicMock(), MagicMock()
+    ctx.execution_context = ExecutionContext(mode)
+    inputs.cached_bronze = CachedBronzeContext(enabled=cached)
+    original = inputs.filter_config
+    create_runner(factory=factory, ctx=ctx, inputs=inputs)
+    request = factory.create_runner.call_args.args[0]
+    assert request.filter_config is (original if forward else None)
+    assert inputs.filter_config is original
+    assert request.cached_bronze is inputs.cached_bronze

@@ -62,16 +62,19 @@ def resolve_dependency_runner_limit(
     pipeline_name: str = "",
 ) -> int | None:
     """Retain legacy live bounds only where a key can bound the row count."""
+    select_all_matches = (
+        use_cached_bronze or pipeline_name == "chembl_target_protein_classification"
+    )
     if (
-        use_cached_bronze
+        select_all_matches
         and dep_cfg is not None
         and pipeline_name != "chembl_protein_class"
         and dep_cfg.join_keys
         and not filter_ids
         and not multi_filter_ids
     ):
-        raise ValueError(f"{pipeline_name}: empty cached dependency filter")
-    if use_cached_bronze or pipeline_name == "chembl_target_protein_classification":
+        raise ValueError(f"{pipeline_name}: empty dependency filter")
+    if select_all_matches:
         return None
     if filter_ids is None and multi_filter_ids is None:
         return None

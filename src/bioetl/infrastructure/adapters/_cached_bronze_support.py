@@ -65,6 +65,18 @@ async def list_sorted_batches(
     return sorted(batches)
 
 
+# Derived ChEMBL relations keep target_id, unlike raw API responses.
+_BRONZE_ID_FIELDS = {
+    ("uniprot", "protein", "accession"): "primaryAccession",
+    ("chembl", "cell_line", "cell_id"): "cell_chembl_id",
+    ("chembl", "tissue", "tissue_id"): "tissue_chembl_id",
+    ("chembl", "target", "target_id"): "target_chembl_id",
+    ("chembl", "assay", "assay_id"): "assay_chembl_id",
+    ("chembl", "molecule", "molecule_id"): "molecule_chembl_id",
+    ("chembl", "publication", "publication_id"): "document_chembl_id",
+}
+
+
 def resolve_cached_filter(
     provider: str,
     entity: str,
@@ -78,9 +90,8 @@ def resolve_cached_filter(
         return None
     if not field or not all(ids) or query or offset:
         raise ValueError("Cached IDs require a field and cannot use query or offset")
-    if (provider, entity, field) == ("uniprot", "protein", "accession"):
-        field = "primaryAccession"
-    return field, frozenset(ids)
+    raw_field = _BRONZE_ID_FIELDS.get((provider, entity, field), field)
+    return raw_field, frozenset(ids)
 
 
 def matches_cached_filter(

@@ -333,9 +333,9 @@ def test_dependency_relation_keys_do_not_cap_rows(cached: bool) -> None:
     assert recorder.calls[-1]["filter_ids"] == ("CHEMBL1", "CHEMBL2")
     assert recorder.calls[-1]["filter_field"] == "target_id"
     assert recorder.calls[-1]["limit"] is None
-    if cached:
-        with pytest.raises(ValueError, match="empty cached dependency filter"):
-            factory(pipeline, pl.DataFrame({"target_id": []}))
+    for invalid in (pl.DataFrame({"target_id": []}), pl.DataFrame({"other": ["A"]})):
+        with pytest.raises(ValueError, match="empty .*dependency filter"):
+            factory(pipeline, invalid)
 
 
 @pytest.mark.unit

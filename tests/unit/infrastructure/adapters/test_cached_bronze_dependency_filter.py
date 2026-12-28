@@ -153,3 +153,26 @@ async def test_fetch_uses_configured_entity_for_accession_filter() -> None:
     logger.bind.return_value.debug.assert_any_call(
         "cached_bronze_entity_ignored", requested_entity_type="alias"
     )
+
+
+@pytest.mark.parametrize(
+    ("entity", "field", "raw_field"),
+    [
+        ("cell_line", "cell_id", "cell_chembl_id"),
+        ("tissue", "tissue_id", "tissue_chembl_id"),
+        ("target", "target_id", "target_chembl_id"),
+        ("assay", "assay_id", "assay_chembl_id"),
+        ("molecule", "molecule_id", "molecule_chembl_id"),
+        ("publication", "publication_id", "document_chembl_id"),
+    ],
+)
+async def test_direct_chembl_ids_use_raw_accessions(
+    entity: str, field: str, raw_field: str
+) -> None:
+    rows: list[dict[str, object]] = [
+        {field: 1, raw_field: "CHEMBL1"},
+        {raw_field: "CHEMBL2"},
+    ]
+    source = _source({"a": rows}, entity=entity)
+    stream = source.fetch(entity, filter_ids=["CHEMBL1"], filter_field=field)
+    assert [record async for record in stream] == [rows[0]]
