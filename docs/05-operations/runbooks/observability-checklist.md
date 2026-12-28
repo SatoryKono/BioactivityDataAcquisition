@@ -405,6 +405,35 @@ pipeline publication or restore a verified gateway backup. Do not seed zero
 counters in a fresh process to claim historical success or replay a pipeline
 solely to change dashboard colours. Keep missing evidence visible until recovered.
 
+### Route a missing signal to its source
+
+At the same UTC instant, record the workflow, pipeline, run type, query range
+and selected run separately. Use Incident Workspace for the fleet signals below.
+The on-call operator checks the source first and escalates to its owner.
+The alert names, severity, sustained duration and runbooks for the 17 objectives
+are in `configs/quality/observability_slo_alert_contract.yaml`.
+
+| Question | Evidence and operator action |
+| --- | --- |
+| Did a publication reach the gateway? | Check `push_time_seconds` for the exact grouping key against the query time. Panel 9701 shows the workflow clock. Check `bioetl_workflow_pipeline_expected` and `bioetl_workflow_current_status` separately. A planned workflow without a status remains UNKNOWN. |
+| Did a pipeline report progress? | Compare `bioetl_stage_snapshot_observed_timestamp_seconds` in 22012 with the publication clock. Inspect 237, 238 and 240 for lag, backlog and throughput. A retained sample may describe a stopped run. Confirm the last terminal run in Run Explorer. |
+| Are business data recent? | Check 7 and `bioetl_data_freshness_seconds` per pipeline and entity. This clock measures successful processing start. Confirm the source watermark separately when deciding whether input data are current. |
+| Is the execution healthy? | Check 205 and 220, then 256. Compare runtime errors with the terminal error ratio for the same scope. Check 241 and Data Quality 9473 for losses on a selected run. Verify quarantine and validation outcomes before replay. |
+| Can the run be recovered? | Check 132, 133 and 136 for manifest, ledger and read failures. Follow 892 and 130 to Replay Readiness for checkpoint, integrity and replay evidence. A partial counter history cannot confirm safety. |
+| Is a provider limiting throughput? | Compare 6 and 259 with rate limiter wait, available tokens, `bioetl_data_source_retries_total` and `bioetl_data_source_retry_exhausted_total` per provider and operation. Confirm backoff duration in the run log before changing limits. |
+| Is capacity constraining collection? | Compare 21 and 8810 with container memory and CPU, volume free space, growth of the Prometheus head, rule durations and the notification queue. Check the host separately for Docker incidents and storage exhaustion. |
+| Is the measurement trustworthy? | Compare 907 and 9491 with scrape health, source coverage, the DQ enabled flag and the current status for each enabled pipeline. A live endpoint alone cannot establish DQ completeness. Verify Prometheus readiness from outside the process. A stopped server cannot evaluate its own self-scrape alert. |
+
+After a run, require a positive publication timestamp no later than the
+evaluation time. The exception series `bioetl_scope_publication_status` and
+`bioetl_workflow_publication_scope_status` contain value 3 only for invalid
+evidence on observed scopes. Their absence alone cannot establish success.
+If a run counter is present only on the process endpoint, check for rehydrated
+zero counters and a missing gateway group. Compare source evidence against
+the last real run. Age alone never expires a one-off publication. For missing
+or future timestamps check the publishing process and clock synchronization.
+Keep workflow evidence, stage observation and data freshness checks separate.
+
 ### Validation Scope
 
 This checklist validates that operators can:
@@ -951,6 +980,51 @@ the transition. A healthy container alone does not prove delivery.
 - Revert partial changes made during mitigation, including config overrides, restored checkpoints, or rewritten data, if they worsen the situation.
 - Return to the last known good state before attempting an alternate recovery path.
 
+### Проверка и откат Prometheus и Pushgateway
+
+Обновляйте сервисы по одному. В декабре 2026 года целевая серия
+[Prometheus 3.13 LTS](https://prometheus.io/docs/introduction/release-cycle/)
+поддерживается до 31 июля 2027 года. Версия
+[3.13.7](https://github.com/prometheus/prometheus/blob/v3.13.7/CHANGELOG.md)
+включает исправления зависимостей и контейнерной сборки. Для
+[Pushgateway 1.11.4](https://github.com/prometheus/pushgateway/releases/tag/v1.11.4)
+сохраните обычный вариант образа. Сопоставьте тег и digest с Compose.
+
+1. Убедитесь, что кампании завершились и получен допуск на окно обслуживания.
+   Подготовьте образы до переключения. На общем хосте проверьте, идут ли
+   другие сборки Docker. Зафиксируйте время сборок, задержки опросов и
+   давление на память и ввод-вывод по данным Linux PSI. Если при сборке
+   пропадают выборки или растут пропуски правил, отложите переключение,
+   сохраните проблемное окно и повторите замер после восстановления.
+   Учитывайте недостающие выборки отдельно от `up=0`. Для проверки пика
+   сравните интервалы одинаковой длительности с сопоставимой нагрузкой.
+   Сохраните конфигурацию, идентификаторы образов, имена томов и контрольные
+   суммы исходных копий. Для TSDB используйте согласованную резервную копию
+   после штатной остановки либо поддерживаемый снимок. Копирование активного
+   WAL не даёт гарантии согласованности. При распаковке проверьте жёсткие
+   ссылки и права каталога данных. Процессу Prometheus нужно право создать
+   файл блокировки. Если архив не содержит запись корня тома, проверьте
+   владельца и режим корня отдельно. Исправляйте только тестовую копию.
+   В изолированном опыте 28.12.2026 Prometheus 3.13.1 и 3.13.7 прочитали
+   отдельные копии одной TSDB. На трёх временных срезах совпали все 21
+   ответа, включая метки и значения. Для проверки возврата использовали
+   копию версии 3.13.1. Для Pushgateway 1.11.3 и 1.11.4 совпали все 265
+   групп, включая время публикации, при обновлении, перезапуске и откате.
+2. На изолированных томах проверьте каждую версию и повторный запуск.
+   Для Pushgateway сравните группы, все значения и время публикации через
+   `GET /api/v1/metrics`. Публикации и удаление данных для этой проверки
+   не нужны. Для Prometheus сопоставьте ответы на одинаковых UTC-срезах
+   с одинаковыми фильтрами. Сверьте ключи, метки и значения, включая
+   старые данные и конец журнала. Проверьте конфигурацию и все векторы
+   через `promtool` той же версии. Оцените потребление памяти и CPU.
+3. При регрессии остановите обновлённый экземпляр. Запустите предыдущий
+   образ с нетронутой копией исходного тома и прежней конфигурацией.
+   Не открывайте изменённую базу старым бинарным файлом. Не удаляйте
+   новые данные. Отдельно учтите изменения за время после снимка.
+4. После согласованного переключения повторите сверку. Убедитесь в доступности
+   всех источников и проверьте загрузку и длительность групп, пропуски,
+   ошибки и очередь отправки. Отдельно подтвердите полное окно наблюдения.
+
 ## Post-incident
 
 - Record timeline, commands executed, evidence reviewed, and follow-up owners.
@@ -1122,9 +1196,18 @@ internal Prometheus target alertmanager:9093.
 
 ### Verify a pinned local release
 
-Use a clean complete checkout of the deployment SHA. Build the local app
-from that checkout with the image label `org.opencontainers.image.revision`
-equal to the full commit SHA. Use the same data and report roots as the
+Use a clean complete checkout of the deployment SHA. The app image must
+carry the same full SHA in `org.opencontainers.image.revision`. The Docker
+workflow sets this label from the checked-out GitHub SHA and verifies it in
+the runnable OCI configuration before scanning.
+
+To avoid a concurrent build on the monitoring host, use the scanned image
+from a successful Main Integrity push on main for that exact SHA. Check the
+artifact's source run and archive digest before loading it. Verify the
+loaded image ID against `bioetl-image-id.txt` and the revision against the
+checkout. Reject missing or mismatched evidence. Never relabel an older image.
+For a local build, use the same checkout and revision label and complete the
+build before measuring stability. Use the same data and report roots as the
 producer. Provide required Compose variables through the managed process
 environment. Keep the environment and resolved Compose output private.
 

@@ -108,7 +108,7 @@ groups:
     labels:
       action_target: workflow
       action_reason: workflow_scope_critical
-      action_dashboard_uid: bioetl-overview-v2
+      action_dashboard_uid: bioetl-incident-v1
     expr: label_replace(((bioetl_workflow_scope_input_status{input="workflow"} == bool 2) * 60), "action_scope", "var-pipeline=$1&viewPanel=9701", "pipeline", "([A-Za-z0-9_]+)")
   - record: bioetl_workflow_scope_action
     labels:
@@ -119,7 +119,7 @@ groups:
     labels:
       action_target: workflow
       action_reason: workflow_evidence_stale
-      action_dashboard_uid: bioetl-overview-v2
+      action_dashboard_uid: bioetl-incident-v1
     expr: label_replace(((bioetl_workflow_scope_universe and on (workflow) bioetl_workflow_scope_publication_missing) * 15), "action_scope", "var-pipeline=$1&viewPanel=9701", "pipeline", "([A-Za-z0-9_]+)")
   - record: bioetl_workflow_scope_action
     labels:

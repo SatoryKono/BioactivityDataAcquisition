@@ -25,3 +25,22 @@ def test_audit_launch_inputs_require_docker_and_provisioning(file: str) -> None:
         "tests/integration/test_grafana_datasource_provisioning.py"
         in report["selected"]
     )
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "grafana/prometheus-rules/bioetl.yml",
+        "grafana/prometheus-rules/tests/publication_freshness.test.yml",
+    ],
+)
+def test_prometheus_rules_select_contract_and_alert_checks(path: str) -> None:
+    report = build_shadow_compare(
+        [path],
+        repo_root=Path(__file__).resolve().parents[5],
+    )
+    assert {
+        "tests/integration/test_prometheus_rules_config.py",
+        "tests/architecture/test_observability_metric_governance.py",
+        "tests/unit/grafana/test_incident_runbook_alert_semantics.py",
+    } <= set(report["selected"])

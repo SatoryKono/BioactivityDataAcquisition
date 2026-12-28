@@ -725,8 +725,8 @@ def test_monitoring_images_match_documented_qa_compatibility_series() -> None:
 
     assert services["prometheus"]["image"] == check_prometheus_rules.PROMETHEUS_IMAGE
     assert services["pushgateway"]["image"] == (
-        "prom/pushgateway:v1.11.3@sha256:"
-        "74fa117cef2d7e383112d25139ff1c2d2e309c35389a9e0554a47136a1482e48"
+        "prom/pushgateway:v1.11.4@sha256:"
+        "91a56b89b97dd8a5e1e4fa8b5bbbd86dd57a87a2a3cee3a3ce3368b40ef158ef"
     )
     assert check_prometheus_rules.PROMETHEUS_COMPATIBILITY_SERIES == "3.13.x"
     assert check_prometheus_rules.PUSHGATEWAY_COMPATIBILITY_SERIES == "1.11.x"
@@ -779,11 +779,24 @@ def test_pushgateway_default_target_has_bounded_replace_and_cleanup_lifecycle() 
     assert "delete_gateway=delete_from_gateway" in server_source
 
 
+def _all_provisioned_alerts() -> dict[str, dict]:
+    """Mirror the deployed rules/*.yml glob, including auxiliary files."""
+    alerts: dict[str, dict] = {}
+    directory = PROMETHEUS_CONFIG_PATH.parent / "prometheus-rules"
+    for path in sorted(directory.glob("*.yml")):
+        for group in load_yaml_mapping(path)["groups"]:
+            for rule in group["rules"]:
+                name = rule.get("alert")
+                if name:
+                    assert name not in alerts, f"Duplicate alert {name} in {path}"
+                    alerts[name] = rule
+    return alerts
+
+
 def test_slo_alert_contract_matches_shipped_prometheus_rules() -> None:
     """Every contracted SLO alert must match shipped rule metadata and metrics."""
-    rules = _load_rules()
     contract = _load_slo_alert_contract()
-    rule_map = _build_rule_map(rules)
+    rule_map = _all_provisioned_alerts()
     contracted_alerts = _iter_contract_alerts(contract)
 
     for slo_name, alert_contract, source_metrics in contracted_alerts:
@@ -806,9 +819,8 @@ def test_slo_alert_contract_matches_shipped_prometheus_rules() -> None:
 
 def test_all_shipped_alerts_are_bound_to_an_slo_contract() -> None:
     """Avoid orphan alerts that are not tied to an operational objective."""
-    rules = _load_rules()
     contract = _load_slo_alert_contract()
-    rule_map = _build_rule_map(rules)
+    rule_map = _all_provisioned_alerts()
     contracted_alert_names = {
         alert["name"] for _, alert, _ in _iter_contract_alerts(contract)
     }

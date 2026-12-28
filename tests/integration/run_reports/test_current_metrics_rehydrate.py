@@ -189,6 +189,30 @@ def test_reconciliation_reports_gap_when_success_lacks_scrape_sample(
     assert result.missing_pipelines == ("chembl_assay:backfill",)
 
 
+@pytest.fixture
+def isolated_rehydration_series(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Limit seeded samples to the duration of one exposition test."""
+    from bioetl.infrastructure.observability.prometheus_metrics import (
+        COUNTERS,
+        GAUGES,
+    )
+
+    # Keep real exposition and restore every original label set after this probe.
+    for collector in (
+        COUNTERS["bioetl_pipeline_runs_total"],
+        GAUGES["bioetl_control_plane_manifest_present"],
+        GAUGES["bioetl_control_plane_ledger_present"],
+        GAUGES["bioetl_control_plane_integrity_pair_present"],
+        GAUGES["bioetl_control_plane_checkpoint_present"],
+        GAUGES["bioetl_control_plane_last_observed_timestamp_seconds"],
+        GAUGES["bioetl_provider_observed_universe"],
+        GAUGES["bioetl_workflow_expected"],
+        GAUGES["bioetl_workflow_pipeline_expected"],
+    ):
+        monkeypatch.setattr(collector, "_metrics", {})
+
+
+@pytest.mark.usefixtures("isolated_rehydration_series")
 def test_rehydrate_writes_scrape_sample_to_prometheus_registry(
     tmp_path: Path,
 ) -> None:
@@ -417,6 +441,7 @@ def test_reconciliation_reports_workflow_gap_when_success_lacks_scrape_sample(
     assert result.missing_pipelines == ()
 
 
+@pytest.mark.usefixtures("isolated_rehydration_series")
 def test_rehydrate_writes_workflow_expected_scrape_sample(
     tmp_path: Path,
 ) -> None:
@@ -620,6 +645,7 @@ def test_skips_unreadable_workflow_report(tmp_path: Path) -> None:
     assert anchors == ()
 
 
+@pytest.mark.usefixtures("isolated_rehydration_series")
 def test_rehydrate_preserves_observed_failure_counter(tmp_path: Path) -> None:
     from bioetl.infrastructure.observability.prometheus_metrics import PrometheusMetrics
     from prometheus_client import REGISTRY

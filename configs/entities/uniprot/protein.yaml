@@ -186,7 +186,8 @@ quality:
     error_message: Invalid UniProt flag value
   - field: organism_scientific
     type: pattern
-    pattern: ^[A-Z][A-Za-z]+ [A-Za-z0-9].*$
+    # Keep the genus rule. Viral names can start with a code or hyphenated words.
+    pattern: '^(?:[A-Z][A-Za-z]+ [A-Za-z0-9].*$|[A-Z][A-Za-z0-9]+(?:-[A-Za-z0-9]+)* (?:[A-Za-z0-9]+(?:-[A-Za-z0-9]+)* )*virus(?: .+)?\Z)'
     nullable: true
     error_message: Scientific organism name must include a genus or virus name and qualifier
   - field: taxonomy_id
@@ -195,6 +196,18 @@ quality:
     max: 10000000
     nullable: true
     error_message: Taxonomy ID must be positive
+  # Match the Silver format per record, before an invalid value can reject a batch.
+  - field: sequence
+    type: required
+    nullable: false
+    severity: error
+    error_message: Protein sequence is required
+  - field: sequence
+    type: pattern
+    pattern: '^[A-Z]+\Z'
+    nullable: false
+    severity: error
+    error_message: Protein sequence must use uppercase single-letter codes
   - field: sequence_length
     type: range
     min: 1
@@ -343,6 +356,7 @@ filters:
     required_fields:
     - accession
     - organism_scientific
+    - sequence
   gold_filters:
     list_contains: {}
     list_lengths: {}

@@ -23,6 +23,7 @@ from bioetl.composition.runtime_builders.ledger_collaborator import (
 )
 from bioetl.domain.context import MISSING_RUNTIME_TIMESTAMP
 from bioetl.domain.ports import PipelineControlPlaneArtifacts, PipelineFactoryPort
+from bioetl.domain.types import ExecutionContext
 
 if TYPE_CHECKING:
     from bioetl.application.ports.pipeline import PipelineRunnerProtocol
@@ -98,7 +99,15 @@ def create_runner(
                     ctx, "input_snapshot_fingerprint", None
                 ),
             ),
-            filter_config=inputs.filter_config,
+            # Enricher keys can be normalized or use title fallbacks. They describe
+            # the join in the manifest, not a direct selector on raw snapshot rows.
+            filter_config=(
+                None
+                if getattr(ctx, "execution_context", ExecutionContext.ISOLATED)
+                == ExecutionContext.ENRICHER
+                and inputs.cached_bronze.enabled
+                else inputs.filter_config
+            ),
             config=inputs.yaml_config,
             cached_bronze=inputs.cached_bronze,
         ),

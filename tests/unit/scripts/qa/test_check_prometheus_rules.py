@@ -25,8 +25,8 @@ pytestmark = pytest.mark.unit
 
 def test_prometheus_toolchain_compatibility_is_pinned_to_supported_series() -> None:
     assert check_prometheus_rules.PROMETHEUS_IMAGE == (
-        "prom/prometheus:v3.13.1@sha256:"
-        "3c42b892cf723fa54d2f262c37a0e1f80aa8c8ddb1da7b9b0df9455a35a7f893"
+        "prom/prometheus:v3.13.7@sha256:"
+        "51c6c8c4b7866c76507995b1a16559e32ea8e96a75f77aba60d681ff40a973b9"
     )
     assert check_prometheus_rules.PROMETHEUS_COMPATIBILITY_SERIES == "3.13.x"
     assert check_prometheus_rules.PUSHGATEWAY_COMPATIBILITY_SERIES == "1.11.x"
