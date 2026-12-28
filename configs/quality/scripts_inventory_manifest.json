@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T05:21:57.104571+00:00",
+  "generated_at": "2026-12-28T05:49:45.906075+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -13,7 +13,7 @@
       "build": 18,
       "ci": 79,
       "docs": 319,
-      "other": 22,
+      "other": 23,
       "scripts": 704,
       "skills": 13,
       "tests": 628
@@ -18981,7 +18981,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 12,
+      "reference_count": 13,
       "references": [
         {
           "path": "scripts/engineering/qa/README.md",
@@ -19000,6 +19000,12 @@
           "line": 14,
           "source_group": "scripts",
           "text": "from scripts.engineering.qa.report_dashboard_inventory import provisioned_service_paths"
+        },
+        {
+          "path": "scripts/engineering/qa/report_dashboard_panel_audit_matrix.py",
+          "line": 287,
+          "source_group": "scripts",
+          "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
         },
         {
           "path": "scripts/engineering/qa/validate_dashboard_content_contract.py",
@@ -19024,12 +19030,6 @@
           "line": 14,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
-        },
-        {
-          "path": "tests/integration/test_dashboard_geometry_and_purpose_contracts.py",
-          "line": 697,
-          "source_group": "tests",
-          "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
         }
       ]
     },
@@ -19038,8 +19038,14 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 3,
+      "reference_count": 4,
       "references": [
+        {
+          "path": "grafana/README.md",
+          "line": 177,
+          "source_group": "other",
+          "text": "`python -m scripts.engineering.qa.report_dashboard_panel_audit_matrix --query-output reports/local/query-matrix.csv`."
+        },
         {
           "path": "scripts/engineering/qa/README.md",
           "line": 58,
@@ -26253,7 +26259,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3187,
+          "line": 3197,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26400,7 +26406,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3187,
+          "line": 3197,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26604,7 +26610,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3187,
+          "line": 3197,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26802,7 +26808,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3187,
+          "line": 3197,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26859,7 +26865,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3187,
+          "line": 3197,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -27327,7 +27333,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3187,
+          "line": 3197,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -27562,7 +27568,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 238,
+          "line": 248,
           "source_group": "other",
           "text": "> `bash scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh`."
         },
@@ -28151,7 +28157,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 240,
+          "line": 250,
           "source_group": "other",
           "text": "> `powershell -ExecutionPolicy Bypass -File scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1`."
         },
@@ -28645,7 +28651,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 224,
+          "line": 234,
           "source_group": "other",
           "text": "> `powershell -ExecutionPolicy Bypass -File scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.ps1`."
         },
@@ -28694,7 +28700,7 @@
         },
         {
           "path": "grafana/README.md",
-          "line": 215,
+          "line": 225,
           "source_group": "other",
           "text": "> `bash scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.sh`."
         },

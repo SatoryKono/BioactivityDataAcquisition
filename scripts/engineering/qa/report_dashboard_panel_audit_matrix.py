@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -224,6 +226,114 @@ def _collect_rows() -> list[dict[str, str]]:
     return rows
 
 
+def _query_sources(panel: dict) -> list[tuple[str, dict, list]]:
+    """Keep plugin requests separate from Grafana targets and donor frames."""
+    steps = panel.get("transformations", [])
+    sources = [("target", t, steps) for t in panel.get("targets", [])]
+    options = panel.get("options", {})
+    view = options.get("currentView", {})
+    for t in view.get("queries", []):
+        sources.append(("currentView", t, view.get("transformations", []) + steps))
+    href = options.get("replayVerdict", {}).get("requestHref")
+    if href:
+        sources.append(
+            ("replayVerdict", {"url": href, "datasource": "bioetl-ops-http"}, steps)
+        )
+    return sources
+
+
+def _query_row(
+    model: dict, profile: str, panel: dict, kind: str, target: dict, steps: list
+) -> dict[str, str]:
+    """Expose stable join keys without exporting URLs, query literals or current values."""
+    source = target.get("datasource") or panel.get("datasource")
+    donor = target.get("panelId")
+    settings = panel.get("fieldConfig", {})
+    units = {settings.get("defaults", {}).get("unit", "")}
+    for item in settings.get("overrides", []):
+        units.update(p["value"] for p in item["properties"] if p["id"] == "unit")
+    query = {k: v for k, v in target.items() if k not in {"current", "options"}}
+    raw = json.dumps(query, sort_keys=True, ensure_ascii=False)
+    names = {v["name"] for v in model.get("templating", {}).get("list", [])}
+    used = set(re.findall(r"\$\{?(\w+)", raw))
+    window = dict(model.get("time", {}))
+    window.update({k: panel[k] for k in ("timeFrom", "timeShift") if panel.get(k)})
+    return {
+        "profile": profile,
+        "dashboard_uid": model["uid"],
+        "panel_id": str(panel.get("id", "")),
+        "kind": kind,
+        "ref_id": target.get("refId") or target.get("name", ""),
+        "hidden": str(bool(target.get("hide", False))).lower(),
+        "source": "dashboard"
+        if donor is not None
+        else _datasource_kind({"datasource": source}),
+        "donor": "" if donor is None else str(donor),
+        "variables": ",".join(
+            sorted(v for v in used if v in names or v.startswith("__"))
+        ),
+        "transformations": ",".join(step["id"] for step in steps),
+        "units": ",".join(sorted(filter(None, units))),
+        "window": json.dumps(window, sort_keys=True),
+        "instant": str(target.get("instant", "")).lower(),
+        "range": str(target.get("range", "")).lower(),
+        "spec_sha256": hashlib.sha256(raw.encode()).hexdigest(),
+        "runtime_status": "NOT VERIFIED",
+    }
+
+
+def _query_rows() -> list[dict[str, str]]:
+    """Inventory all provisioned query paths, including hidden query variables."""
+    from scripts.engineering.qa.report_dashboard_inventory import (
+        PROFILE_ROOTS,
+        provisioned_service_paths,
+    )
+
+    rows = []
+    inventory = yaml.safe_load(INVENTORY_CONTRACT.read_bytes())
+    operators = {entry["uid"] + ".json" for entry in inventory["dashboards"]}
+    services = {p.name for p in provisioned_service_paths(DASHBOARD_DIR)}
+    if not services:
+        raise ValueError("Missing service dashboard providers")
+    for profile in ("canonical", "adaptive", "prometheus_only"):
+        root = ROOT / PROFILE_ROOTS[profile]
+        if {p.name for p in root.glob("*.json")} - {"profile.json"} != operators:
+            raise ValueError(f"{profile}: operator dashboard inventory drift")
+        paths = [root / filename for filename in sorted(operators)]
+        if profile != "prometheus_only":
+            extra = provisioned_service_paths(root)
+            if {p.name for p in extra} != services:
+                raise ValueError(f"{profile}: service profile drift")
+            paths.extend(extra)
+        for path in paths:
+            model = json.loads(path.read_bytes())
+            if path.parent == root and model["uid"] != path.stem:
+                raise ValueError(f"{profile}: UID drift in {path.name}")
+            panels = _iter_panels(model)
+            known = {p["id"] for p in panels}
+            if not panels or len(known) != len(panels):
+                raise ValueError(f"{profile}: invalid panel inventory in {path.name}")
+            for panel in panels:
+                for kind, target, steps in _query_sources(panel):
+                    if "panelId" in target and target["panelId"] not in known:
+                        raise ValueError(
+                            f"{path.name} panel {panel['id']}: missing donor"
+                        )
+                    rows.append(_query_row(model, profile, panel, kind, target, steps))
+            for variable in model.get("templating", {}).get("list", []):
+                if variable["type"] == "query":
+                    rows.append(
+                        _query_row(model, profile, {}, "variable", variable, [])
+                    )
+    keys = [
+        (r["profile"], r["dashboard_uid"], r["panel_id"], r["kind"], r["ref_id"])
+        for r in rows
+    ]
+    if len(set(keys)) != len(keys):
+        raise ValueError("Duplicate query identity")
+    return rows
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -236,21 +346,30 @@ def main(argv: list[str] | None = None) -> int:
         / "panel_audit_static.csv",
     )
     parser.add_argument("--check", action="store_true")
+    parser.add_argument(
+        "--query-output",
+        type=Path,
+        help="Write a separate cross-profile query matrix instead of the panel CSV.",
+    )
     args = parser.parse_args(argv)
+    if args.query_output and args.query_output.resolve() == args.output.resolve():
+        parser.error("Keep query and panel output files separate")
 
     try:
-        rows = _collect_rows()
+        rows = _query_rows() if args.query_output else _collect_rows()
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"panel audit matrix error: {exc}", file=sys.stderr)
         return 1
     # Includes collapsed row headers. Expected count is the YAML inventory sum.
-    if args.check and len(rows) != EXPECTED_PANEL_COUNT:
+    if not args.query_output and args.check and len(rows) != EXPECTED_PANEL_COUNT:
         print(
             f"panel count mismatch: expected {EXPECTED_PANEL_COUNT}, got {len(rows)}",
             file=sys.stderr,
         )
         return 1
 
+    if args.query_output:
+        args.output = args.query_output
     args.output.parent.mkdir(parents=True, exist_ok=True)
     fieldnames = list(rows[0].keys()) if rows else []
     with args.output.open("w", encoding="utf-8", newline="") as handle:
@@ -258,7 +377,8 @@ def main(argv: list[str] | None = None) -> int:
         writer.writeheader()
         writer.writerows(rows)
 
-    print(f"wrote {len(rows)} panel rows -> {args.output}")
+    kind = "query" if args.query_output else "panel"
+    print(f"wrote {len(rows)} {kind} rows -> {args.output}")
     return 0
 
 
