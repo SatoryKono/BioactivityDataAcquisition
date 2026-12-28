@@ -766,5 +766,12 @@ def test_dq_verdicts_display_source_ui_states_without_changing_raw_state() -> No
             item["value"] for item in verdict["properties"] if item["id"] == "mappings"
         )
         assert mappings[0]["options"]["QUERY ERROR"] == expected_error
-        assert mappings[0]["options"]["SOURCE TIMEOUT"] == expected_timeout
-        assert mappings[0]["options"]["SOURCE QUEUE"] == expected_queue
+        # DQ renders both warnings as normal-sized text. Overview uses colorMode none.
+        assert mappings[0]["options"]["SOURCE TIMEOUT"] == {
+            "text": "SOURCE TIMEOUT",
+            "color": "text",
+        }
+        assert mappings[0]["options"]["SOURCE QUEUE"] == {
+            "text": "SOURCE QUEUE",
+            "color": "text",
+        }
