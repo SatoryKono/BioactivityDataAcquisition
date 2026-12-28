@@ -74,6 +74,44 @@ The Docker-based screenshot runner creates helper containers and renderer
 recreation is a separate maintenance operation. An existing renderer or a
 host-side capture can render from the active monitoring stack.
 
+### Verify the dashboard sources before restarting
+
+Record UTC, the release commit, image digests, mounted configuration sources
+and served plugin hashes. Compare each fetched model with its selected source
+after removing only root `id` and `version`. Verify the two service UIDs
+(`isFoa0z7k`, `UDdpyzz7z`) separately from the five operator UIDs. A healthy
+bootstrap in full mode can serve either Native or Adaptive. Repeat the comparison
+after a controlled restart. Preserve dashboards managed outside provisioning.
+
+Follow each signal to its owner when a check fails.
+
+- Run report writers persist run evidence. Ops HTTP reads that report root.
+  Infinity serves the selected run to Grafana. Compare the latest run ID and
+  report source identity, allowing for pagination in the catalog.
+- The BioETL process exposes live counters. Pushgateway holds terminal evidence.
+  Prometheus scrapes both, evaluates recording rules for Grafana and sends
+  firing alerts to Alertmanager. Check receiver delivery separately.
+- Grafana, Renderer and Prometheus also expose their own scrape endpoints.
+  Container health, scrape success and a complete panel result are separate checks.
+
+Run these commands from the release checkout. Check Native and Adaptive
+separately. The first Scenes command writes the disposable report under
+`reports/observability/`. The next two commands check that report and the
+committed reference respectively, in the order used by
+`dashboard-adaptive-profile.yml`.
+
+```bash
+python -m scripts.ops.observability.grafana.render_nav_bus --check
+python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile --check
+python -m scripts.engineering.qa report-dashboard-scenes-parity
+python -m scripts.engineering.qa report-dashboard-scenes-parity --check
+python -m scripts.engineering.qa report-dashboard-scenes-parity --check --json-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json --md-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md
+```
+
+Check the path in any missing or stale ledger error. Regenerate the local
+report independently. Investigate the dashboard and route diff before
+regenerating a committed reference. These checks work with Scenes disabled.
+
 ### Grafana remains in the Prometheus-only fallback after startup
 
 Healthy containers alone do not establish dashboard readiness. Inspect
