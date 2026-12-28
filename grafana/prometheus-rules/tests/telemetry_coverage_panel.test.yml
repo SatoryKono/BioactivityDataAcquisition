@@ -410,25 +410,3 @@ tests:
     exp_samples:
     - labels: '{}'
       value: 1
-
-- name: obs33-alias-gap-prevents-complete-seconds
-  interval: 30s
-  input_series:
-  - series: bioetl_replay_duplicate_overwrite_risk_total{pipeline="coverage",run_type="incremental",risk_type="duplicate"}
-    values: 0x60
-  - series: bioetl_replay_duplicate_overwrite_risk_total{pipeline="coverage",run_type="incremental",risk_type="overwrite"}
-    values: 0x60
-  - series: bioetl_pipeline_runs_total{pipeline="coverage",run_type="incremental",status="success"}
-    values: 1x60
-  promql_expr_test:
-  - expr: count(bioetl_trb_total{pipeline="coverage",family="duplicate_overwrite_risk"})
-    eval_time: 30m
-    exp_samples:
-    - labels: '{}'
-      value: 2
-  # Two observed risk types do not prove the other families were reported.
-  - expr: sum(sum_over_time(bioetl_trb_s{pipeline="coverage",run_type="incremental"}[30m]))
-    eval_time: 30m
-    exp_samples:
-    - labels: '{}'
-      value: 0

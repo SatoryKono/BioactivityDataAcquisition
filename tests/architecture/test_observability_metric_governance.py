@@ -224,6 +224,18 @@ def test_required_http_evidence_never_becomes_valid_empty(
 
 
 @pytest.mark.architecture
+def test_publication_exceptions_are_sparse_but_workflow_evidence_is_required() -> None:
+    policy = ROOT / "configs/quality/observability_coverage_classes.yaml"
+    classes = yaml.safe_load(policy.read_text(encoding="utf-8"))[
+        "metric_coverage_classes"
+    ]
+    assert classes["bioetl_scope_publication_status"] == "event_optional"
+    assert classes["bioetl_workflow_publication_scope_status"] == "event_optional"
+    assert classes["bioetl_workflow_scope_input_status"] == "required_current"
+    assert classes["bioetl_workflow_scope_published_seconds"] == "required_current"
+    assert classes["bioetl_data_freshness_seconds"] == "required_current"
+
+
 def test_typed_observability_inventory_is_bidirectional_and_source_specific() -> None:
     """Recording outputs, aliases, consumers, and HTTP targets stay distinct."""
     report = inventory.collect_typed_observability_inventory(ROOT)
