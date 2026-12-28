@@ -2517,9 +2517,9 @@
     },
     "scripts/ops/observability/grafana/serve_trust_validation_fixtures.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the local fixture-server implementation used by the bounded Trust close-up workflow; keep it supporting and do not expose it as a separate operator entrypoint.",
+      "next_step": "Retain the loopback-only fixture server for bounded Trust rendering. Keep endpoint and state allowlists aligned with the fixture index.",
       "owner": "@bioetl-platform",
-      "review_by": "2026-09-30"
+      "review_by": "2027-01-28"
     },
     "scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.ps1": {
       "decision": "windows_compatibility_wrapper",
@@ -2559,9 +2559,9 @@
     },
     "scripts/ops/observability/refresh_visual_json_baseline.py": {
       "decision": "legacy_manual_utility",
-      "next_step": "Retain only as the bounded #8576 JSON-source evidence refresher; remove it after visual-baseline closeout or consolidate it into the canonical dashboard audit command.",
+      "next_step": "Keep as a manual JSON inventory for the five operator and two service dashboards. Verify the current Replay panels separately from the historical 9417 fixture.",
       "owner": "@bioetl-observability",
-      "review_by": "2026-09-30"
+      "review_by": "2027-01-28"
     },
     "scripts/ops/observability/run_report_campaign.py": {
       "decision": "shared_helper_module",
@@ -2577,9 +2577,9 @@
     },
     "scripts/ops/observability/trust_validation_fixture_materialization.py": {
       "decision": "shared_helper_module",
-      "next_step": "Retain as the fixture-materialization implementation imported by the bounded Trust validation generator; keep it supporting and route operator execution through generate_trust_validation_fixtures.py. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/ops/observability/grafana/generate_trust_validation_fixtures.py:33; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18.",
+      "next_step": "Keep internal to the Trust fixture generator. Validate row counts, state and HTTP status in the emitted endpoint index before rendering.",
       "owner": "@bioetl-observability",
-      "review_by": "2026-12-18"
+      "review_by": "2027-01-28"
     },
     "scripts/ops/observability/validate_live_observability.py": {
       "decision": "legacy_manual_utility",

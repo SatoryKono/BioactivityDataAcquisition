@@ -53,7 +53,8 @@ retired dashboards must be removed explicitly after backup.
 **РЕШЕНИЕ**: поколение v2 — КАНОНИЧНОЕ. Isolated 100000 помечается legacy / «не использовать» во всех точках входа.
 
 
-Пять операторских дашбордов в `grafana/dashboards/` исчерпывают бюджет основных UID. Порядок соответствует строке навигации.
+Канонические модели пяти операторских дашбордов лежат в `grafana/dashboards/`.
+На них распространяется лимит `max_primary_dashboard_count: 5`.
 
 1. `bioetl-run-explorer-v1` — Run Explorer
 2. `bioetl-control-plane-v1` — Replay Readiness
@@ -61,10 +62,13 @@ retired dashboards must be removed explicitly after backup.
 4. `bioetl-dq-v2` — Data Quality
 5. `bioetl-incident-v1` — Incident Workspace
 
-Два сервисных дашборда учитываются отдельно. Архивный Prometheus Stats
-(`rpfmFFz7z`, решение #14112) остаётся в базе Grafana вне provisioning.
-Сверяйте состав по UID и владельцам. Общее число записей в API не определяет
-паритет пяти операторских моделей.
+В полном профиле к ним добавляются две служебные модели из `service/`.
+№6 Grafana metrics (`isFoa0z7k`) показывает состояние Grafana, №7 Prometheus
+2.0 Stats (`UDdpyzz7z`) помогает проверить сбор и обработку метрик.
+Для Adaptive генерируйте все семь копий из Native. Резервный профиль
+Prometheus-only содержит пять статических операторских страниц.
+Архивный Prometheus Stats (`rpfmFFz7z`, решение #14112) остаётся в базе Grafana
+вне provisioning. Учитывайте его отдельно при сверке семи поставляемых моделей.
 
 Retired (do not reintroduce without architecture review): `bioetl-runtime` (Pipeline Diagnostics, incl. retired Workflow band evidence), `bioetl-provider-health-v2` (Provider Health / Provider Explorer), Workflow Overview, Alerts & SLO, Silver Reject Explorer, Loki/Tempo Explore-only surfaces.
 
@@ -73,8 +77,8 @@ Deployed Grafana JSON must match repo after stripping volatile `id` / `version` 
 
 В Run Overview таблица `Inspect Selected Run Stages` расположена под
 `Review Provider Evidence`, вне сворачиваемого `Inspect Saved Run Evidence`.
-Пункт `Quality` в общей навигации открывает `4. Data Quality`.
-На эту страницу также ведут контекстные ссылки на результаты выбранного запуска.
+В общей навигации (панель 1000) пункт `Quality` открывает Data Quality.
+Контекстные ссылки ведут к результатам качества выбранного запуска.
 Справа `Review Contract Exclusions` показывает число `excluded_by_contract` и его
 долю от Bronze records out: ниже soft limit — `OK`, начиная с soft limit —
 `WARN`, начиная с hard limit — `ERROR`. Пороги загружаются из объединённой
@@ -97,8 +101,10 @@ and run the documented Windows capture matrix with
 When an approved visual-baseline refresh is required, regenerate only the
 gitignored JSON-source evidence with
 `python scripts/ops/observability/refresh_visual_json_baseline.py`.
-The fixtures are validation inputs only; neither command changes the shipped
-dashboard or starts the optional monitoring stack. Exact states and selectors
+The JSON baseline checks seven Native models and the current Replay panels.
+Historical fixture 9417 is reported separately. Panel 9418 uses selected-run
+status in the shipped model. PNG hashes alone cannot establish visual acceptance.
+Neither command changes dashboards or starts monitoring. States and selectors
 are documented in
 `tests/fixtures/grafana/control_plane_validation/README.md`.
 

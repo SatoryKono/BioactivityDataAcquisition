@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T00:49:29.593172+00:00",
+  "generated_at": "2026-12-28T00:52:05.242340+00:00",
   "summary": {
     "total_scripts": 812,
     "status_counts": {
@@ -16,7 +16,7 @@
       "other": 22,
       "scripts": 702,
       "skills": 13,
-      "tests": 626
+      "tests": 627
     }
   },
   "scripts": [
@@ -15337,7 +15337,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 384,
+      "reference_count": 387,
       "references": [
         {
           "path": ".github/workflows/contract-governance-fast-check.yml",
@@ -26253,7 +26253,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3181,
+          "line": 3187,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26400,7 +26400,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3181,
+          "line": 3187,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26604,7 +26604,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3181,
+          "line": 3187,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26802,7 +26802,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3181,
+          "line": 3187,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26859,7 +26859,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3181,
+          "line": 3187,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -27327,7 +27327,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3181,
+          "line": 3187,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -27562,7 +27562,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 232,
+          "line": 238,
           "source_group": "other",
           "text": "> `bash scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh`."
         },
@@ -27891,7 +27891,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 94,
+          "line": 98,
           "source_group": "other",
           "text": "`python scripts/ops/observability/grafana/generate_trust_validation_fixtures.py`"
         },
@@ -27909,13 +27909,13 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_trust_validation_fixtures.py",
-          "line": 195,
+          "line": 196,
           "source_group": "tests",
           "text": "\"scripts/ops/observability/grafana/generate_trust_validation_fixtures.py\""
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_trust_validation_fixtures.py",
-          "line": 210,
+          "line": 211,
           "source_group": "tests",
           "text": "\"generate_trust_validation_fixtures.py must not call write_text; \""
         }
@@ -28139,7 +28139,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 234,
+          "line": 240,
           "source_group": "other",
           "text": "> `powershell -ExecutionPolicy Bypass -File scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1`."
         },
@@ -28166,7 +28166,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 32,
+      "reference_count": 34,
       "references": [
         {
           "path": ".github/workflows/dashboard-adaptive-profile.yml",
@@ -28571,7 +28571,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 96,
+          "line": 100,
           "source_group": "other",
           "text": "`scripts/ops/observability/grafana/run_trust_fixture_closeup_matrix.ps1`."
         }
@@ -28602,15 +28602,15 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_trust_validation_fixtures.py",
-          "line": 16,
+          "line": 17,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.serve_trust_validation_fixtures import ("
         }
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-09-30",
-      "next_step": "Retain as the local fixture-server implementation used by the bounded Trust close-up workflow; keep it supporting and do not expose it as a separate operator entrypoint."
+      "review_by": "2027-01-28",
+      "next_step": "Retain the loopback-only fixture server for bounded Trust rendering. Keep endpoint and state allowlists aligned with the fixture index."
     },
     {
       "path": "scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.ps1",
@@ -28621,7 +28621,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 218,
+          "line": 224,
           "source_group": "other",
           "text": "> `powershell -ExecutionPolicy Bypass -File scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.ps1`."
         },
@@ -28670,7 +28670,7 @@
         },
         {
           "path": "grafana/README.md",
-          "line": 209,
+          "line": 215,
           "source_group": "other",
           "text": "> `bash scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.sh`."
         },
@@ -28932,19 +28932,25 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 1,
+      "reference_count": 2,
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 99,
+          "line": 103,
           "source_group": "other",
           "text": "`python scripts/ops/observability/refresh_visual_json_baseline.py`."
+        },
+        {
+          "path": "tests/unit/scripts/ops/observability/test_trust_validation_fixtures.py",
+          "line": 16,
+          "source_group": "tests",
+          "text": "from scripts.ops.observability import refresh_visual_json_baseline as baseline"
         }
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-09-30",
-      "next_step": "Retain only as the bounded #8576 JSON-source evidence refresher; remove it after visual-baseline closeout or consolidate it into the canonical dashboard audit command."
+      "review_by": "2027-01-28",
+      "next_step": "Keep as a manual JSON inventory for the five operator and two service dashboards. Verify the current Replay panels separately from the historical 9417 fixture."
     },
     {
       "path": "scripts/ops/observability/run_report_campaign.py",
@@ -29068,21 +29074,21 @@
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_trust_validation_fixtures.py",
-          "line": 21,
+          "line": 22,
           "source_group": "tests",
           "text": "from scripts.ops.observability.trust_validation_fixture_materialization import ("
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_trust_validation_fixtures.py",
-          "line": 192,
+          "line": 193,
           "source_group": "tests",
           "text": "\"scripts/ops/observability/trust_validation_fixture_materialization.py\""
         }
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-18",
-      "next_step": "Retain as the fixture-materialization implementation imported by the bounded Trust validation generator; keep it supporting and route operator execution through generate_trust_validation_fixtures.py. Monthly static lifecycle review 2026-11-18 at e44ca5d22ecc76befca3389e8c27abf4d0de18e0: retained purpose and current tracked caller/command scripts/ops/observability/grafana/generate_trust_validation_fixtures.py:33; Python syntax and source identity verified. Existing lifecycle decision and owner retained; no runtime or live-service acceptance. Next review 2026-12-18."
+      "review_by": "2027-01-28",
+      "next_step": "Keep internal to the Trust fixture generator. Validate row counts, state and HTTP status in the emitted endpoint index before rendering."
     },
     {
       "path": "scripts/ops/observability/validate_live_observability.py",
@@ -29897,7 +29903,7 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 132,
+          "line": 172,
           "source_group": "docs",
           "text": ".\\.venv-win\\Scripts\\python.exe scripts/ops/runtime/docker/verify_report_bind.py --pipeline chembl_assay --require-ops"
         },
