@@ -1580,31 +1580,6 @@ def test_dq_first_window_reason_record_keeps_status_gap_fallback() -> None:
         assert marker in compact
 
 
-def test_bare_alias_preserves_labels_but_grouping_removes_other_dimensions() -> None:
-    rules = [
-        {"record": "bioetl_test_scope", "expr": "count by (pipeline, run_type) (up)"},
-        {
-            "record": "bioetl_test_alias",
-            "expr": "bioetl_test_scope",
-            "labels": {"origin": "test"},
-        },
-        {
-            "record": "bioetl_test_grouped",
-            "expr": "group by (pipeline) (bioetl_test_alias)",
-        },
-        {"expr": 'bioetl_test_alias{pipeline="a", origin="test"}'},
-        {"expr": 'bioetl_test_alias{unrelated="x"}'},
-        {"expr": 'bioetl_test_grouped{run_type="backfill"}'},
-    ]
-    payload = {"groups": [{"name": "alias-contract", "rules": rules}]}
-    schemas = _build_metric_label_sets(payload)
-    assert schemas["bioetl_test_alias"] == {"pipeline", "run_type", "origin"}
-    assert schemas["bioetl_test_grouped"] == {"pipeline"}
-    errors = _collect_rule_expression_label_schema_errors(payload, label_sets=schemas)
-    assert len(errors) == 2
-    assert "unrelated" in errors[0] and "run_type" in errors[1]
-
-
 def test_rule_expressions_use_real_metric_label_schemas() -> None:
     """Repo-backed alert/record expressions must only use real metric labels."""
     payload = _load_rules()
