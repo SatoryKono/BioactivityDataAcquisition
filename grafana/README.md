@@ -842,7 +842,7 @@ ______________________________________________________________________
 **Prometheus:**
 
 - Supported series: `3.13.x`; the deterministic QA image is
-  `prom/prometheus:v3.13.1`. The compose pin must remain in the same major/minor
+  `prom/prometheus:v3.13.7`. The compose pin must remain in the same major/minor
   series as QA `promtool`.
 - Container: `bioetl-prometheus`
 - Порт: `9090:9090`
