@@ -9,10 +9,29 @@ from types import SimpleNamespace
 
 import pytest
 
+from bioetl.interfaces.http import _selected_run_artifact_probes as probes_module
 from bioetl.interfaces.http import _selected_run_bronze_binding as bronze_binding
+from bioetl.interfaces.http._forensic_request_budget import ForensicEndpointUnavailable
 from bioetl.interfaces.http._selected_run_artifact_probes import _artifact_probes
 
 pytestmark = pytest.mark.unit
+
+
+def test_missing_artifacts_stop_at_deadline_without_a_partial_verdict(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    visits = []
+
+    def expired() -> bool:
+        visits.append(1)
+        return len(visits) == 2
+
+    monkeypatch.setattr(probes_module, "request_deadline_exceeded", expired)
+    report = {"artifacts": [{"ref": "missing"}] * 1000}
+    with pytest.raises(ForensicEndpointUnavailable, match="deadline_exceeded") as exc:
+        _artifact_probes(report, tmp_path)
+    assert exc.value.status_code == 504
+    assert len(visits) == 2
 
 
 @pytest.mark.parametrize("inventory", [None, {}, []])
