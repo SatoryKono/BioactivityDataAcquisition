@@ -201,7 +201,16 @@ def test_gitleaks_ignore_covers_reviewed_15211_false_positives() -> None:
         "# Issue #15211: reviewed Nightly full-history generic-api-key false positives."
     )
     assert header in ignore
-    section = ignore.split(header, 1)[1]
+    bronze_header = (
+        "# Issue #15423: reviewed Git blob OID and SHA-256 for observability_api.py."
+    )
+    section, separator, bronze = ignore.split(header, 1)[1].partition(bronze_header)
+    assert separator == bronze_header
+    commit = "".join(("75be6333fe", "2a5b87a6d3", "98b9be23a6", "150442f659"))
+    path = "configs/quality/external_resource_inventory.json"
+    assert bronze.strip().splitlines() == [
+        f"{commit}:{path}:generic-api-key:{line}" for line in (3186, 13305)
+    ]
     fingerprints = [
         line for line in section.splitlines() if line and not line.startswith("#")
     ]
