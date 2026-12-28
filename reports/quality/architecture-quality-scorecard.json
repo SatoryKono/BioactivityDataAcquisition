@@ -250,7 +250,7 @@
     },
     "dependency_map": {
       "path": "docs/02-architecture/generated/module-dependency-map.json",
-      "source_fingerprint": "3c80d868d979d42a16c8e659677cd19b3da9665c1f2a71b666991b11421aff93"
+      "source_fingerprint": "68121aadb976416acea21ff41fc3cea1b57448afb8a3cdf0888e7e1d849546e3"
     },
     "diagnostic_policy": {
       "lazy_import_ratchet": "configs/quality/lazy_import_ratchet.yaml",
