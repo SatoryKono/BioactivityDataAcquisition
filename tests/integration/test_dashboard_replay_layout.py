@@ -1,6 +1,8 @@
 """Replay simplification must retain diagnostics and exact-run evidence scope."""
 
 import json
+import os
+import subprocess
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -34,7 +36,10 @@ def test_replay_layout_preserves_checks_and_identity_scope():
     anchors = by_id[9408]["targets"][0]
     assert anchors["parser"] == "backend"
     assert "uql" not in anchors
-    assert "present ? 1 : 0" in anchors["root_selector"]
+    assert (
+        "status = 'N/A' ? 2 : (present ? 1 : 0), priority, name"
+        in anchors["root_selector"]
+    )
     assert by_id[9408]["fieldConfig"]["defaults"]["noValue"] == "—"
     assert "Choose a Run ID in Run Explorer" in anchors["root_selector"]
     readiness_query = by_id[9418]["targets"][0]["root_selector"]
@@ -227,3 +232,54 @@ def test_recovery_guidance_reuses_the_readiness_frame(profile):
         "Source run is not a replay"
         in mappings["Reason"]["source_run_not_a_replay"]["text"]
     )
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_anchors_prioritize_required_missing_values_without_truncating(profile):
+    module = os.environ.get("JSONATA_MODULE")
+    if not module:
+        pytest.skip("Set JSONATA_MODULE to run the shipped Replay selector")
+    root = Path(__file__).resolve().parents[2]
+    data = json.loads(
+        (root / "grafana" / profile / "bioetl-control-plane-v1.json").read_bytes()
+    )
+    table = next(panel for panel in data["panels"] if panel["id"] == 9408)
+    rows = [
+        {"name": "aa_replay_only", "priority": "P0", "present": False, "status": "N/A"},
+        {"name": "minor", "priority": "P2", "present": False, "status": "WARN"},
+        *[
+            {
+                "name": f"anchor_{idx}",
+                "priority": "P0",
+                "present": True,
+                "status": "OK",
+                "value_full": 0,
+            }
+            for idx in range(41)
+        ],
+        {"name": "required", "priority": "P0", "present": False, "status": "CRIT"},
+    ]
+    selector = table["targets"][0]["root_selector"]
+    output = subprocess.run(
+        [
+            "node",
+            "-e",
+            "const jsonata=require(process.env.JSONATA_MODULE);"
+            "const input=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+            "const expr=jsonata(input.selector);"
+            "Promise.all(input.cases.map(rows=>expr.evaluate({rows})))"
+            ".then(result=>process.stdout.write(JSON.stringify(result)));",
+        ],
+        input=json.dumps({"selector": selector, "cases": [rows, rows[-1:], []]}),
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=15,
+    )
+    full, single, empty = json.loads(output.stdout)
+    assert [item["name"] for item in full[:2]] == ["required", "minor"]
+    assert full[-1]["name"] == "aa_replay_only"
+    assert len(full) == len({item["name"] for item in full}) == 44
+    assert all(item["value_full"] == 0 for item in full[2:-1])
+    assert single == rows[-1:]
+    assert empty[0]["status"] == "UNKNOWN"
