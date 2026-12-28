@@ -135,6 +135,7 @@ jobs:
           file: Dockerfile.bioetl
           push: false
           platforms: linux/amd64
+          labels: org.opencontainers.image.revision=${{ github.sha }}
           provenance: mode=max,version=v1
           sbom: true
           # The Docker exporter would discard or reject the attestation index.
@@ -157,7 +158,7 @@ jobs:
           BUILD_DIGEST: ${{ steps.build.outputs.digest }}
           OCI_ARCHIVE: ${{ runner.temp }}/bioetl.oci.tar
         run: |
-          python3 - "${OCI_ARCHIVE}" "${BUILD_DIGEST}" <<'PY'
+          python3 - "${OCI_ARCHIVE}" "${BUILD_DIGEST}" "${GITHUB_SHA}" <<'PY'
           import hashlib
           import json
           import re
@@ -212,6 +213,8 @@ jobs:
               require(manifest["schemaVersion"] == 2 and manifest["mediaType"] == MANIFEST, "invalid platform manifest")
               config = blob(archive, manifest["config"], CONFIG)
               require(config["os"] == "linux" and config["architecture"] == "amd64", "image config is not linux/amd64")
+              labels = config.get("config", {}).get("Labels") or {}
+              require(labels.get("org.opencontainers.image.revision") == sys.argv[3], "image revision differs from checkout")
               for descriptor in manifest["layers"]:
                   require(descriptor["mediaType"].startswith("application/vnd.oci.image.layer."), "invalid image layer")
                   blob(archive, descriptor)
