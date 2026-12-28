@@ -623,7 +623,12 @@ def _apply_status_text_palette(panel: dict) -> None:
     """Keep text contrast without introducing a new status or area fill."""
     config = panel.get("fieldConfig", {})
     options = panel.get("options", {})
-    normal = {"OK": "semi-dark-green", "WARN": "text"}
+    normal = {
+        "OK": "semi-dark-green",
+        "WARN": "text",
+        "PENDING": "text",
+        "DEGRADED": "text",
+    }
     if panel.get("type") == "stat" and options.get("colorMode") == "value":
         large = options.get("text", {}).get("valueSize", 0) >= 24
         palette = {"WARN": "dark-orange"} if large else normal
