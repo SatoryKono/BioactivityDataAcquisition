@@ -138,7 +138,7 @@ def _iter_rule_promql(payload: dict) -> list[tuple[str, str, str]]:
 
 
 def _infer_recording_rule_labels(expr: str) -> frozenset[str]:
-    match = re.search(r"\b(?:sum|max|min|avg|count)\s+by\s*\(([^)]*)\)", expr)
+    match = re.search(r"\b(?:sum|max|min|avg|count|group)\s+by\s*\(([^)]*)\)", expr)
     labels = (
         {label.strip() for label in match.group(1).split(",") if label.strip()}
         if match
@@ -201,8 +201,11 @@ def _build_metric_label_sets(payload: dict) -> dict[str, frozenset[str]]:
                     for label_name in rule.get("labels", {})
                     if isinstance(label_name, str)
                 )
+                # A bare recording alias preserves exactly the source labels.
+                # Do not inherit through an aggregation or an arbitrary query.
+                inherited = label_sets.get(expr.strip(), frozenset())
                 label_sets[record_name] = (
-                    _infer_recording_rule_labels(expr) | static_labels
+                    _infer_recording_rule_labels(expr) | inherited | static_labels
                 )
 
     return label_sets
@@ -1575,6 +1578,31 @@ def test_dq_first_window_reason_record_keeps_status_gap_fallback() -> None:
         "unlesson(pipeline)",
     ):
         assert marker in compact
+
+
+def test_bare_alias_preserves_labels_but_grouping_removes_other_dimensions() -> None:
+    rules = [
+        {"record": "bioetl_test_scope", "expr": "count by (pipeline, run_type) (up)"},
+        {
+            "record": "bioetl_test_alias",
+            "expr": "bioetl_test_scope",
+            "labels": {"origin": "test"},
+        },
+        {
+            "record": "bioetl_test_grouped",
+            "expr": "group by (pipeline) (bioetl_test_alias)",
+        },
+        {"expr": 'bioetl_test_alias{pipeline="a", origin="test"}'},
+        {"expr": 'bioetl_test_alias{unrelated="x"}'},
+        {"expr": 'bioetl_test_grouped{run_type="backfill"}'},
+    ]
+    payload = {"groups": [{"name": "alias-contract", "rules": rules}]}
+    schemas = _build_metric_label_sets(payload)
+    assert schemas["bioetl_test_alias"] == {"pipeline", "run_type", "origin"}
+    assert schemas["bioetl_test_grouped"] == {"pipeline"}
+    errors = _collect_rule_expression_label_schema_errors(payload, label_sets=schemas)
+    assert len(errors) == 2
+    assert "unrelated" in errors[0] and "run_type" in errors[1]
 
 
 def test_rule_expressions_use_real_metric_label_schemas() -> None:
