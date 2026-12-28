@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T08:27:51.202226+00:00",
+  "generated_at": "2026-12-28T08:48:02.884587+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -18981,7 +18981,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 13,
+      "reference_count": 14,
       "references": [
         {
           "path": "scripts/engineering/qa/README.md",
@@ -19003,7 +19003,13 @@
         },
         {
           "path": "scripts/engineering/qa/report_dashboard_panel_audit_matrix.py",
-          "line": 287,
+          "line": 288,
+          "source_group": "scripts",
+          "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
+        },
+        {
+          "path": "scripts/engineering/qa/report_dashboard_panel_audit_matrix.py",
+          "line": 325,
           "source_group": "scripts",
           "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
         },
@@ -19022,12 +19028,6 @@
         {
           "path": "tests/integration/_dashboard_layout_budgets.py",
           "line": 208,
-          "source_group": "tests",
-          "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
-        },
-        {
-          "path": "tests/integration/test_dashboard_data_bearing_profiles.py",
-          "line": 14,
           "source_group": "tests",
           "text": "from scripts.engineering.qa.report_dashboard_inventory import ("
         }

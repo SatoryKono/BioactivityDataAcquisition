@@ -282,6 +282,44 @@ def _query_row(
     }
 
 
+def _profile_paths(
+    profile: str, root: Path, operators: set[str], services: set[str]
+) -> list[Path]:
+    from scripts.engineering.qa.report_dashboard_inventory import (
+        provisioned_service_paths,
+    )
+
+    if {p.name for p in root.glob("*.json")} - {"profile.json"} != operators:
+        raise ValueError(f"{profile}: operator dashboard inventory drift")
+    paths = [root / filename for filename in sorted(operators)]
+    if profile != "prometheus_only":
+        extra = provisioned_service_paths(root)
+        if {p.name for p in extra} != services:
+            raise ValueError(f"{profile}: service profile drift")
+        paths.extend(extra)
+    return paths
+
+
+def _dashboard_query_rows(profile: str, root: Path, path: Path) -> list[dict[str, str]]:
+    rows = []
+    model = json.loads(path.read_bytes())
+    if path.parent == root and model["uid"] != path.stem:
+        raise ValueError(f"{profile}: UID drift in {path.name}")
+    panels = _iter_panels(model)
+    known = {p["id"] for p in panels}
+    if not panels or len(known) != len(panels):
+        raise ValueError(f"{profile}: invalid panel inventory in {path.name}")
+    for panel in panels:
+        for kind, target, steps in _query_sources(panel):
+            if "panelId" in target and target["panelId"] not in known:
+                raise ValueError(f"{path.name} panel {panel['id']}: missing donor")
+            rows.append(_query_row(model, profile, panel, kind, target, steps))
+    for variable in model.get("templating", {}).get("list", []):
+        if variable["type"] == "query":
+            rows.append(_query_row(model, profile, {}, "variable", variable, []))
+    return rows
+
+
 def _query_rows() -> list[dict[str, str]]:
     """Inventory all provisioned query paths, including hidden query variables."""
     from scripts.engineering.qa.report_dashboard_inventory import (
@@ -297,34 +335,8 @@ def _query_rows() -> list[dict[str, str]]:
         raise ValueError("Missing service dashboard providers")
     for profile in ("canonical", "adaptive", "prometheus_only"):
         root = ROOT / PROFILE_ROOTS[profile]
-        if {p.name for p in root.glob("*.json")} - {"profile.json"} != operators:
-            raise ValueError(f"{profile}: operator dashboard inventory drift")
-        paths = [root / filename for filename in sorted(operators)]
-        if profile != "prometheus_only":
-            extra = provisioned_service_paths(root)
-            if {p.name for p in extra} != services:
-                raise ValueError(f"{profile}: service profile drift")
-            paths.extend(extra)
-        for path in paths:
-            model = json.loads(path.read_bytes())
-            if path.parent == root and model["uid"] != path.stem:
-                raise ValueError(f"{profile}: UID drift in {path.name}")
-            panels = _iter_panels(model)
-            known = {p["id"] for p in panels}
-            if not panels or len(known) != len(panels):
-                raise ValueError(f"{profile}: invalid panel inventory in {path.name}")
-            for panel in panels:
-                for kind, target, steps in _query_sources(panel):
-                    if "panelId" in target and target["panelId"] not in known:
-                        raise ValueError(
-                            f"{path.name} panel {panel['id']}: missing donor"
-                        )
-                    rows.append(_query_row(model, profile, panel, kind, target, steps))
-            for variable in model.get("templating", {}).get("list", []):
-                if variable["type"] == "query":
-                    rows.append(
-                        _query_row(model, profile, {}, "variable", variable, [])
-                    )
+        for path in _profile_paths(profile, root, operators, services):
+            rows.extend(_dashboard_query_rows(profile, root, path))
     keys = [
         (r["profile"], r["dashboard_uid"], r["panel_id"], r["kind"], r["ref_id"])
         for r in rows
