@@ -3685,6 +3685,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "scripts/ops/runtime/docker/compose/alertmanager.yml": (
         DOCKER_RUNTIME_CONTRACT_TEST,
+        PROMETHEUS_RULES_CONFIG_TEST,
     ),
     "scripts/ops/runtime/docker/compose.ghcr.yml": (
         DOCKER_RUNTIME_CONTRACT_TEST,
