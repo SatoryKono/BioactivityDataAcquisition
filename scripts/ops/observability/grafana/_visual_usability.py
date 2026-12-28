@@ -641,6 +641,22 @@ def _qualify_numeric_warnings(defaults: dict, options: dict) -> None:
         text["valueSize"] = max(text.get("valueSize", 0), 40 if has_suffix else 24)
 
 
+def _apply_table_text_palette(config: dict, normal: dict[str, str]) -> None:
+    """Apply normal text contrast to defaults and visible table field overrides."""
+    defaults = config.get("defaults", {})
+    mode = defaults.get("custom", {}).get("cellOptions", {}).get("type")
+    if mode == "color-text":
+        _adjust_text_verdicts(defaults.get("mappings", []), normal)
+    for entry in config.get("overrides", []):
+        props = {item["id"]: item["value"] for item in entry["properties"]}
+        if props.get(_CELL, {}).get("type", mode) != "color-text":
+            continue
+        _adjust_text_verdicts(props.get("mappings", []), normal)
+        if not props.get("custom.hidden"):
+            for key in ("mappings", "thresholds"):
+                _adjust_status_colors(props.get(key), {"orange": "text"})
+
+
 def _apply_status_text_palette(panel: dict) -> None:
     """Keep text contrast without introducing a new status or area fill."""
     config = panel.get("fieldConfig", {})
@@ -664,17 +680,7 @@ def _apply_status_text_palette(panel: dict) -> None:
             }
         _adjust_text_verdicts(config, palette)
     elif panel.get("type") == "table":
-        defaults = config.get("defaults", {})
-        mode = defaults.get("custom", {}).get("cellOptions", {}).get("type")
-        if mode == "color-text":
-            _adjust_text_verdicts(defaults.get("mappings", []), normal)
-        for entry in config.get("overrides", []):
-            props = {item["id"]: item["value"] for item in entry["properties"]}
-            if props.get(_CELL, {}).get("type", mode) == "color-text":
-                _adjust_text_verdicts(props.get("mappings", []), normal)
-                if not props.get("custom.hidden"):
-                    for key in ("mappings", "thresholds"):
-                        _adjust_status_colors(props.get(key), {"orange": "text"})
+        _apply_table_text_palette(config, normal)
 
 
 def _apply_coverage_text_palette(panel: dict) -> None:
