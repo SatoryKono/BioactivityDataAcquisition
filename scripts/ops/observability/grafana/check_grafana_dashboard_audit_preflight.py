@@ -334,7 +334,7 @@ def _expected_dashboard_screenshot_pairs(
 ) -> list[tuple[Path, Path, str]]:
     pairs: list[tuple[Path, Path, str]] = []
     source_dir = rerender_screenshots._dashboard_dir(dashboard_profile)
-    for dashboard_path in sorted(source_dir.glob(DASHBOARD_FILE_PATTERN)):
+    for dashboard_path in rerender_screenshots.dashboard_paths(source_dir):
         try:
             payload = json.loads(dashboard_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -930,7 +930,7 @@ def _validate_manifest_file_sets(
 
 def _all_shipped_uids(source_dir: Path) -> set[str]:
     all_shipped_uids: set[str] = set()
-    for dashboard_path in sorted(source_dir.glob(DASHBOARD_FILE_PATTERN)):
+    for dashboard_path in rerender_screenshots.dashboard_paths(source_dir):
         try:
             payload = json.loads(dashboard_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -1033,9 +1033,12 @@ def _dashboard_source_error(
         return f"render manifest dashboard {uid} source SHA is invalid"
     if not isinstance(version, int):
         return f"render manifest dashboard {uid} version is missing"
-    expected_path = (
-        (source_dir or _REPO_ROOT / _DASHBOARD_DIR) / f"{uid}.json"
-    ).resolve()
+    root = source_dir or _REPO_ROOT / _DASHBOARD_DIR
+    relative = {
+        "isFoa0z7k": "service/grafana-metrics.json",
+        "UDdpyzz7z": "service/prometheus-2-0-stats.json",
+    }.get(uid, f"{uid}.json")
+    expected_path = (root / relative).resolve()
     actual_path = (_REPO_ROOT / source_path).resolve()
     if actual_path != expected_path:
         return f"render manifest dashboard {uid} source path drift"

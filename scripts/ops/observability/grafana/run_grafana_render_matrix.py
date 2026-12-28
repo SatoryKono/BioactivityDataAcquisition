@@ -20,6 +20,8 @@ if __package__ in {None, ""}:
 
 from bioetl.infrastructure.storage.support.atomic_ops import atomic_write_text
 from scripts.ops.observability.grafana import (
+    capture_acceptance,
+    capture_provenance,
     rerender_grafana_screenshots as rerender,
 )
 
@@ -223,12 +225,38 @@ def compare_repeat_geometry(
     }
 
 
+ACTIVE_MATRICES = {"active", "active-extended"}
+
+
+def build_active_profiles(*, extended: bool) -> tuple[RenderProfile, ...]:
+    """Seven dashboards for each requested theme, size and actual tab zoom."""
+    sizes = STANDARD_VIEWPORTS + KIOSK_VIEWPORTS if extended else STANDARD_VIEWPORTS[:1]
+    return tuple(
+        RenderProfile(
+            f"{w}x{h}-{theme}-zoom-{zoom}-full",
+            w,
+            h,
+            theme,
+            capture_surface="full",
+            expand_collapsed_rows=True,
+            browser_zoom=zoom,
+        )
+        for w, h in sizes
+        for theme in THEMES
+        for zoom in (OPERATOR_HEADER_ZOOMS if extended else (100, 200))
+    )
+
+
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     parser.add_argument("--timeout-seconds", type=float, default=120.0)
     parser.add_argument("--uids", nargs="*", default=())
     parser.add_argument("--base-url", default=rerender.DEFAULT_BASE_URL)
+    parser.add_argument(
+        "--adaptive-base-url",
+        help="Independent Adaptive Grafana instance for --dashboard-profile both",
+    )
     parser.add_argument("--range-from", required=True)
     parser.add_argument("--range-to", required=True)
     parser.add_argument("--variable", action="append", default=[])
@@ -247,14 +275,27 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--matrix",
-        choices=("rf005", "operator-header-v3"),
+        choices=("rf005", "operator-header-v3", "active", "active-extended"),
         default="rf005",
         help=(
             "rf005 keeps the existing release matrix; operator-header-v3 selects "
-            "the #14704 1280/1440/1920/2560 × 100/125/150/200 × theme groups."
+            "the #14704 1280/1440/1920/2560 × 100/125/150/200 × theme groups. "
+            "active and active-extended verify all seven boards in both instances."
         ),
     )
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.dashboard_profile == "both" and (
+        not args.adaptive_base_url
+        or args.adaptive_base_url.rstrip("/") == args.base_url.rstrip("/")
+    ):
+        parser.error("both requires distinct Native and Adaptive URLs")
+    if args.matrix in ACTIVE_MATRICES and (
+        args.dashboard_profile != "both" or args.uids or args.profiles
+    ):
+        parser.error(
+            "active matrices require both profiles and all seven UIDs without filters"
+        )
+    return args
 
 
 def _matrix_consistency(
@@ -280,7 +321,9 @@ def _matrix_consistency(
 
 
 def _selected_profiles(args: argparse.Namespace) -> tuple[RenderProfile, ...]:
-    if args.matrix == "operator-header-v3":
+    if args.matrix in ACTIVE_MATRICES:
+        profiles = build_active_profiles(extended=args.matrix == "active-extended")
+    elif args.matrix == "operator-header-v3":
         profiles = build_operator_header_profiles()
     else:
         profiles = build_profiles(include_kiosk=bool(args.include_kiosk))
@@ -347,6 +390,40 @@ def _immutable_manifest_path(manifest_path: Path) -> Path:
     )
 
 
+def _verify_active_group(
+    path: Path, profile: RenderProfile, dashboard_profile: str, base_url: str
+) -> list[str]:
+    if not path.is_file():
+        return ["missing immutable manifest"]
+    raw = path.read_bytes()
+    manifest = json.loads(raw)
+    expected = (
+        profile.width,
+        profile.height,
+        profile.theme,
+        profile.browser_zoom,
+        "full",
+    )
+    errors = capture_acceptance.active_capture_errors(
+        manifest, dashboard_profile, expected
+    )
+    if manifest.get("base_url", "").rstrip("/") != base_url.rstrip("/"):
+        errors.append("wrong Grafana instance")
+    revision = rerender._git_capture_source().get("commit_sha")
+    if not isinstance(revision, str) or not revision:
+        return [*errors, "missing source commit"]
+    report = capture_provenance.verify_capture(
+        path,
+        repo_root=rerender._repo_root(),
+        expected_commit=revision,
+        manifest_bytes=raw,
+    )
+    errors.extend(report["errors"])
+    for item in report["dashboards"]:
+        errors.extend(f"{item['uid']}: {error}" for error in item["errors"])
+    return errors
+
+
 def _render_one_profile(
     args: argparse.Namespace,
     profile: RenderProfile,
@@ -355,17 +432,25 @@ def _render_one_profile(
     profile_root: Path,
     dashboard_profile: str,
 ) -> dict[str, object]:
+    base_url = (
+        args.adaptive_base_url
+        if dashboard_profile == "adaptive" and args.adaptive_base_url
+        else args.base_url
+    )
+    uids = tuple(str(uid) for uid in args.uids)
+    if args.matrix not in ACTIVE_MATRICES and not uids:
+        uids = tuple(sorted(capture_acceptance.SHIPPED_DASHBOARD_UIDS))
     render_args = _profile_argv(
         profile,
         output_dir=profile_root,
         timeout_seconds=float(args.timeout_seconds),
-        uids=tuple(str(uid) for uid in args.uids),
+        uids=uids,
         dashboard_profile=dashboard_profile,
     )
     render_args.extend(
         [
             "--base-url",
-            args.base_url,
+            base_url,
             "--range-from",
             args.range_from,
             "--range-to",
@@ -374,7 +459,7 @@ def _render_one_profile(
             f"{output_dir.name}-{dashboard_profile}-{profile.name}",
         ]
     )
-    if args.matrix == "operator-header-v3":
+    if args.matrix == "operator-header-v3" or args.matrix in ACTIVE_MATRICES:
         render_args.append("--native-browser-zoom")
     for variable in args.variable:
         render_args.extend(["--var", variable])
@@ -382,15 +467,23 @@ def _render_one_profile(
     manifest_path = _immutable_manifest_path(
         profile_root / profile.name / _RENDER_MANIFEST
     )
+    errors = (
+        _verify_active_group(manifest_path, profile, dashboard_profile, base_url)
+        if args.matrix in ACTIVE_MATRICES
+        else []
+    )
+    viewports = _css_viewports_from_manifest(manifest_path)
     return {
         "name": profile.name,
         "dashboard_profile": dashboard_profile,
+        "covered_uids": sorted(viewports),
+        "capture_errors": errors,
         "exit_code": code,
         "manifest": str(manifest_path),
         "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest()
         if manifest_path.is_file()
         else None,
-        "css_viewports": _css_viewports_from_manifest(manifest_path),
+        "css_viewports": viewports,
     }
 
 
@@ -403,7 +496,7 @@ def _matrix_consistency_for(
     if args.matrix != "rf005":
         return {
             "status": "not-applicable",
-            "reason": "operator-header-v3 records CSS viewports instead of the RF-005 repeat group",
+            "reason": "No RF-005 repeat group for this matrix",
         }
     consistency_root = _profile_root(
         output_dir, dashboard_profiles[0], len(dashboard_profiles)
@@ -417,7 +510,10 @@ def _matrix_status(
     consistency: dict[str, object],
 ) -> str:
     complete = len(results) == expected_results and all(
-        item["exit_code"] == 0 and item["manifest_sha256"] for item in results
+        item["exit_code"] == 0
+        and item["manifest_sha256"]
+        and not item.get("capture_errors")
+        for item in results
     )
     if complete and consistency.get("status") in {"ok", "not-applicable"}:
         return "ok"
@@ -456,7 +552,14 @@ def main(argv: list[str] | None = None) -> int:
     matrix_manifest = {
         "generated_at": datetime.now(tz=UTC).isoformat(),
         "status": status,
-        "scope": "selected-profiles" if args.profiles else "full-matrix",
+        "scope": "selected-profiles" if args.profiles or args.uids else "full-matrix",
+        "expected_active_captures": (
+            len(capture_acceptance.ACTIVE_DASHBOARD_UIDS)
+            * len(profiles)
+            * len(dashboard_profiles)
+            if args.matrix in ACTIVE_MATRICES
+            else None
+        ),
         "matrix": args.matrix,
         "dashboard_profile": str(args.dashboard_profile),
         "dashboard_profiles": list(dashboard_profiles),

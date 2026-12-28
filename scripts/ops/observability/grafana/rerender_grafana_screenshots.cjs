@@ -127,12 +127,7 @@ function defaultScreenshotConfig() {
       process.env.GRAFANA_SCREENSHOT_SETTLE_MS || "12000",
       10,
     ),
-    selectedUids: new Set(
-      (process.env.GRAFANA_SCREENSHOT_UIDS || "")
-        .split(",")
-        .map((item) => item.trim())
-        .filter(Boolean),
-    ),
+    selectedUids: selectedDashboardUids(process.env.GRAFANA_SCREENSHOT_UIDS || ""),
     scopeQuery: process.env.GRAFANA_SCREENSHOT_SCOPE_QUERY || "",
     expandCollapsedRows: !/^(0|false|no)$/i.test(
       process.env.GRAFANA_SCREENSHOT_EXPAND_COLLAPSED_ROWS || "true",
@@ -184,9 +179,7 @@ function applyScreenshotArg(config, arg, next) {
       config.captureTimeoutMs = Number.parseInt(value, 10);
     },
     "--uids": (value) => {
-      config.selectedUids = new Set(
-        value.split(",").map((item) => item.trim()).filter(Boolean),
-      );
+      config.selectedUids = selectedDashboardUids(value);
     },
     "--scope-query": (value) => {
       config.scopeQuery = value;
@@ -253,6 +246,13 @@ function validateScreenshotConfig(config) {
     throw new Error("Playwright browser zoom must be an integer from 50 to 200");
   }
   return config;
+}
+
+function selectedDashboardUids(value) {
+  const ids = value.split(",").map((item) => item.trim()).filter(Boolean);
+  const unique = new Set(ids);
+  if (ids.length !== unique.size) throw new Error("Duplicate requested dashboard UID");
+  return unique;
 }
 
 function parseArgs(argv) {
@@ -934,20 +934,28 @@ function selectContainmentPanels(panels, navigationOnly) {
   return navigationOnly ? firstWindow.filter(panel => panel.id === 1000) : firstWindow;
 }
 
-function listDashboardsFromRepo() {
-  const dir = dashboardDir();
-  const files = fs
-    .readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
-    .map((entry) => path.join(dir, entry.name))
-    .sort((left, right) => left.localeCompare(right));
+function listDashboardsFromRepo(dir = dashboardDir()) {
+  const service = path.join(dir, "service");
+  const dirs = [dir];
+  if (!CONFIG.navigationOnly && fs.existsSync(service)) dirs.push(service);
+  const files = dirs.flatMap((folder) =>
+    fs.readdirSync(folder, { withFileTypes: true })
+      .filter((entry) => entry.isFile() && entry.name !== "profile.json" && entry.name.endsWith(".json"))
+      .map((entry) => path.join(folder, entry.name))
+  ).sort();
 
   const dashboards = [];
+  const seen = new Set();
   for (const filePath of files) {
     const payload = JSON.parse(fs.readFileSync(filePath, "utf8"));
+    if (payload.uid && seen.has(payload.uid)) throw new Error('Duplicate dashboard UID');
+    seen.add(payload.uid);
     const entry = dashboardEntryFromPayload(payload);
-    if (entry) {
-      dashboards.push(entry);
+    if (entry) dashboards.push(entry);
+  }
+  for (const requested of CONFIG.selectedUids) {
+    if (!dashboards.some((entry) => entry.uid === requested)) {
+      throw new Error('Unavailable dashboard UID: ' + requested);
     }
   }
   if (dashboards.length === 0) {
@@ -3121,6 +3129,7 @@ module.exports = {
   disableDashboardAutoRefresh,
   applyRequestedKioskUi,
   dashboardDir,
+  listDashboardsFromRepo,
   requiredPanelsForCapture,
   rowTitlePattern,
   browserDashboardResponseKind,

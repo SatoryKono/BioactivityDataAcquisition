@@ -512,8 +512,10 @@ def manifest_identity_errors(
     raw: bytes,
     expected_sha256: str | None,
     expected_commit: str | None,
+    *,
+    operator_only: bool = False,
 ) -> list[str]:
-    """Require an immutable full-set identity and external pins when supplied."""
+    """Require the immutable identity of the requested roster and external pins."""
     errors: list[str] = []
     if (
         expected_sha256 is not None
@@ -521,7 +523,8 @@ def manifest_identity_errors(
     ):
         errors.append("pinned immutable manifest SHA mismatch")
     capture_id = manifest.get("capture_id", "")
-    expected_name = f"render-manifest--full-set--{capture_id}.json"
+    kind = "selected-subset" if operator_only else "full-set"
+    expected_name = f"render-manifest--{kind}--{capture_id}.json"
     if not isinstance(capture_id, str) or not re.fullmatch(
         r"[A-Za-z0-9._-]+", capture_id
     ):
@@ -529,9 +532,9 @@ def manifest_identity_errors(
     if (
         manifest_path.name != expected_name
         or manifest.get("immutable_manifest") != expected_name
-        or manifest.get("manifest_kind") != "full-set"
+        or manifest.get("manifest_kind") != kind
     ):
-        errors.append("explicit immutable full-set manifest required")
+        errors.append(f"explicit immutable {kind} manifest required")
     source = manifest.get("source", {})
     commit = source.get("commit_sha", "")
     if expected_commit is not None and commit != expected_commit:
@@ -562,12 +565,18 @@ def verify_capture(
     expected_sha256: str | None = None,
     expected_commit: str | None = None,
     manifest_bytes: bytes | None = None,
+    operator_only: bool = False,
 ) -> dict:
     """Verify a file or one caller-held byte snapshot shared with scoped assessment."""
     raw = manifest_path.read_bytes() if manifest_bytes is None else manifest_bytes
     manifest = json.loads(raw)
     errors = manifest_identity_errors(
-        manifest_path, manifest, raw, expected_sha256, expected_commit
+        manifest_path,
+        manifest,
+        raw,
+        expected_sha256,
+        expected_commit,
+        operator_only=operator_only,
     )
     try:
         source_dir = dashboard_directory(manifest, repo_root)
@@ -576,10 +585,19 @@ def verify_capture(
         source_dir = repo_root / _NATIVE_DASHBOARD_DIR
     # The canonical native roster still owns full-set UID coverage. An adaptive
     # capture must supply the matching committed model for every shipped UID.
-    expected = {
-        json.loads(p.read_text(encoding="utf-8"))["uid"]: source_dir / p.name
-        for p in (repo_root / _NATIVE_DASHBOARD_DIR).glob("*.json")
-    }
+    from scripts.ops.observability.grafana.rerender_grafana_screenshots import (
+        dashboard_paths,
+    )
+
+    native = repo_root / _NATIVE_DASHBOARD_DIR
+    expected = {}
+    for path in dashboard_paths(native):
+        if operator_only and path.parent != native:
+            continue
+        uid = json.loads(path.read_text(encoding="utf-8"))["uid"]
+        if uid in expected:
+            errors.append(f"duplicate shipped UID: {uid}")
+        expected[uid] = source_dir / path.relative_to(native)
     dashboards = manifest.get("dashboards", [])
     if not expected:
         errors.append("missing shipped dashboard roster")
