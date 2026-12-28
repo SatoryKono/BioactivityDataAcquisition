@@ -55,6 +55,28 @@ def _timeout_expression(
     return f"({observed} or (({fallback}) and on() ({guard})))"
 
 
+def configure_provisioned_scrapes(dashboard: dict[str, Any]) -> None:
+    """Use only observed job limits in the two provisioned scrape panels."""
+    if dashboard.get("uid") != _UID:
+        raise ValueError("Expected the provisioned Prometheus 2.0 Stats dashboard")
+    by_id = {p["id"]: p for p in dashboard["panels"]}
+    table, graph = by_id[40], by_id[14]
+    observed = _timeout_expression({}, 0)
+    # A job-level reference is valid only for a single positive limit.
+    # Never use the largest instance's limit to classify another instance.
+    timeout = (
+        f"(({observed} == min by (job) (scrape_timeout_seconds)) "
+        "unless on (job) (count by (job) (up unless on (job, instance) "
+        "(scrape_timeout_seconds > 0))))"
+    )
+    _configure_table(table, timeout)
+    table["description"] += (
+        " Timeout (s) comes from Prometheus scrapes. Missing or inconsistent "
+        "instance limits have no reference. Check the target inventory below."
+    )
+    _configure_history(graph, timeout, provisioned=True)
+
+
 def repair_dashboard(
     source: dict[str, Any],
     *,
@@ -144,7 +166,9 @@ def _configure_table(panel: dict[str, Any], timeout: str) -> None:
     )
 
 
-def _configure_history(panel: dict[str, Any], timeout: str) -> None:
+def _configure_history(
+    panel: dict[str, Any], timeout: str, *, provisioned: bool = False
+) -> None:
     """Keep absolute p95 in seconds; add % series only when known limits differ."""
     differing = f"(max({timeout}) > min({timeout}))"
     all_jobs = f"({timeout} or {_POOL} or count by (job) (up) or {_P95})"
@@ -170,14 +194,19 @@ def _configure_history(panel: dict[str, Any], timeout: str) -> None:
         {**first, "refId": ref, "expr": expression, "legendFormat": label}
         for ref, expression, label in series
     ]
-    panel["title"] = "Scrape p95 and timeout · 5m"
+    if not provisioned:
+        panel["title"] = "Scrape p95 and timeout · 5m"
     panel["description"] = (
         "Maximum five-minute per-target p95 by job in seconds is always kept. "
         "Equal, known timeouts appear as one reference in seconds. When known "
         "limits differ, jobs with a known timeout also appear as a percentage "
         "of that timeout on the right axis, with an 80% reference. Jobs without "
-        "a known limit stay as absolute seconds only. Verified config values "
-        "expire on reload."
+        "a known limit stay as absolute seconds only. "
+    )
+    panel["description"] += (
+        "Only observed limits are shown. Check Scrape health for missing values."
+        if provisioned
+        else "Verified config values expire on reload."
     )
     defaults = panel["fieldConfig"].setdefault("defaults", {})
     defaults["unit"] = "suffix: s"
