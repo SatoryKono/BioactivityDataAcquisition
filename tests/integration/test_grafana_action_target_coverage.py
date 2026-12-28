@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import json
 import pathlib
+from urllib.parse import parse_qs, urlsplit
+
 import yaml
 
 import pytest
@@ -92,6 +94,41 @@ def test_runtime_blocker_action_target_is_allowlisted_and_complete() -> None:
     assert '"action_scope"' in RULES_PATH.read_text(encoding="utf-8")
     assert props.get("custom.width", 0) <= 90
     assert set(RUNTIME_BLOCKER_ACTION_MAP.keys()) == expected
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+@pytest.mark.parametrize("target", sorted(RUNTIME_BLOCKER_ACTION_MAP))
+def test_runtime_blocker_row_owns_single_pipeline_and_resets_run(profile, target):
+    """A row selects one pipeline even when the source dashboard selects many."""
+    path = pathlib.Path("grafana") / profile / RUNTIME_DASH.name
+    panel = _panel(_load_dashboard(path), 9101)
+    url = _action_target_override(panel)["links"][0]["url"]
+    uid = RUNTIME_BLOCKER_ACTION_MAP[target]["uid"]
+    assert uid
+    scope = "var-pipeline=chembl_assay"
+    if target == "data_quality":
+        scope += "&var-stage=$__all"
+    for key, value in {
+        "${__data.fields.action_dashboard_uid}": uid,
+        "${__data.fields.action_scope}": scope,
+        "${__data.fields.pipeline:percentencode}": "chembl_assay",
+        "${__from}": "1797872945000",
+        "${__to}": "1797876545000",
+    }.items():
+        url = url.replace(key, value)
+    parts = urlsplit(url)
+    assert parts.path == f"/d/{uid}/"
+    expected = {
+        "var-workflow": ["$__all"],
+        "var-pipeline": ["chembl_assay"],
+        "var-run_type": ["$__all"],
+        "var-run_id": ["-"],
+        "from": ["1797872945000"],
+        "to": ["1797876545000"],
+    }
+    if target == "data_quality":
+        expected["var-stage"] = ["$__all"]
+    assert parse_qs(parts.query, keep_blank_values=True) == expected
 
 
 def test_dq_reason_action_target_is_allowlisted_and_complete() -> None:
