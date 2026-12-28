@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T09:01:54.813403+00:00",
+  "generated_at": "2026-12-28T10:17:54.121233+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -16981,13 +16981,13 @@
       "references": [
         {
           "path": ".github/workflows/docker.yml",
-          "line": 447,
+          "line": 450,
           "source_group": "ci",
           "text": "python3 -m scripts.engineering.qa.docker_stability_campaign.trivy_baseline \\"
         },
         {
           "path": ".github/workflows/docker.yml",
-          "line": 499,
+          "line": 502,
           "source_group": "ci",
           "text": "python3 -m scripts.engineering.qa.docker_stability_campaign.trivy_baseline \\"
         },
@@ -29597,13 +29597,13 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1144,
+          "line": 1153,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1147,
+          "line": 1156,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
@@ -30030,7 +30030,7 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1160,
+          "line": 1169,
           "source_group": "docs",
           "text": "producer root for `verify_report_bind.py` and supply the actual absolute"
         }
