@@ -95,9 +95,11 @@ Follow each signal to its owner when a check fails.
   Container health, scrape success and a complete panel result are separate checks.
 
 Run these commands from the release checkout. Check Native and Adaptive
-separately. The first Scenes command writes the disposable report under
-`reports/observability/`. The next two commands check that report and the
-committed reference respectively, in the order used by
+separately. Both Scenes pairs are versioned. To audit the checkout without
+writing files, skip the generation command and run both checks directly.
+For regeneration, the first Scenes command writes the reporting copy under
+`reports/observability/`. Inspect that diff. The next two commands check
+that copy and the plugin reference respectively, in the order used by
 `dashboard-adaptive-profile.yml`.
 
 ```bash
@@ -108,8 +110,8 @@ python -m scripts.engineering.qa report-dashboard-scenes-parity --check
 python -m scripts.engineering.qa report-dashboard-scenes-parity --check --json-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.json --md-out grafana/plugins/bioetl-scenes-app/docs/scenes-parity-ledger.md
 ```
 
-Check the path in any missing or stale ledger error. Regenerate the local
-report independently. Investigate the dashboard and route diff before
+Check the path in any missing or stale ledger error. Regenerate the reporting
+copy independently. Investigate the dashboard and route diff before
 regenerating a committed reference. These checks work with Scenes disabled.
 
 ### Grafana remains in the Prometheus-only fallback after startup
