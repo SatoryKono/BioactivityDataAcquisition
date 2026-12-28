@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+from io import BytesIO
 import os
 import shlex
 from pathlib import Path
@@ -30,6 +31,24 @@ RENDERER_IMAGE = (
     "@sha256:c0c920e6974b0d30ae25313051344afcd2054362529968ebd9545a4b2bc8119b"
 )
 INFINITY_PLUGIN_VERSION = "3.8.0"
+
+
+def _assert_host_source_hashes(source: str, artifacts: dict[str, str]) -> None:
+    """Read exact release blobs in manifest order with one Git process."""
+    paths = [path for path in artifacts if "/dist/" not in path]
+    assert paths and all("\n" not in path and "\r" not in path for path in paths)
+    batch = "".join(f"{source}:{path}\n" for path in paths).encode()
+    blobs = BytesIO(
+        subprocess.check_output(["git", "cat-file", "--batch"], input=batch)
+    )
+    for path in paths:
+        header = blobs.readline().split()
+        assert len(header) == 3 and header[1] == b"blob", (path, header)
+        size = int(header[2])
+        data = blobs.read(size)
+        assert len(data) == size and blobs.read(1) == b"\n", path
+        assert hashlib.sha256(data).hexdigest() == artifacts[path], path
+    assert not blobs.read(1)
 
 
 def test_private_host_delivery_binds_source_and_survives_data_volume() -> None:
@@ -62,10 +81,7 @@ def test_private_host_delivery_binds_source_and_survives_data_volume() -> None:
         ).strip()
         == binding["source_tree"]
     )
-    for relative, digest in manifest["artifact_sha256"].items():
-        if "/dist/" not in relative:
-            data = subprocess.check_output(["git", "show", source + ":" + relative])
-            assert hashlib.sha256(data).hexdigest() == digest
+    _assert_host_source_hashes(source, manifest["artifact_sha256"])
     patch = "grafana/tooling/router-v7-bridge/grafana-alert-instance-link.patch"
     assert patch in manifest["artifact_sha256"]
     assert patch in manifest["delivery_source"]["inputs"]
