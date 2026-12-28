@@ -478,6 +478,24 @@ def test_complete_suspect_lists_keep_all_keys_and_row_counter(profile: str) -> N
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_provider_link_leaves_room_for_table_hover_actions(profile: str) -> None:
+    """Grafana draws the cell inspector and filters over the provider link."""
+    board = Path("grafana") / profile / "bioetl-incident-v1.json"
+    panels = _walk_panels(load_dashboard(board)["panels"])
+    suspects = next(panel for panel in panels if panel["id"] == 2003)
+    provider = next(
+        rule
+        for rule in suspects["fieldConfig"]["overrides"]
+        if rule["matcher"] == {"id": "byName", "options": "provider"}
+    )
+    props = {item["id"]: item["value"] for item in provider["properties"]}
+    assert any("viewPanel=6&" in link["url"] for link in props["links"])
+    # Chromium at 100% measured 110.75 px for semanticscholar and 79 px
+    # for the hover toolbar plus cell padding. Keep the whole name clickable.
+    assert props["custom.width"] >= 111 + 79
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 def test_overview_domain_counter_requires_six_visible_rows(profile: str) -> None:
     board = "bioetl-overview-v2.json"
     dashboard = load_dashboard(Path("grafana") / profile / board)
