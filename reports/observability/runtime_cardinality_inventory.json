@@ -152,6 +152,8 @@
     "bioetl_terminal_run_bronze_records",
     "bioetl_terminal_run_error_events",
     "bioetl_terminal_run_exposure_timestamp_seconds",
+    "bioetl_trb_c",
+    "bioetl_trb_total",
     "bioetl_trust_replay_blocker_events_total",
     "bioetl_trust_replay_blocker_expected",
     "bioetl_trust_replay_blocker_family_complete",
@@ -409,6 +411,7 @@
     "bioetl_runtime_pipeline_alert_count",
     "bioetl_runtime_pipeline_run_type_universe",
     "bioetl_runtime_pipeline_run_type_universe_scoped",
+    "bioetl_runtime_pipeline_selector",
     "bioetl_runtime_provider_alert_complete",
     "bioetl_runtime_provider_alert_count",
     "bioetl_runtime_required_rule_age_seconds",
@@ -456,8 +459,8 @@
     "bioetl_traced_runs_total",
     "bioetl_transform_duration_seconds",
     "bioetl_transform_errors_total",
-    "bioetl_trb_c",
     "bioetl_trb_i",
+    "bioetl_trb_s",
     "bioetl_trb_total",
     "bioetl_vacuum_files_removed_total",
     "bioetl_workflow_current_status",
@@ -858,6 +861,7 @@
     "bioetl_runtime_pipeline_alert_count",
     "bioetl_runtime_pipeline_run_type_universe",
     "bioetl_runtime_pipeline_run_type_universe_scoped",
+    "bioetl_runtime_pipeline_selector",
     "bioetl_runtime_provider_alert_complete",
     "bioetl_runtime_provider_alert_count",
     "bioetl_runtime_provider_alert_observation",
@@ -912,6 +916,7 @@
     "bioetl_transform_errors_total",
     "bioetl_trb_c",
     "bioetl_trb_i",
+    "bioetl_trb_s",
     "bioetl_trb_total",
     "bioetl_trust_replay_blocker_events_total",
     "bioetl_trust_replay_blocker_expected",
@@ -2340,6 +2345,10 @@
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
+    "bioetl_runtime_pipeline_selector": [
+      "docs/03-guides/dashboards/panel-contract-inventory.json",
+      "grafana/dashboards/bioetl-incident-v1.json"
+    ],
     "bioetl_runtime_provider_alert_complete": [
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/dashboards/bioetl-incident-v1.json"
@@ -2528,11 +2537,11 @@
       "docs/04-reference/observability/metrics-catalog.md",
       "grafana/README.md"
     ],
-    "bioetl_trb_c": [
+    "bioetl_trb_i": [
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
-    "bioetl_trb_i": [
+    "bioetl_trb_s": [
       "docs/03-guides/dashboards/panel-contract-inventory.json",
       "grafana/dashboards/bioetl-incident-v1.json"
     ],
@@ -3521,6 +3530,7 @@
     "bioetl_runtime_pipeline_alert_count",
     "bioetl_runtime_pipeline_run_type_universe",
     "bioetl_runtime_pipeline_run_type_universe_scoped",
+    "bioetl_runtime_pipeline_selector",
     "bioetl_runtime_provider_alert_complete",
     "bioetl_runtime_provider_alert_count",
     "bioetl_runtime_provider_alert_observation",
@@ -3575,6 +3585,7 @@
     "bioetl_transform_errors_total",
     "bioetl_trb_c",
     "bioetl_trb_i",
+    "bioetl_trb_s",
     "bioetl_trb_total",
     "bioetl_trust_replay_blocker_events_total",
     "bioetl_trust_replay_blocker_expected",
@@ -4088,6 +4099,12 @@
     ],
     "bioetl_terminal_run_exposure_timestamp_seconds": [
       "grafana/prometheus-rules/bioetl_observability.yml"
+    ],
+    "bioetl_trb_c": [
+      "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
+    ],
+    "bioetl_trb_total": [
+      "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"
     ],
     "bioetl_trust_replay_blocker_events_total": [
       "grafana/prometheus-rules/bioetl_control_plane_current_status.yml"

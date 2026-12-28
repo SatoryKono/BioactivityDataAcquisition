@@ -19,6 +19,7 @@ pytestmark = pytest.mark.unit
         "dashboard_improvements.test.yml",
         "dashboard_state_followup.test.yml",
         "telemetry_coverage_panel.test.yml",
+        "replay_counter_history.test.yml",
     ],
 )
 def test_monitoring_rule_fixtures_route_to_prometheus_gates(fixture: str) -> None:

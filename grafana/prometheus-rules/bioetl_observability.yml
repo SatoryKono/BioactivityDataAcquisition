@@ -1696,6 +1696,18 @@ groups:
             "coverage", "INCOMPLETE", "", ""
           )
 
+      # Older deep links can select workflow_<entity>. Only the selector
+      # carries the alias. Keep pipeline canonical and one row per entity
+      # so both All and a mixed selection return each blocker once.
+      - record: bioetl_runtime_pipeline_selector
+        expr: >-
+          group by (pipeline, pipeline_alias) (
+            label_replace(
+              bioetl_runtime_pipeline_run_type_universe_scoped{pipeline!~"workflow_.+"},
+              "pipeline_alias", "workflow_$1", "pipeline", "(.+)"
+            )
+          )
+
   - name: bioetl_monitoring_stack_observability
     interval: 30s
     rules:

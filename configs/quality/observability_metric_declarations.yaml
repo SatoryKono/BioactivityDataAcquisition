@@ -134,6 +134,7 @@ recording_rule_metrics:
   - bioetl_runtime_pipeline_alert_count
   - bioetl_runtime_pipeline_run_type_universe
   - bioetl_runtime_pipeline_run_type_universe_scoped
+  - bioetl_runtime_pipeline_selector
   - bioetl_runtime_provider_alert_complete
   - bioetl_runtime_provider_alert_count
   - bioetl_runtime_provider_alert_observation
@@ -154,6 +155,7 @@ recording_rule_metrics:
   - bioetl_terminal_events_15m
   - bioetl_trb_c
   - bioetl_trb_i
+  - bioetl_trb_s
   - bioetl_trb_total
   - bioetl_trust_replay_blocker_events_total
   - bioetl_trust_replay_blocker_expected

@@ -581,14 +581,15 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "sum((bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0) or ((max(bioetl_runtime_current_status_trusted{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 0) * 0))",
+      "formula": "sum(((bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_runtime_current_blocker_reason_scoped{run_type=~\"$run_type\"} and on(pipeline) bioetl_runtime_pipeline_selector{pipeline_alias=~\"$pipeline\"})) > 0) or ((max((bioetl_runtime_current_status_trusted{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_runtime_current_status_trusted{run_type=~\"$run_type\"} and on(pipeline) bioetl_runtime_pipeline_selector{pipeline_alias=~\"$pipeline\"}))) == 0) * 0))",
       "kind": "promql",
       "panel_id": 16,
       "panel_title": "Monitor Active Blocker Count \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "sum((bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0) or ((max(bioetl_runtime_current_status_trusted{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 0) * 0))",
+      "query": "sum(((bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_runtime_current_blocker_reason_scoped{run_type=~\"$run_type\"} and on(pipeline) bioetl_runtime_pipeline_selector{pipeline_alias=~\"$pipeline\"})) > 0) or ((max((bioetl_runtime_current_status_trusted{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_runtime_current_status_trusted{run_type=~\"$run_type\"} and on(pipeline) bioetl_runtime_pipeline_selector{pipeline_alias=~\"$pipeline\"}))) == 0) * 0))",
       "query_tokens": [
         "bioetl_runtime_current_blocker_reason_scoped",
-        "bioetl_runtime_current_status_trusted"
+        "bioetl_runtime_current_status_trusted",
+        "bioetl_runtime_pipeline_selector"
       ],
       "ref_id": "A",
       "runbook_urls": [],
@@ -1369,14 +1370,14 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "round(sum(increase(bioetl_trb_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
+      "formula": "round(sum(increase(bioetl_trb_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])or sgn(max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])))>0)or(min(sum_over_time(bioetl_trb_s{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))>=$__range)*0",
       "kind": "promql",
       "panel_id": 130,
       "panel_title": "Track Replay Blockers",
-      "query": "round(sum(increase(bioetl_trb_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>0 or (max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])>bool 0)>0)) or (min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))==1)*0",
+      "query": "round(sum(increase(bioetl_trb_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])or sgn(max_over_time(bioetl_trb_i{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])))>0)or(min(sum_over_time(bioetl_trb_s{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]))>=$__range)*0",
       "query_tokens": [
-        "bioetl_trb_c",
         "bioetl_trb_i",
+        "bioetl_trb_s",
         "bioetl_trb_total"
       ],
       "ref_id": "A",
@@ -1404,13 +1405,13 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(-1)",
+      "formula": "min(sum_over_time(bioetl_trb_s{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])/$__range)or vector(-1)",
       "kind": "promql",
       "panel_id": 130,
       "panel_title": "Track Replay Blockers",
-      "query": "min(min_over_time(bioetl_trb_c{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) or vector(-1)",
+      "query": "min(sum_over_time(bioetl_trb_s{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])/$__range)or vector(-1)",
       "query_tokens": [
-        "bioetl_trb_c"
+        "bioetl_trb_s"
       ],
       "ref_id": "B",
       "runbook_urls": [],
@@ -3185,13 +3186,14 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "coverage_gap",
-      "formula": "topk(3, bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0)",
+      "formula": "topk(3, (bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_runtime_current_blocker_reason_scoped{run_type=~\"$run_type\"} and on(pipeline) bioetl_runtime_pipeline_selector{pipeline_alias=~\"$pipeline\"})) > 0)",
       "kind": "promql",
       "panel_id": 9101,
       "panel_title": "Review Runtime Blockers \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "topk(3, bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0)",
+      "query": "topk(3, (bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_runtime_current_blocker_reason_scoped{run_type=~\"$run_type\"} and on(pipeline) bioetl_runtime_pipeline_selector{pipeline_alias=~\"$pipeline\"})) > 0)",
       "query_tokens": [
-        "bioetl_runtime_current_blocker_reason_scoped"
+        "bioetl_runtime_current_blocker_reason_scoped",
+        "bioetl_runtime_pipeline_selector"
       ],
       "ref_id": "A",
       "runbook_urls": [],
