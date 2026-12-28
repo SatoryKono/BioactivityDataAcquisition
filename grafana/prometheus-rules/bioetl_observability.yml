@@ -74,10 +74,19 @@ groups:
       - record: bioetl_runtime_alert_condition_record_flow_invariant_violated_15m
         expr: sum by (pipeline, run_type, invariant) (increase(bioetl_record_flow_invariants_total{status="violated"}[15m])) > bool 0
 
-      # Use arithmetic (not and) so a false lag/backlog bool stays 0 instead of
-      # matching on label presence. Missing lag/backlog series stay empty.
+      # Multiply booleans for the same producer before grouping. The timestamp
+      # is a presence filter, so a retained Pushgateway sample cannot lend
+      # either a value or its freshness to another instance.
       - record: bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m
-        expr: (max by (pipeline, run_type) (max_over_time(bioetl_stage_backlog_records{stage="ingestion"}[15m])) > bool 0) * on (pipeline, run_type) (max by (pipeline, run_type) (max_over_time(bioetl_stage_lag_seconds{stage="ingestion"}[15m])) >= bool 300)
+        expr: |
+          max by (pipeline, run_type) (
+            (max_over_time(bioetl_stage_backlog_records{stage="ingestion"}[15m]) > bool 0)
+            * (max_over_time(bioetl_stage_lag_seconds{stage="ingestion"}[15m]) >= bool 300)
+            and (
+              ((bioetl_stage_snapshot_observed_timestamp_seconds{stage="ingestion"} > 0) > time() - 900)
+              <= time()
+            )
+          )
 
       - record: bioetl_runtime_alert_condition_stage_backlog_active_15m
         expr: max by (pipeline, run_type, stage) (bioetl_stage_backlog_records{stage!="validation"}) > bool 0
@@ -86,7 +95,14 @@ groups:
         expr: max by (pipeline, run_type) (bioetl_stage_backlog_records{stage="validation"}) > bool 0
 
       - record: bioetl_runtime_alert_condition_stage_lag_high_15m
-        expr: max by (pipeline, run_type, stage) (max_over_time(bioetl_stage_lag_seconds[15m])) >= bool 300
+        expr: |
+          max by (pipeline, run_type, stage) (
+            max_over_time(bioetl_stage_lag_seconds[15m])
+            and (
+              ((bioetl_stage_snapshot_observed_timestamp_seconds > 0) > time() - 900)
+              <= time()
+            )
+          ) >= bool 300
 
       # Universe may include expected-only membership for selectors. Expected
       # pairs alone MUST NOT authorize synthetic zeros (DASH-STATE-001 / #14579);
@@ -1913,7 +1929,15 @@ groups:
           runbook: "docs/05-operations/runbooks/observability-checklist.md"
 
       - alert: BioETLIngestionThroughputDegraded
-        expr: (max by (pipeline, run_type) (max_over_time(bioetl_stage_backlog_records{stage="ingestion"}[15m])) > 0) and on (pipeline, run_type) (max by (pipeline, run_type) (max_over_time(bioetl_stage_lag_seconds{stage="ingestion"}[15m])) >= 300)
+        expr: |
+          max by (pipeline, run_type) (
+            (max_over_time(bioetl_stage_backlog_records{stage="ingestion"}[15m]) > 0)
+            and (max_over_time(bioetl_stage_lag_seconds{stage="ingestion"}[15m]) >= 300)
+            and (
+              ((bioetl_stage_snapshot_observed_timestamp_seconds{stage="ingestion"} > 0) > time() - 900)
+              <= time()
+            )
+          )
         for: 1m
         labels:
           severity: warning
@@ -1959,7 +1983,14 @@ groups:
           runbook: "docs/05-operations/runbooks/observability-checklist.md"
 
       - alert: BioETLStageLagHigh
-        expr: max by (pipeline, run_type, stage) (max_over_time(bioetl_stage_lag_seconds[15m])) >= 300
+        expr: |
+          max by (pipeline, run_type, stage) (
+            max_over_time(bioetl_stage_lag_seconds[15m])
+            and (
+              ((bioetl_stage_snapshot_observed_timestamp_seconds > 0) > time() - 900)
+              <= time()
+            )
+          ) >= 300
         for: 5m
         labels:
           severity: warning

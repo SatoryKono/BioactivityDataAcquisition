@@ -107,6 +107,8 @@ def test_context_clock_preserves_query_and_saved_time(uid, pid, unit, profile):
         ]
         props = {p["id"]: p["value"] for p in override["properties"]}
         assert props["unit"] == expected
+        if name == clock and pid == 99:
+            assert props["displayName"] == "Checked"
         if name != clock:
             assert props["noValue"] == "Not recorded"
 

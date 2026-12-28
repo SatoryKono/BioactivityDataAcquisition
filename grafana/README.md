@@ -53,13 +53,18 @@ retired dashboards must be removed explicitly after backup.
 **РЕШЕНИЕ**: поколение v2 — КАНОНИЧНОЕ. Isolated 100000 помечается legacy / «не использовать» во всех точках входа.
 
 
-**Five** dashboards under `grafana/dashboards/` (portfolio cap ≤7):
+Пять операторских дашбордов в `grafana/dashboards/` исчерпывают бюджет основных UID. Порядок соответствует строке навигации.
 
-0. `bioetl-control-plane-v1` — Trust / Control Plane Explorer
-1. `bioetl-overview-v2` — Overview / Fleet Command Center
-2. `bioetl-dq-v2` — Data Quality / Data Trust Explorer
-3. `bioetl-incident-v1` — Incident Workspace
-4. `bioetl-run-explorer-v1` — Run Explorer
+1. `bioetl-run-explorer-v1` — Run Explorer
+2. `bioetl-control-plane-v1` — Replay Readiness
+3. `bioetl-overview-v2` — Run Overview
+4. `bioetl-dq-v2` — Data Quality
+5. `bioetl-incident-v1` — Incident Workspace
+
+Два сервисных дашборда учитываются отдельно. Архивный Prometheus Stats
+(`rpfmFFz7z`, решение #14112) остаётся в базе Grafana вне provisioning.
+Сверяйте состав по UID и владельцам. Общее число записей в API не определяет
+паритет пяти операторских моделей.
 
 Retired (do not reintroduce without architecture review): `bioetl-runtime` (Pipeline Diagnostics, incl. retired Workflow band evidence), `bioetl-provider-health-v2` (Provider Health / Provider Explorer), Workflow Overview, Alerts & SLO, Silver Reject Explorer, Loki/Tempo Explore-only surfaces.
 
@@ -68,8 +73,8 @@ Deployed Grafana JSON must match repo after stripping volatile `id` / `version` 
 
 В Run Overview таблица `Inspect Selected Run Stages` расположена под
 `Review Provider Evidence`, вне сворачиваемого `Inspect Saved Run Evidence`.
-Пункт `Data Quality` убран из общей навигации; сама страница доступна через
-контекстные ссылки на результаты качества выбранного запуска.
+Пункт `Quality` в общей навигации открывает `4. Data Quality`.
+На эту страницу также ведут контекстные ссылки на результаты выбранного запуска.
 Справа `Review Contract Exclusions` показывает число `excluded_by_contract` и его
 долю от Bronze records out: ниже soft limit — `OK`, начиная с soft limit —
 `WARN`, начиная с hard limit — `ERROR`. Пороги загружаются из объединённой
@@ -97,7 +102,7 @@ dashboard or starts the optional monitoring stack. Exact states and selectors
 are documented in
 `tests/fixtures/grafana/control_plane_validation/README.md`.
 
-Panel `bioetl-runtime/205` (Monitor Failed Runs) estimates the failed-run counter
+Panel `bioetl-incident-v1/205` (Monitor Failed Runs) estimates the failed-run counter
 increase over the dashboard-selected window, using an instant query at its end.
 `increase` handles resets per series before the result is summed across the selected
 Pipeline and Run Type; extrapolation can produce fractional values. This is counter

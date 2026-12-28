@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-27T21:39:05.482401+00:00",
+  "generated_at": "2026-12-28T00:23:08.674728+00:00",
   "summary": {
     "total_scripts": 812,
     "status_counts": {
@@ -4099,7 +4099,7 @@
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 975,
+          "line": 978,
           "source_group": "tests",
           "text": "powershell_wrapper = (ROOT / \"scripts/ai/mcp/mcp_docker_wrapper.ps1\").read_text("
         }
@@ -4999,7 +4999,7 @@
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 955,
+          "line": 958,
           "source_group": "tests",
           "text": "smoke = ROOT / \"scripts/ai/mcp/protocol_smoke.py\""
         },
@@ -5251,7 +5251,7 @@
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 965,
+          "line": 968,
           "source_group": "tests",
           "text": "powershell = (ROOT / \"scripts/ai/mcp/support/docker_cli_resolver.ps1\").read_text("
         }
@@ -24480,7 +24480,7 @@
       "references": [
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 1029,
+          "line": 1032,
           "source_group": "tests",
           "text": "ROOT / \"scripts/migrations/archive/ci_optimizations/apply_ci_fixes.py\""
         }
@@ -25975,8 +25975,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-26",
-      "next_step": "Retain as the internal report validation and installation helper for the existing ops command router."
+      "review_by": "2027-01-30",
+      "next_step": "Keep internal to run-report-campaign. Preserve staging, replay digest verification and conflict checks when changing publication or retry."
     },
     {
       "path": "scripts/ops/observability/campaign_report_visibility.py",
@@ -26006,8 +26006,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-26",
-      "next_step": "Retain as the internal Ops HTTP and Grafana readback helper for report publication."
+      "review_by": "2027-01-30",
+      "next_step": "Keep as the report readback helper. Verify source identity, exact Run ID and Grafana frame visibility when changing the Run Explorer query."
     },
     {
       "path": "scripts/ops/observability/check_bioetl_prometheus_scrape.py",
@@ -26115,7 +26115,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3875,
+          "line": 3886,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._action_affordances import ("
         },
@@ -26161,7 +26161,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3794,
+          "line": 3805,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._apply_dsa_residual import ("
         },
@@ -26253,7 +26253,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3176,
+          "line": 3181,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26271,7 +26271,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3477,
+          "line": 3488,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._dashboard_state_followup import ("
         },
@@ -26302,7 +26302,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3778,
+          "line": 3789,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._empty_observation_contract import ("
         },
@@ -26351,19 +26351,19 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 1637,
+          "line": 1640,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3533,
+          "line": 3544,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3950,
+          "line": 3961,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import ("
         },
@@ -26400,7 +26400,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3176,
+          "line": 3181,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26418,7 +26418,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3530,
+          "line": 3541,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import apply_corrections"
         },
@@ -26512,7 +26512,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3881,
+          "line": 3892,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._incident_explanations import ("
         },
@@ -26549,19 +26549,19 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2702,
+          "line": 2703,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._incident_fleet_rows import FLEET_ROW_THEMES"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3290,
+          "line": 3301,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._incident_fleet_rows import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3801,
+          "line": 3812,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._incident_fleet_rows import ("
         },
@@ -26604,7 +26604,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3176,
+          "line": 3181,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26647,7 +26647,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3816,
+          "line": 3827,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._overview_global_alerts import ("
         },
@@ -26690,7 +26690,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3585,
+          "line": 3596,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._overview_identity import ("
         }
@@ -26734,25 +26734,25 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3552,
+          "line": 3563,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3561,
+          "line": 3572,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3580,
+          "line": 3591,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3646,
+          "line": 3657,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._provider_evidence_columns import ("
         }
@@ -26771,13 +26771,13 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3592,
+          "line": 3603,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_layout import apply_replay_layout"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3637,
+          "line": 3648,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_layout import apply_replay_layout"
         },
@@ -26802,7 +26802,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3176,
+          "line": 3181,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -26832,19 +26832,19 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3593,
+          "line": 3604,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3638,
+          "line": 3649,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3846,
+          "line": 3857,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         }
@@ -26859,13 +26859,13 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3176,
+          "line": 3181,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3547,
+          "line": 3558,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._run_explorer_columns import ("
         },
@@ -26902,7 +26902,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3770,
+          "line": 3781,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._run_selection_context import ("
         },
@@ -26975,7 +26975,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/apply_phase25_srs_prr_budget.py",
-          "line": 2124,
+          "line": 2127,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._selected_run_panels import ("
         },
@@ -27067,7 +27067,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3790,
+          "line": 3801,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._table_wrapping import apply_table_wrapping"
         },
@@ -27123,13 +27123,13 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3525,
+          "line": 3536,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._visual_usability import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3835,
+          "line": 3846,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._visual_usability import ("
         }
@@ -27167,7 +27167,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3541,
+          "line": 3552,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._workflow_scope import apply_workflow_scope"
         },
@@ -27290,7 +27290,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3924,
+          "line": 3935,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         },
@@ -27327,7 +27327,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 3176,
+          "line": 3181,
           "source_group": "other",
           "text": "*   Active handoffs already use `/d/bioetl-control-plane-v1/2-replay-readiness`. Generators: `render_nav_bus.py`, `_replay_readiness_design.py`, `_latest_complete_run_panel.py`, `_gr_db_corrections.py"
         },
@@ -27339,7 +27339,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3931,
+          "line": 3942,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase2_remainder import ("
         },
@@ -27401,19 +27401,19 @@
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 2703,
+          "line": 2704,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase4_reflow import reflow_fleet_row"
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3797,
+          "line": 3808,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase4_reflow import ("
         },
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 3973,
+          "line": 3984,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.apply_phase4_reflow import ("
         },
@@ -27562,7 +27562,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 227,
+          "line": 232,
           "source_group": "other",
           "text": "> `bash scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh`."
         },
@@ -27866,7 +27866,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/render_nav_bus.py",
-          "line": 4136,
+          "line": 4147,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana.generate_prometheus_only_dashboards import ("
         },
@@ -27891,7 +27891,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 89,
+          "line": 94,
           "source_group": "other",
           "text": "`python scripts/ops/observability/grafana/generate_trust_validation_fixtures.py`"
         },
@@ -28139,7 +28139,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 229,
+          "line": 234,
           "source_group": "other",
           "text": "> `powershell -ExecutionPolicy Bypass -File scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1`."
         },
@@ -28571,7 +28571,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 91,
+          "line": 96,
           "source_group": "other",
           "text": "`scripts/ops/observability/grafana/run_trust_fixture_closeup_matrix.ps1`."
         }
@@ -28621,7 +28621,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 213,
+          "line": 218,
           "source_group": "other",
           "text": "> `powershell -ExecutionPolicy Bypass -File scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.ps1`."
         },
@@ -28670,7 +28670,7 @@
         },
         {
           "path": "grafana/README.md",
-          "line": 204,
+          "line": 209,
           "source_group": "other",
           "text": "> `bash scripts/ops/observability/grafana/setup_grafana_screenshot_runtime.sh`."
         },
@@ -28936,7 +28936,7 @@
       "references": [
         {
           "path": "grafana/README.md",
-          "line": 94,
+          "line": 99,
           "source_group": "other",
           "text": "`python scripts/ops/observability/refresh_visual_json_baseline.py`."
         }
@@ -28968,8 +28968,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-26",
-      "next_step": "Invoke through the existing scripts.ops run-report-campaign command router."
+      "review_by": "2027-01-30",
+      "next_step": "Keep scripts.ops run-report-campaign as the public entry point. Recheck preflight, publication locking and retry source binding on router changes."
     },
     {
       "path": "scripts/ops/observability/seed_dc6_pipeline_run_report.py",
@@ -29533,7 +29533,7 @@
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 1310,
+          "line": 1313,
           "source_group": "tests",
           "text": "probe = (ROOT / \"scripts/ops/runtime/docker/docker_runtime_probe.py\").read_text("
         },
@@ -30664,7 +30664,7 @@
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 726,
+          "line": 729,
           "source_group": "tests",
           "text": "ROOT / \"scripts/ops/runtime/neo4j/neo4j-recovery-checklist.ps1\","
         }
@@ -30725,7 +30725,7 @@
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 725,
+          "line": 728,
           "source_group": "tests",
           "text": "ROOT / \"scripts/ops/runtime/neo4j/neo4j_quick_start.sh\","
         }
@@ -32156,13 +32156,13 @@
       "references": [
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 950,
+          "line": 953,
           "source_group": "tests",
           "text": "for name in (\"startup.sh\", \"startup.ps1\", \"shutdown.sh\", \"shutdown.ps1\")"
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 1247,
+          "line": 1250,
           "source_group": "tests",
           "text": "ROOT / \"scripts\" / name for name in (\"startup.ps1\", \"shutdown.ps1\")"
         },
@@ -32193,7 +32193,7 @@
       "references": [
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 950,
+          "line": 953,
           "source_group": "tests",
           "text": "for name in (\"startup.sh\", \"startup.ps1\", \"shutdown.sh\", \"shutdown.ps1\")"
         },
@@ -32224,13 +32224,13 @@
       "references": [
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 950,
+          "line": 953,
           "source_group": "tests",
           "text": "for name in (\"startup.sh\", \"startup.ps1\", \"shutdown.sh\", \"shutdown.ps1\")"
         },
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 1247,
+          "line": 1250,
           "source_group": "tests",
           "text": "ROOT / \"scripts\" / name for name in (\"startup.ps1\", \"shutdown.ps1\")"
         },
@@ -32267,7 +32267,7 @@
       "references": [
         {
           "path": "tests/architecture/test_docker_runtime_contracts.py",
-          "line": 950,
+          "line": 953,
           "source_group": "tests",
           "text": "for name in (\"startup.sh\", \"startup.ps1\", \"shutdown.sh\", \"shutdown.ps1\")"
         },

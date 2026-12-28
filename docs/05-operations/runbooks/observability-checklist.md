@@ -145,6 +145,11 @@ Check the stage observation time for the same producer, pipeline, run type and
 stage. Pushgateway may expose a terminal value long after the producer exits.
 A recent scrape alone cannot establish when the producer measured the backlog.
 
+- `BioETLStageLagHigh` requires a 15-minute maximum of at least 300 seconds
+  and a matching snapshot less than 15 minutes old. `BioETLIngestionThroughputDegraded`
+  also requires a positive ingestion backlog from the same producer. Both
+  conditions reject missing, zero, expired and future observation timestamps
+  before aggregating across instances. Missing observations do not prove recovery.
 - `BioETLStageBacklogActive` requires a positive 15-minute maximum and a
   valid stage observation less than 15 minutes old.
 - `BioETLStageBacklogObservationStale` flags positive backlog with a missing,
@@ -251,6 +256,35 @@ local deployment or a slower catalogue. Authenticated Grafana HTTP requests
 are limited to loopback addresses. Use HTTPS for Docker service aliases or
 other allowed hostnames. Publishing uses the filelock package from the
 documented dev or tests extras.
+
+### Distinguish a monitoring incident from a stale stage snapshot
+
+Before recovery, capture the evaluation time and compare each running container's
+Compose project, configuration files, image digest and bind sources with the
+intended checkout. Compare the Grafana API models with that same revision and
+profile. A matching dashboard model does not prove that a recreation will load
+the same files. Preserve the report and data mounts, Grafana database and all
+named volumes. Keep the instance-only archive `rpfmFFz7z` out of provisioning.
+
+1. Inspect `min_over_time(up[10m])` and `max_over_time(scrape_duration_seconds[10m])`
+   per target, including Prometheus itself. Compare rule-group duration with the
+   group interval and check CPU, memory and I/O pressure during the same window.
+   Simultaneous losses across targets warrant checking Docker Desktop and the
+   host before changing recording rules or concurrency limits.
+2. Compare `time() - bioetl_stage_snapshot_observed_timestamp_seconds` against
+   the 900 s observation window. Match the original series before aggregating by
+   pipeline, run type and stage. A retained high lag or positive backlog can
+   survive the process. A missing, future or old observation leaves current
+   throughput unknown. Never reset the gateway or invent a zero to silence it.
+3. Check `/api/v1/alertmanagers` and compare the firing label sets with the
+   Alertmanager API at `/api/v2/alerts`. Discover the published host port from
+   the running container. Track increases in notification errors and drops.
+   The bundled default receiver has no outbound integration. Acceptance by
+   Alertmanager alone cannot confirm delivery to a person.
+4. After recovery, sample all targets for at least ten minutes. Record timeouts
+   as failed observations. Require healthy targets and zero increases in
+   evaluation failures, missed iterations, notification errors and drops over
+   a fresh ten-minute window. Check the dashboard queries separately.
 
 ### CURRENT telemetry missing after a monitoring restart
 

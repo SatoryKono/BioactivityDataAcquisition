@@ -63,8 +63,12 @@ def test_inc01_incident_conditions_avoid_bool_label_match_traps() -> None:
         alert_map["BioETLIngestionThroughputDegraded"].get("expr", "")
     )
 
-    assert "* on (pipeline, run_type)" in ingestion
-    assert "and on (pipeline, run_type)" not in ingestion
+    # Pair backlog and lag on the full producer label set before aggregation.
+    assert "* (max_over_time(bioetl_stage_lag_seconds" in ingestion
+    for expression in (ingestion, ingestion_alert):
+        assert "on (pipeline, run_type)" not in expression
+        assert "bioetl_stage_snapshot_observed_timestamp_seconds" in expression
+        assert "> time() - 900" in expression and "<= time()" in expression
     assert ">= bool 300" in ingestion
     assert ">= 300" in ingestion_alert
     assert ">= bool 300" not in ingestion_alert

@@ -2608,7 +2608,8 @@
                 "inspect": true,
                 "minWidth": 50,
                 "wrapHeaderText": true
-              }
+              },
+              "noValue": "No result · check Run ID and panel 9406"
             },
             "overrides": [
               {
