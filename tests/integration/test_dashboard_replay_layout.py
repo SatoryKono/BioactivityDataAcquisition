@@ -34,7 +34,10 @@ def test_replay_layout_preserves_checks_and_identity_scope():
     anchors = by_id[9408]["targets"][0]
     assert anchors["parser"] == "backend"
     assert "uql" not in anchors
-    assert "present ? 1 : 0" in anchors["root_selector"]
+    assert (
+        "status = 'N/A' ? 2 : (present ? 1 : 0), priority, name"
+        in anchors["root_selector"]
+    )
     assert by_id[9408]["fieldConfig"]["defaults"]["noValue"] == "—"
     assert "Choose a Run ID in Run Explorer" in anchors["root_selector"]
     readiness_query = by_id[9418]["targets"][0]["root_selector"]

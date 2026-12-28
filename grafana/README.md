@@ -3063,10 +3063,15 @@ does not produce a reference line. The WAL panel keeps measured zero and
 
 Native and Adaptive load this UID from the matching Git file provider.
 Verify the provisioned model with `GET /api/dashboards/uid/UDdpyzz7z`.
-The query uses the exported `scrape_timeout_seconds` when present. The
-verified fallback only applies to the configuration reload recorded in the
-model. A different instance or later reload can report MISSING DATA when
-this metric is absent.
+Prometheus exports `scrape_timeout_seconds` through
+[`extra_scrape_metrics`](https://prometheus.io/docs/prometheus/3.13/configuration/configuration/).
+The provisioned table and chart use only the observed limits. During
+startup or after a reload, a job with missing or inconsistent target
+limits has no reference. Its absolute p95 stays visible and its health
+cannot become UP until the target observations agree. Check the timeout
+and the current target list in Prometheus. The separate plugin repair
+utility accepts a fallback only for an explicitly verified reload.
+Never export that temporary reference into provisioning.
 
 ### Migrate or roll back service dashboard provisioning
 

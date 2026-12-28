@@ -94,6 +94,32 @@ Follow each signal to its owner when a check fails.
 - Grafana, Renderer and Prometheus also expose their own scrape endpoints.
   Container health, scrape success and a complete panel result are separate checks.
 
+To qualify a release after a restart, wait for two uninterrupted hours plus
+two minutes for the boundary samples. Run the usual eight checks twice and
+retain both reports. Then check the full window from the same release.
+
+```bash
+python -m scripts.ops.observability.validate_live_observability --dashboard-profile adaptive --stability-2h
+```
+
+This adds an independent ninth result. The window ends 45 seconds before
+collection. The check reads raw samples for every configured job and group,
+including a baseline sample before the window. Missing samples, counter
+resets, configuration reloads and process restarts invalidate the window.
+Compare actual and expected iterations, increases in failures, missed
+iterations, notification errors and drops. Inspect the maximum duration
+and nearest-rank p95 across distinct evaluation timestamps. Investigate
+p95 at or above 30% of the interval. A duration reaching the interval fails
+the check. The current topology has one target per job and one Alertmanager.
+Multiple or missing series require a topology review.
+
+A quiet notifier cannot confirm delivery. Compare firing alert labels with
+Alertmanager separately, and record whether the window included peak load.
+When a startup probe returns HTTP 503, wait within the existing startup
+deadline for both `/-/ready` and `/api/v1/rules` to return HTTP 200 before
+checking rules and historical samples. A persistent error requires the
+rehearsed recovery procedure.
+
 Run these commands from the release checkout. Check Native and Adaptive
 separately. Both Scenes pairs are versioned. To audit the checkout without
 writing files, skip the generation command and run both checks directly.

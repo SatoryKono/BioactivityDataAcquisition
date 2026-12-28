@@ -68,6 +68,7 @@ def stamp_exact_replay_queries(payload: dict) -> None:
     _map_replay_values(evidence, "Result", {"N/A": "Not applicable"})
     evidence["description"] = (
         "SELECTED RUN · Identity anchors, missing first. Presence is not verification. "
+        "Missing P0 anchors lead the list. Non-applicable anchors come last. "
         "SELECT RUN requests an explicit Run ID; UNKNOWN means the reply lacks required "
         "anchor evidence. P0 is critical where applicable. Parent Run and Manifest IDs "
         "apply to replay runs; composite identity applies to composite runs. "
@@ -100,7 +101,8 @@ def stamp_exact_replay_queries(payload: dict) -> None:
             "(status = 'SELECT RUN' or summary.overall_status = 'SELECT RUN') ? "
             "[{'status':'SELECT RUN','label':'Run selection','present':null,"
             f"'value_full':'{select_run_action}','why':'Exact run required'}}] : "
-            "($count(rows) > 0 ? [$map(rows^(present ? 1 : 0, priority, name), "
+            "($count(rows) > 0 ? [$map(rows^(status = 'N/A' ? 2 : (present ? 1 : 0), "
+            "priority, name), "
             "function($row){$merge([$row, {'why': $row.status = 'N/A' ? "
             "($row.name in ['replay_of_run_id','replay_of_manifest_id'] ? "
             "'Applies only to replay runs' : "
