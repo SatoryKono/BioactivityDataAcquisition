@@ -353,8 +353,14 @@ def resolve_identity_source(
     host: EvidenceScopeHost, query: dict[str, str]
 ) -> tuple[_IdentityScope, ControlPlaneEvidenceService | None]:
     """Bind identity and ledger to the same verified root as manifest validation."""
+    # Parameter validation raises ValueError and belongs to the HTTP 400 path.
     try:
         scope = resolve_control_plane_identity_scope(host, query)
+    except TimeoutError:
+        raise
+    except (BioETLError, OSError) as error:
+        raise IdentitySourceError("Selected identity source unavailable") from error
+    try:
         resolver = getattr(host, "_evidence_location_resolver", None)
         if scope.selected_run_id is None or not isinstance(
             resolver, EvidenceLocationResolver
