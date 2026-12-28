@@ -37,8 +37,10 @@ STACKS = (
 SELECTOR = "grafana/plugins/bioetl-selectorshell-panel/dist-adaptive"
 CHROME = "grafana/plugins/bioetl-compactchrome-app"
 MODELS = ("dashboards", "dashboards-adaptive", "dashboards-prometheus-only")
+DATA_TARGET = "/app/data"
+REPORTS_TARGET = "/app/reports"
 LOGS = "/app/logs"
-STATE = {"/app/reports", "/app/data", LOGS}
+STATE = {REPORTS_TARGET, DATA_TARGET, LOGS}
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 Json = dict[str, Any]
 
@@ -268,13 +270,13 @@ def build(
         raise ValueError("Require a clean full release checkout")
     revision = _run("git", "rev-parse", "HEAD")
     state = {
-        "/app/reports": reports.resolve(strict=True),
-        "/app/data": data.resolve(strict=True),
+        REPORTS_TARGET: reports.resolve(strict=True),
+        DATA_TARGET: data.resolve(strict=True),
         LOGS: ROOT / "logs",
     }
     contract = yaml.safe_load(_read(ROOT, DEFAULT_CONTRACT.as_posix()))
     identity = verified_dashboard_source(
-        ROOT, contract, state["/app/data"], state["/app/reports"], producer_root
+        ROOT, contract, state[DATA_TARGET], state[REPORTS_TARGET], producer_root
     )
     env = {
         **os.environ,
