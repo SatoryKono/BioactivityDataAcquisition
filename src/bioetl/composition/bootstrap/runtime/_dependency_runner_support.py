@@ -57,8 +57,25 @@ def resolve_dependency_runner_limit(
     keys: pl.DataFrame,
     filter_ids: tuple[str, ...] | None,
     multi_filter_ids: dict[str, tuple[str, ...]] | None,
+    use_cached_bronze: bool = False,
+    dep_cfg: DependencyConfig | None = None,
+    pipeline_name: str = "",
 ) -> int | None:
-    """Return dependency-runner limit when filter inputs are present."""
+    """Retain legacy live bounds only where a key can bound the row count."""
+    select_all_matches = (
+        use_cached_bronze or pipeline_name == "chembl_target_protein_classification"
+    )
+    if (
+        select_all_matches
+        and dep_cfg is not None
+        and pipeline_name != "chembl_protein_class"
+        and dep_cfg.join_keys
+        and not filter_ids
+        and not multi_filter_ids
+    ):
+        raise ValueError(f"{pipeline_name}: empty dependency filter")
+    if select_all_matches:
+        return None
     if filter_ids is None and multi_filter_ids is None:
         return None
     return len(keys)

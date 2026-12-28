@@ -29,15 +29,22 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import MagicMock
 from tests.helpers.deterministic_ids import (
     deterministic_run_uuid_from_callsite,
     deterministic_uuid_from_callsite,
 )
 
 import pytest
+import zstandard
+
+from bioetl.composition.factories.observability_api import (
+    create_data_source_with_observability,
+)
 
 import bioetl.infrastructure.control_plane.file_run_ledger_store as run_ledger_store_module
 from bioetl.domain.context import InputFilterContext
@@ -185,7 +192,10 @@ def test_prepare_runner_inputs_applies_tracing_override_before_bundle_build() ->
 
 
 @pytest.mark.unit
-def test_prepare_runner_inputs_auto_resolves_cached_bronze_for_exact_replay_parent(
+@pytest.mark.parametrize("ids", [None, ("123", "456")])
+@pytest.mark.asyncio
+async def test_prepare_runner_inputs_auto_resolves_cached_bronze_for_exact_replay_parent(
+    ids: tuple[str, ...] | None,
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -198,7 +208,7 @@ def test_prepare_runner_inputs_auto_resolves_cached_bronze_for_exact_replay_pare
         pipeline=SimpleNamespace(heartbeat_interval=30, health_check_mode="strict"),
         observability=SimpleNamespace(tracing_enabled=False),
     )
-    yaml_config = _make_yaml_config()
+    yaml_config = _make_yaml_config(entity_type="activity")
     parent_manifest = make_run_manifest(
         manifest_id="manifest-parent",
         run_id=deterministic_run_uuid_from_callsite("test_inputs_resolver"),
@@ -235,6 +245,11 @@ def test_prepare_runner_inputs_auto_resolves_cached_bronze_for_exact_replay_pare
         ctx=_make_context(
             exact_replay=True,
             replay_of_manifest_id=parent_manifest.manifest_id,
+            input_filter=InputFilterContext.disabled()
+            if ids is None
+            else InputFilterContext.from_ids(
+                filter_ids=ids, filter_field="activity_id"
+            ),
         ),
         get_settings_fn=lambda: settings,
         load_pipeline_config_fn=lambda _pipeline: yaml_config,
@@ -246,6 +261,42 @@ def test_prepare_runner_inputs_auto_resolves_cached_bronze_for_exact_replay_pare
     assert result.cached_bronze.bronze_path == str(bronze_root / "chembl" / "activity")
     assert result.cached_bronze.bronze_date == "2026-05-08"
     assert result.runtime_config.replay_anchor_date == "2026-05-08"
+    if ids is not None:
+        assert result.filter_config is not None
+        assert result.filter_config.direct_filter_ids == ids
+        assert result.filter_config.filter_field == "activity_id"
+
+    rows = [
+        {"activity_id": 123, "component": 1},
+        {"activity_id": 999, "component": 2},
+        {"activity_id": 123, "component": 1},
+        {"activity_id": 456, "component": 3},
+    ]
+    for date, suffix, batch in [
+        ("2026-05-08", "abc", rows[:2]),
+        ("2026-05-08", "def", rows[2:]),
+        ("2026-05-09", "ghi", rows[:1]),
+    ]:
+        folder = bronze_root / "chembl" / "activity" / date
+        folder.mkdir(parents=True, exist_ok=True)
+        payload = "".join(json.dumps(row) + "\n" for row in batch)
+        (folder / f"batch_{date}_{suffix}.jsonl.zst").write_bytes(
+            zstandard.ZstdCompressor().compress(payload.encode())
+        )
+    live_factory = MagicMock()
+    source = create_data_source_with_observability(
+        create_data_source_fn=live_factory,
+        settings=settings,
+        pipeline_config=yaml_config,
+        logger=MagicMock(),
+        filter_config=result.filter_config,
+        shared_metrics=MagicMock(),
+        pipeline_name="chembl_activity",
+        cached_bronze=result.cached_bronze,
+    )
+    actual = [row async for row in source.fetch("activity")]
+    assert actual == (rows if ids is None else [rows[0], rows[2], rows[3]])
+    live_factory.assert_not_called()
 
 
 @pytest.mark.unit
@@ -489,3 +540,33 @@ def test_validate_pk_contract_requires_technical_primary_key() -> None:
 
     with pytest.raises(ValueError, match="technical_primary_key must be non-empty"):
         _assembly.validate_pk_contract(config)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    ("mode", "cached", "forward"),
+    [
+        ("enricher", True, False),
+        ("enricher", False, True),
+        ("dependency", True, True),
+        ("isolated", True, True),
+    ],
+)
+def test_cached_enricher_keeps_snapshot_and_filter_provenance(
+    mode: str, cached: bool, forward: bool
+) -> None:
+    from bioetl.composition.runtime_builders._runner_builder_orchestration import (
+        create_runner,
+    )
+    from bioetl.domain.context import CachedBronzeContext
+    from bioetl.domain.types import ExecutionContext
+
+    ctx, inputs, factory = MagicMock(), MagicMock(), MagicMock()
+    ctx.execution_context = ExecutionContext(mode)
+    inputs.cached_bronze = CachedBronzeContext(enabled=cached)
+    original = inputs.filter_config
+    create_runner(factory=factory, ctx=ctx, inputs=inputs)
+    request = factory.create_runner.call_args.args[0]
+    assert request.filter_config is (original if forward else None)
+    assert inputs.filter_config is original
+    assert request.cached_bronze is inputs.cached_bronze

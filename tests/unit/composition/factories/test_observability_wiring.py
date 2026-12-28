@@ -49,7 +49,7 @@ from bioetl.infrastructure.schemas.pipeline_config import PipelineYamlConfig
 pytestmark = pytest.mark.unit
 
 
-def test_cached_bronze_factory_bypasses_input_filter() -> None:
+def test_cached_bronze_factory_forwards_input_filter() -> None:
     cache_factory = MagicMock()
     live_factory = MagicMock()
     filter_config = MagicMock()
@@ -66,7 +66,7 @@ def test_cached_bronze_factory_bypasses_input_filter() -> None:
         create_data_source_impl_fn=live_factory,
     )
     assert result is cache_factory.return_value
-    assert "filter_config" not in cache_factory.call_args.kwargs
+    assert cache_factory.call_args.kwargs["filter_config"] is filter_config
     live_factory.assert_not_called()
 
 
