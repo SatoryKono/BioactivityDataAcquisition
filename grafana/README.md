@@ -173,6 +173,16 @@ ______________________________________________________________________
 > Reproducible evidence passes explicit `--theme dark|light`, `--width`, and
 > `--height`; the Playwright manifest records requested and actual theme and
 > viewport. Closure runs cover `1600px` and responsive `1024px` in both themes.
+Для отдельного реестра запросов выполните
+`python -m scripts.engineering.qa.report_dashboard_panel_audit_matrix --query-output reports/local/query-matrix.csv`.
+Обычный отчёт по панелям остаётся отдельным. Реестр перечисляет цели запросов,
+скрытые переменные, запросы Selector Shell и ссылки на кадры других панелей.
+Профиль `canonical` соответствует Native. Счётчик строк включает повторения
+между профилями. Панели без запросов остаются в инвентаре моделей.
+Сверяйте исполнение по профилю, UID, панели, виду запроса и refId, а также
+по хешу самой спецификации. Статус `NOT VERIFIED` требует проверки ответа
+источника и преобразованного кадра на выбранном временном срезе.
+
 > The canonical audit matrix command is
 > `python -m scripts.ops render-grafana-matrix`. It captures 1366×768,
 > 1440×900, and 1920×1080 first viewports in Dark and Light, the narrow
