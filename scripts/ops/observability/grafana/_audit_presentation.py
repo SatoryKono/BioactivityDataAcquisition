@@ -166,9 +166,9 @@ def _set_wrap(properties: list[dict[str, Any]], *, enabled: bool) -> None:
 def _stamp_run_explorer_wrap(panel: dict[str, Any]) -> None:
     """Keep twenty native rows stable; full identity stays available in Inspect."""
     panel["options"].setdefault("footer", {})["enablePagination"] = False
-    # TableNG adds 12 px padding per row. At h=30 the usable grid is
-    # 1082 px, including a 50 px header and twenty 51 px rows at 2x.
-    panel["options"]["maxRowHeight"] = 39
+    # The 1082 px grid includes a wrapped header AND a count footer.
+    # At 200% those take 106 px, plus TableNG adds 12 px per data row.
+    panel["options"]["maxRowHeight"] = 36
     custom = panel["fieldConfig"]["defaults"]["custom"]
     custom.update(
         wrapText=False,
@@ -240,16 +240,15 @@ def _stamp_panel_presentation(dashboard: dict[str, Any], panel: dict[str, Any]) 
         _stamp_run_explorer_wrap(panel)
         return
     if uid == "bioetl-dq-v2" and panel_id == 9406:
-        for override in panel.get("fieldConfig", {}).get("overrides", []):
-            if override.get("matcher", {}).get("options") in {
-                _DQ_REASON,
-                _RUN_REASON,
-            }:
-                override["properties"][:] = [
-                    prop
-                    for prop in override["properties"]
-                    if prop.get("id") != _CUSTOM_WIDTH
-                ]
+        # Six columns must share the grid at 200%. Keep full long reasons
+        # available in Inspect, and let short status labels wrap.
+        panel["fieldConfig"]["defaults"]["custom"]["wrapText"] = True
+        for override in panel["fieldConfig"]["overrides"]:
+            override["properties"][:] = [
+                prop
+                for prop in override["properties"]
+                if prop.get("id") != _CUSTOM_WIDTH
+            ]
         return
     if uid != "bioetl-overview-v2":
         return

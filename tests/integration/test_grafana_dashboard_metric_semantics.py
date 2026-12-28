@@ -229,6 +229,14 @@ def test_operator_context_shell_panels_preserve_canonical_semantics(
     assert identity["type"] == "stat"
     assert identity["targets"][0]["panelId"] == 9406
     assert "Open run identity" in panels[9406]["targets"][0]["root_selector"]
+    fields = panels[9406]["fieldConfig"]
+    assert fields["defaults"]["custom"]["inspect"] is True
+    assert fields["defaults"]["custom"]["wrapText"] is True
+    assert not any(
+        prop["id"] == "custom.width"
+        for field in fields["overrides"]
+        for prop in field["properties"]
+    )
     processed = panels[9403]
     _assert_processed_records_target_contract(processed)
     description = processed["description"]
