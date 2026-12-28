@@ -1,5 +1,7 @@
 """Validate UniProt input formats at the record and Silver boundaries."""
 
+from __future__ import annotations
+
 from pathlib import Path
 
 import pandas as pd
