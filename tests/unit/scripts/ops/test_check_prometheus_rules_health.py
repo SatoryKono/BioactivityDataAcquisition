@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from pathlib import Path
 
+import hashlib
 import json
 from urllib.parse import parse_qs, urlsplit
 
@@ -337,3 +339,136 @@ def test_tracked_rules_bundle_sha256_is_stable() -> None:
     second = mod.tracked_rules_bundle_sha256(mod.DEFAULT_RULES_DIR)
     assert first == second
     assert len(first) == 64
+
+
+@pytest.fixture
+def release_rules(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict:
+    """Two same-name recordings and an alert beyond the sentinel suite."""
+    records = [
+        {"record": "x", "expr": 'a{z="1",b="2"}', "labels": {"scope": scope}}
+        for scope in ("gold", "silver")
+    ]
+    tracked = [*records, {"alert": "Quiet", "expr": "x == 0", "for": "2m"}]
+    group = {"name": "bioetl_example", "interval": "30s", "rules": tracked}
+    path = tmp_path / "bioetl.yml"
+    path.write_text(json.dumps({"groups": [group]}), encoding="utf-8")
+    receipt = {
+        "revision": "a" * 40,
+        "files": {
+            "grafana/prometheus-rules/bioetl.yml": hashlib.sha256(
+                path.read_bytes()
+            ).hexdigest()
+        },
+    }
+    (tmp_path / "release.json").write_text(json.dumps(receipt), encoding="utf-8")
+    stamp = datetime.now(UTC).isoformat()
+    live = [
+        {
+            "name": "x",
+            "type": "recording",
+            "query": 'a{b="2",z="1"}',
+            "labels": r["labels"],
+            "lastEvaluation": stamp,
+            "health": "ok",
+        }
+        for r in records
+    ]
+    live.append(
+        {
+            "name": "Quiet",
+            "type": "alerting",
+            "query": "x == 0",
+            "duration": 120,
+            "keepFiringFor": 0,
+            "annotations": {},
+            "lastEvaluation": stamp,
+            "health": "ok",
+        }
+    )
+    group.update(
+        file="/etc/prometheus/rules/bioetl.yml",
+        interval=30,
+        limit=0,
+        rules=live,
+        lastEvaluation=stamp,
+    )
+
+    def fetch(url: str, *, timeout: float) -> dict:
+        if "/format_query?" in url:
+            assert parse_qs(urlsplit(url).query)["query"] == [records[0]["expr"]]
+            return {"status": "success", "data": 'a{b="2",z="1"}'}
+        if url.endswith("/rules"):
+            return {"status": "success", "data": {"groups": [group]}}
+        return {"status": "success", "data": {"result": [{"value": [0, "0"]}]}}
+
+    monkeypatch.setattr(mod, "_fetch_json", fetch)
+    return group
+
+
+def _check_release(path: Path) -> mod.HealthReport:
+    return mod.check_rules_health(
+        rules_dir=path, release_manifest=path / "release.json", skip_if_unreachable=True
+    )
+
+
+def test_release_accepts_canonical_matchers_and_duplicate_names(
+    tmp_path: Path, release_rules: dict
+) -> None:
+    report = _check_release(tmp_path)
+    assert report.ok and report.release_revision == "a" * 40
+    assert report.bioetl_rules == 3
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "labels",
+        "expression",
+        "order",
+        "stale",
+        "duration",
+        "missing",
+        "interval",
+        "unknown",
+        "file",
+        "digest",
+    ],
+)
+def test_release_rejects_drift(
+    change: str, tmp_path: Path, release_rules: dict
+) -> None:
+    rules = release_rules["rules"]
+    if change == "labels":
+        rules[1]["labels"] = rules[0]["labels"]
+    elif change == "expression":
+        rules[0]["query"] = 'a{b="2",z="3"}'
+    elif change == "order":
+        rules.reverse()
+    elif change == "stale":
+        rules[1]["lastEvaluation"] = "2000-01-01T00:00:00Z"
+    elif change == "duration":
+        rules[-1]["duration"] = 60
+    elif change == "missing":
+        rules.pop()
+    elif change == "interval":
+        release_rules["interval"] = 60
+    elif change == "unknown":
+        rules[0]["health"] = "unknown"
+    elif change == "file":
+        release_rules["file"] = "other.yml"
+    else:
+        (tmp_path / "bioetl.yml").write_bytes(b"groups: []")
+    report = _check_release(tmp_path)
+    assert not report.ok and report.release_issues
+
+
+def test_release_never_skips_unreachable(
+    tmp_path: Path, release_rules: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def unavailable(*_args: object, **_kwargs: object) -> None:
+        raise TimeoutError
+
+    monkeypatch.setattr(mod, "_fetch_json", unavailable)
+    report = _check_release(tmp_path)
+    assert not report.ok and not report.skipped_unreachable
+    assert report.query_errors

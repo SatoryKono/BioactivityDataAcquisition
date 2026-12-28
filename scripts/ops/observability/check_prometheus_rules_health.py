@@ -24,6 +24,7 @@ import re
 import sys
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
 from itertools import pairwise
 from pathlib import Path
 from typing import Any
@@ -310,6 +311,8 @@ class HealthReport:
     expr_parity_issues: list[str] = field(default_factory=list)
     skipped_unreachable: bool = False
     tracked_rules_sha256: str | None = None
+    release_revision: str | None = None
+    release_issues: list[str] = field(default_factory=list)
 
 
 def _fetch_json(url: str, *, timeout: float) -> Any:
@@ -567,6 +570,157 @@ def _evaluation_signals(
     return values[0], values[1]
 
 
+def _duration_seconds(value: str) -> int:
+    match = re.fullmatch(r"(\d+)([smh])", value)
+    if not match:
+        raise ValueError("Unexpected release duration")
+    return int(match[1]) * {"s": 1, "m": 60, "h": 3600}[match[2]]
+
+
+def _release_groups(
+    manifest: Path, directory: Path
+) -> tuple[str, dict[tuple[str, str], Any]]:
+    import yaml
+
+    receipt = json.loads(manifest.read_bytes())
+    revision = receipt["revision"]
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("Invalid release revision")
+    expected = {
+        Path(key).name: digest
+        for key, digest in receipt["files"].items()
+        if re.fullmatch(r"grafana/prometheus-rules/[^/]+\.yml", key)
+    }
+    paths = {p.name: p for p in directory.glob(_RULE_FILE_GLOB)}
+    if not expected or expected.keys() != paths.keys():
+        raise ValueError("Release rule file inventory mismatch")
+    groups = {}
+    for name, path in paths.items():
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != expected[name]:
+            raise ValueError("Release rule digest mismatch")
+        for group in yaml.safe_load(raw)["groups"]:
+            key = name, group["name"]
+            if key in groups or not group["rules"]:
+                raise ValueError("Duplicate or empty release group")
+            groups[key] = group
+    if not groups:
+        raise ValueError("Empty release")
+    return revision, groups
+
+
+def _recent_evaluation(row: Mapping[str, Any], now: datetime, interval: int) -> bool:
+    stamp = datetime.fromisoformat(row["lastEvaluation"])
+    return 0 <= (now - stamp).total_seconds() <= 2 * interval
+
+
+def _expression_matches(
+    expr: str, query: str, prometheus_url: str, timeout: float
+) -> bool:
+    # Prometheus sorts label matchers and prints e.g. 90s as 1m30s.
+    # Use its parser only on differences. Formatting never executes a query.
+    if not expr.strip() or not query.strip():
+        return False
+    if normalize_promql(expr) == normalize_promql(query):
+        return True
+    result = _fetch_json(
+        f"{prometheus_url.rstrip('/')}/api/v1/format_query?{urlencode({'query': expr})}",
+        timeout=timeout,
+    )
+    return result["status"] == "success" and normalize_promql(
+        result["data"]
+    ) == normalize_promql(query)
+
+
+def _rule_matches(rule: Mapping[str, Any], live: Mapping[str, Any]) -> bool:
+    alert = "alert" in rule
+    if alert and (
+        live["duration"] != _duration_seconds(rule.get("for", "0s"))
+        or live["keepFiringFor"] != _duration_seconds(rule.get("keep_firing_for", "0s"))
+        or live["annotations"] != rule.get("annotations", {})
+    ):
+        return False
+    return (
+        live["type"] == ("alerting" if alert else "recording")
+        and live["name"] == rule["alert" if alert else "record"]
+        and live.get("labels", {}) == rule.get("labels", {})
+        and live["health"] == "ok"
+        and not live.get("lastError")
+    )
+
+
+def _compare_release_group(
+    expected: Mapping[str, Any],
+    live: Mapping[str, Any],
+    now: datetime,
+    prometheus_url: str,
+    timeout: float,
+) -> list[str]:
+    name = expected["name"]
+    interval = _duration_seconds(expected["interval"])
+    if (
+        not interval
+        or live["interval"] != interval
+        or live["limit"] != expected.get("limit", 0)
+        or not _recent_evaluation(live, now, interval)
+    ):
+        return [f"{name}: group settings or last evaluation mismatch"]
+    if len(expected["rules"]) != len(live["rules"]):
+        return [f"{name}: rule count mismatch"]
+    issues = []
+    for index, (rule, row) in enumerate(
+        zip(expected["rules"], live["rules"], strict=True)
+    ):
+        if not (
+            _rule_matches(rule, row)
+            and _recent_evaluation(row, now, interval)
+            and _expression_matches(
+                str(rule["expr"]), row["query"], prometheus_url, timeout
+            )
+        ):
+            issues.append(
+                f"{name}[{index}]: {rule.get('record') or rule.get('alert')} mismatch"
+            )
+    return issues
+
+
+def _release_parity(
+    manifest: Path,
+    directory: Path,
+    payload: Mapping[str, Any] | None,
+    prometheus_url: str,
+    timeout: float,
+) -> tuple[str | None, list[str]]:
+    import yaml
+
+    now = datetime.now(UTC)
+    try:
+        revision, expected = _release_groups(manifest, directory)
+        live = {}
+        for row in _group_rows(payload or {}):
+            key = Path(row["file"]).name, row["name"]
+            if key in live:
+                return revision, ["Duplicate live rule group"]
+            live[key] = row
+        if live.keys() != expected.keys():
+            return revision, ["Live rule groups differ from release manifest"]
+        issues = []
+        for key, group in expected.items():
+            issues.extend(
+                _compare_release_group(group, live[key], now, prometheus_url, timeout)
+            )
+        return revision, issues
+    except (
+        OSError,
+        ValueError,
+        TypeError,
+        KeyError,
+        AttributeError,
+        yaml.YAMLError,
+    ) as exc:
+        return None, [f"Cannot verify release rule manifest ({type(exc).__name__})"]
+
+
 def _expr_parity_result(
     *,
     enabled: bool,
@@ -593,6 +747,7 @@ def check_rules_health(
     expr_parity: bool = False,
     rules_dir: Path | None = None,
     skip_if_unreachable: bool = False,
+    release_manifest: Path | None = None,
 ) -> HealthReport:
     """Inspect /api/v1/rules + evaluation counters for silent partial failures."""
     query_errors: list[str] = []
@@ -607,7 +762,19 @@ def check_rules_health(
         (failures is not None and failures > 0) or (missed is not None and missed > 0)
     )
     unreachable = any(item.startswith("rules API") for item in query_errors)
-    skipped_unreachable = bool(skip_if_unreachable and unreachable)
+    skipped_unreachable = bool(
+        skip_if_unreachable and unreachable and release_manifest is None
+    )
+    revision = None
+    release_issues: list[str] = []
+    if release_manifest is not None:
+        revision, release_issues = _release_parity(
+            release_manifest,
+            rules_dir or DEFAULT_RULES_DIR,
+            rules_payload,
+            prometheus_url,
+            timeout,
+        )
     expr_parity_checked, expr_parity_skipped, expr_parity_issues, tracked_sha = (
         _expr_parity_result(
             enabled=expr_parity,
@@ -621,6 +788,7 @@ def check_rules_health(
         and (not query_errors)
         and (not metric_bad)
         and (not expr_parity_issues)
+        and not release_issues
     )
     return HealthReport(
         ok=ok,
@@ -636,6 +804,8 @@ def check_rules_health(
         expr_parity_issues=expr_parity_issues,
         skipped_unreachable=skipped_unreachable,
         tracked_rules_sha256=tracked_sha,
+        release_revision=revision,
+        release_issues=release_issues,
     )
 
 
@@ -658,6 +828,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "--expr-parity",
         action="store_true",
         help="Compare live /api/v1/rules expressions against tracked YAML sentinels",
+    )
+    parser.add_argument(
+        "--release-manifest",
+        type=Path,
+        help="Require all groups and rules to match a local release receipt",
     )
     parser.add_argument(
         "--rules-dir",
@@ -688,6 +863,8 @@ def _report_payload(report: HealthReport) -> dict[str, object]:
         "expr_parity_issues": report.expr_parity_issues,
         "skipped_unreachable": report.skipped_unreachable,
         "tracked_rules_sha256": report.tracked_rules_sha256,
+        "release_revision": report.release_revision,
+        "release_issues": report.release_issues,
     }
 
 
@@ -706,6 +883,8 @@ def _print_text_report(report: HealthReport) -> None:
         )
     for error in report.query_errors:
         print(f"[FAIL] {error}")
+    for error in report.release_issues:
+        print(f"[FAIL] release {error}")
     for error in report.expr_parity_issues:
         print(f"[FAIL] expr-parity {error}")
     if report.expr_parity_skipped or report.skipped_unreachable:
@@ -729,6 +908,7 @@ def main(argv: list[str] | None = None) -> int:
         fail_on_metric_signals=not args.allow_metric_signals,
         expr_parity=args.expr_parity,
         rules_dir=Path(args.rules_dir),
+        release_manifest=args.release_manifest,
         skip_if_unreachable=skip_if_unreachable,
     )
     if args.json:
