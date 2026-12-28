@@ -474,6 +474,97 @@ async def test_default_request_uses_snapshot_without_another_scan(
 
 
 @pytest.mark.asyncio
+async def test_cold_browse_joins_the_publisher_without_sharing_an_exact_lookup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cache = RunExplorerSnapshotCache()
+    started = asyncio.Event()
+    release = asyncio.Event()
+
+    async def publish(_host: object) -> None:
+        started.set()
+        await release.wait()
+        cache._stored = {**_page(), "items": [_row(), _row()], "count": 2}
+
+    monkeypatch.setattr(cache, "_publish", publish)
+    host = SimpleNamespace(
+        _read_optional_param=HealthServerRoutingMixin._read_optional_param,
+        _run_explorer_snapshot=cache,
+        _send_payload_response=AsyncMock(),
+    )
+    query = _parsed_default_query() | {"limit": "1"}
+    refresh = asyncio.create_task(cache.refresh_once(host))
+    await asyncio.wait_for(started.wait(), 2)
+    try:
+        for key in ("run_id", "lookup_run_id"):
+            args = _browse_kwargs(query | {key: "exact"}, limit=1)
+            args.pop("view")
+            assert await asyncio.wait_for(cache.read_scoped(**args), 1) is None
+        browse = asyncio.create_task(
+            routing.handle_pipeline_run_reports_list(host, None, query)
+        )
+        await asyncio.sleep(0)
+        assert not browse.done()
+    finally:
+        release.set()
+        await refresh
+    await asyncio.wait_for(browse, 2)
+    result = host._send_payload_response.await_args.args[2]
+    assert result["count"] == len(result["items"]) == 1
+    assert result["items"][0]["run_id"] == "kept"
+
+
+@pytest.mark.asyncio
+async def test_aborted_scan_wakes_waiters_and_rechecks_source(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cache = RunExplorerSnapshotCache()
+    started = asyncio.Event()
+
+    async def publish(_host: object) -> None:
+        started.set()
+        await asyncio.Event().wait()
+
+    monkeypatch.setattr(cache, "_publish", publish)
+    cache._stored = {**_page(), "report_root": "different-root"}
+    kwargs = _browse_kwargs(_parsed_default_query(), limit=20)
+    kwargs.pop("view")
+    source = Mock()
+    owner = asyncio.create_task(cache.refresh_once(source))
+    await asyncio.wait_for(started.wait(), 2)
+    follower = asyncio.create_task(cache.refresh_once(source))
+    reader = asyncio.create_task(cache.read_scoped(**kwargs))
+    await asyncio.sleep(0)
+    assert not follower.done() and not reader.done()
+    await stop_run_explorer_snapshot(owner)
+    await asyncio.wait_for(follower, 2)
+    assert await asyncio.wait_for(reader, 2) is None
+    assert cache._refreshing is None
+
+
+@pytest.mark.asyncio
+async def test_slow_publisher_yields_before_the_next_generation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cache = RunExplorerSnapshotCache()
+    intervals = []
+    ticks = iter((0.0, 3.0))
+
+    async def delay(duration: float) -> None:
+        intervals.append(duration)
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr(
+        snapshot_module, "time", SimpleNamespace(monotonic=ticks.__next__)
+    )
+    monkeypatch.setattr(snapshot_module, "asyncio", SimpleNamespace(sleep=delay))
+    monkeypatch.setattr(cache, "refresh_once", AsyncMock())
+    with pytest.raises(asyncio.CancelledError):
+        await run_periodic_run_explorer_snapshot(cache, Mock(), interval_seconds=1.0)
+    assert intervals == [1.0]
+
+
+@pytest.mark.asyncio
 async def test_scoped_request_still_scans_when_snapshot_exists(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -1814,7 +1814,7 @@
                       },
                       "pending": {
                         "text": "PENDING",
-                        "color": "dark-orange"
+                        "color": "text"
                       }
                     }
                   }
@@ -2546,7 +2546,7 @@
                           },
                           "1": {
                             "text": "DEGRADED",
-                            "color": "orange"
+                            "color": "text"
                           }
                         }
                       },
@@ -3982,7 +3982,7 @@
                           },
                           "pending": {
                             "text": "PENDING",
-                            "color": "dark-orange"
+                            "color": "text"
                           }
                         }
                       }

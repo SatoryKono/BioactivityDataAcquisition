@@ -60,7 +60,7 @@ it('directs a missing selection to the catalog without reading run evidence', ()
 
 it('shows loading until the exact run has returned its saved assessment', async () => {
   request.mockResolvedValue({
-    ok: true, json: async () => ({ replay_readiness: [{ verdict: 'READY' }], status_cache: freshCache }),
+    ok: true, json: async () => ({ run_id: RUN, replay_readiness: [{ run_id: RUN, verdict: 'READY' }], status_cache: freshCache }),
   });
   render(<ReplayVerdict {...props(RUN)} />);
   expect(screen.getByRole('status')).toHaveTextContent('Loading saved readiness');
@@ -71,7 +71,7 @@ it('shows loading until the exact run has returned its saved assessment', async 
 
 it('invalidates the previous request when a different Run ID is selected', async () => {
   request.mockReturnValueOnce(new Promise(() => {})).mockResolvedValueOnce({
-    ok: true, json: async () => ({ replay_readiness: [{ verdict: 'BLOCKED' }] }),
+    ok: true, json: async () => ({ run_id: 'other-run', replay_readiness: [{ run_id: 'other-run', verdict: 'BLOCKED' }] }),
   });
   const view = render(<ReplayVerdict {...props(RUN)} />);
   const originalSignal = request.mock.calls[0][1].signal as AbortSignal;
@@ -83,7 +83,7 @@ it('invalidates the previous request when a different Run ID is selected', async
 
 it('keeps source failure distinct from a successful response without an assessment', async () => {
   request.mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({
-    ok: true, json: async () => ({ replay_readiness: [] }),
+    ok: true, json: async () => ({ run_id: 'other-run', replay_readiness: [] }),
   });
   const view = render(<ReplayVerdict {...props(RUN)} />);
   const alert = await screen.findByRole('alert');
@@ -95,7 +95,7 @@ it('keeps source failure distinct from a successful response without an assessme
 
 it('refreshes the same Run ID after a source failure', async () => {
   request.mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({
-    ok: true, json: async () => ({ replay_readiness: [{ verdict: 'READY' }], status_cache: freshCache }),
+    ok: true, json: async () => ({ run_id: RUN, replay_readiness: [{ run_id: RUN, verdict: 'READY' }], status_cache: freshCache }),
   });
   render(<ReplayVerdict {...props(RUN)} />);
   expect(await screen.findByRole('alert')).toHaveTextContent(nextActions['QUERY ERROR']);
@@ -119,7 +119,7 @@ it.each([
     request.mockResolvedValue({
       ok: true,
       json: async () => ({
-        replay_readiness: [{ verdict, blockers: 'terminal_status, another_check' }],
+        run_id: RUN, replay_readiness: [{ run_id: RUN, verdict, blockers: 'terminal_status, another_check' }],
         status_cache: freshCache,
       }),
     });
@@ -145,7 +145,7 @@ it('keeps a long first blocker readable without changing the blocked verdict', a
   const blocker = 'manifest_checksum_mismatch_for_selected_run_identity_anchor';
   request.mockResolvedValue({
     ok: true,
-    json: async () => ({ replay_readiness: [{ verdict: 'BLOCKED', blockers: blocker }] }),
+    json: async () => ({ run_id: RUN, replay_readiness: [{ run_id: RUN, verdict: 'BLOCKED', blockers: blocker }] }),
   });
   render(<ReplayVerdict {...props(RUN)} />);
   expect(await screen.findByText('BLOCKED')).toBeInTheDocument();
@@ -162,7 +162,7 @@ it.each([
 ])('does not show READY without a usable cache (%j)', async (status_cache) => {
   request.mockResolvedValue({
     ok: true,
-    json: async () => ({ replay_readiness: [{ verdict: 'READY' }], status_cache }),
+    json: async () => ({ run_id: RUN, replay_readiness: [{ run_id: RUN, verdict: 'READY' }], status_cache }),
   });
   render(<ReplayVerdict {...props(RUN)} />);
   expect(await screen.findByRole('alert')).toHaveTextContent('SOURCE ERROR');
@@ -192,7 +192,7 @@ it('shows a fetch timeout as SOURCE TIMEOUT without a checks link', async () => 
 it('shows the source label and retry action returned for a failed assessment', async () => {
   request.mockResolvedValue({
     ok: true,
-    json: async () => ({ replay_readiness: [{ verdict: 'QUERY ERROR', status_display: 'SOURCE QUEUE' }] }),
+    json: async () => ({ run_id: RUN, replay_readiness: [{ run_id: RUN, verdict: 'QUERY ERROR', status_display: 'SOURCE QUEUE' }] }),
   });
   render(<ReplayVerdict {...props(RUN)} />);
   const queue = await screen.findByText('SOURCE QUEUE');
@@ -200,4 +200,54 @@ it('shows the source label and retry action returned for a failed assessment', a
   expect(queue.closest('output')?.querySelector('[aria-hidden="true"]')).toHaveTextContent('…');
   expect(screen.getByText(nextActions['QUERY ERROR'])).toBeInTheDocument();
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
+});
+
+it.each([
+  ['other-run', RUN],
+  [RUN, 'other-run'],
+  [undefined, RUN],
+  [RUN, undefined],
+])('rejects inconsistent saved evidence (%s, %s)', async (run_id, assessmentRunId) => {
+  request.mockResolvedValue({
+    ok: true,
+    json: async () => ({
+      run_id, replay_readiness: [{ run_id: assessmentRunId, verdict: 'READY' }], status_cache: freshCache,
+    }),
+  });
+  render(<ReplayVerdict {...props(RUN)} />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('SOURCE ERROR');
+  expect(screen.queryByText('READY')).not.toBeInTheDocument();
+  expect(screen.queryByRole('link')).not.toBeInTheDocument();
+});
+
+it.each([
+  [{ run_id: RUN, verdict: 'BLOCKED', status_display: 'READY' }],
+  [{ run_id: RUN, verdict: 'READY' }, { run_id: RUN, verdict: 'BLOCKED' }],
+].map((rows) => ({ rows })))('rejects contradictory assessments: $rows', async ({ rows }) => {
+  request.mockResolvedValue({
+    ok: true, json: async () => ({ run_id: RUN, replay_readiness: rows, status_cache: freshCache }),
+  });
+  render(<ReplayVerdict {...props(RUN)} />);
+  expect(await screen.findByRole('alert')).toHaveTextContent('SOURCE ERROR');
+  expect(screen.queryByText('READY')).not.toBeInTheDocument();
+});
+
+it('ignores an old ready response after returning to the original run', async () => {
+  let finish!: (response: unknown) => void;
+  const early = new Promise((resolve) => { finish = resolve; });
+  const ready = {
+    ok: true,
+    json: async () => ({ run_id: RUN, replay_readiness: [{ run_id: RUN, verdict: 'READY' }], status_cache: freshCache }),
+  };
+  request.mockReturnValueOnce(early).mockReturnValueOnce(new Promise(() => {})).mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({ run_id: RUN, replay_readiness: [{ run_id: RUN, verdict: 'BLOCKED' }] }),
+  });
+  const view = render(<ReplayVerdict {...props(RUN)} />);
+  view.rerender(<ReplayVerdict {...props('other-run')} />);
+  view.rerender(<ReplayVerdict {...props(RUN)} />);
+  expect(await screen.findByText('BLOCKED')).toBeInTheDocument();
+  await act(async () => { finish(ready); await early; });
+  expect(screen.queryByText('READY')).not.toBeInTheDocument();
+  expect(screen.getByText('BLOCKED')).toBeInTheDocument();
 });

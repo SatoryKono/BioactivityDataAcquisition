@@ -19,10 +19,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 import sys
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import asdict, dataclass, field
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -33,6 +35,7 @@ from scripts.engineering.common.repo_paths import REPO_ROOT
 
 DEFAULT_PROMETHEUS_URL = "http://127.0.0.1:9090"
 BIOETL_RULE_FILE_HINT = "bioetl"
+_RULE_FILE_GLOB = "*.yml"
 DEFAULT_RULES_DIR = REPO_ROOT / "grafana" / "prometheus-rules"
 EXPR_PARITY_SENTINELS = (
     "bioetl_provider_current_status",
@@ -44,6 +47,242 @@ EXPR_PARITY_SENTINELS = (
 )
 NAN_FALLBACK_NEEDLE = "* 0 + 3"
 NAN_DIVISION_NEEDLE = "/"
+
+
+STABILITY_SECONDS = 7200
+_RULE_OBSERVATIONS = {
+    "iterations": "prometheus_rule_group_iterations_total",
+    "missed": "prometheus_rule_group_iterations_missed_total",
+    "failures": "prometheus_rule_evaluation_failures_total",
+    "evaluation": "prometheus_rule_group_last_evaluation_timestamp_seconds",
+    "duration": "prometheus_rule_group_last_duration_seconds",
+    "interval": "prometheus_rule_group_interval_seconds",
+}
+_NOTIFIER_OBSERVATIONS = {
+    "sent": "prometheus_notifications_sent_total",
+    "errors": "prometheus_notifications_errors_total",
+    "dropped": "prometheus_notifications_dropped_total",
+    "queue": "prometheus_notifications_queue_length",
+    "capacity": "prometheus_notifications_queue_capacity",
+    "discovered": "prometheus_notifications_alertmanagers_discovered",
+    "started": "process_start_time_seconds",
+    "reloaded": "prometheus_config_last_reload_success_timestamp_seconds",
+}
+type Samples = list[tuple[float, float]]
+
+
+class ObservationError(ValueError):
+    """Static diagnosis safe to display without raw API data."""
+
+
+def _seconds(value: str) -> int:
+    interval = int(value.removesuffix("s"))
+    if not value.endswith("s") or interval < 1 or STABILITY_SECONDS % interval:
+        raise ObservationError("Unsupported sampling interval")
+    return interval
+
+
+def _expected(root: Path) -> tuple[dict[str, int], dict[str, int]]:
+    import yaml
+
+    config = yaml.safe_load((root / "prometheus.yml").read_bytes())
+    defaults = config["global"]
+    jobs = {
+        item["job_name"]: _seconds(
+            item.get("scrape_interval", defaults["scrape_interval"])
+        )
+        for item in config["scrape_configs"]
+    }
+    groups = {}
+    for path in sorted((root / "prometheus-rules").glob(_RULE_FILE_GLOB)):
+        for group in yaml.safe_load(path.read_bytes())["groups"]:
+            key = f"{path.name};{group['name']}"
+            if key in groups:
+                raise ObservationError("Duplicate configured group")
+            groups[key] = _seconds(
+                group.get("interval", defaults["evaluation_interval"])
+            )
+    if not groups or not jobs or len(jobs) != len(config["scrape_configs"]):
+        raise ObservationError("Missing or ambiguous sampling inventory")
+    return jobs, groups
+
+
+def _series(rows: list[dict[str, Any]], label: str = "") -> dict[str, Samples]:
+    series = {}
+    for row in rows:
+        key = row["metric"][label] if label else "singleton"
+        if label == "rule_group":
+            key = key.rsplit("/", 1)[-1]
+        if not key or key in series:
+            raise ObservationError(
+                "Ambiguous series for the configured single-host topology"
+            )
+        samples = [(float(t), float(v)) for t, v in row["values"]]
+        if not all(
+            math.isfinite(t) and math.isfinite(v) and v >= 0 for t, v in samples
+        ):
+            raise ObservationError("Invalid observation")
+        series[key] = samples
+    return series
+
+
+def _window(samples: Samples, interval: int, end: int) -> Samples:
+    """Keep the last observation before the window for counter deltas."""
+    start = end - STABILITY_SECONDS
+    before = [point for point in samples if point[0] <= start]
+    current = [point for point in samples if start < point[0] <= end]
+    if not before or len(current) != STABILITY_SECONDS // interval:
+        raise ObservationError(
+            f"Incomplete raw samples ({len(current)}/{STABILITY_SECONDS // interval}, "
+            f"baseline available={bool(before)})"
+        )
+    points = [before[-1], *current]
+    if start - points[0][0] > interval or end - points[-1][0] >= interval:
+        raise ObservationError("Missing window edge")
+    if any(not 0 < b[0] - a[0] <= 1.5 * interval for a, b in pairwise(points)):
+        raise ObservationError("Gap in raw samples")
+    return points
+
+
+def _aligned(
+    raw: dict[str, Samples], interval: int, end: int
+) -> dict[str, list[float]]:
+    windows = {name: _window(points, interval, end) for name, points in raw.items()}
+    if len({tuple(t for t, _ in points) for points in windows.values()}) != 1:
+        raise ObservationError("Scrape timestamps do not match")
+    return {name: [v for _, v in points] for name, points in windows.items()}
+
+
+def _delta(values: list[float]) -> int:
+    if any(not v.is_integer() for v in values):
+        raise ObservationError("Invalid counter sample")
+    if any(b < a for a, b in pairwise(values)):
+        raise ObservationError("Counter reset inside the window")
+    return int(values[-1] - values[0])
+
+
+def _group_summary(
+    values: dict[str, list[float]], interval: int, end: int
+) -> dict[str, Any]:
+    attempts = _delta(values["iterations"])
+    failures = _delta(values["failures"])
+    missed = _delta(values["missed"])
+    if any(v != interval for v in values["interval"]):
+        raise ObservationError("Unexpected evaluation interval")
+    # The same evaluation is normally observed by multiple self-scrapes.
+    durations = []
+    stamps = values["evaluation"]
+    for i, (previous, stamp) in enumerate(pairwise(stamps), start=1):
+        if stamp < previous or stamp > end:
+            raise ObservationError("Invalid evaluation clock")
+        if stamp > previous:
+            durations.append(values["duration"][i])
+    expected = STABILITY_SECONDS // interval
+    p95 = sorted(durations)[math.ceil(0.95 * len(durations)) - 1] if durations else None
+    maximum = max(durations, default=0.0)
+    return {
+        "expected": expected,
+        "attempts": attempts,
+        "observed": len(durations),
+        "missed": missed,
+        "failures": failures,
+        "interval_s": interval,
+        "max_s": maximum if durations else None,
+        "p95_s": p95,
+        "p95_under_30_percent": p95 is not None and p95 < interval * 0.3,
+        "ok": attempts == len(durations) == expected
+        and missed == failures == 0
+        and maximum < interval
+        and end - stamps[-1] < 2 * interval,
+    }
+
+
+def _delivery(values: dict[str, list[float]]) -> dict[str, Any]:
+    counts = {k: _delta(values[k]) for k in ("errors", "dropped", "sent")}
+    healthy = all(
+        n == 1 and length < capacity
+        for n, length, capacity in zip(
+            values["discovered"], values["queue"], values["capacity"], strict=True
+        )
+    )
+    return {
+        **counts,
+        "delivery_observed": counts["sent"] > 0,
+        "max_queue": max(values["queue"]),
+        "last_queue": values["queue"][-1],
+        "ok": healthy
+        and not counts["errors"]
+        and not counts["dropped"]
+        and values["queue"][-1] == 0
+        and all(len(set(values[k])) == 1 for k in ("started", "reloaded")),
+    }
+
+
+def observe_stability(
+    root: Path,
+    fetch: Callable[[str, float], dict[str, Any]],
+    url: str,
+    timeout: float,
+    end: int,
+) -> dict[str, Any]:
+    """Evaluate raw series on (end-7200s, end] in one fixed scrape topology."""
+    jobs, groups = _expected(root)
+    period = jobs["prometheus"]
+    lookback = STABILITY_SECONDS + 2 * max(jobs.values())
+
+    def query(metric: str, label: str = "") -> dict[str, Samples]:
+        selector = "up" if metric == "up" else metric + '{job="prometheus"}'
+        params = urlencode({"query": f"{selector}[{lookback}s]", "time": end})
+        result = fetch(f"{url.rstrip('/')}/api/v1/query?{params}", timeout)
+        if (
+            result["status"] != "success"
+            or result.get("warnings")
+            or result["data"]["resultType"] != "matrix"
+        ):
+            raise ObservationError("Cannot confirm the complete Prometheus response")
+        return _series(result["data"]["result"], label)
+
+    targets = query("up", "job")
+    samples = {
+        name: query(metric, "rule_group") for name, metric in _RULE_OBSERVATIONS.items()
+    }
+    if targets.keys() != jobs.keys() or any(
+        rows.keys() != groups.keys() for rows in samples.values()
+    ):
+        raise ObservationError(
+            "Observed groups or jobs differ from the configured inventory"
+        )
+    up = {}
+    for job, interval in jobs.items():
+        try:
+            values = _window(targets[job], interval, end)[1:]
+        except ObservationError as exc:
+            raise ObservationError(f"{job} scrape coverage: {exc}") from exc
+        up[job] = {"observed": len(values), "up": sum(v == 1 for _, v in values)}
+    timings = {
+        group: _group_summary(
+            _aligned({k: v[group] for k, v in samples.items()}, period, end),
+            interval,
+            end,
+        )
+        for group, interval in groups.items()
+    }
+    notifications = {
+        key: query(metric)["singleton"]
+        for key, metric in _NOTIFIER_OBSERVATIONS.items()
+    }
+    delivery = _delivery(_aligned(notifications, period, end))
+    return {
+        "start_epoch": end - STABILITY_SECONDS,
+        "end_epoch": end,
+        "targets": up,
+        "groups": timings,
+        "notifier": delivery,
+        "p95_method": "nearest rank per observed evaluation",
+        "ok": all(v["up"] == v["observed"] for v in up.values())
+        and all(v["ok"] for v in timings.values())
+        and delivery["ok"],
+    }
 
 
 @dataclass(frozen=True)
@@ -193,7 +432,7 @@ def normalize_promql(expr: str) -> str:
 def tracked_rules_bundle_sha256(rules_dir: Path) -> str:
     """Return SHA-256 of tracked Prometheus YAML files in stable path order."""
     digest = hashlib.sha256()
-    for path in sorted(rules_dir.glob("*.yml")):
+    for path in sorted(rules_dir.glob(_RULE_FILE_GLOB)):
         digest.update(path.name.encode("utf-8"))
         digest.update(b"\0")
         digest.update(path.read_bytes())
@@ -224,7 +463,7 @@ def _tracked_file_recording_exprs(path: Path) -> dict[str, list[str]]:
 def load_tracked_recording_exprs(rules_dir: Path) -> dict[str, tuple[str, ...]]:
     """Load recording-rule expressions from tracked Prometheus YAML files."""
     collected: dict[str, list[str]] = {}
-    for path in sorted(rules_dir.glob("*.yml")):
+    for path in sorted(rules_dir.glob(_RULE_FILE_GLOB)):
         for name, expressions in _tracked_file_recording_exprs(path).items():
             collected.setdefault(name, []).extend(expressions)
     return {name: tuple(exprs) for name, exprs in collected.items()}

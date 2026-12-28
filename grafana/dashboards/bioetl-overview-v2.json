@@ -2986,7 +2986,7 @@
                           },
                           "DEGRADED": {
                             "text": "DEGRADED",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "ERROR": {
                             "text": "ERROR",

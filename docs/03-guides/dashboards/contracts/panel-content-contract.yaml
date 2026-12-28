@@ -4279,7 +4279,7 @@ dashboards:
         - backend_error
         render_profiles: *id012
         service_observation:
-          purpose: Maximum five-minute per-target p95 by job in seconds is always kept. Equal, known timeouts appear as one reference in seconds. When known limits differ, jobs with a known timeout also appear as a percentage of that timeout on the right axis, with an 80% reference. Jobs without a known limit stay as absolute seconds only. Verified config values expire on reload.
+          purpose: Maximum five-minute per-target p95 by job in seconds is always kept. Equal, known timeouts appear as one reference in seconds. When known limits differ, jobs with a known timeout also appear as a percentage of that timeout on the right axis, with an 80% reference. Jobs without a known limit stay as absolute seconds only. Only observed limits are shown. Check Scrape health for missing values.
           datasource:
             type: prometheus
             uid: prometheus
@@ -4871,7 +4871,7 @@ dashboards:
         - backend_error
         render_profiles: *id012
         service_observation:
-          purpose: DOWN takes priority. MISSING DATA marks an incomplete observation. SLOW means p95 reaches 80% of that job's timeout over 5 minutes. An absent timeout is distinct from a measured zero target count.
+          purpose: DOWN takes priority. MISSING DATA marks an incomplete observation. SLOW means p95 reaches 80% of that job's timeout over 5 minutes. An absent timeout is distinct from a measured zero target count. Timeout (s) comes from Prometheus scrapes. Missing or inconsistent instance limits have no reference. Check the target inventory below.
           datasource:
             type: prometheus
             uid: prometheus
