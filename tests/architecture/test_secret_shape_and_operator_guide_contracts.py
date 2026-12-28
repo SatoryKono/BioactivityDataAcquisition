@@ -204,9 +204,7 @@ def test_gitleaks_ignore_covers_reviewed_15211_false_positives() -> None:
     followup_header = (
         "# PR #15424 / issue #15423: owner-approved reviewed immutable false positives."
     )
-    section, separator, followup = ignore.split(header, 1)[1].partition(
-        followup_header
-    )
+    section, separator, followup = ignore.split(header, 1)[1].partition(followup_header)
     assert separator == followup_header
     followup_fingerprints = [
         line for line in followup.splitlines() if line and not line.startswith("#")
