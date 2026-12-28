@@ -999,11 +999,10 @@ def _correct_runtime(uid: str, panels: dict[int, dict[str, Any]]) -> None:
 
 
 _BRONZE_PERCENTAGE_DISPLAY = "% of Bronze"
-_PROCESSED_RECORDS_NOVALUE = (
-    "SELECT RUN — no exact Run ID selected. Choose this run in Run Explorer."
-)
+_PROCESSED_RECORDS_NOVALUE = "UNKNOWN"
 _PROCESSED_RECORDS_DESCRIPTION = (
-    "SELECTED RUN · Saved accounting. In is the saved stage input. Out and losses "
+    "SELECTED RUN · Saved accounting. SELECT RUN requests an exact run in Run Explorer. "
+    "In is the saved stage input. Out and losses "
     "are record counts from the ledger outcomes. Percentages use the Bronze output "
     "as denominator. N/A means the Bronze count is zero or the outcome does not "
     "apply. UNKNOWN means the value was not recorded. PARTIAL / QUERY ERROR "
@@ -1029,7 +1028,7 @@ _DQ_STAGE_BALANCE = (
     "($rows := rows; $failed := status = 'unavailable'; "
     "$reason := $exists(reason) ? reason : ''; "
     "$reasonText := $reason = 'deadline_exceeded' ? 'SOURCE TIMEOUT' : "
-    "($reason = 'capacity_exhausted' ? 'SOURCE QUEUE' : "
+    "($reason in ['capacity_exhausted','shutting_down'] ? 'SOURCE QUEUE' : "
     "($reason = 'selector_context_mismatch' ? 'SELECTOR CONFLICT — correct selection' : "
     "($reason = 'manifest_missing' ? 'MANIFEST MISSING' : "
     "($reason = 'run_not_found' ? 'RUN NOT FOUND' : 'SOURCE ERROR')))); "
@@ -1043,7 +1042,12 @@ _DQ_STAGE_BALANCE = (
     "$trim($string($v)) : 'UNKNOWN') : 'N/A') }; "
     "$bronze := $cell('01 bronze_records','value'); "
     f"$stages := {_DQ_STAGE_SPECS}; "
-    "selection = 'required' ? [] : [$map($stages, function($s) { "
+    # Both 9403 and 9473 need an actual frame for a selection prompt.
+    "selection = 'required' and $not($failed) ? "
+    "[{'parameter':'SELECT RUN','count in':'Run Explorer','value':'—',"
+    "'percentage':'—','losses':'—','excluded':'Run Explorer','quarantined':'—',"
+    "'filtered':'—','deduplicated':'—','deduplication_source':'—','skipped':'—'}] : "
+    "[$map($stages, function($s) { "
     "{'parameter':$s.key,'count in':$failed ? 'UNKNOWN' : $input($s.stage),"
     "'value':$failed ? $reasonText : $cell($s.out,'value'),"
     "'excluded':$failed ? $reasonText : $cell($s.excluded,'value'),"
