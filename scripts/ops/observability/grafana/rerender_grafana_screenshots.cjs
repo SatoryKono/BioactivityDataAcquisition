@@ -2678,13 +2678,14 @@ async function validateVisibleTerminalState(page, dashboard, index, total) {
 
 async function collectVerifiedTerminalState(page, dashboard, index, total) {
   if (dashboard.scrollCapture?.tiles?.length) {
-    const observations = dashboard.scrollCapture.tiles.flatMap(tile =>
-      [tile.evidence.terminal, tile.evidence.terminalAfter]);
-    observations.push(await validateVisibleTerminalState(page, dashboard, index, total));
-    dashboard.terminalStateValidation = mergeTerminalObservations(dashboard, observations);
-    if (dashboard.terminalStateValidation.status !== 'ok') {
-      throw new Error(`Incomplete before/after scroll-tile readiness: ${dashboard.uid}`);
-    }
+    // Keep the initial viewport separate. At high zoom the first screen in
+    // the model can span multiple physical screenshots.
+    dashboard.initialViewportTerminalStateValidation = dashboard.preCaptureTerminalStateValidation;
+    const {before, combined} = scrollReadiness(dashboard);
+    dashboard.preCaptureTerminalStateValidation = before;
+    dashboard.terminalStateValidation = combined;
+    // A post-scroll check may veto the capture, but must never fill its gaps.
+    await validateVisibleTerminalState(page, dashboard, index, total);
     return;
   }
   dashboard.terminalStateValidation = CONFIG.navigationOnly
@@ -2700,6 +2701,31 @@ async function collectVerifiedTerminalState(page, dashboard, index, total) {
       `Terminal-state validation failed for ${dashboard.uid}: ${describeTerminalStateFailure(dashboard)}`,
     );
   }
+}
+
+function scrollReadiness(dashboard) {
+  const tiles = dashboard.scrollCapture.tiles;
+  const prior = [];
+  const all = [];
+  for (const tile of tiles) {
+    const {terminal, terminalAfter} = tile.evidence;
+    const visible = tile.panels.map(p => p.panel);
+    for (const check of [terminal, terminalAfter]) {
+      const ids = new Set(check?.panelStates?.map(p => `panel-${p.id}`));
+      if (!visible.length || ids.size !== visible.length || !visible.every(id => ids.has(id))) {
+        throw new Error(`Unverified visible panel in scroll tile: ${dashboard.uid}`);
+      }
+      all.push(check);
+    }
+    prior.push(terminal);
+  }
+  const before = mergeTerminalObservations(dashboard, prior);
+  const combined = mergeTerminalObservations(dashboard, all);
+  if (before.status !== 'ok' || combined.status !== 'ok') {
+    throw new Error(`Incomplete before/after scroll-tile readiness: ${dashboard.uid}`);
+  }
+  before.method = 'every panel ready before its native scroll-tile PNG';
+  return {before, combined};
 }
 
 function mergeTerminalObservations(dashboard, observations) {
@@ -3137,6 +3163,7 @@ module.exports = {
   dashboardEntryFromPayload,
   closeCaptureBrowser,
   mergeTerminalObservations,
+  scrollReadiness,
   mergeTypographyObservations,
   layoutFitMeasurementsFromDom,
   probeEllipsis,
