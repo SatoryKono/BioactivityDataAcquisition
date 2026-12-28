@@ -138,7 +138,7 @@ def _iter_rule_promql(payload: dict) -> list[tuple[str, str, str]]:
 
 
 def _infer_recording_rule_labels(expr: str) -> frozenset[str]:
-    match = re.search(r"\b(?:sum|max|min|avg|count)\s+by\s*\(([^)]*)\)", expr)
+    match = re.search(r"\b(?:sum|max|min|avg|count|group)\s+by\s*\(([^)]*)\)", expr)
     labels = (
         {label.strip() for label in match.group(1).split(",") if label.strip()}
         if match
@@ -201,8 +201,11 @@ def _build_metric_label_sets(payload: dict) -> dict[str, frozenset[str]]:
                     for label_name in rule.get("labels", {})
                     if isinstance(label_name, str)
                 )
+                # A bare recording alias preserves exactly the source labels.
+                # Do not inherit through an aggregation or an arbitrary query.
+                inherited = label_sets.get(expr.strip(), frozenset())
                 label_sets[record_name] = (
-                    _infer_recording_rule_labels(expr) | static_labels
+                    _infer_recording_rule_labels(expr) | inherited | static_labels
                 )
 
     return label_sets
