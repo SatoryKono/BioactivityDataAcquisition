@@ -167,6 +167,7 @@ dashboards:
       - selector_catalog_availability
       - alert_history
       - alert_history_caption
+      - trb_pipe
   - uid: bioetl-run-explorer-v1
     title: Run Explorer
     owner: "@bioetl-observability"
