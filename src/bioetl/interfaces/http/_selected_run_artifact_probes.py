@@ -377,9 +377,14 @@ def _artifact_probes(
     if not isinstance(artifacts, list) or not artifacts:
         return [], False
     root = run_root.resolve()
-    return [
-        _probe_with_bronze_binding(
+    probes: list[Mapping[str, object]] = []
+    for index, item in enumerate(artifacts):
+        # Missing files and invalid refs never enter the chunked hash loop.
+        # Stop their path lookups as soon as the requesting operation expires.
+        if request_deadline_exceeded():
+            raise _deadline_exceeded_error()
+        probe = _probe_with_bronze_binding(
             item, context, root, index, partial(_probe_listed_artifact, index=index)
         )
-        for index, item in enumerate(artifacts)
-    ], True
+        probes.append(probe)
+    return probes, True
