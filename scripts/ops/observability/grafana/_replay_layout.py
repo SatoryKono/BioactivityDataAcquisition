@@ -56,7 +56,9 @@ def apply_replay_layout(payload: dict) -> None:
     )
     checks["options"].pop("sortBy", None)
     # Keep evidence directly below the checks without overlap.
-    evidence = place(9408, 0, 16, 24, 6)
+    # Keep six compact rows per page after Grafana reserves the header,
+    # count footer and pager. Keep the evidence below the first viewport.
+    evidence = place(9408, 0, 16, 24, 10)
     evidence["title"] = "Review Replay Evidence"
     evidence["description"] = (
         "SELECTED RUN · All identity anchors, missing first. Presence is not verification. VALID EMPTY means the successful response contains no anchors. "
@@ -102,10 +104,11 @@ def apply_replay_layout(payload: dict) -> None:
             },
         },
     ]
+    # Keep SOURCE TIMEOUT and TELEMETRY MISSING legible at 200% zoom.
     evidence["fieldConfig"] = {
         "defaults": {
             "noValue": "UNKNOWN",
-            "custom": {"inspect": True, "wrapText": False},
+            "custom": {"inspect": True, "wrapText": False, "minWidth": 144},
         },
         "overrides": [
             {
@@ -115,7 +118,8 @@ def apply_replay_layout(payload: dict) -> None:
             for name, width in (
                 ("Priority", 75),
                 ("Present", 80),
-                ("Result", 100),
+                ("Result", 184),
+                ("Value", 282),
             )
         ],
     }
@@ -150,7 +154,9 @@ def apply_replay_layout(payload: dict) -> None:
     )
 
     configure_replay_verdict_display(verdict)
-    trust = place(9418, 0, 22, 24, 5)
+    evidence_end = evidence["gridPos"]["y"] + evidence["gridPos"]["h"]
+    trust = place(9418, 0, evidence_end, 24, 5)
+    trust_end = evidence_end + trust["gridPos"]["h"]
     trust["fieldConfig"]["defaults"]["links"] = [
         {
             "title": "Open Run Explorer",
@@ -176,7 +182,7 @@ def apply_replay_layout(payload: dict) -> None:
         }
 
     validation_row = row(
-        9430, "Inspect Manifest / Lineage / Retention", 27, (9414, 9415, 9416)
+        9430, "Inspect Manifest / Lineage / Retention", trust_end, (9414, 9415, 9416)
     )
     validation_row["description"] = (
         "Inspect manifest validation, lineage validation, and retention compliance "
@@ -190,5 +196,5 @@ def apply_replay_layout(payload: dict) -> None:
         evidence,
         trust,
         validation_row,
-        row(9431, "Inspect Resume / Checkpoint", 28, (9413, 9406)),
+        row(9431, "Inspect Resume / Checkpoint", trust_end + 1, (9413, 9406)),
     ]

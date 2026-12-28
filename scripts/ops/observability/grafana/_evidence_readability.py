@@ -316,6 +316,9 @@ def _trust(p: dict[int, dict]) -> None:
     # A missing cell is not an empty table: retain the per-row MISSING result
     # without repeating the panel-level no-rows explanation in each cell.
     _override(p[9406], "checkpoint_value_full", "noValue", "UNKNOWN")
+    # Leave space for the flexible Current column when a collapsed row opens.
+    _override(p[9406], "Parameter", _WIDTH, 175)
+    _override(p[9406], "Checkpoint", _WIDTH, 125)
     if 9409 in p:
         _override(p[9409], "Action", _WIDTH, 190)
     for pid in (9413, 9414, 9415, 9416):
