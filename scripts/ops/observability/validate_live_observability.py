@@ -807,7 +807,8 @@ def main():
         help="Explicit source profile for deployed dashboard model parity",
     )
     parser.add_argument(
-        "--stability-2h", action="store_true",
+        "--stability-2h",
+        action="store_true",
         help="Also require a continuous two-hour window of raw target, rule and notifier samples",
     )
     parser.add_argument(

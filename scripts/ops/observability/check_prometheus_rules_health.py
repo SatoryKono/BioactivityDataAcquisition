@@ -35,6 +35,7 @@ from scripts.engineering.common.repo_paths import REPO_ROOT
 
 DEFAULT_PROMETHEUS_URL = "http://127.0.0.1:9090"
 BIOETL_RULE_FILE_HINT = "bioetl"
+_RULE_FILE_GLOB = "*.yml"
 DEFAULT_RULES_DIR = REPO_ROOT / "grafana" / "prometheus-rules"
 EXPR_PARITY_SENTINELS = (
     "bioetl_provider_current_status",
@@ -93,7 +94,7 @@ def _expected(root: Path) -> tuple[dict[str, int], dict[str, int]]:
         for item in config["scrape_configs"]
     }
     groups = {}
-    for path in sorted((root / "prometheus-rules").glob("*.yml")):
+    for path in sorted((root / "prometheus-rules").glob(_RULE_FILE_GLOB)):
         for group in yaml.safe_load(path.read_bytes())["groups"]:
             key = f"{path.name};{group['name']}"
             if key in groups:
@@ -431,7 +432,7 @@ def normalize_promql(expr: str) -> str:
 def tracked_rules_bundle_sha256(rules_dir: Path) -> str:
     """Return SHA-256 of tracked Prometheus YAML files in stable path order."""
     digest = hashlib.sha256()
-    for path in sorted(rules_dir.glob("*.yml")):
+    for path in sorted(rules_dir.glob(_RULE_FILE_GLOB)):
         digest.update(path.name.encode("utf-8"))
         digest.update(b"\0")
         digest.update(path.read_bytes())
@@ -462,7 +463,7 @@ def _tracked_file_recording_exprs(path: Path) -> dict[str, list[str]]:
 def load_tracked_recording_exprs(rules_dir: Path) -> dict[str, tuple[str, ...]]:
     """Load recording-rule expressions from tracked Prometheus YAML files."""
     collected: dict[str, list[str]] = {}
-    for path in sorted(rules_dir.glob("*.yml")):
+    for path in sorted(rules_dir.glob(_RULE_FILE_GLOB)):
         for name, expressions in _tracked_file_recording_exprs(path).items():
             collected.setdefault(name, []).extend(expressions)
     return {name: tuple(exprs) for name, exprs in collected.items()}
