@@ -33,7 +33,7 @@ def test_monitoring_rule_fixtures_route_to_prometheus_gates(fixture: str) -> Non
     assert report["covers_full_suite"] is False
 
 
-def test_alertmanager_compose_checks_the_receiver_and_notifier() -> None:
+def test_alertmanager_compose_routes_to_docker_runtime_contracts() -> None:
     root = Path(__file__).resolve().parents[5]
     changed = "scripts/ops/runtime/docker/compose/alertmanager.yml"
     report = build_shadow_compare([changed], repo_root=root)

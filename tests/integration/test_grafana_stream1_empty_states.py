@@ -232,6 +232,12 @@ def test_dq_processed_records_use_one_exact_scope_frame(profile: str) -> None:
 
     dashboard = load_dashboard(Path("grafana") / profile / "bioetl-dq-v2.json")
     panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
+    losses = panels[9473]
+    assert losses["targets"][0]["panelId"] == 9403
+    assert (
+        losses["fieldConfig"]["defaults"]["noValue"]
+        == "No result · check Run ID and panel 9406"
+    )
     processed = panels[9403]
     targets = {target["refId"]: target for target in processed["targets"]}
     assert targets["A"]["root_selector"] == _DQ_STAGE_BALANCE

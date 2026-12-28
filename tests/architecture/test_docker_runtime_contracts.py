@@ -177,6 +177,9 @@ def test_alertmanager_helper_binds_the_tracked_root_config_directory() -> None:
     compose_path = ROOT / "scripts/ops/runtime/docker/compose/alertmanager.yml"
     compose = _load_yaml(compose_path)
     service = compose["services"]["alertmanager"]
+    assert re.fullmatch(
+        r"prom/alertmanager:v\d+\.\d+\.\d+@sha256:[0-9a-f]{64}", service["image"]
+    )
     mount = service["volumes"][0]
     source = mount.split(":", maxsplit=1)[0]
 

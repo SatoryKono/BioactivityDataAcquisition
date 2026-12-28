@@ -1598,6 +1598,10 @@
             },
             "properties": [
               {
+                "id": "displayName",
+                "value": "Checked"
+              },
+              {
                 "id": "unit",
                 "value": "time:YYYY-MM-DD HH:mm [UTC]Z"
               },
