@@ -1212,7 +1212,7 @@ def test_replay_blocker_alias_cutover_preserves_lower_bounds(tmp_path, profile):
         half = ticks // 2
         for pipeline in ("audit", ".*"):
             count, coverage = [
-                expr.replace("$pipeline", pipeline)
+                expr.replace("$trb_pipe", pipeline)
                 .replace("$run_type", "backfill")
                 .replace("$__range", duration)
                 for expr in expressions
@@ -1280,7 +1280,7 @@ def test_replay_blocker_count_distinguishes_missing_coverage(tmp_path, profile):
     panel = next(p for p in _walk_panels(dashboard["panels"]) if p["id"] == 130)
     expressions = [
         target["expr"]
-        .replace("$pipeline", "audit")
+        .replace("$trb_pipe", "audit")
         .replace("$run_type", "backfill")
         .replace("$__range", "2m")
         for target in panel["targets"]
