@@ -162,8 +162,10 @@ def _unresolved_evidence_scope(
 __all__ = [
     "SOURCE_READ_ERRORS",
     "EvidenceScopeHost",
+    "IdentitySourceError",
     "evidence_service_unavailable_payload",
     "resolve_evidence_scope",
+    "resolve_identity_source",
     "to_evidence_scope",
 ]
 
@@ -254,7 +256,10 @@ def _bind_selected_validation(
     bound = getter() if callable(getter) else None
     if not isinstance(bound, ControlPlaneEvidenceService):
         raise ValueError("Selected validation ports are unavailable")
-    return replace(scope, resolved_manifest=manifest), bound
+    via = scope.resolved_via
+    if via in {"resolved_without_manifest", "selected_run_id_not_found"}:
+        via = "selected_run_id"
+    return replace(scope, resolved_manifest=manifest, resolved_via=via), bound
 
 
 _CATALOG_MEMBERSHIP_SCOPES: dict[str, tuple[str, ...]] = {
@@ -316,3 +321,33 @@ async def _reconcile_validation_scope(
             report_store=getattr(host, "_run_report_store", None),
         )
     return scope
+
+
+class IdentitySourceError(LookupError):
+    """The configured selected-run source could not be verified or opened."""
+
+
+def resolve_identity_source(
+    host: EvidenceScopeHost, query: dict[str, str]
+) -> tuple[_IdentityScope, ControlPlaneEvidenceService | None]:
+    """Bind identity and ledger to the same verified root as manifest validation."""
+    scope = resolve_control_plane_identity_scope(host, query)
+    resolver = getattr(host, "_evidence_location_resolver", None)
+    if scope.selected_run_id is None or not isinstance(
+        resolver, EvidenceLocationResolver
+    ):
+        return scope, None
+    try:
+        scope = reconcile_manifest_validation_scope(
+            scope, report_store=getattr(host, "_run_report_store", None)
+        )
+        # No concrete owner in either catalog. Never open a root named All.
+        if not (scope.resolved_manifest or scope.report_pipeline) and _is_all_scope(
+            scope.requested_pipeline
+        ):
+            return scope, None
+        return _bind_selected_validation(host, scope, ControlPlaneEvidenceService())
+    except TimeoutError:
+        raise
+    except SOURCE_READ_ERRORS as error:
+        raise IdentitySourceError("Selected identity source unavailable") from error

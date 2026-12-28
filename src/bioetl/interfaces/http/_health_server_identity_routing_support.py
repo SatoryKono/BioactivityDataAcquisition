@@ -14,10 +14,12 @@ from typing import TYPE_CHECKING
 from bioetl.interfaces.http._health_server_checkpoint_lookup import (
     load_checkpoint_freshness_evidence,
 )
-from bioetl.interfaces.http._health_server_control_plane_scope import (
-    _IdentityScope,
-    resolve_control_plane_identity_scope,
+from bioetl.interfaces.http._health_server_control_plane_evidence_scope import (
+    SOURCE_READ_ERRORS,
+    IdentitySourceError,
+    resolve_identity_source,
 )
+from bioetl.interfaces.http._health_server_control_plane_scope import _IdentityScope
 from bioetl.interfaces.http._health_server_identity_evidence import (
     build_control_plane_identity_evidence_payload,
 )
@@ -29,6 +31,9 @@ from bioetl.interfaces.http._identity_display_rows import identity_display_rows
 from bioetl.interfaces.http.run_report_ops import load_pipeline_run_report_payload
 
 if TYPE_CHECKING:
+    from bioetl.application.observability.control_plane_evidence import (
+        ControlPlaneEvidenceService,
+    )
     from bioetl.interfaces.http._health_server_routing_support import _HealthRoutingHost
 
 # Identity-table is the shared Grafana "ID" panel path. Bound *heavy* I/O so
@@ -57,16 +62,19 @@ async def handle_control_plane_identity_table(
     compact evidence *summary* only. Full evidence payload remains on the
     dedicated ``identity-evidence`` route.
 
-    Scope resolution uses the same ``resolve_control_plane_identity_scope`` as
+    Scope resolution uses the same ``resolve_identity_source`` as
     identity-evidence, with a generous budget so Grafana ID panels do not show
     false ``not available for current scope`` rows on warm control-plane trees.
     """
     _require_run_manifest_port(host)
     try:
-        scope = await asyncio.wait_for(
-            asyncio.to_thread(resolve_control_plane_identity_scope, host, query),
+        scope, bound = await asyncio.wait_for(
+            asyncio.to_thread(resolve_identity_source, host, query),
             timeout=_IDENTITY_SCOPE_RESOLVE_TIMEOUT_SECONDS,
         )
+    except IdentitySourceError:
+        await host._send_payload_response(writer, 200, _identity_source_error())
+        return
     except TimeoutError:
         await host._send_payload_response(
             writer,
@@ -76,11 +84,16 @@ async def handle_control_plane_identity_table(
         return
 
     checkpoint_metadata = await _load_identity_checkpoint_metadata(host, scope)
-    summary = await _build_identity_evidence_summary(
-        host,
-        scope=scope,
-        checkpoint_metadata=checkpoint_metadata,
-    )
+    try:
+        summary = await _build_identity_evidence_summary(
+            host,
+            bound=bound,
+            scope=scope,
+            checkpoint_metadata=checkpoint_metadata,
+        )
+    except SOURCE_READ_ERRORS:
+        await host._send_payload_response(writer, 200, _identity_source_error())
+        return
 
     await host._send_payload_response(
         writer,
@@ -109,10 +122,13 @@ async def handle_control_plane_identity_evidence(
     # Same resolve SLA as identity-table so evidence does not hang while the
     # compact table already degrades to an explicit timeout marker.
     try:
-        scope = await asyncio.wait_for(
-            asyncio.to_thread(resolve_control_plane_identity_scope, host, query),
+        scope, bound = await asyncio.wait_for(
+            asyncio.to_thread(resolve_identity_source, host, query),
             timeout=_IDENTITY_SCOPE_RESOLVE_TIMEOUT_SECONDS,
         )
+    except IdentitySourceError:
+        await host._send_payload_response(writer, 200, _identity_source_error())
+        return
     except TimeoutError:
         await host._send_payload_response(
             writer,
@@ -143,7 +159,7 @@ async def handle_control_plane_identity_evidence(
             selected_run_id=scope.selected_run_id,
             selected_run_types=scope.selected_run_types,
             resolved_via=scope.resolved_via,
-            ledger_port=host._run_ledger_port,
+            ledger_port=host._run_ledger_port if bound is None else bound.ledger_port,
             checkpoint_metadata=checkpoint_metadata,
             view=view,
             priority=priority,
@@ -171,12 +187,26 @@ async def handle_control_plane_identity_evidence(
             },
         )
         return
+    except SOURCE_READ_ERRORS:
+        evidence_payload = _identity_source_error()
 
     await host._send_payload_response(
         writer,
         200,
         evidence_payload,
     )
+
+
+def _identity_source_error() -> dict[str, object]:
+    """Keep a refused root distinct from a missing observation or a timeout."""
+    return {
+        "status": "unavailable",
+        "reason": "control_plane_source_read_failed",
+        "message": "SOURCE ERROR",
+        "summary": {"overall_status": "QUERY ERROR"},
+        "rows": [],
+        "display_rows": [],
+    }
 
 
 def _require_run_manifest_port(host: _HealthRoutingHost) -> None:
@@ -227,6 +257,7 @@ async def _build_identity_evidence_summary(
     *,
     scope: _IdentityScope,
     checkpoint_metadata: dict[str, object] | None,
+    bound: ControlPlaneEvidenceService | None = None,
 ) -> dict[str, object] | None:
     """Build only the overview summary used by the compact ID table.
 
@@ -242,7 +273,7 @@ async def _build_identity_evidence_summary(
             selected_run_id=scope.selected_run_id,
             selected_run_types=scope.selected_run_types,
             resolved_via=scope.resolved_via,
-            ledger_port=host._run_ledger_port,
+            ledger_port=host._run_ledger_port if bound is None else bound.ledger_port,
             checkpoint_metadata=checkpoint_metadata,
             view="overview",
         ).get("summary")

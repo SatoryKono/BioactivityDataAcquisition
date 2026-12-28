@@ -277,7 +277,9 @@ def route(monkeypatch):
             locations=None, aliases=None, opener=None
         ),
         _runtime_source_id="a" * 64,
-        _run_ledger_port=SimpleNamespace(list_entries_by_run_id=global_read),
+        _run_ledger_port=SimpleNamespace(
+            list_entries_by_run_id=global_read, list_entries=global_read
+        ),
         _forensic_endpoint_limiter=asyncio.Semaphore(1),
         _read_required_param=lambda query, name: query[name],
         _read_optional_param=lambda query, name: query.get(name),
@@ -597,4 +599,124 @@ async def test_dashboard_balance_requires_manifest_to_prove_selected_workflow(ro
     status, payload = await _call(route, view="balance", workflow="reference_pack")
     assert status == 200
     assert payload["reason"] == "manifest_missing"
+    assert seen["global_reads"] == seen["bound_reads"] == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("pipeline", ["All", "chembl_activity"])
+@pytest.mark.parametrize("view", ["anchors", "checkpoint_compare", "overview"])
+async def test_selected_identity_uses_report_location_on_index_miss(
+    route, monkeypatch, pipeline, view
+):
+    from bioetl.application.observability.control_plane_evidence import (
+        ControlPlaneEvidenceService,
+    )
+    from bioetl.interfaces.http import (
+        _health_server_control_plane_evidence_scope as evidence,
+    )
+    from bioetl.interfaces.http import (
+        _health_server_identity_routing_support as routing,
+    )
+
+    host, seen = route
+    host._run_manifest_port = SimpleNamespace(get_by_run_id=lambda _: None)
+    host._run_report_store = object()
+    host._checkpoint_port = None
+    host._read_scope_csv_param = lambda q, k: () if q[k] == "All" else (q[k],)
+    monkeypatch.setattr(
+        evidence,
+        "verified_report_identity_for_run",
+        lambda *_a, **_kw: {"pipeline_name": "chembl_activity", "run_id": str(RUN)},
+    )
+    monkeypatch.setattr(routing, "load_pipeline_run_report_payload", lambda **_: None)
+    reads = []
+    ledger = SimpleNamespace(list_entries=lambda key: reads.append(key) or [_entry()])
+    selected = ControlPlaneEvidenceService(ledger_port=ledger)
+    seen["context"] = SimpleNamespace(
+        get_manifest_by_run_id=lambda _: seen["manifest"],
+        get_validation_service=lambda: selected,
+    )
+    handler = (
+        routing.handle_control_plane_identity_table
+        if view == "overview"
+        else routing.handle_control_plane_identity_evidence
+    )
+    query = {"pipeline": pipeline, "run_type": "All", "run_id": str(RUN), "view": view}
+    await handler(host, None, query)
+    status, data = seen["responses"][-1]
+    assert status == 200 and data["selected_run_id"] == str(RUN)
+    assert data["resolved_via"] == "selected_run_id"
+    assert seen["resolve_args"]["owner"] == "chembl_activity"
+    assert seen["resolve_args"]["expected_runtime_source_id"] == host._runtime_source_id
+    assert reads == ["manifest"] and seen["global_reads"] == 0
+    if view == "anchors":
+        assert data["summary"]["overall_status"] != "TELEMETRY MISSING"
+        assert any(a["value_full"] == str(RUN) for a in data["anchors"])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("case", ["location", "pipeline", "run_type", "read", "ledger"])
+async def test_identity_never_substitutes_global_evidence_after_refusal(route, case):
+    from bioetl.interfaces.http import (
+        _health_server_identity_routing_support as routing,
+    )
+
+    host, seen = route
+    host._run_manifest_port = SimpleNamespace(get_by_run_id=lambda _: seen["manifest"])
+    host._checkpoint_port = None
+    host._read_scope_csv_param = lambda q, k: (q[k],)
+    if case == "location":
+        seen["code"] = EvidenceLocationLookupCode.IDENTITY_CONFLICT
+    elif case in {"read", "ledger"}:
+        from bioetl.application.observability.control_plane_evidence import (
+            ControlPlaneEvidenceService,
+        )
+
+        def denied(_):
+            raise OSError("private path")
+
+        selected = ControlPlaneEvidenceService(
+            ledger_port=SimpleNamespace(list_entries=denied)
+        )
+        seen["context"] = SimpleNamespace(
+            get_manifest_by_run_id=denied
+            if case == "read"
+            else lambda _: seen["manifest"],
+            get_validation_service=lambda: selected,
+        )
+    query = {
+        "pipeline": "other" if case == "pipeline" else "chembl_activity",
+        "run_type": "incremental" if case == "run_type" else "backfill",
+        "run_id": str(RUN),
+    }
+    for handler in (
+        routing.handle_control_plane_identity_table,
+        routing.handle_control_plane_identity_evidence,
+    ):
+        await handler(host, None, query)
+        status, data = seen["responses"][-1]
+        assert status == 200 and data["status"] == "unavailable"
+        assert data["reason"] == "control_plane_source_read_failed"
+        assert not data["rows"] and "private path" not in str(data)
+    assert seen["global_reads"] == seen["bound_reads"] == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("owner", ["All", "chembl_activity"])
+async def test_identity_missing_from_both_catalogs_keeps_gap(route, owner):
+    from bioetl.interfaces.http import (
+        _health_server_identity_routing_support as routing,
+    )
+
+    host, seen = route
+    host._run_manifest_port = SimpleNamespace(get_by_run_id=lambda _: None)
+    host._checkpoint_port = None
+    host._read_scope_csv_param = lambda q, k: () if q[k] == "All" else (q[k],)
+    seen["manifest"] = None
+    query = {"pipeline": owner, "run_type": "All", "run_id": str(RUN)}
+    await routing.handle_control_plane_identity_evidence(host, None, query)
+    status, payload = seen["responses"][-1]
+    assert status == 200 and payload["selected_run_id"] == str(RUN)
+    assert payload["summary"]["overall_status"] == "TELEMETRY MISSING"
+    assert ("resolve_args" in seen) == (owner != "All")
     assert seen["global_reads"] == seen["bound_reads"] == 0
