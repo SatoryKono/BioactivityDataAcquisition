@@ -523,3 +523,13 @@ groups:
         expr: max by (pipeline, run_type) (bioetl_trust_replay_blocker_integrity)
       - record: bioetl_trb_c
         expr: min by(pipeline, run_type) (bioetl_trust_replay_blocker_family_complete)
+      # Panel 130 counts covered seconds at this group's 30s cadence. Unlike
+      # trb_c this series starts with the reset-safe counter alias. Require
+      # adjacent observations so a missing alias or missed tick cannot prove zero.
+      - record: bioetl_trb_s
+        expr: >-
+          30 * (
+            (bioetl_trb_c and on (pipeline, run_type)
+              (min by (pipeline, run_type) (count_over_time(bioetl_trb_total[1m])) >= 2))
+            or (bioetl_trb_c * 0)
+          )

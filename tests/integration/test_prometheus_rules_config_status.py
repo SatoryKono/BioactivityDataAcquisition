@@ -20,16 +20,43 @@ import pytest
 from tests.integration.test_prometheus_rules_config import (
     _TUNED_ALERT_EXPECTATIONS,
     _assert_tuned_alert_expectations,
+    _build_metric_label_sets,
     _build_rule_map,
     _classify_freshness,
     _classify_quarantine_rate,
     _classify_retry_exhaustions,
+    _collect_rule_expression_label_schema_errors,
     _load_monitoring_compose,
     _load_rules,
     _load_slo_alert_contract,
 )
 
 pytestmark = pytest.mark.integration
+
+
+def test_bare_alias_preserves_labels_but_grouping_removes_other_dimensions() -> None:
+    rules = [
+        {"record": "bioetl_test_scope", "expr": "count by (pipeline, run_type) (up)"},
+        {
+            "record": "bioetl_test_alias",
+            "expr": "bioetl_test_scope",
+            "labels": {"origin": "test"},
+        },
+        {
+            "record": "bioetl_test_grouped",
+            "expr": "group by (pipeline) (bioetl_test_alias)",
+        },
+        {"expr": 'bioetl_test_alias{pipeline="a", origin="test"}'},
+        {"expr": 'bioetl_test_alias{unrelated="x"}'},
+        {"expr": 'bioetl_test_grouped{run_type="backfill"}'},
+    ]
+    payload = {"groups": [{"name": "alias-contract", "rules": rules}]}
+    schemas = _build_metric_label_sets(payload)
+    assert schemas["bioetl_test_alias"] == {"pipeline", "run_type", "origin"}
+    assert schemas["bioetl_test_grouped"] == {"pipeline"}
+    errors = _collect_rule_expression_label_schema_errors(payload, label_sets=schemas)
+    assert len(errors) == 2
+    assert "unrelated" in errors[0] and "run_type" in errors[1]
 
 
 def test_local_prometheus_retention_matches_policy() -> None:
