@@ -49,6 +49,8 @@ DASHBOARD_OFFSET_DATETIME_FIELDS = {
     ("bioetl-run-explorer-v1", 3010, "Started (browser time)"),
     ("bioetl-overview-v2", 99, "context_checked_at"),
     ("bioetl-overview-v2", 99, "Saved at"),
+    ("bioetl-dq-v2", 9400, "context_checked_at"),
+    ("bioetl-dq-v2", 9400, "Saved at"),
     ("bioetl-overview-v2", 9606, "Evaluated at"),
 }
 
@@ -76,7 +78,7 @@ def _iter_field_units(panel: dict) -> list[tuple[str, str | None]]:
 @pytest.mark.parametrize(
     ("uid", "pid", "unit"),
     [
-        ("bioetl-dq-v2", 9400, DASHBOARD_DATETIME_UNIT),
+        ("bioetl-dq-v2", 9400, DASHBOARD_OFFSET_DATETIME_UNIT),
         ("bioetl-overview-v2", 99, DASHBOARD_OFFSET_DATETIME_UNIT),
     ],
 )
@@ -97,6 +99,12 @@ def test_context_clock_preserves_query_and_saved_time(uid, pid, unit, profile):
     assert {"targetField": clock, "destinationType": "time"} in transforms[
         "convertFieldType"
     ]["conversions"]
+    if pid == 9400:
+        assert panel["gridPos"]["w"] == 14 and panel["gridPos"]["h"] == 5
+        assert panel["options"]["orientation"] == "horizontal"
+        assert panel["options"]["wideLayout"] is True
+        assert panel["options"]["textMode"] == "value_and_name"
+        assert min(panel["options"]["text"].values()) >= 16
     assert panel["description"].count(clock) == 1
     assert "Read at" not in panel["description"]
     for name, expected in [(clock, unit), ("Saved at", unit), ("Saved age", "s")]:

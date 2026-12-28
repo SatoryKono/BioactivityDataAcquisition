@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 # Share the offset-safe parser with Incident; never compare missing dates.
-_OPERATOR_TIME_UNIT = "time:YYYY-MM-DD HH:mm"
+_OPERATOR_TIME_UNIT = "time:YYYY-MM-DD HH:mm [UTC]Z"
 _CONTEXT_CLOCK = "context_checked_at"
 _SAVED_AT = "Saved at"
 _SAVED_AGE = "Saved age"
@@ -278,9 +278,6 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
     """Show the saved assessment clock and its age instead of cache freshness."""
     overview = panel_id == 99
     _configure_context_fields(panel)
-    context_time_unit = (
-        "time:YYYY-MM-DD HH:mm [UTC]Z" if overview else _OPERATOR_TIME_UNIT
-    )
     # Allow both clock columns to flex and wrap in the half-width Overview card.
     saved_age_width = 80 if overview else 84
     panel["fieldConfig"]["overrides"].extend(
@@ -304,7 +301,7 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
                 "properties": [
                     # Preserve the wire name for transforms and shorten the header.
                     *([{"id": "displayName", "value": "Checked"}] if overview else []),
-                    {"id": "unit", "value": context_time_unit},
+                    {"id": "unit", "value": _OPERATOR_TIME_UNIT},
                     *([] if overview else [{"id": _CUSTOM_WIDTH, "value": 142}]),
                     {"id": _CUSTOM_MIN_WIDTH, "value": 72 if overview else 142},
                     {"id": _WRAP_TEXT, "value": True},
@@ -317,7 +314,7 @@ def _apply_saved_clock_projection(panel: dict, panel_id: int) -> None:
             {
                 "matcher": {"id": "byName", "options": _SAVED_AT},
                 "properties": [
-                    {"id": "unit", "value": context_time_unit},
+                    {"id": "unit", "value": _OPERATOR_TIME_UNIT},
                     {"id": "noValue", "value": "Not recorded"},
                     *([] if overview else [{"id": _CUSTOM_WIDTH, "value": 142}]),
                     {"id": _CUSTOM_MIN_WIDTH, "value": 72 if overview else 142},
@@ -362,7 +359,8 @@ def _finalize_selection_panel(panel: dict, panel_id: int) -> None:
     if panel_id != 9400:
         return
     panel["description"] += (
-        " EXPLICIT is the selection context, not a success verdict. "
+        " Both clocks display the effective UTC offset. "
+        "EXPLICIT is the selection context, not a success verdict. "
         "Saved age is elapsed evidence age, not source freshness."
     )
     # Drop overrides for columns this card no longer displays.
@@ -377,7 +375,8 @@ def _finalize_selection_panel(panel: dict, panel_id: int) -> None:
     panel["fieldConfig"]["defaults"]["color"] = {"mode": "thresholds"}
     panel["options"] = {
         "graphMode": "none",
-        "orientation": "vertical",
+        # Keep each clock and its UTC offset on a separate line at 200%.
+        "orientation": "horizontal",
         "wideLayout": True,
         "textMode": "value_and_name",
         "text": {"titleSize": 14, "valueSize": 16},
