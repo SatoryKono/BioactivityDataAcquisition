@@ -76,7 +76,7 @@ def test_bounded_request_timeout_uses_only_remaining_budget() -> None:
         )
 
 
-@pytest.mark.parametrize("mode", ["valid", "wrong-root", "wrong-id"])
+@pytest.mark.parametrize("mode", ["valid", "wrong-root", "wrong-id", "foreign-reports"])
 def test_start_and_verify_routes_grafana_backend_to_requested_root(
     tmp_path: Path, monkeypatch, mode
 ) -> None:
@@ -89,7 +89,8 @@ def test_start_and_verify_routes_grafana_backend_to_requested_root(
         root.mkdir()
     calls = []
 
-    def plan(actual, image):
+    def plan(actual, image, producer_root):
+        assert producer_root == tmp_path
         assert roots == actual
         assert image == "bioetl:obs-123456789abc"
         return {"services": {"bioetl": {"image": image}}}, "a" * 64
@@ -107,6 +108,17 @@ def test_start_and_verify_routes_grafana_backend_to_requested_root(
                     "runtime_source_id": ("b" if mode == "wrong-id" else "a") * 64,
                 }
             )
+        if url == subject.REPORTS_URL:
+            return _Response(
+                {
+                    "source_identity_status": "healthy",
+                    "source_identity_expected": "a" * 64,
+                    "source_identity_actual": (
+                        "b" if mode == "foreign-reports" else "a"
+                    )
+                    * 64,
+                }
+            )
         assert url == subject.CATALOG_URL
         return _Response({"items": []})
 
@@ -116,6 +128,7 @@ def test_start_and_verify_routes_grafana_backend_to_requested_root(
         "reports_root": roots["/app/reports"],
         "app_image": "bioetl:obs-123456789abc",
         "timeout_seconds": 5,
+        "producer_root": tmp_path,
         "run": run,
         "opener": open_url,
     }
@@ -154,6 +167,16 @@ def test_audit_plan_disjoins_services_and_confines_mutable_state(tmp_path, monke
     }
     for root in roots.values():
         root.mkdir()
+
+    from scripts.ops.runtime.docker import docker_runtime_preflight as preflight
+
+    def verified(release, contract, data, reports, producer):
+        assert release == subject.REPO_ROOT
+        assert (data, reports) == (roots["/app/data"], roots["/app/reports"])
+        assert producer == tmp_path
+        return {"BIOETL_RUNTIME_SOURCE_ID": "a" * 64}
+
+    monkeypatch.setattr(preflight, "verified_dashboard_source", verified)
 
     def base(name):
         return {
@@ -194,7 +217,7 @@ def test_audit_plan_disjoins_services_and_confines_mutable_state(tmp_path, monke
 
     monkeypatch.setattr(subject, "_checkout_config", load)
     monkeypatch.setattr(subject, "_audit_image_id", lambda _: "sha256:" + "f" * 64)
-    plan, source = subject._audit_plan(roots, "bioetl:obs-123456789abc")
+    plan, source = subject._audit_plan(roots, "bioetl:obs-123456789abc", tmp_path)
     assert len(source) == 64
     for name in ("grafana", "adaptive"):
         env = plan["services"][name]["environment"]
@@ -224,7 +247,7 @@ def test_audit_plan_disjoins_services_and_confines_mutable_state(tmp_path, monke
                 assert mount["read_only"] == (mount["target"] != "/app/logs")
     (roots["/app/logs"] / "used").touch()
     with pytest.raises(ValueError, match="fresh"):
-        subject._audit_plan(roots, "bioetl:obs-123456789abc")
+        subject._audit_plan(roots, "bioetl:obs-123456789abc", tmp_path)
 
 
 def test_unknown_bind_source_cannot_become_audit_configuration(tmp_path):

@@ -142,6 +142,34 @@ def test_ops_http_datasource_is_repo_provisioned() -> None:
     assert datasource["jsonData"]["allowedHosts"] == [expected_backend_url]
 
 
+def test_managed_host_disables_sql_expressions_in_both_profiles() -> None:
+    """The flag key is case sensitive. Both profiles share the same service."""
+    grafana = _load_monitoring_compose()["services"]["grafana"]
+    settings = [
+        entry
+        for entry in grafana["environment"]
+        if entry.partition("=")[0].casefold() == "gf_feature_toggles_sqlexpressions"
+    ]
+    assert settings == ["GF_FEATURE_TOGGLES_sqlExpressions=false"]
+    for name in ("dashboards", "dashboards-adaptive"):
+        for path in (Path("grafana") / name).rglob("*.json"):
+            if path.name != "profile.json":
+                _check_no_sql_expressions(json.loads(path.read_bytes()), path)
+
+
+def _check_no_sql_expressions(node: object, path: Path) -> None:
+    if isinstance(node, list):
+        for item in node:
+            _check_no_sql_expressions(item, path)
+    elif isinstance(node, dict):
+        source = node.get("datasource")
+        uid = source.get("uid") if isinstance(source, dict) else source
+        if uid in ("__expr__", "-100"):
+            assert str(node.get("type", "")).lower() not in ("sql", "sqlexpr"), path
+        for item in node.values():
+            _check_no_sql_expressions(item, path)
+
+
 def test_ops_http_compose_targets_main_health_server() -> None:
     """Grafana Infinity reaches main bioetl health server on the monitoring network."""
     monitoring = _load_monitoring_compose()

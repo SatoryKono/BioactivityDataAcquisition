@@ -855,7 +855,7 @@ the five local ports in `scripts/ops/observability/docker-compose.monitoring.aud
 ```bash
 python -m scripts.ops.observability.start_read_only_audit_stack \
   --data-root "$DATA_ROOT" --reports-root "$REPORT_ROOT" \
-  --log-root "$AUDIT_LOGS" --app-image "$APP_IMAGE"
+  --producer-root "$PRODUCER_ROOT" --log-root "$AUDIT_LOGS" --app-image "$APP_IMAGE"
 ```
 
 Record the printed project name. The launcher resolves the three base
@@ -863,7 +863,11 @@ files independently, replaces shared names, ports and networks, and
 creates five project-local state volumes. It passes the resolved plan to
 Compose in memory. The log directory is the only writable host bind.
 The readiness check on port 18081 verifies the mounted data root, runtime
-identity and catalog. Wait separately for Grafana on 18300 (Native) and
+identity, actual and expected report identity and catalog. Opening a recent
+list can succeed even if selecting the very same run returns identity_conflict.
+Before switching services, compare two exact selections against the producer.
+Use the same pipeline, run type and ID. Compare the evidence state and verdict.
+Wait separately for Grafana on 18300 (Native) and
 18301 (Adaptive), Prometheus on 18900 and Alertmanager on 18903. Use the
 project label to scope every subsequent operation to this rehearsal.
 Keep the shared services and their volumes untouched.
@@ -1072,14 +1076,22 @@ environment. Keep the environment and resolved Compose output private.
 From the release root, set `APP_IMAGE`, `DATA_ROOT` and `REPORT_ROOT` in the
 current shell to the local image reference and approved absolute paths.
 Use a fresh receipt file in an existing ignored directory.
+Set `PRODUCER_ROOT` to the absolute, physical root used to publish the
+reports. This can differ from the immutable release worktree. Both tools
+default to the release root if the option is omitted. The identity is
+recomputed from that producer and the exact pair of mounts. Check the
+existing report attestation even when using an approved fixture. Stop on
+a missing or foreign identity. Never rewrite the marker to make a release
+match. The checkout still supplies the code, Compose files, configuration
+and dashboards. Preserve both identities when rehearsing rollback.
 
 ```bash
 python -m scripts.ops.runtime.docker.docker_runtime_preflight release \
   --app-image "$APP_IMAGE" --data "$DATA_ROOT" --reports "$REPORT_ROOT" \
-  --profile dashboards-adaptive > reports/local/observability-release.json
+  --producer-root "$PRODUCER_ROOT" --profile dashboards-adaptive > reports/local/observability-release.json
 python -m scripts.ops.runtime.docker.docker_runtime_preflight release \
   --app-image "$APP_IMAGE" --data "$DATA_ROOT" --reports "$REPORT_ROOT" \
-  --profile dashboards-adaptive --check reports/local/observability-release.json
+  --producer-root "$PRODUCER_ROOT" --profile dashboards-adaptive --check reports/local/observability-release.json
 ```
 
 Require both exit codes to be zero before rehearsal. Use `dashboards`
@@ -1088,3 +1100,10 @@ the three tracked Compose definitions. Compare each deployment override
 against the receipt before applying it. Stop on drift. Independently check
 the served models, loaded rules, HTTP plugin bytes and report binding after
 startup. The receipt cannot establish live readiness.
+
+When checking an existing installation, set `BIOETL_REPO_ROOT` to the
+producer root for `verify_report_bind.py` and supply the actual absolute
+data and report mounts. Recheck the catalog and selected reports before
+accepting the release. If the evidence goes missing, stop the cutover and
+restore the rehearsed configuration with the same producer and read-only
+mounts.

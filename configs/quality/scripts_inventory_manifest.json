@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T03:51:43.991787+00:00",
+  "generated_at": "2026-12-28T04:13:26.483853+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -16133,7 +16133,7 @@
         },
         {
           "path": "scripts/ops/runtime/docker/docker_runtime_preflight.py",
-          "line": 941,
+          "line": 984,
           "source_group": "scripts",
           "text": "from scripts.engineering.qa import check_prometheus_rules as cpr"
         },
@@ -28008,7 +28008,7 @@
         },
         {
           "path": "tests/integration/test_grafana_datasource_provisioning.py",
-          "line": 422,
+          "line": 450,
           "source_group": "tests",
           "text": "recover_ps1 = Path(\"scripts/ops/observability/grafana/recover_renderer.ps1\")"
         }
@@ -28082,7 +28082,7 @@
       "references": [
         {
           "path": "tests/integration/test_grafana_datasource_provisioning.py",
-          "line": 423,
+          "line": 451,
           "source_group": "tests",
           "text": "recover_sh = Path(\"scripts/ops/observability/grafana/recover_renderer.sh\")"
         }
@@ -29362,7 +29362,7 @@
         },
         {
           "path": "scripts/ops/runtime/docker/docker_runtime_preflight.py",
-          "line": 2089,
+          "line": 2132,
           "source_group": "scripts",
           "text": "from scripts.ops.runtime.docker import _observability_release as release"
         },
@@ -29539,7 +29539,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 23,
+      "reference_count": 24,
       "references": [
         {
           "path": "docs/05-operations/runbooks/docker-compose-project-migration.md",
@@ -29555,13 +29555,13 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1077,
+          "line": 1089,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1080,
+          "line": 1092,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
@@ -29579,7 +29579,7 @@
         },
         {
           "path": "scripts/ops/observability/start_read_only_audit_stack.py",
-          "line": 195,
+          "line": 202,
           "source_group": "scripts",
           "text": "from scripts.ops.runtime.docker.docker_runtime_preflight import ("
         },
@@ -29942,7 +29942,7 @@
       "agent_usage": [
         "observability-dashboard"
       ],
-      "reference_count": 17,
+      "reference_count": 18,
       "references": [
         {
           "path": ".codex/skills/observability-dashboard/SKILL.md",
@@ -29987,10 +29987,10 @@
           "text": ".\\.venv-win\\Scripts\\python.exe scripts/ops/runtime/docker/verify_report_bind.py --pipeline chembl_assay --require-ops"
         },
         {
-          "path": "docs/DOCKER_QUICKSTART.md",
-          "line": 250,
+          "path": "docs/05-operations/runbooks/observability-checklist.md",
+          "line": 1105,
           "source_group": "docs",
-          "text": "python scripts/ops/runtime/docker/verify_report_bind.py --pipeline chembl_assay"
+          "text": "producer root for `verify_report_bind.py` and supply the actual absolute"
         }
       ]
     },

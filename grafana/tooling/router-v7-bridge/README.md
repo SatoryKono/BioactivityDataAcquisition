@@ -48,6 +48,23 @@ remains unchanged; the archive contains this implemented bridge, not renamed
 Router 6 code. Rebuild the archive and lockfiles together after bridge changes.
 The host and plugin candidates must pass runtime acceptance before rollout.
 
+## SQL expressions on the managed host
+
+The managed 13.2.3 host requires a mitigation for
+[Grafana CVE-2026-142621](https://grafana.com/security/security-advisories/cve-2026-142621/).
+Keep `GF_FEATURE_TOGGLES_sqlExpressions=false` in the monitoring service.
+The [13.2.3 settings loader](https://github.com/grafana/grafana/blob/v13.2.3/pkg/setting/setting_feature_toggles.go)
+preserves the flag name after the environment prefix. Keep its exact case.
+
+When qualifying a host, verify the effective flag in the admin settings
+and the frontend feature list for Native and Adaptive after restart.
+Compare with the approved release receipt, check the loaded plugins and
+open all seven dashboards. Do not send SQL as a security test. Preserve
+the mitigation on rollback. Keep it in place until a patched managed
+build has passed these checks and the owner approves a use for SQL.
+A replacement host still needs a separately verified bridge, artifact
+provenance and release authorization.
+
 ## Qualifying a changed image delivery
 
 The Router bridge workflow defaults to `declared_delivery`: it retains complete

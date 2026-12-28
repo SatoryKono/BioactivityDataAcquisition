@@ -143,3 +143,53 @@ def test_docker_receipt_excludes_environment_and_checks_volume_identity(monkeypa
         "testing.yml", {"OBS_RELEASE_REVISION": "a" * 40}, {}, "local"
     )
     assert first != second
+
+
+def test_release_and_read_only_rehearsal_verify_producer_identity(
+    tmp_path, monkeypatch
+):
+    import json
+    import yaml
+    from bioetl.application.services.run_reports.paths import (
+        REPORT_ROOT_SOURCE_IDENTITY_NAME,
+        REPORT_ROOT_SOURCE_IDENTITY_SCHEMA,
+    )
+
+    producer = tmp_path / "producer"
+    data = producer / "data"
+    reports = producer / "reports"
+    checkout = tmp_path / "release"
+    other = producer / "other"
+    for directory in (data, reports, checkout, other):
+        directory.mkdir(parents=True)
+    contract = yaml.safe_load((release.ROOT / preflight.DEFAULT_CONTRACT).read_bytes())
+    env = preflight.dashboard_source_environment(
+        producer,
+        contract,
+        process_environment={
+            "BIOETL_DASHBOARD_DATA_ROOT": str(data),
+            "BIOETL_DASHBOARD_REPORT_ROOT": str(reports),
+        },
+        repository_environment={},
+    )
+    marker = reports / REPORT_ROOT_SOURCE_IDENTITY_NAME
+    verify = preflight.verified_dashboard_source
+    with pytest.raises(ValueError, match="do not match"):
+        verify(checkout, contract, data, reports, producer)
+    payload = json.dumps(
+        {
+            "schema_version": REPORT_ROOT_SOURCE_IDENTITY_SCHEMA,
+            "runtime_source_id": env["BIOETL_RUNTIME_SOURCE_ID"],
+        }
+    )
+    marker.write_text(payload, encoding="utf8")
+    monkeypatch.setenv("BIOETL_RUNTIME_SOURCE_ID", "b" * 64)
+    assert verify(checkout, contract, data, reports, producer) == env
+    assert verify(producer, contract, data, reports) == env
+    with pytest.raises(ValueError, match="do not match"):
+        verify(checkout, contract, data, reports)
+    with pytest.raises(ValueError, match="do not match"):
+        verify(checkout, contract, other, reports, producer)
+    with pytest.raises(ValueError, match="absolute"):
+        verify(checkout, contract, data, reports, Path("relative"))
+    assert marker.read_text(encoding="utf8") == payload
