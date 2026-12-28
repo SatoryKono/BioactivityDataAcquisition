@@ -2343,7 +2343,8 @@ _V5_HERO_TYPOGRAPHY: dict[str, dict[int, dict[str, int]]] = {
         9400: {"titleSize": 16, "valueSize": 16},
         9402: {"titleSize": 16, "valueSize": 16},
     },
-    "bioetl-incident-v1": {9401: {"titleSize": 16, "valueSize": 24}},
+    # Both the domain and the verdict sit on the same semantic gradient.
+    "bioetl-incident-v1": {9401: {"titleSize": 24, "valueSize": 24}},
 }
 
 
@@ -3152,7 +3153,9 @@ _FLEET_CARD_WIDTHS = {
     6: 24,
     1: 12,
     3: 12,
-    104: 24,
+    # Compare unreconstructable runs and ledger failures side by side.
+    104: 12,
+    2: 12,
     133: 12,
     121: 12,
     102: 12,
@@ -3160,7 +3163,15 @@ _FLEET_CARD_WIDTHS = {
 }
 
 # Stage Progress needs space for several entries per page.
-_FLEET_CARD_MIN_HEIGHTS = {2460: 7}
+_FLEET_CARD_MIN_HEIGHTS = {
+    2460: 7,
+    # Match the adjacent evidence panel without moving the next band.
+    18940: 7,
+    908: 6,
+    21: 6,
+    8804: 4,
+    101: 6,
+}
 _FLEET_CARD_FIXED_HEIGHTS = {205: 3}
 
 

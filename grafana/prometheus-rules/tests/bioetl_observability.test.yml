@@ -2460,6 +2460,38 @@ tests:
               description: No successful infrastructure_validated=1 was observed for pipeline=chembl in the last 15m.
               runbook: docs/05-operations/runbooks/pipeline-failure-critical.md
 
+  - name: stage-lag-and-throughput-require-fresh-same-producer
+    interval: 1m
+    input_series:
+      - series: 'bioetl_stage_backlog_records{pipeline="held",run_type="incremental",stage="ingestion",instance="old"}'
+        values: "5+0x25"
+      - series: 'bioetl_stage_lag_seconds{pipeline="held",run_type="incremental",stage="ingestion",instance="old"}'
+        values: "350+0x25"
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="held",run_type="incremental",stage="ingestion",instance="old"}'
+        values: "60+0x25"
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="held",run_type="incremental",stage="ingestion",instance="new"}'
+        values: "0+60x25"
+      - series: 'bioetl_stage_lag_seconds{pipeline="missing",run_type="incremental",stage="output"}'
+        values: "360+0x25"
+      - series: 'bioetl_stage_lag_seconds{pipeline="future",run_type="incremental",stage="ingestion"}'
+        values: "360+0x25"
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="future",run_type="incremental",stage="ingestion"}'
+        values: "2000+0x25"
+    alert_rule_test:
+      - eval_time: 16m
+        alertname: BioETLStageLagHigh
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: BioETLIngestionThroughputDegraded
+        exp_alerts: []
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_stage_lag_high_15m
+        eval_time: 16m
+        exp_samples: []
+      - expr: bioetl_runtime_alert_condition_ingestion_throughput_degraded_15m
+        eval_time: 16m
+        exp_samples: []
+
   - name: ingestion-throughput-degraded
     interval: 1m
     input_series:
@@ -2467,6 +2499,8 @@ tests:
         values: "1+0x20"
       - series: 'bioetl_stage_lag_seconds{pipeline="chembl",run_type="incremental",stage="ingestion"}'
         values: "300+0x20"
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="chembl",run_type="incremental",stage="ingestion"}'
+        values: "0+60x20"
     alert_rule_test:
       - eval_time: 16m
         alertname: BioETLIngestionThroughputDegraded
@@ -2485,6 +2519,8 @@ tests:
     input_series:
       - series: 'bioetl_stage_lag_seconds{pipeline="chembl",run_type="incremental",stage="ingestion"}'
         values: "300+0x20"
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="chembl",run_type="incremental",stage="ingestion"}'
+        values: "0+60x20"
     alert_rule_test:
       - eval_time: 20m
         alertname: BioETLStageLagHigh
@@ -4587,6 +4623,8 @@ tests:
         values: "1+0x20"
       - series: 'bioetl_stage_lag_seconds{pipeline="inc01_ingestion",run_type="incremental",stage="ingestion"}'
         values: "1+0x20"
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="inc01_ingestion",run_type="incremental",stage="ingestion"}'
+        values: "0+60x20"
       - series: 'bioetl_pipeline_runs_total{pipeline="inc01_ingestion",run_type="incremental",status="success"}'
         values: "1+0x20"
       # Gold: output backlog with gold expected=0 must stay inactive (was false-positive 1).
@@ -4625,14 +4663,20 @@ tests:
         values: "1+0x20"
       - series: 'bioetl_stage_lag_seconds{pipeline="inc01_lag299",run_type="incremental",stage="ingestion"}'
         values: "299+0x20"
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="inc01_lag299",run_type="incremental",stage="ingestion"}'
+        values: "0+60x20"
       - series: 'bioetl_stage_backlog_records{pipeline="inc01_lag300",run_type="incremental",stage="ingestion"}'
         values: "1+0x20"
       - series: 'bioetl_stage_lag_seconds{pipeline="inc01_lag300",run_type="incremental",stage="ingestion"}'
         values: "300+0x20"
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="inc01_lag300",run_type="incremental",stage="ingestion"}'
+        values: "0+60x20"
       - series: 'bioetl_stage_backlog_records{pipeline="inc01_lag301",run_type="incremental",stage="ingestion"}'
         values: "1+0x20"
       - series: 'bioetl_stage_lag_seconds{pipeline="inc01_lag301",run_type="incremental",stage="ingestion"}'
         values: "301+0x20"
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="inc01_lag301",run_type="incremental",stage="ingestion"}'
+        values: "0+60x20"
       # Missing lag series: empty product (no false positive from backlog alone).
       - series: 'bioetl_stage_backlog_records{pipeline="inc01_lag_missing",run_type="incremental",stage="ingestion"}'
         values: "1+0x20"
@@ -4745,6 +4789,8 @@ tests:
         values: "1+0x20"
       - series: 'bioetl_stage_lag_seconds{pipeline="inc01_reason",run_type="incremental",stage="ingestion"}'
         values: "1+0x20"
+      - series: 'bioetl_stage_snapshot_observed_timestamp_seconds{pipeline="inc01_reason",run_type="incremental",stage="ingestion"}'
+        values: "0+60x35"
       - series: 'bioetl_stage_backlog_records{pipeline="inc01_reason",run_type="incremental",stage="output"}'
         values: "1+0x20"
       - series: 'bioetl_pipeline_stage_expected{pipeline="inc01_reason",stage="gold"}'
@@ -5954,3 +6000,38 @@ tests:
         exp_samples:
           - labels: '{__name__="bioetl_runtime_trust_gap_active_10m"}'
             value: 0
+
+  - name: obs32-activity-before-aggregation-and-independent-run-types
+    interval: 1m
+    input_series:
+      # A falling producer must not cancel another producer's increase.
+      - series: 'bioetl_records_processed_total{pipeline="mixed",run_type="incremental",stage="bronze",instance="a"}'
+        values: '10x25 0x4'
+      - series: 'bioetl_records_processed_total{pipeline="mixed",run_type="incremental",stage="bronze",instance="b"}'
+        values: '0x25 10x4'
+      - series: 'bioetl_records_processed_total{pipeline="mixed",run_type="backfill",stage="bronze"}'
+        values: '0+1x30'
+      - series: 'bioetl_pipeline_runs_total{pipeline="mixed",run_type="backfill",status="completed"}'
+        values: '0x24 1x5'
+      - series: 'bioetl_records_processed_total{pipeline="restart",run_type="incremental",stage="bronze"}'
+        values: '8x24 0x5'
+      - series: 'bioetl_records_processed_total{pipeline="one",run_type="incremental",stage="bronze"}'
+        values: '_x30 10'
+    promql_expr_test:
+      - expr: bioetl_runtime_alert_condition_no_terminal_run_30m
+        eval_time: 30m
+        exp_samples:
+          - labels: 'bioetl_runtime_alert_condition_no_terminal_run_30m{pipeline="mixed",run_type="incremental"}'
+            value: 1
+          - labels: 'bioetl_runtime_alert_condition_no_terminal_run_30m{pipeline="mixed",run_type="backfill"}'
+            value: 0
+          - labels: 'bioetl_runtime_alert_condition_no_terminal_run_30m{pipeline="restart",run_type="incremental"}'
+            value: 0
+          - labels: 'bioetl_runtime_alert_condition_no_terminal_run_30m{pipeline="one",run_type="incremental"}'
+            value: 0
+      - expr: increase(bioetl_records_processed_total{pipeline="one"}[30m])
+        eval_time: 30m
+        exp_samples: []
+      - expr: bioetl_runtime_alert_condition_no_terminal_run_30m{pipeline="absent"}
+        eval_time: 30m
+        exp_samples: []
