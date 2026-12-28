@@ -77,6 +77,22 @@ The following layout and panel assignments are historical. Use the active panel 
 - **Incident** remains read-only; alerts now + history form one evidence timeline.
 - Portfolio is **5 UIDs** (control-plane, overview, dq, incident, run-explorer); `bioetl-runtime`/`bioetl-provider-health-v2` retired; logical 6-workspace IA via nav/docs/Scenes (ADR-053).
 
+## Trace an incident
+
+Start with the scope in 9401 and the ranked suspects in 2010.
+Check 2005 for global alerts. Open 2020 for the full list in 22005.
+Keep the time range and pipeline when investigating a fleet symptom.
+
+- To open domain diagnostics, use the action on the affected row in 9101
+  under Fleet Outcomes (8808). The destination resets the selected run.
+- For the stage and cause, open Fleet Stages (8813) and inspect 242.
+  Read Pipeline, Severity and Reason first. Signal identifies the derived
+  condition. Check Run type, Stage and Area before choosing a runbook.
+  Inspect raw query frames to see routing labels. A dash in a sparse field
+  means that the row has no value for that field.
+- A table with no rows is inconclusive until the scope is healthy and
+  telemetry coverage is complete. Keep the period end visible.
+
 ## Context-preserving link standard
 
 Every inter-dashboard link MUST:
