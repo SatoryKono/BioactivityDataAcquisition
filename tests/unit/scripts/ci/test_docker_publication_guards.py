@@ -284,6 +284,8 @@ def test_github_publish_requires_successful_main_integrity_and_current_main():
     [
         ("valid", None),
         ("wrong-platform", "image config is not linux/amd64"),
+        ("missing-revision", "image revision differs from checkout"),
+        ("wrong-revision", "image revision differs from checkout"),
         ("wrong-layer-hash", "digest mismatch"),
         ("wrong-predicate", "invalid in-toto predicate"),
         ("wrong-subject", "in-toto subject does not match the platform"),
@@ -301,11 +303,17 @@ def test_buildkit_oci_checks_attestation_payloads(tmp_path, case, error):
         members["blobs/sha256/" + digest] = raw
         return {"digest": "sha256:" + digest, "size": len(raw), "mediaType": media_type}
 
+    labels = {}
+    if case != "missing-revision":
+        labels["org.opencontainers.image.revision"] = (
+            "b" * 40 if case == "wrong-revision" else SHA
+        )
     config = put_blob(
         "application/vnd.oci.image.config.v1+json",
         {
             "os": "linux",
             "architecture": "arm64" if case == "wrong-platform" else "amd64",
+            "config": {"Labels": labels},
         },
     )
     layer = put_blob("application/vnd.oci.image.layer.v1.tar+gzip", b"layer")
@@ -374,14 +382,20 @@ def test_buildkit_oci_checks_attestation_payloads(tmp_path, case, error):
     workflow = yaml.safe_load(
         (ROOT / ".github/workflows/docker.yml").read_text(encoding="utf-8")
     )
+    steps = workflow["jobs"]["docker-build"]["steps"]
+    build = next(step for step in steps if step.get("id") == "build")
+    assert "org.opencontainers.image.revision=${{ github.sha }}" in (
+        build["with"]["labels"].splitlines()
+    )
     step = next(
         step
-        for step in workflow["jobs"]["docker-build"]["steps"]
+        for step in steps
         if step["name"] == "Verify BuildKit OCI blobs and attestation subjects"
     )
+    assert '"${BUILD_DIGEST}" "${GITHUB_SHA}"' in step["run"]
     script = step["run"].split("<<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
     result = subprocess.run(
-        [sys.executable, "-B", "-c", script, str(path), index["digest"]],
+        [sys.executable, "-B", "-c", script, str(path), index["digest"], SHA],
         capture_output=True,
         text=True,
         timeout=20,

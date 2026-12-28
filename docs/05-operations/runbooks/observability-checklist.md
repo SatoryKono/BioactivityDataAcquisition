@@ -1167,9 +1167,18 @@ internal Prometheus target alertmanager:9093.
 
 ### Verify a pinned local release
 
-Use a clean complete checkout of the deployment SHA. Build the local app
-from that checkout with the image label `org.opencontainers.image.revision`
-equal to the full commit SHA. Use the same data and report roots as the
+Use a clean complete checkout of the deployment SHA. The app image must
+carry the same full SHA in `org.opencontainers.image.revision`. The Docker
+workflow sets this label from the checked-out GitHub SHA and verifies it in
+the runnable OCI configuration before scanning.
+
+To avoid a concurrent build on the monitoring host, use the scanned image
+from a successful Main Integrity push on main for that exact SHA. Check the
+artifact's source run and archive digest before loading it. Verify the
+loaded image ID against `bioetl-image-id.txt` and the revision against the
+checkout. Reject missing or mismatched evidence. Never relabel an older image.
+For a local build, use the same checkout and revision label and complete the
+build before measuring stability. Use the same data and report roots as the
 producer. Provide required Compose variables through the managed process
 environment. Keep the environment and resolved Compose output private.
 
