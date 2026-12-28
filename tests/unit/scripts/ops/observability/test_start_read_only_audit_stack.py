@@ -76,72 +76,167 @@ def test_bounded_request_timeout_uses_only_remaining_budget() -> None:
         )
 
 
+@pytest.mark.parametrize("mode", ["valid", "wrong-root", "wrong-id"])
 def test_start_and_verify_routes_grafana_backend_to_requested_root(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch, mode
 ) -> None:
     subject = _load_subject()
-    data_root = tmp_path / "data"
-    log_root = tmp_path / "logs"
-    data_root.mkdir()
-    log_root.mkdir()
-    captured: dict[str, object] = {}
+    roots = {
+        key: tmp_path / key.split("/")[-1]
+        for key in ("/app/data", "/app/logs", "/app/reports")
+    }
+    for root in roots.values():
+        root.mkdir()
+    calls = []
 
-    def fake_run(command: tuple[str, ...], **kwargs: object) -> object:
-        captured["command"] = command
-        captured["kwargs"] = kwargs
-        return object()
+    def plan(actual, image):
+        assert roots == actual
+        assert image == "bioetl:obs-123456789abc"
+        return {"services": {"bioetl": {"image": image}}}, "a" * 64
 
-    def fake_open(url: str, **_kwargs: object) -> _Response:
+    monkeypatch.setattr(subject, "_audit_plan", plan)
+
+    def run(command, **kwargs):
+        calls.append((command, kwargs))
+
+    def open_url(url: str, **_kwargs) -> _Response:
         if url == subject.READY_URL:
-            return _Response({"data_root": str(data_root.resolve())})
+            return _Response(
+                {
+                    "data_root": "/wrong" if mode == "wrong-root" else "/app/data",
+                    "runtime_source_id": ("b" if mode == "wrong-id" else "a") * 64,
+                }
+            )
         assert url == subject.CATALOG_URL
         return _Response({"items": []})
 
-    result = subject.start_and_verify_audit_stack(
-        data_root=data_root.resolve(),
-        log_root=log_root.resolve(),
-        timeout_seconds=5.0,
-        run=fake_run,
-        opener=fake_open,
+    kwargs = {
+        "data_root": roots["/app/data"],
+        "log_root": roots["/app/logs"],
+        "reports_root": roots["/app/reports"],
+        "app_image": "bioetl:obs-123456789abc",
+        "timeout_seconds": 5,
+        "run": run,
+        "opener": open_url,
+    }
+    if mode == "valid":
+        result = subject.start_and_verify_audit_stack(**kwargs)
+        assert result.state is subject.AuditBackendState.VALID_EMPTY
+        assert result.item_count == 0
+    else:
+        with pytest.raises(RuntimeError, match="backend served"):
+            subject.start_and_verify_audit_stack(**kwargs)
+    command, options = calls[0]
+    assert command[:3] == ("docker", "compose", "--project-name")
+    assert command[3].startswith("bioetl-audit-")
+    assert command[4:] == ("-f", "-", "up", "--no-build", "--pull", "never", "-d")
+    assert str(subject.BASE_COMPOSE) not in command
+    assert options["capture_output"]
+    assert (
+        json.loads(options["input"])["services"]["bioetl"]["image"]
+        == kwargs["app_image"]
     )
-
-    assert result.state is subject.AuditBackendState.VALID_EMPTY
-    assert result.item_count == 0
-    command = captured["command"]
-    assert isinstance(command, tuple)
-    # Loki/Promtail/Quarantine audit overlays were removed from the opt-in stack.
-    assert str(subject.BASE_COMPOSE) in command
-    assert str(subject.AUDIT_COMPOSE) not in command
-    assert command[-4:] == (
-        "prometheus",
-        "pushgateway",
-        "grafana",
-        "renderer",
-    )
-    kwargs = captured["kwargs"]
-    assert isinstance(kwargs, dict)
-    environment = kwargs["env"]
-    assert isinstance(environment, dict)
-    assert environment["BIOETL_AUDIT_DATA_ROOT"] == str(data_root.resolve())
-    assert environment["BIOETL_AUDIT_LOG_ROOT"] == str(log_root.resolve())
-    assert "BIOETL_AUDIT_PROBE_LOG_ROOT" not in environment
-    assert list(log_root.iterdir()) == []
+    assert not list(roots["/app/logs"].iterdir())
 
 
-def test_start_and_verify_rejects_backend_serving_wrong_root(tmp_path: Path) -> None:
+def test_shared_compose_names_are_forbidden():
     subject = _load_subject()
-    ticks = iter((0.0, 0.1, 0.2))
+    for name in ["bioetl-monitoring", "bioetl-main", "bioetl-alertmanager", ""]:
+        with pytest.raises(ValueError):
+            subject.build_compose_command(name)
 
-    with pytest.raises(RuntimeError, match="backend served data_root"):
-        subject.start_and_verify_audit_stack(
-            data_root=tmp_path.resolve(),
-            log_root=tmp_path.resolve(),
-            timeout_seconds=1.0,
-            run=lambda *_args, **_kwargs: object(),
-            opener=lambda *_args, **_kwargs: _Response({"data_root": "/wrong"}),
-            monotonic=lambda: next(ticks),
-            sleep=lambda _seconds: None,
+
+def test_audit_plan_disjoins_services_and_confines_mutable_state(tmp_path, monkeypatch):
+    subject = _load_subject()
+    roots = {
+        key: tmp_path / key.split("/")[-1]
+        for key in ("/app/data", "/app/logs", "/app/reports")
+    }
+    for root in roots.values():
+        root.mkdir()
+
+    def base(name):
+        return {
+            "container_name": "live",
+            "networks": {"live": {}},
+            "extra_hosts": ["host.docker.internal:host-gateway"],
+            "environment": {},
+            "ports": ["0.0.0.0:3000:3000"],
+            "volumes": [
+                {"source": "live", "target": "/var/lib/" + name, "type": "volume"}
+            ],
+        }
+
+    def load(path, env):
+        if path == subject.BASE_COMPOSE:
+            return {
+                "services": {
+                    **{
+                        name: base(name)
+                        for name in ("prometheus", "pushgateway", "grafana")
+                    },
+                    "renderer": {},
+                }
+            }
+        if path.name == "alertmanager.yml":
+            return {"services": {"alertmanager": base("alertmanager")}}
+        return {
+            "services": {
+                "bioetl": {
+                    "build": {},
+                    "volumes": [
+                        {"source": "ignored", "target": key, "type": "bind"}
+                        for key in roots
+                    ],
+                }
+            }
+        }
+
+    monkeypatch.setattr(subject, "_checkout_config", load)
+    monkeypatch.setattr(subject, "_audit_image_id", lambda _: "sha256:" + "f" * 64)
+    plan, source = subject._audit_plan(roots, "bioetl:obs-123456789abc")
+    assert len(source) == 64
+    for name in ("grafana", "adaptive"):
+        env = plan["services"][name]["environment"]
+        assert env["GF_DATABASE_QUERY_RETRIES"] == "15"
+        assert env["GF_DATABASE_TRANSACTION_RETRIES"] == "15"
+        assert env["GF_PLUGINS_PREINSTALL_DISABLED"] == "true"
+    for name in ("grafana", "adaptive"):
+        from urllib.parse import urlsplit
+
+        callback = urlsplit(
+            plan["services"][name]["environment"]["GF_RENDERING_CALLBACK_URL"]
         )
+        assert callback.hostname == name
+        assert callback.port == 3000
+        assert callback.username is None and not callback.query
+    assert len(plan["volumes"]) == 5
+    assert plan["networks"] == {"audit": {}}
+    for name, service in plan["services"].items():
+        assert not ({"container_name", "extra_hosts", "build"} & service.keys())
+        assert service["networks"] == {"audit": {}}
+        assert all(port.startswith("127.0.0.1:") for port in service.get("ports", []))
+        for mount in service.get("volumes", []):
+            if mount["type"] == "volume":
+                assert mount["source"] == name + "-state"
+            else:
+                assert mount["source"] == str(roots[mount["target"]])
+                assert mount["read_only"] == (mount["target"] != "/app/logs")
+    (roots["/app/logs"] / "used").touch()
+    with pytest.raises(ValueError, match="fresh"):
+        subject._audit_plan(roots, "bioetl:obs-123456789abc")
+
+
+def test_unknown_bind_source_cannot_become_audit_configuration(tmp_path):
+    subject = _load_subject()
+    foreign = {
+        "source": str(tmp_path),
+        "target": "/etc/prometheus/rules",
+        "type": "bind",
+        "read_only": True,
+    }
+    with pytest.raises(ValueError, match="Foreign"):
+        subject._isolated_mounts("prometheus", [foreign], {})
 
 
 def test_probe_classifies_backend_down(tmp_path: Path) -> None:
@@ -219,3 +314,26 @@ def test_probe_classifies_populated_backend(tmp_path: Path) -> None:
 
     assert result.state is subject.AuditBackendState.POPULATED
     assert result.item_count == 2
+
+
+def test_audit_rejects_retagged_app_and_uses_local_image_id(monkeypatch):
+    subject = _load_subject()
+    revision = "a" * 40
+    digest = "sha256:" + "f" * 64
+
+    class Inspect:
+        stdout = json.dumps(
+            [
+                {
+                    "Id": digest,
+                    "Config": {
+                        "Labels": {"org.opencontainers.image.revision": revision}
+                    },
+                }
+            ]
+        )
+
+    monkeypatch.setattr(subject.subprocess, "run", lambda *a, **k: Inspect())
+    with pytest.raises(ValueError, match="revision"):
+        subject._audit_image_id("bioetl:obs-123456789abc")
+    assert subject._audit_image_id("bioetl:obs-" + revision[:12]) == digest

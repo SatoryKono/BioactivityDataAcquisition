@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T03:18:18.755078+00:00",
+  "generated_at": "2026-12-28T03:22:52.938166+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -14,7 +14,7 @@
       "ci": 79,
       "docs": 319,
       "other": 22,
-      "scripts": 703,
+      "scripts": 704,
       "skills": 13,
       "tests": 628
     }
@@ -3263,7 +3263,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3846,
+          "line": 3856,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/check.sh\": ("
         }
@@ -3994,7 +3994,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3798,
+          "line": 3808,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_deja_wrapper.ps1\": ("
         },
@@ -4181,7 +4181,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3804,
+          "line": 3814,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.ps1\","
         },
@@ -4254,7 +4254,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3801,
+          "line": 3811,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_fetch_wrapper.sh\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -4287,7 +4287,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3797,
+          "line": 3807,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.ps1\": (NPM_RUNTIME_TEST,),"
         },
@@ -4342,7 +4342,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3796,
+          "line": 3806,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/mcp_filesystem_wrapper.sh\": (NPM_RUNTIME_TEST,),"
         },
@@ -5351,7 +5351,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3842,
+          "line": 3852,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/exec_windows_ps1_wrapper.sh\": ("
         },
@@ -5758,7 +5758,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3805,
+          "line": 3815,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/protected_mcp_python.ps1\","
         },
@@ -5954,7 +5954,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3838,
+          "line": 3848,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/run_owned_stdio.ps1\": ("
         },
@@ -6117,7 +6117,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3837,
+          "line": 3847,
           "source_group": "scripts",
           "text": "\"scripts/ai/mcp/support/uv_resolver.ps1\": (MCP_WRAPPER_CONTRACTS_TEST,),"
         },
@@ -11894,7 +11894,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3786,
+          "line": 3796,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/nightly_shadow_archive.py\": NIGHTLY_SHADOW_TESTS,"
         },
@@ -12019,7 +12019,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 77,
+      "reference_count": 78,
       "references": [
         {
           "path": ".github/workflows/pr-required.yml",
@@ -12133,7 +12133,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 3865,
+          "line": 3875,
           "source_group": "scripts",
           "text": "\"scripts/engineering/ci/publish_docker_image.sh\": ("
         },
@@ -22937,7 +22937,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 4057,
+          "line": 4067,
           "source_group": "scripts",
           "text": "\"scripts/engineering/repo/check_github_actions_runtime_policy.py\": ("
         }
@@ -27568,7 +27568,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 4486,
+          "line": 4496,
           "source_group": "scripts",
           "text": "\"scripts/ops/observability/grafana/capture_grafana_screenshots_docker.sh\": ("
         },
@@ -29061,13 +29061,37 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 2,
+      "reference_count": 6,
       "references": [
         {
           "path": "docs/05-operations/monitoring-architecture.md",
           "line": 413,
           "source_group": "docs",
           "text": "python scripts/ops/observability/start_read_only_audit_stack.py \\"
+        },
+        {
+          "path": "docs/05-operations/runbooks/observability-checklist.md",
+          "line": 856,
+          "source_group": "docs",
+          "text": "python -m scripts.ops.observability.start_read_only_audit_stack \\"
+        },
+        {
+          "path": "scripts/engineering/ci/pr_lane_results.py",
+          "line": 3715,
+          "source_group": "scripts",
+          "text": "\"scripts/ops/observability/start_read_only_audit_stack.py\": ("
+        },
+        {
+          "path": "scripts/ops/observability/docker-compose.monitoring.audit.yml",
+          "line": 1,
+          "source_group": "scripts",
+          "text": "# Settings for start_read_only_audit_stack.py. All published ports bind to loopback."
+        },
+        {
+          "path": "tests/unit/scripts/engineering/ci/test_pr_lane_results_observability.py",
+          "line": 13,
+          "source_group": "tests",
+          "text": "\"file\", [\"docker-compose.monitoring.audit.yml\", \"start_read_only_audit_stack.py\"]"
         },
         {
           "path": "tests/unit/scripts/ops/observability/test_start_read_only_audit_stack.py",
@@ -29406,7 +29430,7 @@
         },
         {
           "path": "scripts/engineering/ci/pr_lane_results.py",
-          "line": 4513,
+          "line": 4523,
           "source_group": "scripts",
           "text": "\"scripts/ops/runtime/docker/apply-docker-stable-mcp.ps1\": ("
         }
@@ -29515,7 +29539,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 22,
+      "reference_count": 23,
       "references": [
         {
           "path": "docs/05-operations/runbooks/docker-compose-project-migration.md",
@@ -29531,13 +29555,13 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1031,
+          "line": 1077,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1034,
+          "line": 1080,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
@@ -29554,16 +29578,16 @@
           "text": "from scripts.ops.runtime.docker import docker_runtime_preflight as runtime_preflight"
         },
         {
-          "path": "scripts/ops/runtime/docker/_observability_release.py",
-          "line": 26,
+          "path": "scripts/ops/observability/start_read_only_audit_stack.py",
+          "line": 195,
           "source_group": "scripts",
           "text": "from scripts.ops.runtime.docker.docker_runtime_preflight import ("
         },
         {
-          "path": "scripts/ops/runtime/docker/recreate_cutover_stacks.py",
+          "path": "scripts/ops/runtime/docker/_observability_release.py",
           "line": 26,
           "source_group": "scripts",
-          "text": "from scripts.ops.runtime.docker import docker_runtime_preflight as runtime_preflight"
+          "text": "from scripts.ops.runtime.docker.docker_runtime_preflight import ("
         }
       ]
     },
