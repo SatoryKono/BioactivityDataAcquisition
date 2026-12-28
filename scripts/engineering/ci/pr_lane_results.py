@@ -140,6 +140,7 @@ DASHBOARD_LAYOUT_CONTRACT_TESTS = (
 GRAFANA_METRIC_SEMANTICS_TEST = (
     "tests/integration/test_grafana_dashboard_metric_semantics.py"
 )
+DOCKER_RUNTIME_IDENTITY_TEST = "tests/unit/scripts/ops/docker/test_runtime_identity.py"
 PROMETHEUS_RULES_CONFIG_TEST = "tests/integration/test_prometheus_rules_config.py"
 PROMETHEUS_RETENTION_TEST = "tests/integration/test_prometheus_rules_config_status.py"
 STAGE0_EVIDENCE_TEST = "tests/unit/scripts/engineering/ci/test_stage0_evidence.py"
@@ -2246,7 +2247,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     ),
     "scripts/ops/docker-setup.ps1": (
         "tests/unit/repo_backed/scripts/ops/docker/test_runtime_manager.py",
-        "tests/unit/scripts/ops/docker/test_runtime_identity.py",
+        DOCKER_RUNTIME_IDENTITY_TEST,
     ),
     "src/memory/mcp_server.py": (
         "tests/unit/memory/test_mcp_server.py",
@@ -3682,11 +3683,21 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
     "docker-compose.yml": (
         DOCKER_RUNTIME_CONTRACT_TEST,
         "tests/unit/repo_backed/scripts/ops/docker/test_runtime_manager.py",
-        "tests/unit/scripts/ops/docker/test_runtime_identity.py",
+        DOCKER_RUNTIME_IDENTITY_TEST,
     ),
     "scripts/ops/runtime/docker/compose/alertmanager.yml": (
         DOCKER_RUNTIME_CONTRACT_TEST,
         PROMETHEUS_RULES_CONFIG_TEST,
+    ),
+    "scripts/ops/runtime/docker/docker_runtime_preflight.py": (
+        DOCKER_RUNTIME_CONTRACT_TEST,
+        "tests/unit/scripts/ops/docker/test_observability_release.py",
+        DOCKER_RUNTIME_IDENTITY_TEST,
+    ),
+    "scripts/ops/runtime/docker/_observability_release.py": (
+        DOCKER_RUNTIME_CONTRACT_TEST,
+        "tests/unit/scripts/ops/docker/test_observability_release.py",
+        DOCKER_RUNTIME_IDENTITY_TEST,
     ),
     "scripts/ops/runtime/docker/compose.ghcr.yml": (
         DOCKER_RUNTIME_CONTRACT_TEST,

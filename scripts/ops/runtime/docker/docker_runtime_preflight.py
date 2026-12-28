@@ -2084,7 +2084,41 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
+def _release_preflight(argv: Sequence[str]) -> int:
+    """Print a fresh receipt or require exact equality to a previous receipt."""
+    from scripts.ops.runtime.docker import _observability_release as release
+
+    parser = argparse.ArgumentParser(
+        prog="docker_runtime_preflight release", description=release.__doc__
+    )
+    parser.add_argument("--app-image", required=True)
+    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--reports", type=Path, required=True)
+    parser.add_argument("--profile", choices=release.MODELS[:2], required=True)
+    parser.add_argument("--check", type=Path)
+    args = parser.parse_args(argv)
+    try:
+        receipt = release.build(args.app_image, args.data, args.reports, args.profile)
+        if args.check and release.load_receipt(args.check) != receipt:
+            raise ValueError("Release changed")
+    except (
+        ValueError,
+        KeyError,
+        TypeError,
+        OSError,
+        subprocess.SubprocessError,
+        yaml.YAMLError,
+    ) as exc:
+        print(f"Observability release blocked ({type(exc).__name__})")
+        return 2
+    print(json.dumps(receipt, sort_keys=True, indent=2))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    options = sys.argv[1:] if argv is None else argv
+    if options and options[0] == "release":
+        return _release_preflight(options[1:])
     args = _parse_args(argv)
     root = args.repo_root.absolute() if args.repo_root else _repo_root()
     contract_path = (
