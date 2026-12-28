@@ -109,8 +109,7 @@ HTML copy roles (`DASH-COPY-008`): `<b>` numbered dashboard name, `<em>` panel t
 | 9400 | root | 2 | first-window | text | (empty in JSON) |  | chrome |
 | 9423 | root | 7 | first-window | table | Review Exact Replay Checks | -- Dashboard -- | data |
 | 9408 | root | 16 | first-load | table | Review Replay Evidence | BioETL Ops HTTP | data |
-| 9418 | root | 22 | first-load | table | Review Selected-Run Trust | BioETL Ops HTTP | data |
-| 9430 | root | 27 | first-load | row | Inspect Manifest / Lineage / Retention |  | chrome |
+| 9418 | root | 26 | first-load | table | Review Selected-Run Trust | BioETL Ops HTTP | data |
 
 Below-fold: walk the shipped JSON, not this fragment.
 

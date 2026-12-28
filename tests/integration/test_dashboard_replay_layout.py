@@ -1,6 +1,7 @@
 """Replay simplification must retain diagnostics and exact-run evidence scope."""
 
 import json
+from itertools import pairwise
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -230,3 +231,44 @@ def test_recovery_guidance_reuses_the_readiness_frame(profile):
         "Source run is not a replay"
         in mappings["Reason"]["source_run_not_a_replay"]["text"]
     )
+
+
+def _column_widths(panel):
+    return {
+        item["matcher"]["options"]: prop["value"]
+        for item in panel["fieldConfig"]["overrides"]
+        if item["matcher"]["id"] == "byName"
+        for prop in item["properties"]
+        if prop["id"] == "custom.width"
+    }
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_replay_evidence_has_room_for_six_anchors_and_keeps_all_pages(profile):
+    """Preserve the measured table density, the full response and checkpoint scope."""
+    root = Path(__file__).resolve().parents[2]
+    path = root / "grafana" / profile / "bioetl-control-plane-v1.json"
+    panels = {panel["id"]: panel for panel in json.loads(path.read_bytes())["panels"]}
+    evidence = panels[9408]
+    assert evidence["gridPos"] == {"x": 0, "y": 16, "w": 24, "h": 10}
+    assert evidence["options"]["cellHeight"] == "sm"
+    footer = evidence["options"]["footer"]
+    assert footer["show"] and footer["countRows"] and footer["enablePagination"]
+    custom = evidence["fieldConfig"]["defaults"]["custom"]
+    assert custom["inspect"] and custom["minWidth"] == 144
+    widths = _column_widths(evidence)
+    assert widths["Result"] == 184 and widths["Value"] == 282
+    assert "limit" not in parse_qs(urlsplit(evidence["targets"][0]["url"]).query)
+    assert "limit" not in {item["id"] for item in evidence["transformations"]}
+    order = (9423, 9408, 9418, 9430, 9431)
+    for upper, lower in pairwise(order):
+        grid = panels[upper]["gridPos"]
+        assert grid["y"] + grid["h"] == panels[lower]["gridPos"]["y"]
+    checkpoints = next(p for p in panels[9431]["panels"] if p["id"] == 9406)
+    assert not checkpoints["options"]["enablePagination"]
+    assert not checkpoints["options"]["footer"]["enablePagination"]
+    assert checkpoints["gridPos"]["h"] == 9
+    widths = _column_widths(checkpoints)
+    # At 200% zoom the measured table has 548 CSS pixels for its four columns.
+    reserved = sum(widths[key] for key in ("Parameter", "Checkpoint", "Result"))
+    assert "Current" not in widths and 548 - reserved >= 110
