@@ -30,6 +30,8 @@ jobs:
       - name: First-window no-scroll gate (all five UIDs)
         run: |
           uv run --frozen --no-build pytest \
+            tests/integration/test_dashboard_first_window_containment.py \
+            tests/integration/test_dashboard_action_affordances.py \
             tests/integration/test_dashboard_first_window_noscroll.py \
             tests/integration/test_dashboard_geometry_and_purpose_contracts.py \
             tests/integration/test_dashboard_static_fill_gates.py::test_navigation_bus_uses_full_width_short_band \

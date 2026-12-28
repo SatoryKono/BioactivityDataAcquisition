@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-28T02:21:05.878832+00:00",
+  "generated_at": "2026-12-28T03:18:18.755078+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -11747,7 +11747,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1960,
+          "line": 1959,
           "source_group": "ci",
           "text": "python -m scripts.engineering.ci.junit_duration_summary"
         },
@@ -12244,7 +12244,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1567,
+          "line": 1566,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.ci.pytest_event_journal \\"
         },
@@ -12336,7 +12336,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 2156,
+          "line": 2155,
           "source_group": "ci",
           "text": "\"python -m scripts.engineering.ci.quality_integral_gate\" \\"
         },
@@ -12568,7 +12568,7 @@
         },
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1541,
+          "line": 1540,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python scripts/engineering/ci/run_pytest_resilient.py \\"
         },
@@ -13526,7 +13526,7 @@
         },
         {
           "path": ".github/workflows/tests.yml",
-          "line": 2142,
+          "line": 2141,
           "source_group": "ci",
           "text": "\"bash scripts/engineering/dev/pretest_guardrails.sh\" \\"
         },
@@ -15337,7 +15337,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 387,
+      "reference_count": 390,
       "references": [
         {
           "path": ".github/workflows/contract-governance-fast-check.yml",
@@ -15370,6 +15370,12 @@
           "text": "uv run --frozen --no-build python -m scripts.engineering.qa \\"
         },
         {
+          "path": ".github/workflows/dashboard-adaptive-profile.yml",
+          "line": 276,
+          "source_group": "ci",
+          "text": "uv run --frozen --no-build python -m scripts.engineering.qa check-dashboard-performance-budgets --strict --compare-profiles"
+        },
+        {
           "path": ".github/workflows/docs.yml",
           "line": 96,
           "source_group": "ci",
@@ -15380,12 +15386,6 @@
           "line": 101,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-inventory --check --json --all-profiles"
-        },
-        {
-          "path": ".github/workflows/docs.yml",
-          "line": 104,
-          "source_group": "ci",
-          "text": "run: uv run --frozen --no-build python -m scripts.engineering.qa report-dashboard-panel-audit-matrix --check"
         }
       ]
     },
@@ -17300,7 +17300,7 @@
         },
         {
           "path": ".github/workflows/tests.yml",
-          "line": 717,
+          "line": 713,
           "source_group": "ci",
           "text": "run: uv run --frozen --no-build python scripts/engineering/qa/generate_architecture_dependency_map.py --check"
         },
@@ -17482,7 +17482,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1454,
+          "line": 1453,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.qa.generate_hotspot_degradation_report \\"
         },
@@ -26045,7 +26045,7 @@
         },
         {
           "path": "scripts/engineering/qa/check_prometheus_rules.py",
-          "line": 717,
+          "line": 733,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.check_prometheus_rules_health import ("
         },
@@ -28178,7 +28178,7 @@
       "type": "py",
       "status": "supporting",
       "agent_usage": [],
-      "reference_count": 35,
+      "reference_count": 36,
       "references": [
         {
           "path": ".github/workflows/dashboard-adaptive-profile.yml",
@@ -28191,6 +28191,12 @@
           "line": 52,
           "source_group": "ci",
           "text": "- \"scripts/ops/observability/grafana/render_nav_bus.py\""
+        },
+        {
+          "path": ".github/workflows/dashboard-adaptive-profile.yml",
+          "line": 275,
+          "source_group": "ci",
+          "text": "uv run --frozen --no-build python -m scripts.ops.observability.grafana.render_nav_bus --check"
         },
         {
           "path": "docs/03-guides/dashboards/README.md",
@@ -28221,12 +28227,6 @@
           "line": 89,
           "source_group": "docs",
           "text": "uv run python -m scripts.ops.observability.grafana.render_nav_bus --adaptive-profile --check"
-        },
-        {
-          "path": "docs/03-guides/dashboards/dashboard-system-2.0-phase2-residual.md",
-          "line": 47,
-          "source_group": "docs",
-          "text": "5. Nav readability polish via `render_nav_bus.py`."
         }
       ],
       "owner": "@bioetl-platform",
@@ -29531,13 +29531,13 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 999,
+          "line": 1031,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 1002,
+          "line": 1034,
           "source_group": "docs",
           "text": "python -m scripts.ops.runtime.docker.docker_runtime_preflight release \\"
         },
@@ -29958,7 +29958,7 @@
         },
         {
           "path": "docs/05-operations/runbooks/observability-checklist.md",
-          "line": 172,
+          "line": 204,
           "source_group": "docs",
           "text": ".\\.venv-win\\Scripts\\python.exe scripts/ops/runtime/docker/verify_report_bind.py --pipeline chembl_assay --require-ops"
         },

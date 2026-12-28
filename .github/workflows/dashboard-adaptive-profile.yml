@@ -270,6 +270,11 @@ jobs:
               print(f"tracked unchanged: {path}")
           PY
 
+      - name: Check Native navigation and compare dashboard performance budgets
+        run: |
+          uv run --frozen --no-build python -m scripts.ops.observability.grafana.render_nav_bus --check
+          uv run --frozen --no-build python -m scripts.engineering.qa check-dashboard-performance-budgets --strict --compare-profiles
+
       - name: Check adaptive profile derivation
         run: |
           uv run --frozen --no-build python -m \

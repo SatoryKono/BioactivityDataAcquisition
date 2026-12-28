@@ -25,10 +25,10 @@ PROMETHEUS_IMAGE = (
 PROMETHEUS_COMPATIBILITY_SERIES = "3.13.x"
 PUSHGATEWAY_COMPATIBILITY_SERIES = "1.11.x"
 EXPECTED_ALERT_DEFINITIONS = 59
-EXPECTED_RECORD_DEFINITIONS = 159
+EXPECTED_RECORD_DEFINITIONS = 161
 # Require a firing fixture for every shipped alert, including stale backlog.
 MIN_TESTED_ALERTS = EXPECTED_ALERT_DEFINITIONS
-MIN_DIRECTLY_TESTED_RECORDS = 29
+MIN_DIRECTLY_TESTED_RECORDS = 79
 
 
 class RuleTestCoverage(TypedDict):
@@ -61,7 +61,7 @@ def _build_parser() -> argparse.ArgumentParser:
         default=None,
         help=(
             "Prometheus rule file to check. Repeat to check multiple files. "
-            "Defaults to all shipped BioETL rule files."
+            "Defaults to the core coverage set. Use --all-vectors for the full release."
         ),
     )
     parser.add_argument(
@@ -70,6 +70,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Emit deterministic alert/record rule-test coverage as JSON before promtool",
     )
     parser.add_argument("--test-file", type=Path, default=TESTS_FILE)
+    parser.add_argument(
+        "--all-vectors",
+        action="store_true",
+        help="Check all shipped rules and run every fixture, retaining the core coverage gate.",
+    )
     parser.add_argument(
         "--runner",
         choices=("local", "docker"),
@@ -649,6 +654,7 @@ def _run_local(
     promtool: str,
     rules_files: tuple[Path, ...],
     test_file: Path,
+    additional_vectors: Sequence[Path] = (),
 ) -> int:
     syntax = check_rules_syntax(rules_files, promtool=promtool, prefer="local")
     if syntax["returncode"] == 127 and not syntax["ok"]:
@@ -665,7 +671,15 @@ def _run_local(
     if resolved is None:
         print(_missing_promtool_message(promtool), file=sys.stderr)
         return 127
-    return _run([resolved, "test", "rules", test_file.as_posix()])
+    return _run(
+        [
+            resolved,
+            "test",
+            "rules",
+            test_file.as_posix(),
+            *(p.as_posix() for p in additional_vectors),
+        ]
+    )
 
 
 def _run_docker(
@@ -673,6 +687,7 @@ def _run_docker(
     image: str,
     rules_files: tuple[Path, ...],
     test_file: Path,
+    additional_vectors: Sequence[Path] = (),
 ) -> int:
     syntax = check_rules_syntax(rules_files, image=image, prefer="docker")
     if syntax["returncode"] == 127 and not syntax["ok"]:
@@ -709,6 +724,7 @@ def _run_docker(
             "test",
             "rules",
             test_file.as_posix(),
+            *(p.as_posix() for p in additional_vectors),
         ]
     )
 
@@ -772,13 +788,28 @@ def _structural_rule_violations(
 def _run_selected_rule_checker(
     args: argparse.Namespace, rules_files: tuple[Path, ...]
 ) -> int:
+    extra: list[Path] = []
+    if args.all_vectors:
+        rules_files = tuple(list_shipped_rule_files(TESTS_FILE.parent.parent))
+        extra = sorted(
+            p
+            for p in TESTS_FILE.parent.iterdir()
+            if p != TESTS_FILE
+            and p.is_file()
+            and p.name.endswith((".test.yml", ".test.yaml"))
+        )
+        if not rules_files or not extra:
+            print("Missing shipped rules or extended vector suite", file=sys.stderr)
+            return 1
     if args.runner == "docker":
         return _run_docker(
+            additional_vectors=extra,
             image=args.image,
             rules_files=rules_files,
             test_file=args.test_file,
         )
     return _run_local(
+        additional_vectors=extra,
         promtool=args.promtool,
         rules_files=rules_files,
         test_file=args.test_file,
@@ -787,7 +818,10 @@ def _run_selected_rule_checker(
 
 def main(argv: list[str] | None = None) -> int:
     """Validate Prometheus rules and test coverage."""
-    args = _build_parser().parse_args(argv)
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    if args.all_vectors and (args.rules_file or args.test_file != TESTS_FILE):
+        parser.error("--all-vectors cannot be combined with a subset")
     rules_files = _resolve_rules_files(args.rules_file)
     coverage = collect_rule_test_coverage(
         rules_files=rules_files,
