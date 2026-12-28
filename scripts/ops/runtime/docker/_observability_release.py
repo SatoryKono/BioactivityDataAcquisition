@@ -25,7 +25,7 @@ from scripts.ops.observability.grafana.render_nav_bus import (
 )
 from scripts.ops.runtime.docker.docker_runtime_preflight import (
     DEFAULT_CONTRACT,
-    dashboard_source_environment,
+    verified_dashboard_source,
 )
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -252,7 +252,13 @@ def _stack(
     return info
 
 
-def build(app_image: str, data: Path, reports: Path, profile: str) -> Json:
+def build(
+    app_image: str,
+    data: Path,
+    reports: Path,
+    profile: str,
+    producer_root: Path | None = None,
+) -> Json:
     """Require a complete clean release tree, then return only safe identity fields."""
     if (
         _run("git", "status", "--porcelain")
@@ -266,13 +272,9 @@ def build(app_image: str, data: Path, reports: Path, profile: str) -> Json:
         "/app/data": data.resolve(strict=True),
         LOGS: ROOT / "logs",
     }
-    explicit = {
-        "BIOETL_DASHBOARD_DATA_ROOT": str(data.resolve()),
-        "BIOETL_DASHBOARD_REPORT_ROOT": str(reports.resolve()),
-    }
     contract = yaml.safe_load(_read(ROOT, DEFAULT_CONTRACT.as_posix()))
-    identity = dashboard_source_environment(
-        ROOT, contract, process_environment=explicit, repository_environment={}
+    identity = verified_dashboard_source(
+        ROOT, contract, state["/app/data"], state["/app/reports"], producer_root
     )
     env = {
         **os.environ,
