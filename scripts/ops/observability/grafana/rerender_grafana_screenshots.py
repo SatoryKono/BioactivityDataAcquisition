@@ -950,6 +950,20 @@ def _deduplicate_dashboard_variables(
     return tuple(sorted(values.items()))
 
 
+def _dashboard_identity(dashboard_path: Path) -> tuple[str, str] | None:
+    try:
+        payload = json.loads(dashboard_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(
+            f"Could not read local dashboard definition {dashboard_path}: {exc}"
+        ) from exc
+    uid = payload.get("uid")
+    title = payload.get("title")
+    if not isinstance(uid, str) or not uid.strip():
+        return None
+    return uid, title if isinstance(title, str) else uid
+
+
 def _load_dashboards(config: RenderConfig) -> list[DashboardRecord]:
     items: list[DashboardRecord] = []
     if len(set(config.selected_uids)) != len(config.selected_uids):
@@ -958,16 +972,10 @@ def _load_dashboards(config: RenderConfig) -> list[DashboardRecord]:
     for dashboard_path in dashboard_paths(_dashboard_dir(config.dashboard_profile)):
         if config.navigation_only and dashboard_path.parent.name == "service":
             continue
-        try:
-            payload = json.loads(dashboard_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError) as exc:
-            raise RuntimeError(
-                f"Could not read local dashboard definition {dashboard_path}: {exc}"
-            ) from exc
-        uid = payload.get("uid")
-        title = payload.get("title")
-        if not isinstance(uid, str) or not uid.strip():
+        identity = _dashboard_identity(dashboard_path)
+        if identity is None:
             continue
+        uid, title = identity
         if uid in seen:
             raise RuntimeError(f"Duplicate dashboard UID: {uid}")
         seen.add(uid)
@@ -976,8 +984,8 @@ def _load_dashboards(config: RenderConfig) -> list[DashboardRecord]:
         items.append(
             DashboardRecord(
                 uid=uid,
-                url=f"/d/{uid}/{_grafana_slugify(title if isinstance(title, str) else uid)}",
-                title=title if isinstance(title, str) else uid,
+                url=f"/d/{uid}/{_grafana_slugify(title)}",
+                title=title,
             )
         )
     if missing := set(config.selected_uids) - seen:

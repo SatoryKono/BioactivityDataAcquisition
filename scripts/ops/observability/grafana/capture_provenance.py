@@ -558,6 +558,27 @@ def dashboard_directory(manifest: dict, repo_root: Path) -> Path:
     return repo_root / directories[profile]
 
 
+def _expected_sources(
+    repo_root: Path, source_dir: Path, operator_only: bool, errors: list[str]
+) -> dict[str, Path]:
+    # The canonical native roster still owns full-set UID coverage. An adaptive
+    # capture must supply the matching committed model for every shipped UID.
+    from scripts.ops.observability.grafana.rerender_grafana_screenshots import (
+        dashboard_paths,
+    )
+
+    native = repo_root / _NATIVE_DASHBOARD_DIR
+    expected = {}
+    for path in dashboard_paths(native):
+        if operator_only and path.parent != native:
+            continue
+        uid = json.loads(path.read_text(encoding="utf-8"))["uid"]
+        if uid in expected:
+            errors.append(f"duplicate shipped UID: {uid}")
+        expected[uid] = source_dir / path.relative_to(native)
+    return expected
+
+
 def verify_capture(
     manifest_path: Path,
     *,
@@ -583,21 +604,7 @@ def verify_capture(
     except ValueError as exc:
         errors.append(str(exc))
         source_dir = repo_root / _NATIVE_DASHBOARD_DIR
-    # The canonical native roster still owns full-set UID coverage. An adaptive
-    # capture must supply the matching committed model for every shipped UID.
-    from scripts.ops.observability.grafana.rerender_grafana_screenshots import (
-        dashboard_paths,
-    )
-
-    native = repo_root / _NATIVE_DASHBOARD_DIR
-    expected = {}
-    for path in dashboard_paths(native):
-        if operator_only and path.parent != native:
-            continue
-        uid = json.loads(path.read_text(encoding="utf-8"))["uid"]
-        if uid in expected:
-            errors.append(f"duplicate shipped UID: {uid}")
-        expected[uid] = source_dir / path.relative_to(native)
+    expected = _expected_sources(repo_root, source_dir, operator_only, errors)
     dashboards = manifest.get("dashboards", [])
     if not expected:
         errors.append("missing shipped dashboard roster")

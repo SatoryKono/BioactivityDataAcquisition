@@ -942,7 +942,7 @@ function listDashboardsFromRepo(dir = dashboardDir()) {
     fs.readdirSync(folder, { withFileTypes: true })
       .filter((entry) => entry.isFile() && entry.name !== "profile.json" && entry.name.endsWith(".json"))
       .map((entry) => path.join(folder, entry.name))
-  ).sort();
+  ).sort((a, b) => a.localeCompare(b));
 
   const dashboards = [];
   const seen = new Set();
