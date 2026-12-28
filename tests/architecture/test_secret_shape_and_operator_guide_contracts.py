@@ -201,7 +201,23 @@ def test_gitleaks_ignore_covers_reviewed_15211_false_positives() -> None:
         "# Issue #15211: reviewed Nightly full-history generic-api-key false positives."
     )
     assert header in ignore
-    section = ignore.split(header, 1)[1]
+    followup_header = (
+        "# PR #15424 / issue #15423: owner-approved reviewed immutable false positives."
+    )
+    section, separator, followup = ignore.split(header, 1)[1].partition(
+        followup_header
+    )
+    assert separator == followup_header
+    followup_fingerprints = [
+        line for line in followup.splitlines() if line and not line.startswith("#")
+    ]
+    # Exact owner-approved historical digest fingerprints; no additional findings.
+    reviewed_commit = "".join(("97e9b1b062", "693998688d", "3bdee577cd", "b58b716ae8"))
+    reviewed_path = "configs/quality/external_resource_inventory.json"
+    assert followup_fingerprints == [
+        f"{reviewed_commit}:{reviewed_path}:generic-api-key:{line}"
+        for line in (3186, 13293)
+    ]
     fingerprints = [
         line for line in section.splitlines() if line and not line.startswith("#")
     ]
