@@ -271,7 +271,7 @@ python -m scripts.ops check-observability-ports --json
 
 | Component | Supported series | Validation path |
 | --- | --- | --- |
-| Prometheus and `promtool` | `3.13.x` (QA image `prom/prometheus:v3.13.1`) | `python -m scripts.engineering.qa check-prometheus-rules --runner docker --coverage-json` checks both shipped rule files and the shared fixture |
+| Prometheus and `promtool` | `3.13.x` (QA image `prom/prometheus:v3.13.7`) | `python -m scripts.engineering.qa check-prometheus-rules --runner docker --coverage-json` checks both shipped rule files and the shared fixture |
 | Pushgateway | `1.11.x` | monitoring profile health plus `pushgateway_build_info`; publication remains bounded to `pipeline,run_type` |
 
 The monitoring profile and CI/QA `promtool` MUST stay on the same Prometheus

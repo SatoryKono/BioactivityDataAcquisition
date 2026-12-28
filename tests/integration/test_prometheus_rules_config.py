@@ -725,8 +725,8 @@ def test_monitoring_images_match_documented_qa_compatibility_series() -> None:
 
     assert services["prometheus"]["image"] == check_prometheus_rules.PROMETHEUS_IMAGE
     assert services["pushgateway"]["image"] == (
-        "prom/pushgateway:v1.11.3@sha256:"
-        "74fa117cef2d7e383112d25139ff1c2d2e309c35389a9e0554a47136a1482e48"
+        "prom/pushgateway:v1.11.4@sha256:"
+        "91a56b89b97dd8a5e1e4fa8b5bbbd86dd57a87a2a3cee3a3ce3368b40ef158ef"
     )
     assert check_prometheus_rules.PROMETHEUS_COMPATIBILITY_SERIES == "3.13.x"
     assert check_prometheus_rules.PUSHGATEWAY_COMPATIBILITY_SERIES == "1.11.x"

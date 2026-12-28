@@ -275,11 +275,11 @@ def test_monitoring_images_are_pinned_and_pushgateway_is_not_a_datasource() -> N
         {"type": "bioetl-compactchrome-app", "org_id": 1, "disabled": False}
     ]
     assert monitoring["services"]["prometheus"]["image"] == (
-        "prom/prometheus:v3.13.1@sha256:3c42b892cf723fa54d2f262c37a0e1f80aa8c8ddb1da7b9b0df9455a35a7f893"
+        "prom/prometheus:v3.13.7@sha256:51c6c8c4b7866c76507995b1a16559e32ea8e96a75f77aba60d681ff40a973b9"
     )
     assert monitoring["services"]["pushgateway"]["image"] == (
-        "prom/pushgateway:v1.11.3@sha256:"
-        "74fa117cef2d7e383112d25139ff1c2d2e309c35389a9e0554a47136a1482e48"
+        "prom/pushgateway:v1.11.4@sha256:"
+        "91a56b89b97dd8a5e1e4fa8b5bbbd86dd57a87a2a3cee3a3ce3368b40ef158ef"
     )
 
     legacy = yaml.safe_load(

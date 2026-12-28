@@ -47,7 +47,7 @@ Live `/api/health` remains the runtime check when monitoring is up.
 │                                                                         │
 │  ┌─────────────────────────────────────────────────────────────────┐   │
 │  │ Prometheus Container                                             │   │
-│  │ Image: prom/prometheus:v3.13.1                                  │   │
+│  │ Image: prom/prometheus:v3.13.7                                  │   │
 │  │ Internal: prometheus:9090                                       │   │
 │  │ Role: TSDB (Time Series DB), PromQL engine, rule evaluator    │   │
 │  │ Config: /etc/prometheus/prometheus.yml                         │   │
@@ -98,7 +98,7 @@ Live `/api/health` remains the runtime check when monitoring is up.
 │             │                                   │                      │
 │  ┌──────────┴─────────────────────────────────┬──────────────────────┐ │
 │  │          Pushgateway Container             │                    │ │
-│  │ Image: prom/pushgateway:v1.11.3            │                    │ │
+│  │ Image: prom/pushgateway:v1.11.4            │                    │ │
 │  │ Internal: pushgateway:9091                 │ Renderer Container │ │
 │  │ Role: Batch metrics ingestion / gateway    │ (auto, optional)   │ │
 │  │ Config: /etc/pushgateway                   │ Image: grafana-    │ │
@@ -321,8 +321,8 @@ Live `/api/health` remains the runtime check when monitoring is up.
 project_root/
 ├── docker-compose.monitoring.yml      ← Main Compose for monitoring stack
 │   ├── services:
-│   │   ├── prometheus (v3.13.1)
-│   │   ├── pushgateway (v1.11.3)
+│   │   ├── prometheus (v3.13.7)
+│   │   ├── pushgateway (v1.11.4)
 │   │   ├── grafana (13.2.3 managed)
 │   │   └── renderer (grafana-image-renderer)
 │   ├── volumes:
