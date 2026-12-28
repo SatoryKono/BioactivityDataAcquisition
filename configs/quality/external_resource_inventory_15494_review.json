@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "7057d2dfe8d3cdf8edef99553329a16896ebde37",
+  "source_ref": "0034393d553fbee97ee2c38f2851ada06fd2a04a",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_health_server_control_plane_evidence_scope.py": "Issues #15442 and #15444. The existing scope resolution and catalog reconciliation to_thread operations remain on the event loop executor. The selected identity resolver borrows the configured evidence locator, service and previously owned ports. A checkpoint-only comparison does not open an alternative ledger. The empty service value owns no file handle, worker or session. The selected context retains responsibility for its read ports.",
+    "src/bioetl/interfaces/http/_health_server_identity_routing_support.py": "Issues #15442 and #15444. Both existing awaitable scope reads still use the event loop executor and the original limits. Their callable now resolves the source and manifest together. The evidence builder borrows the selected ledger and propagates a typed read error. Review of the shared four-worker identity summary pool and the existing slots confirms no new submissions, shutdown path, or pool owner."
+  },
+  "expression_updates": {
+    "src/bioetl/interfaces/http/_health_server_identity_routing_support.py": {
+      "asyncio.to_thread(resolve_control_plane_identity_scope, host, query)": "asyncio.to_thread(resolve_identity_source, host, query)"
+    }
+  },
+  "segment_updates": {
+    "src/bioetl/interfaces/http/_health_server_identity_routing_support.py": {
+      "asyncio.to_thread(resolve_control_plane_identity_scope, host, query),": "asyncio.to_thread(resolve_identity_source, host, query),"
+    }
+  }
+}

@@ -221,7 +221,7 @@ async def test_identity_evidence_checkpoint_timeout_and_rewrite(
         if inspect.isawaitable(awaitable) and hasattr(awaitable, "close"):
             awaitable.close()
         if timeout == routing._IDENTITY_SCOPE_RESOLVE_TIMEOUT_SECONDS:
-            return scope
+            return scope, None
         raise TimeoutError
 
     monkeypatch.setattr(routing.asyncio, "wait_for", _wait_for)

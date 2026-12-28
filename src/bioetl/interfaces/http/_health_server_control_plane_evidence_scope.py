@@ -162,8 +162,11 @@ def _unresolved_evidence_scope(
 __all__ = [
     "SOURCE_READ_ERRORS",
     "EvidenceScopeHost",
+    "IdentitySourceError",
     "evidence_service_unavailable_payload",
+    "identity_source_error",
     "resolve_evidence_scope",
+    "resolve_identity_source",
     "to_evidence_scope",
 ]
 
@@ -216,6 +219,8 @@ def _bind_selected_validation(
     host: EvidenceScopeHost,
     scope: _IdentityScope,
     service: ControlPlaneEvidenceService,
+    *,
+    checkpoint_reference: bool = False,
 ) -> tuple[_IdentityScope, ControlPlaneEvidenceService]:
     """Keep validation, lifecycle and ledger ports on the selected locator root."""
     resolver = getattr(host, "_evidence_location_resolver", None)
@@ -249,12 +254,22 @@ def _bind_selected_validation(
     }:
         # The selected root was checked; no evidence ports exist for this UUID.
         return scope, service
+    if manifest is None and checkpoint_reference:
+        # A checkpoint-only directory can be compared to the indexed manifest.
+        # It cannot attest to the ledger or to any validation checks.
+        _validate_bound_manifest(
+            scope.resolved_manifest, scope=scope, pipeline=pipeline
+        )
+        return scope, ControlPlaneEvidenceService()
     manifest = _validate_bound_manifest(manifest, scope=scope, pipeline=pipeline)
     getter = getattr(context, "get_validation_service", None)
     bound = getter() if callable(getter) else None
     if not isinstance(bound, ControlPlaneEvidenceService):
         raise ValueError("Selected validation ports are unavailable")
-    return replace(scope, resolved_manifest=manifest), bound
+    via = scope.resolved_via
+    if via in {"resolved_without_manifest", "selected_run_id_not_found"}:
+        via = "selected_run_id"
+    return replace(scope, resolved_manifest=manifest, resolved_via=via), bound
 
 
 _CATALOG_MEMBERSHIP_SCOPES: dict[str, tuple[str, ...]] = {
@@ -316,3 +331,57 @@ async def _reconcile_validation_scope(
             report_store=getattr(host, "_run_report_store", None),
         )
     return scope
+
+
+class IdentitySourceError(LookupError):
+    """The configured selected-run source could not be verified or opened."""
+
+
+def identity_source_error() -> dict[str, object]:
+    """Keep a refused root distinct from a missing observation or a timeout."""
+    return {
+        "status": "unavailable",
+        "reason": "control_plane_source_read_failed",
+        "message": "SOURCE ERROR",
+        "summary": {"overall_status": "QUERY ERROR"},
+        "rows": [],
+        "display_rows": [],
+    }
+
+
+def resolve_identity_source(
+    host: EvidenceScopeHost, query: dict[str, str]
+) -> tuple[_IdentityScope, ControlPlaneEvidenceService | None]:
+    """Bind identity and ledger to the same verified root as manifest validation."""
+    # Parameter validation raises ValueError and belongs to the HTTP 400 path.
+    try:
+        scope = resolve_control_plane_identity_scope(host, query)
+    except TimeoutError:
+        raise
+    except (BioETLError, OSError) as error:
+        raise IdentitySourceError("Selected identity source unavailable") from error
+    try:
+        resolver = getattr(host, "_evidence_location_resolver", None)
+        if scope.selected_run_id is None or not isinstance(
+            resolver, EvidenceLocationResolver
+        ):
+            return scope, None
+        scope = reconcile_manifest_validation_scope(
+            scope, report_store=getattr(host, "_run_report_store", None)
+        )
+        # No concrete owner in either catalog. Never open a root named All.
+        if not (scope.resolved_manifest or scope.report_pipeline) and _is_all_scope(
+            scope.requested_pipeline
+        ):
+            return scope, None
+        return _bind_selected_validation(
+            host,
+            scope,
+            ControlPlaneEvidenceService(),
+            checkpoint_reference=query.get("view") == "checkpoint_compare"
+            and callable(getattr(host, "_checkpoint_port_for_selected_run", None)),
+        )
+    except TimeoutError:
+        raise
+    except SOURCE_READ_ERRORS as error:
+        raise IdentitySourceError("Selected identity source unavailable") from error
