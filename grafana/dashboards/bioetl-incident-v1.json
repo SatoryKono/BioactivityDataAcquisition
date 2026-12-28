@@ -9142,12 +9142,96 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "reason"
+                  "options": "Pipeline"
                 },
                 "properties": [
                   {
                     "id": "custom.width",
-                    "value": 400
+                    "value": 260
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Severity"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 84
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Reason"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 145
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Run type"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 103
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Stage"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 76
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Area"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 106
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "/^(Stage|Signal|Reason|Area|Run type|Severity)$/"
+                },
+                "properties": [
+                  {
+                    "id": "noValue",
+                    "value": "—"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Signal"
+                },
+                "properties": [
+                  {
+                    "id": "custom.minWidth",
+                    "value": 102
                   }
                 ]
               }
@@ -9324,10 +9408,29 @@
                   "Value #G": true,
                   "Value #H": true,
                   "Value #I": true,
-                  "Value #J": true
+                  "Value #J": true,
+                  "__name__": true,
+                  "action_scope": true,
+                  "action_dashboard_uid": true
                 },
-                "indexByName": {},
-                "renameByName": {}
+                "indexByName": {
+                  "pipeline": 0,
+                  "severity": 1,
+                  "reason": 2,
+                  "blocker": 3,
+                  "run_type": 4,
+                  "stage": 5,
+                  "action_target": 6
+                },
+                "renameByName": {
+                  "pipeline": "Pipeline",
+                  "severity": "Severity",
+                  "reason": "Reason",
+                  "blocker": "Signal",
+                  "run_type": "Run type",
+                  "stage": "Stage",
+                  "action_target": "Area"
+                }
               }
             }
           ],

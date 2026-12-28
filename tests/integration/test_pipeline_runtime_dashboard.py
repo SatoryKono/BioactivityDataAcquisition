@@ -558,6 +558,47 @@ def test_active_runtime_blocker_detail_panel_exists() -> None:
     )
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_blocker_table_prioritizes_the_cause_and_keeps_raw_diagnostics(
+    profile: str,
+) -> None:
+    model = load_dashboard(Path("grafana") / profile / _DASHBOARD_PATH.name)
+    detail = next(p for p in get_dashboard_panels(model) if p["id"] == 242)
+    assert {t["refId"] for t in detail["targets"]} == set("ABCDEFGHIJ")
+    assert detail["fieldConfig"]["defaults"]["custom"]["inspect"] is True
+    assert detail["links"] and detail["options"]["dataLinks"]
+    organize = next(
+        t["options"] for t in detail["transformations"] if t["id"] == "organize"
+    )
+    hidden = organize["excludeByName"]
+    for name in ("__name__", "action_dashboard_uid", "action_scope"):
+        assert hidden[name] is True
+    order = sorted(organize["indexByName"], key=organize["indexByName"].__getitem__)
+    assert order[:3] == ["pipeline", "severity", "reason"]
+    assert set(order[3:]) == {"blocker", "run_type", "stage", "action_target"}
+    assert not any(hidden.get(name) for name in order)
+    names = organize["renameByName"]
+    assert [names[name] for name in order[:3]] == ["Pipeline", "Severity", "Reason"]
+    assert names["blocker"] == "Signal"
+    overrides = detail["fieldConfig"]["overrides"]
+    widths = {
+        item["matcher"]["options"]: prop["value"]
+        for item in overrides
+        if item["matcher"]["id"] == "byName"
+        for prop in item["properties"]
+        if prop["id"] == "custom.width"
+    }
+    # The three identifiers fit the 542 CSS px table body at viewport width 683.
+    assert sum(widths[names[name]] for name in order[:3]) <= 542
+    assert "Signal" not in widths
+    assert any(
+        rule["matcher"]["id"] == "byRegexp"
+        and re.fullmatch(rule["matcher"]["options"].strip("/"), "Stage")
+        and {"id": "noValue", "value": "—"} in rule["properties"]
+        for rule in overrides
+    )
+
+
 def test_stage_expectedness_panel_exists() -> None:
     """Inspect Stage Expectedness panel must be present on Runtime dashboard."""
     panels = {p.get("title"): p for p in _runtime_data_panels()}
