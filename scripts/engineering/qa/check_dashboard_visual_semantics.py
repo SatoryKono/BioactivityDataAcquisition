@@ -254,6 +254,62 @@ def _iter_color_literals(node: Any, path: str = "panel") -> list[tuple[str, str]
     return found
 
 
+def _stat_warning_colors(panel: JsonObject) -> list[tuple[str, str]]:
+    """Explicit value mappings take precedence at the matching threshold."""
+    defaults = panel.get("fieldConfig", {}).get("defaults", {})
+    mappings = defaults.get("mappings", [])
+    mapped = {
+        key
+        for mapping in mappings
+        if mapping.get("type") == "value"
+        for key, item in mapping["options"].items()
+        if item.get("color") and item.get("text")
+    }
+    colors = _iter_color_literals(mappings, "mappings")
+    for step in defaults.get("thresholds", {}).get("steps", []):
+        if str(step.get("value")) not in mapped:
+            colors.append((f"threshold {step.get('value')}", step.get("color")))
+    return colors
+
+
+def _table_warning_colors(panel: JsonObject) -> list[tuple[str, str]]:
+    config = panel.get("fieldConfig", {})
+    defaults = config.get("defaults", {})
+    default_mode = defaults.get("custom", {}).get("cellOptions", {}).get("type")
+    colors = []
+    if default_mode == "color-text":
+        colors.extend(_iter_color_literals(defaults, "defaults"))
+    for entry in config.get("overrides", []):
+        props = {prop["id"]: prop["value"] for prop in entry["properties"]}
+        mode = props.get("custom.cellOptions", {}).get("type", default_mode)
+        if mode == "color-text" and not props.get("custom.hidden"):
+            field = entry["matcher"].get("options", entry["matcher"]["id"])
+            colors.extend(_iter_color_literals(props, str(field)))
+    return colors
+
+
+def _warning_text_errors(dashboard_path: Path, panel: JsonObject) -> list[str]:
+    """DASH-COLOR-001. Check foregrounds only. Actual WCAG ratios require a browser."""
+    options = panel.get("options", {})
+    disallowed = {"orange", "dark-orange"}
+    if panel.get("type") == "stat" and options.get("colorMode") == "value":
+        defaults = panel.get("fieldConfig", {}).get("defaults", {})
+        unit = defaults.get("unit", "")
+        has_suffix = unit in {"s", "percentunit"} or unit.startswith("suffix:")
+        if options.get("text", {}).get("valueSize", 0) >= (40 if has_suffix else 24):
+            disallowed.remove("dark-orange")
+        colors = _stat_warning_colors(panel)
+    elif panel.get("type") == "table":
+        colors = _table_warning_colors(panel)
+    else:
+        return []
+    return [
+        f"{dashboard_path}: panel id={panel.get('id')} low-contrast {token} at {field}"
+        for field, token in colors
+        if token in disallowed
+    ]
+
+
 def _state_color_errors(dashboard_path: Path, panel: JsonObject) -> list[str]:
     """State colors must be named theme tokens (DASH-COLOR-002)."""
     title = str(panel.get("title", UNTITLED_PANEL_TITLE))
@@ -673,6 +729,7 @@ def _panel_errors(dashboard_path: Path, panel: JsonObject) -> list[str]:
         + _fail_closed_panel_errors(dashboard_path, panel, expected_no_value)
         + _empty_state_hedge_errors(dashboard_path, panel)
         + _state_color_errors(dashboard_path, panel)
+        + _warning_text_errors(dashboard_path, panel)
         + _redundant_threshold_step_errors(dashboard_path, panel)
     )
 

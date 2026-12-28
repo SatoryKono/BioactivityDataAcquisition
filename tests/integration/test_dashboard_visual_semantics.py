@@ -344,3 +344,62 @@ def test_explicit_status_mappings_use_semantic_or_neutral_foreground_colors(
                             and visual_options.get("text", {}).get("valueSize", 0) < 24
                         ), (profile, path.name, panel["id"])
     assert observed == set(expected)
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_visible_warning_fields_have_readable_text_tokens(profile: str) -> None:
+    """Exercise named, regex and numeric warning values in both generated models."""
+    from scripts.engineering.qa.check_dashboard_visual_semantics import (
+        _warning_text_errors,
+    )
+
+    errors = []
+    for path in sorted(Path("grafana", profile).glob("bioetl-*.json")):
+        for panel in get_dashboard_panels(load_dashboard(path)):
+            errors.extend(_warning_text_errors(path, panel))
+    assert not errors, errors
+
+
+def test_warning_color_contract_distinguishes_text_fills_and_mapped_states() -> None:
+    from scripts.engineering.qa.check_dashboard_visual_semantics import (
+        _warning_text_errors,
+    )
+
+    path = Path("fixture.json")
+    step = {"color": "orange", "value": 1}
+    defaults = {"thresholds": {"mode": "absolute", "steps": [step]}}
+    field = {"defaults": defaults}
+    options = {"colorMode": "background", "text": {"valueSize": 20}}
+    panel = {"type": "stat", "id": 1, "options": options, "fieldConfig": field}
+    assert not _warning_text_errors(path, panel)
+    options["colorMode"] = "value"
+    assert _warning_text_errors(path, panel)
+    mapping = {"type": "value", "options": {"1": {"color": "text", "text": "WARN"}}}
+    defaults["mappings"] = [mapping]
+    assert not _warning_text_errors(path, panel)
+    defaults["mappings"] = []
+    step["color"] = "dark-orange"
+    assert _warning_text_errors(path, panel)
+    options["text"]["valueSize"] = 24
+    assert not _warning_text_errors(path, panel)
+    defaults["unit"] = "s"
+    assert _warning_text_errors(path, panel)
+    options["text"]["valueSize"] = 30
+    assert _warning_text_errors(path, panel)
+    options["text"]["valueSize"] = 40
+    assert not _warning_text_errors(path, panel)
+    mode = {"type": "color-background"}
+    defaults["custom"] = {"cellOptions": mode}
+    panel["type"] = "table"
+    assert not _warning_text_errors(path, panel)
+    mode["type"] = "color-text"
+    assert _warning_text_errors(path, panel)
+    step["color"] = "text"
+    assert not _warning_text_errors(path, panel)
+    result = {"color": "orange"}
+    defaults["mappings"] = [
+        {"type": "regex", "options": {"pattern": "^Cache STALE", "result": result}}
+    ]
+    assert _warning_text_errors(path, panel)
+    result["color"] = "text"
+    assert not _warning_text_errors(path, panel)

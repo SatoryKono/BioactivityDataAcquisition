@@ -1551,7 +1551,7 @@
                     "options": {
                       "pattern": "^Cache STALE.*",
                       "result": {
-                        "color": "orange"
+                        "color": "text"
                       }
                     }
                   },
@@ -2284,7 +2284,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   }
                 ]
@@ -3028,11 +3028,11 @@
                           },
                           "SOURCE TIMEOUT": {
                             "text": "SOURCE TIMEOUT",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "SOURCE QUEUE": {
                             "text": "SOURCE QUEUE",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "SOURCE ERROR": {
                             "text": "SOURCE ERROR",

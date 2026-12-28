@@ -1082,7 +1082,7 @@
                       },
                       "unfinished": {
                         "text": "unfinished",
-                        "color": "orange"
+                        "color": "text"
                       },
                       "shutdown": {
                         "text": "shutdown",
@@ -1502,7 +1502,7 @@
                       },
                       "unfinished": {
                         "text": "unfinished",
-                        "color": "orange"
+                        "color": "text"
                       },
                       "shutdown": {
                         "text": "shutdown",

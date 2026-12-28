@@ -1347,11 +1347,11 @@
                       },
                       "SOURCE TIMEOUT": {
                         "text": "SOURCE TIMEOUT",
-                        "color": "orange"
+                        "color": "text"
                       },
                       "SOURCE QUEUE": {
                         "text": "SOURCE QUEUE",
-                        "color": "orange"
+                        "color": "text"
                       },
                       "SOURCE ERROR": {
                         "text": "SOURCE ERROR",
@@ -1432,11 +1432,11 @@
                       },
                       "SOURCE TIMEOUT": {
                         "text": "SOURCE TIMEOUT",
-                        "color": "orange"
+                        "color": "text"
                       },
                       "SOURCE QUEUE": {
                         "text": "SOURCE QUEUE",
-                        "color": "orange"
+                        "color": "text"
                       },
                       "SOURCE ERROR": {
                         "text": "SOURCE ERROR",

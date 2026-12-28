@@ -118,11 +118,12 @@ def test_incident_metrics_evidence_uses_standard_threshold_steps() -> None:
         panel for panel in get_dashboard_panels(dashboard) if panel.get("id") == 9102
     )
     defaults = evidence["fieldConfig"]["defaults"]
+    assert evidence["options"]["text"]["valueSize"] >= 24
     assert defaults["thresholds"] == {
         "mode": "absolute",
         "steps": [
             {"color": "text", "value": None},
-            {"color": "orange", "value": 1},
+            {"color": "dark-orange", "value": 1},
             {"color": "red", "value": 2},
         ],
     }

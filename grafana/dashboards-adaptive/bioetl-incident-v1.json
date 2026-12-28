@@ -992,7 +992,7 @@
                       },
                       "UNVERIFIED_STALE": {
                         "text": "Not verified",
-                        "color": "orange"
+                        "color": "text"
                       }
                     }
                   }
@@ -2438,7 +2438,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -2569,7 +2569,7 @@
                         "options": {
                           "0": {
                             "text": "OK",
-                            "color": "semi-dark-green"
+                            "color": "green"
                           },
                           "1": {
                             "text": "DEGRADED",
@@ -2672,7 +2672,7 @@
                 },
                 "textMode": "value_and_name",
                 "text": {
-                  "valueSize": 20,
+                  "valueSize": 24,
                   "titleSize": 14
                 },
                 "wideLayout": false
@@ -3113,7 +3113,7 @@
                           },
                           "1": {
                             "text": "ELEVATED",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "2": {
                             "text": "HIGH",
@@ -3169,7 +3169,7 @@
                           },
                           "UNVERIFIED_STALE": {
                             "text": "Not verified",
-                            "color": "orange"
+                            "color": "text"
                           }
                         }
                       }
@@ -4761,7 +4761,7 @@
                           "value": 0
                         },
                         {
-                          "color": "orange",
+                          "color": "text",
                           "value": 1
                         },
                         {
@@ -5009,7 +5009,7 @@
                           "value": 0
                         },
                         {
-                          "color": "orange",
+                          "color": "text",
                           "value": 1
                         },
                         {
@@ -5258,7 +5258,7 @@
                           "value": 0
                         },
                         {
-                          "color": "orange",
+                          "color": "text",
                           "value": 1
                         },
                         {
@@ -6492,7 +6492,7 @@
                           },
                           "1": {
                             "text": "STALE",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "2": {
                             "text": "Not verified"
@@ -7008,11 +7008,11 @@
                           },
                           "data_quality": {
                             "text": "Data Quality",
-                            "color": "orange"
+                            "color": "text"
                           },
                           "workflow": {
                             "text": "Workflow",
-                            "color": "orange"
+                            "color": "text"
                           }
                         }
                       },
@@ -7320,7 +7320,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -7401,7 +7401,7 @@
               }
             ],
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -7481,7 +7481,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -7550,7 +7550,7 @@
             },
             "textMode": "value_and_name",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -7731,7 +7731,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -7817,7 +7817,7 @@
               }
             ],
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -7897,7 +7897,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -7945,7 +7945,7 @@
               }
             ],
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -8195,7 +8195,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -8236,7 +8236,7 @@
               }
             ],
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -8408,7 +8408,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -8455,7 +8455,7 @@
               }
             ],
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -8522,7 +8522,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -8558,7 +8558,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -8616,7 +8616,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -8659,7 +8659,7 @@
               }
             ],
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -8726,7 +8726,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -8762,7 +8762,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -10004,7 +10004,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 300
                   },
                   {
@@ -10039,7 +10039,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 40,
               "titleSize": 14
             }
           },
@@ -11053,7 +11053,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 0.05
                   },
                   {
@@ -11088,7 +11088,7 @@
             },
             "textMode": "value_and_name",
             "text": {
-              "valueSize": 20,
+              "valueSize": 40,
               "titleSize": 14
             }
           },
@@ -11162,7 +11162,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -11199,7 +11199,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -11258,7 +11258,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -11294,7 +11294,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -11596,7 +11596,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -11632,7 +11632,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -11691,7 +11691,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -11728,7 +11728,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -11908,7 +11908,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -11944,7 +11944,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -12003,7 +12003,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -12039,7 +12039,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -12262,7 +12262,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -12343,7 +12343,7 @@
             },
             "textMode": "value_and_name",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -12531,7 +12531,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 300
                   },
                   {
@@ -12567,7 +12567,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 40,
               "titleSize": 14
             }
           },
@@ -12618,7 +12618,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -12654,7 +12654,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -13458,7 +13458,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -13506,7 +13506,7 @@
               }
             ],
             "text": {
-              "valueSize": 20,
+              "valueSize": 40,
               "titleSize": 14
             }
           },
@@ -13565,7 +13565,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -13601,7 +13601,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -14452,7 +14452,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -14488,7 +14488,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -14633,7 +14633,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -14669,7 +14669,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },
@@ -14728,7 +14728,7 @@
                     "value": null
                   },
                   {
-                    "color": "orange",
+                    "color": "dark-orange",
                     "value": 1
                   },
                   {
@@ -14764,7 +14764,7 @@
             },
             "textMode": "value",
             "text": {
-              "valueSize": 20,
+              "valueSize": 24,
               "titleSize": 14
             }
           },

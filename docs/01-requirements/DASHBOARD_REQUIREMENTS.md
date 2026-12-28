@@ -180,7 +180,11 @@ one oversized chart from masking a prose-heavy group.
   state. Native normal-size `color-text` verdicts use `semi-dark-green` for OK
   and `text` for WARN: Grafana's light-theme orange shades do not meet 4.5:1
   foreground contrast. The WARN label remains visible. Native large verdict
-  text may use `dark-orange` (at least 3:1). SOURCE TIMEOUT and SOURCE QUEUE are
+  text may use `dark-orange` (at least 3:1). Check rendered numeric values and
+  unit suffixes separately. Each part requires 4.5:1 for normal text or 3:1
+  for large text (24 CSS px, or 18.67 CSS px when bold). For ordinary table
+  text, retain the warning label or measured number using the `text` token.
+  SOURCE TIMEOUT and SOURCE QUEUE are
   retryable source failures; the large Replay verdict uses `dark-orange` and
   the Adaptive verdict uses its theme warning color and marker. SOURCE ERROR
   uses red. Navigation MAY use the approved slate/blue

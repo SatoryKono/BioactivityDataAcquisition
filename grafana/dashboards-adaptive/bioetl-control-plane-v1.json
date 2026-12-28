@@ -1340,7 +1340,7 @@
                         "text": "failed"
                       },
                       "shutdown": {
-                        "color": "orange",
+                        "color": "text",
                         "text": "shutdown"
                       },
                       "success": {
