@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 
@@ -1494,13 +1495,7 @@ def test_terminal_exposure_uses_exact_age_and_record_floor(
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-@pytest.mark.parametrize(
-    "age,counter_age,verified",
-    [(-60, 0, False), (0, 44, True), (74, 44, True), (75, 44, False), (0, 45, False)],
-)
-def test_alert_rule_coverage_uses_exact_freshness_boundaries(
-    tmp_path, age, counter_age, verified
-):
+def _provisioned_alert_coverage() -> tuple[list[str], str]:
     groups = [
         group
         for path in sorted(Path("grafana/prometheus-rules").glob("*.yml"))
@@ -1511,12 +1506,32 @@ def test_alert_rule_coverage_uses_exact_freshness_boundaries(
         for group in groups
         if any("alert" in rule for rule in group["rules"])
     ]
-    expression = next(
+    (expression,) = (
         rule["expr"]
         for group in groups
         for rule in group["rules"]
         if rule.get("record") == "bioetl_alert_rules_coverage"
     )
+    return alert_groups, expression
+
+
+def test_alert_coverage_requires_the_exact_provisioned_group_set() -> None:
+    """A removed group must not keep totals incomplete, or displace a live group."""
+    active, expr = _provisioned_alert_coverage()
+    (selector,) = re.findall(r'rule_group=~"\.[*];\(([^"]+)\)"', expr)
+    assert active and len(active) == len(set(active))
+    assert sorted(selector.split("|")) == sorted(active)
+    assert re.search(rf"\)\s*==\s*{len(active)}\s*\)", expr)
+
+
+@pytest.mark.parametrize(
+    "age,counter_age,verified",
+    [(-60, 0, False), (0, 44, True), (74, 44, True), (75, 44, False), (0, 45, False)],
+)
+def test_alert_rule_coverage_uses_exact_freshness_boundaries(
+    tmp_path, age, counter_age, verified
+):
+    alert_groups, expression = _provisioned_alert_coverage()
     assert sorted(alert_groups) == sorted(_ALERT_GROUPS)
     inputs = [{"series": 'up{job="prometheus",instance="local"}', "values": "1+0x120"}]
     for index, group in enumerate(alert_groups):
