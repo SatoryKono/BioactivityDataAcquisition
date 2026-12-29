@@ -4,9 +4,15 @@ Version: 1.0.0
 Status: active
 Class: published
 Owner: BioETL Team
-Last verified: '2026-12-28'
+Last verified: '2026-12-29'
 
 ______________________________________________________________________
+
+## Сравнение контрольных точек Replay, #15449
+
+В Compare Checkpoint Anchors (9406) пустая ячейка Current показывает
+UNKNOWN, как и Checkpoint. Итог сравнения указан в Result. Критерии
+приведены в `docs/reports/dashboard-ux-checks/2026-12-29.md`.
 
 ## Диагностика провайдера, #15446
 
