@@ -100,6 +100,8 @@ def _selected_pipeline(
     entries = list_pipeline_reports(
         pipeline_name=None,
         limit=None,
+        lookup_run_id=run_id,
+        include_markdown=False,
         root=base,
         store=store if store is not None else create_run_report_store(),
     )
