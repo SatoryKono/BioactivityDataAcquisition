@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import quote
@@ -313,3 +316,59 @@ def timing_fields(row: dict[str, object], now: datetime) -> dict[str, object]:
         "last_event_age_seconds": last_event_age,
         "event_age_display": _event_age_display(row, now, last, minimum),
     }
+
+
+def apply_report_link_status(item: dict[str, object]) -> None:
+    """Reflect identity and scope errors without overriding terminal events."""
+    report_state = str(item.get("report_state", ""))
+    identity_error = {
+        "REPORT IDENTITY MISMATCH": "identity_mismatch",
+        "UNSUPPORTED REPORT SCHEMA": "unsupported_schema",
+    }.get(report_state)
+    if identity_error:
+        item["identity_check"] = identity_error
+        if item.get("status_source") != "run_ledger_terminal_event":
+            item.update(
+                status=report_state,
+                processing_status=report_state,
+                status_source=identity_error,
+                completed_at=None,
+            )
+    if item.get("scope_conflicts"):
+        item["report_label"] = f"SCOPE CONFLICT · {item['report_label']}"
+
+
+def present_recent_rows(
+    items: list[dict[str, object]],
+    present: Callable[[dict[str, object]], None],
+    *,
+    background: bool,
+) -> None:
+    """Run independent checks in parallel only for the bounded snapshot page."""
+    if not background:
+        for row in items:
+            present(row)
+        return
+    # Composite reports can contain tens of thousands of artifacts. Read those
+    # and unclassified launches serially, after the ordinary readers exit.
+    ordinary = []
+    deferred = []
+    for row in items:
+        if row.get("run_type") in ("backfill", "incremental", "rebuild") and not str(
+            row["pipeline"]
+        ).startswith("composite_"):
+            ordinary.append(row)
+        else:
+            deferred.append(row)
+    if len(ordinary) < 2:
+        for row in items:
+            present(row)
+        return
+    # Each job owns one pre-ranked row. A failed read propagates only after
+    # joining the pool, so the publisher cannot expose a partial generation.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        tasks = [pool.submit(copy_context().run, present, row) for row in ordinary]
+        for task in tasks:
+            task.result()
+    for row in deferred:
+        present(row)
