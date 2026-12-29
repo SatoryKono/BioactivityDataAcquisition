@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-29T12:11:49.824809+00:00",
+  "generated_at": "2026-12-29T12:34:14.604928+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -27470,7 +27470,7 @@
       "type": "py",
       "status": "active",
       "agent_usage": [],
-      "reference_count": 21,
+      "reference_count": 22,
       "references": [
         {
           "path": "docs/03-guides/dashboards/10170-contrast-reflow-pin.md",

@@ -865,7 +865,7 @@ def _substitute_dashboard_tokens(
     workflow_regex = _regex_all_or_value(config.workflow)
     pipeline_regex = _regex_all_or_value(config.pipeline)
     # Mirror the hidden trb_pipe selector, including its unsupported-value fallback.
-    match = re.fullmatch(r"(?:workflow_)?([A-Za-z0-9_]+|[.][*])", pipeline_regex)
+    match = re.fullmatch(r"(?:workflow_)?(\w+|\.\*)", pipeline_regex, re.ASCII)
     canonical = match[1] if match else "unknown"
     run_type_regex = _regex_all_or_value(config.run_type)
     quarantine_run_id = "" if config.run_id in {"", "-"} else config.run_id
