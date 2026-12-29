@@ -272,7 +272,7 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
         panel,
         "alertname",
         {
-            "custom.inspect": False,
+            "custom.inspect": not compact,
             "links": [
                 {
                     "title": "Open alert history",
@@ -328,6 +328,13 @@ def _alert_table(panel: dict, *, compact: bool) -> None:
         ):
             _update_field(panel, field, {_HIDDEN: False, _WIDTH: width})
         _update_field(panel, "scope_object", {_HIDDEN: False}, clear_width=True)
+    else:
+        _update_field(
+            panel,
+            "alertname",
+            {_WIDTH: 300, "custom.cellOptions": {"type": "auto", "wrapText": True}},
+        )
+        _update_field(panel, "provider", {_WIDTH: 132})
     panel["description"] = panel["description"].removesuffix(_ALERT_TABLE_DESCRIPTION)
     panel["description"] += _ALERT_TABLE_DESCRIPTION
     if current := panel["options"].get("bioetlCurrentPresentation"):

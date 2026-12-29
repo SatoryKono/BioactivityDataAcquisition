@@ -2649,6 +2649,9 @@ def _consolidate_incident_alert_row(rows: dict[Any, dict[str, Any]]) -> None:
         "and domain suspect measurements across the fleet."
     )
     row_2020["collapsed"] = True
+    # Keep several alert names visible above pagination and the table footer.
+    if full_alerts := children_by_id.get(22005):
+        full_alerts["gridPos"]["h"] = 11
     y_start = int((row_2020.get("gridPos") or {}).get("y") or 24) + 1
     _stack_full_width_children(ordered, y_start)
     row_2020["panels"] = ordered
