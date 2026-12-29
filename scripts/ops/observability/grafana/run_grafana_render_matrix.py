@@ -296,14 +296,17 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "active matrices require both profiles and all seven UIDs without filters"
         )
     if args.matrix in ACTIVE_MATRICES:
-        # Grafana writes the resolved defaults into the browser URL. Request
-        # those selectors up front so the receipt can require an exact match.
-        supplied = {value.partition("=")[0].strip() for value in args.variable}
-        for selector in ("workflow", "pipeline", "run_type", "run_id"):
-            if selector not in supplied:
-                default = "-" if selector == "run_id" else "$__all"
-                args.variable.append(f"{selector}={default}")
+        _add_default_selectors(args.variable)
     return args
+
+
+def _add_default_selectors(variables: list[str]) -> None:
+    """Request the defaults Grafana would otherwise add to the browser URL."""
+    supplied = {value.partition("=")[0].strip() for value in variables}
+    for selector in ("workflow", "pipeline", "run_type", "run_id"):
+        if selector not in supplied:
+            default = "-" if selector == "run_id" else "$__all"
+            variables.append(f"{selector}={default}")
 
 
 def _matrix_consistency(
