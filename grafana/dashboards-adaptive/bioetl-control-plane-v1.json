@@ -3919,6 +3919,10 @@
                   {
                     "id": "custom.tooltip.field",
                     "value": "Current"
+                  },
+                  {
+                    "id": "noValue",
+                    "value": "UNKNOWN"
                   }
                 ]
               },

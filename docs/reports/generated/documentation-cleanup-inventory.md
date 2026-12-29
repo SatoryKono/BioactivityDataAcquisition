@@ -7,8 +7,8 @@
 
 | Metric | Value |
 | --- | --- |
-| Doc-like files | 4318 |
-| Tracked doc-like files | 4318 |
+| Doc-like files | 4319 |
+| Tracked doc-like files | 4319 |
 | Ignored local docs/reports files | 0 |
 | Duplicate groups | 80 |
 | Generated without route or exception | 0 |
@@ -18,7 +18,7 @@
 
 | Tracking State | Count |
 | --- | --- |
-| tracked | 4318 |
+| tracked | 4319 |
 
 ## Lifecycle Counts
 
@@ -28,7 +28,7 @@
 | active_quality_baseline | 134 |
 | closeout_evidence | 169 |
 | docs_reports_curated_entrypoint | 2 |
-| docs_reports_curated_or_historical_report | 60 |
+| docs_reports_curated_or_historical_report | 61 |
 | docs_reports_generated_or_route_owned | 8 |
 | docs_reports_retention_sensitive_evidence | 29 |
 | generated_skill_reference_mirror | 19 |
@@ -56,7 +56,7 @@
 | Archived | 1554 |
 | Canonical | 85 |
 | Generated | 1078 |
-| Working | 793 |
+| Working | 794 |
 
 ## Surface Families
 
@@ -66,13 +66,13 @@
 | archive | 1554 |
 | canonical | 85 |
 | generated | 1078 |
-| working | 793 |
+| working | 794 |
 
 ## Recommended Actions
 
 | Action | Count |
 | --- | --- |
-| archive-after-migration | 490 |
+| archive-after-migration | 491 |
 | generate-automatically | 1078 |
 | keep | 2750 |
 
@@ -147,6 +147,7 @@
 | `docs/reports/dashboard-ux-checks/2026-12-26.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/2026-12-27.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/2026-12-28.md` | Working | 0 | archive-after-migration |
+| `docs/reports/dashboard-ux-checks/2026-12-29.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/README.md` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/assets/2026-09-23-vis-acceptance/accepted-event-age.json` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/assets/2026-09-23-vis-acceptance/accepted-final-tests.txt` | Working | 0 | archive-after-migration |
@@ -159,7 +160,6 @@
 | `docs/reports/dashboard-ux-checks/assets/ux14381/incident-panel-id-map.csv` | Working | 0 | archive-after-migration |
 | `docs/reports/dashboard-ux-checks/assets/ux14400/viewport-matrix.csv` | Working | 0 | archive-after-migration |
 | `docs/reports/mcp-readiness/2026-11-11-retrieval.md` | Working | 0 | archive-after-migration |
-| `reports/12361_named_blocker.md` | Working | 0 | archive-after-migration |
 
 ## Generated Artifact Examples
 
