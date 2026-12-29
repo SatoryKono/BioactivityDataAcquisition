@@ -57,9 +57,7 @@ def _strip_value_wrap_property(prop: dict, *, keep: bool) -> None:
     value["wrapText"] = bool(keep and value.get("wrapText", keep))
 
 
-def _strip_stale_value_wrap(
-    overrides: list[dict], *, preserve_evidence: bool = False
-) -> None:
+def _strip_stale_value_wrap(overrides: list[dict], *, panel_id: int | None) -> None:
     """Drop blanket value-wrap left by earlier helper revisions.
 
     Specialized builders set intentional wraps (e.g. Reason) before this runs.
@@ -68,8 +66,10 @@ def _strip_stale_value_wrap(
     """
     for override in overrides:
         name = override.get("matcher", {}).get("options")
-        keep = name in _VALUE_WRAP_FIELDS or (
-            preserve_evidence and name in {"Signal", "Object", "Details"}
+        keep = (
+            name in _VALUE_WRAP_FIELDS
+            or (panel_id == 22010 and name in {"Signal", "Object", "Details"})
+            or (panel_id == 9473 and name == "Stage")
         )
         for prop in override.get("properties", []):
             _strip_value_wrap_property(prop, keep=keep)
@@ -145,7 +145,7 @@ def _wrap_table(panel: dict) -> None:
         options["enablePagination"] = True
         options.setdefault("footer", {})["enablePagination"] = True
     overrides = panel.setdefault("fieldConfig", {}).get("overrides", [])
-    _strip_stale_value_wrap(overrides, preserve_evidence=panel.get("id") == 22010)
+    _strip_stale_value_wrap(overrides, panel_id=panel.get("id"))
     if panel.get("id") == 9416:
         panel["fieldConfig"]["defaults"]["custom"].setdefault("cellOptions", {})[
             "wrapText"
