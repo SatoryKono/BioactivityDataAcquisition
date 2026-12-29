@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 from urllib.parse import urlencode
 from uuid import UUID
@@ -292,7 +296,18 @@ def list_recent_pipeline_runs(
         ranked_rows.extend(items)
     items = [dict(row) for row in items[:limit]]
     observed_at = now or current_utc_time()
-    _present_page(items, root, manifest_port, observed_at, selected_run_id, resolver)
+    present = partial(
+        _present_page,
+        root=root,
+        manifest_port=manifest_port,
+        observed_at=observed_at,
+        selected_run_id=selected_run_id,
+        resolver=resolver,
+    )
+    if ranked_rows is None:
+        present(items)
+    else:
+        _present_snapshot_page(items, present)
     return {
         **payload,
         "items": items,
@@ -414,3 +429,32 @@ def _present_page(
         item["diagnostics_handoff"] = "Open"
         item["provider_handoff"] = "Open"
         item["quality_handoff"] = "Open"
+
+
+def _present_snapshot_page(
+    items: list[dict[str, object]],
+    present: Callable[[list[dict[str, object]]], None],
+) -> None:
+    """Overlap independent evidence reads only for the bounded background page."""
+    # Composite reports can contain tens of thousands of artifacts. Read those
+    # and unclassified launches serially, after the ordinary readers exit.
+    ordinary = []
+    deferred = []
+    for row in items:
+        if row.get("run_type") in ("backfill", "incremental", "rebuild") and not str(
+            row["pipeline"]
+        ).startswith("composite_"):
+            ordinary.append(row)
+        else:
+            deferred.append(row)
+    if len(ordinary) < 2:
+        present(items)
+        return
+    # Each job owns one pre-ranked row. A failed read propagates only after
+    # joining the pool, so the publisher cannot expose a partial generation.
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        tasks = [pool.submit(copy_context().run, present, [row]) for row in ordinary]
+        for task in tasks:
+            task.result()
+    if deferred:
+        present(deferred)

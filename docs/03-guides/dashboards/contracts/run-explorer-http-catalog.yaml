@@ -21,6 +21,14 @@ endpoints:
     required_query: [pipeline]
     # view=recent merges manifest/ledger launches and report previews, filters
     # Workflow/Run Type, and ranks started_at before a global limit.
+    # Time filter-options (20 s limit), recent, lookup_run_id and the first
+    # visible row separately. The 60 s snapshot TTL bounds freshness only.
+    # Record initial and repeat timings, p50/p95/max and typed errors for
+    # each path, including a read across the boundary between generations.
+    # Background publication verifies up to three ordinary rows concurrently
+    # and processes composite reports serially. Publish only the whole page.
+    # A matching row does not establish replay readiness. The exact status
+    # request keeps its own 12 s forensic deadline and full artifact checks.
     # List items include identity peeks started_at, run_type, workflow_id,
     # workflow_run_id so panel 3010 can bind var-run_type from the row.
     # Recent rows also expose report_url (Grafana Ops proxy, exact row identity),
