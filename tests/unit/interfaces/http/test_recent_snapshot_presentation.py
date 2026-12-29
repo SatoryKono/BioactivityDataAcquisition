@@ -7,6 +7,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from bioetl.interfaces.http import _recent_run_presentation as presentation
 from bioetl.interfaces.http import recent_pipeline_runs as recent
 
 
@@ -121,6 +122,6 @@ def test_fewer_than_two_rows_need_no_pool(monkeypatch, lookup):
     def unexpected_pool(**_):
         pytest.fail("A short page has no parallel work")
 
-    monkeypatch.setattr(recent, "ThreadPoolExecutor", unexpected_pool)
+    monkeypatch.setattr(presentation, "ThreadPoolExecutor", unexpected_pool)
     page = _read(monkeypatch, Mock(), lookup=lookup, ranked=[])
     assert page["count"] == int(lookup == "8")
