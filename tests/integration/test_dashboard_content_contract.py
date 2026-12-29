@@ -186,6 +186,31 @@ def test_grafana_goroutines_query_has_no_legacy_fields(profile: str) -> None:
 
 
 @pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_full_alerts_keep_names_readable_and_history_accessible(profile: str) -> None:
+    root = subject.DASHBOARD_DIR.with_name(profile)
+    dashboard = json.loads((root / "bioetl-incident-v1.json").read_bytes())
+    row = next(p for p in dashboard["panels"] if p["id"] == 2020)
+    full = next(p for p in row["panels"] if p["id"] == 22005)
+    compact = next(p for p in dashboard["panels"] if p["id"] == 2005)
+    assert full["gridPos"]["h"] == 11
+    for panel, expanded in ((full, True), (compact, False)):
+        fields = {
+            o["matcher"]["options"]: {p["id"]: p["value"] for p in o["properties"]}
+            for o in panel["fieldConfig"]["overrides"]
+        }
+        name = fields["alertname"]
+        assert name["custom.inspect"] is expanded
+        assert name["custom.cellOptions"]["wrapText"] is expanded
+        assert name["custom.width"] == (300 if expanded else 260)
+        assert fields["provider"]["custom.width"] == (132 if expanded else 190)
+        assert "viewPanel=2006" in name["links"][0]["url"]
+        options = panel["options"]
+        if profile == "dashboards-adaptive":
+            options = options["currentView"]["options"]
+        assert options["enablePagination"] is expanded
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
 def test_recorded_losses_share_stage_labels_with_processed_records(
     profile: str,
 ) -> None:
