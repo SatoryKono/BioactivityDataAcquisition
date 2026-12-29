@@ -217,6 +217,48 @@ def test_recorded_losses_share_stage_labels_with_processed_records(
         ]
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_recorded_losses_keep_evidence_distinct_at_high_zoom(profile: str) -> None:
+    root = subject.DASHBOARD_DIR.with_name(profile)
+    dashboard = json.loads((root / "bioetl-dq-v2.json").read_bytes())
+    row = next(p for p in dashboard["panels"] if p["id"] == 9450)
+    panel = next(p for p in row["panels"] if p["id"] == 9473)
+    assert panel["targets"][0]["panelId"] == 9403
+    assert panel["options"]["maxRowHeight"] == 36
+    transforms = {t["id"]: t["options"] for t in panel["transformations"]}
+    assert transforms["filterByRefId"]["include"] == "A"
+    names = transforms["organize"]["renameByName"]
+    assert names["excluded"] == "Excluded"
+    assert names["quarantined"] == "Quaran\u00adtined"
+    assert names["deduplicated"] == "Dedupli\u00adcated"
+    config = panel["fieldConfig"]
+    fields = {
+        o["matcher"]["options"]: {p["id"]: p["value"] for p in o["properties"]}
+        for o in config["overrides"]
+    }
+    assert fields["Stage"]["custom.wrapText"] is True
+    assert fields["Stage"]["custom.cellOptions"]["wrapText"] is True
+    assert fields[names["deduplication_source"]]["custom.width"] == 95
+    assert config["defaults"]["custom"]["inspect"] is True
+    assert config["defaults"]["noValue"] == "UNKNOWN"
+    labels, estimate = config["defaults"]["mappings"]
+    assert {k: v["text"] for k, v in labels["options"].items()} == {
+        "Run Explorer": "Explorer",
+        "SOURCE TIMEOUT": "Timeout",
+        "SOURCE QUEUE": "Busy",
+        "SOURCE ERROR": "Error",
+        "RUN NOT FOUND": "No run",
+        "MANIFEST MISSING": "Missing",
+        "SELECTOR CONFLICT — correct selection": "Conflict",
+        "UNKNOWN": "Unknown",
+    }
+    assert estimate["type"] == "regex"
+    assert estimate["options"] == {
+        "pattern": "^Estimated difference: (.+)$",
+        "result": {"text": "≈$1"},
+    }
+
+
 def test_shipped_dashboard_content_contract_is_generator_current() -> None:
     assert generator.main(["--check"]) == 0
 
