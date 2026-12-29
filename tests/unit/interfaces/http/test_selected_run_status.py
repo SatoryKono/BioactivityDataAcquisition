@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -1244,13 +1244,34 @@ def test_concrete_pipeline_scope_restricts_exact_saved_run(tmp_path):
     assert reset["pipeline"] == "chembl_activity"
 
 
-def test_all_pipeline_selector_rejects_ambiguous_identity(tmp_path):
-    persist(tmp_path)
-    other = report()
+@pytest.mark.parametrize("run_id", [deterministic_run_id("exact-owner"), "run-a"])
+def test_aggregate_status_reads_only_requested_report_identity(tmp_path, run_id):
+    persist(tmp_path, report("sibling"))
+    persist(tmp_path, report(run_id))
+    store = FileRunReportStoreAdapter()
+    with (
+        patch.object(
+            store, "read_identity_text", wraps=store.read_identity_text
+        ) as reads,
+        patch.object(store, "is_file", wraps=store.is_file) as probes,
+    ):
+        result = load_selected_run_status(
+            pipeline="All", run_id=run_id, root=tmp_path, store=store
+        )
+    assert result["run_id"] == run_id
+    assert result["verdict"] == "OK"
+    assert [Path(call.args[0]).parent.name for call in reads.call_args_list] == [run_id]
+    assert not any(call.args[0].endswith(".md") for call in probes.call_args_list)
+
+
+@pytest.mark.parametrize("run_id", [deterministic_run_id("duplicate-owner"), "run-a"])
+def test_all_pipeline_selector_rejects_ambiguous_identity(tmp_path, run_id):
+    persist(tmp_path, report(run_id))
+    other = report(run_id)
     other.identity["pipeline_name"] = "pubmed_publication"
     persist(tmp_path, other)
     result: dict[str, Any] = load_selected_run_status(
-        pipeline=".*", run_id="run-a", root=tmp_path
+        pipeline=".*", run_id=run_id, root=tmp_path
     )
     assert result["reason"] == "run_id_ambiguous"
     assert result["verdict"] == "ERROR"

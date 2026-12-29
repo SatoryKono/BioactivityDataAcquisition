@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "5a5a72ba387080ea37522107249fa265ff0eed3f",
+  "source_ref": "5e353291fab4af010ed37b1cc5d8287c914b5db4",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_report_selector_options.py": "Issue #15443. Scope the catalog read to a single run ID and skip Markdown in pipeline resolution. The same report store iterates the candidate owners. The existing scoped catalog executor still joins its workers at context exit. Shared catalog reads retain the full pipeline scope.",
+    "src/bioetl/interfaces/http/_selected_run_report_assessment.py": "Issue #15443. Pass the requested ID to the existing store before loading report identities. Skip Markdown for this identity check. Snapshot assessment, revision reads and JSON report reads retain their original ownership and lifetime."
+  },
+  "line_updates": {
+    "src/bioetl/interfaces/http/_report_selector_options.py": {
+      "381": 386,
+      "403": 408
+    },
+    "src/bioetl/interfaces/http/_selected_run_report_assessment.py": {
+      "144": 146,
+      "155": 157,
+      "174": 176
+    }
+  }
+}

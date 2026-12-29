@@ -361,6 +361,10 @@ def load_report_selector_entries(
     store = store if store is not None else create_run_report_store()
     pipelines = _allowed_scope(scopes.get("pipeline", ()))
     owners = _catalog_owners(root, store, pipelines)
+    # The shared catalog supplies only pipeline scope. An exact reader can
+    # skip sibling reports while still checking every candidate owner.
+    run_ids = _allowed_scope(scopes.get("run_id", ()))
+    lookup_run_id = next(iter(run_ids)) if len(run_ids) == 1 else None
 
     def read_owner(pipeline: str | None) -> list[ReportIndexEntry]:
         return list_pipeline_reports(
@@ -369,6 +373,7 @@ def load_report_selector_entries(
             limit=None,
             store=store,
             include_markdown=False,
+            lookup_run_id=lookup_run_id,
         )
 
     if not owners:
