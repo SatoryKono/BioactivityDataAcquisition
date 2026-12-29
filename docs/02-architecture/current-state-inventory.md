@@ -45,7 +45,7 @@ nonregressing adoption retains prior accepted values where the fresh raw
 measurement is lower. Those 2566-module figures and the summary table below are
 historical measurement evidence for that commit, not the live source-module
 count. The current source inventory binding at the end of this document reports
-the live projection (`source_module_count=2571`). This is local measurement
+the live projection (`source_module_count=2917`). This is local measurement
 evidence, not CircleCI acceptance or lifecycle ADMIT for the final PR head.
 
 | Artifact | Historical measurement (`912f4839`) | Source |
@@ -337,7 +337,7 @@ by storage technology. Current owner boundaries:
 
 ## Current source inventory binding
 
-- `source_tree_sha256=94f5fe11eda4f3d0665967f81efacca46ea5cedf79d1ae7f3e35b71c458120d1`
+- `source_tree_sha256=e8eeb77547697ada3e1c0741f2eeeec47e92e3f537487dc7483930d3681da8ce`
 - `source_module_count=2917`
 - Source modules: `2917`
 - `coverage_inventory_module_count=2917`
