@@ -793,6 +793,31 @@ def _all_provisioned_alerts() -> dict[str, dict]:
     return alerts
 
 
+def test_alert_coverage_requires_the_exact_provisioned_group_set() -> None:
+    """A removed group must not keep totals incomplete, or displace a live group."""
+    directory = PROMETHEUS_CONFIG_PATH.parent / "prometheus-rules"
+    groups = [
+        group
+        for path in directory.glob("*.yml")
+        for group in load_yaml_mapping(path)["groups"]
+    ]
+    active = sorted(
+        group["name"]
+        for group in groups
+        if any("alert" in rule for rule in group["rules"])
+    )
+    (expr,) = (
+        rule["expr"]
+        for group in groups
+        for rule in group["rules"]
+        if rule.get("record") == "bioetl_alert_rules_coverage"
+    )
+    (selector,) = re.findall(r'rule_group=~"\.[*];\(([^"]+)\)"', expr)
+    assert active and len(active) == len(set(active))
+    assert sorted(selector.split("|")) == active
+    assert re.search(rf"\)\s*==\s*{len(active)}\s*\)", expr)
+
+
 def test_slo_alert_contract_matches_shipped_prometheus_rules() -> None:
     """Every contracted SLO alert must match shipped rule metadata and metrics."""
     contract = _load_slo_alert_contract()

@@ -659,11 +659,23 @@ def test_fleet_profiles_share_short_queries_and_identify_incomplete_totals():
         assert "INCOMPLETE" in panel["description"]
 
 
+_ALERT_GROUPS = {
+    "bioetl_control_plane_traceability_observability",
+    "bioetl_dq_observability",
+    "bioetl_monitoring_stack_observability",
+    "bioetl_optional_docker_runtime_stability",
+    "bioetl_pipeline_runtime_observability",
+    "bioetl_provider_health_observability",
+}
+
+
 def _fleet_telemetry(groups, scenario):
     scrape = {"down": "1 1 1 1 0", "stale_scrape": "1 _ _ _ _"}.get(scenario, "1+0x4")
     inputs = [{"series": 'up{job="prometheus",instance="local"}', "values": scrape}]
     if scenario == "no_scrape":
         inputs.clear()
+    if scenario == "retired_instead_of_active":
+        groups = ["bioetl", *groups[1:]]
     for index, group in enumerate(groups):
         if scenario == "missing" or (scenario == "partial" and not index):
             continue
@@ -702,6 +714,7 @@ def _fleet_telemetry(groups, scenario):
         "stale_scrape",
         "missing",
         "partial",
+        "retired_instead_of_active",
         "stale_rules",
         "future_rule",
         "failure",
@@ -719,7 +732,7 @@ def test_current_alert_counts_do_not_turn_missing_scrape_into_zero(
         for group in yaml.safe_load(path.read_bytes())["groups"]
     ]
     alert_groups = [g["name"] for g in groups if any("alert" in r for r in g["rules"])]
-    assert len(alert_groups) == 7
+    assert sorted(alert_groups) == sorted(_ALERT_GROUPS)
     expr = next(
         r["expr"]
         for g in groups
@@ -1504,7 +1517,7 @@ def test_alert_rule_coverage_uses_exact_freshness_boundaries(
         for rule in group["rules"]
         if rule.get("record") == "bioetl_alert_rules_coverage"
     )
-    assert len(alert_groups) == 7
+    assert sorted(alert_groups) == sorted(_ALERT_GROUPS)
     inputs = [{"series": 'up{job="prometheus",instance="local"}', "values": "1+0x120"}]
     for index, group in enumerate(alert_groups):
         labels = f'job="prometheus",instance="local",rule_group="rules.yml;{group}"'
@@ -1536,7 +1549,7 @@ def test_alert_rule_coverage_uses_exact_freshness_boundaries(
                             "exp_samples": [
                                 {
                                     "labels": '{instance="local",job="prometheus"}',
-                                    "value": 7,
+                                    "value": len(alert_groups),
                                 }
                             ]
                             if verified

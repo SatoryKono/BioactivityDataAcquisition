@@ -1655,7 +1655,7 @@ groups:
                   (
                     (time() - prometheus_rule_group_last_evaluation_timestamp_seconds{
                       job="prometheus",
-                      rule_group=~".*;(bioetl|bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)"
+                      rule_group=~".*;(bioetl_monitoring_stack_observability|bioetl_optional_docker_runtime_stability|bioetl_pipeline_runtime_observability|bioetl_control_plane_traceability_observability|bioetl_dq_observability|bioetl_provider_health_observability)"
                     } >= 0) < 75
                   )
                   and on (job, instance, rule_group)
@@ -1669,7 +1669,7 @@ groups:
                   "alert_group", "$1", "rule_group", ".*;([^;]+)"
                 )
               )
-            ) == 7
+            ) == 6
           )
           and on(job, instance) (up{job="prometheus"} == 1)
           and on(job, instance) (time() - timestamp(up{job="prometheus"}) < 45)
