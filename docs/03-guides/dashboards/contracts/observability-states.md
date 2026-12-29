@@ -99,8 +99,11 @@ Overview 9605 counts BioETL FIRING and PENDING alerts independently of run
 selectors. Native uses the selected period end. Adaptive uses Global Now.
 Every 30 seconds, `bioetl_fleet_alerts` counts samples younger than 75 seconds.
 A verified total requires a successful Prometheus self-scrape younger than
-45 seconds, all seven alert groups evaluated within 75 seconds on the same
-instance and no increase in evaluation failures over the last minute.
+45 seconds and fresh evidence from all six groups that contain alert rules
+on that same instance. Each group must have evaluated less than 75 seconds ago.
+Its failure counter must be less than 45 seconds old, with no increase or reset
+in the two-minute window. A duplicate or retired group cannot substitute for
+a missing group.
 INCOMPLETE means the observed count is a lower bound. Without observations and
 coverage, or with a recording at least 45 seconds old, the value is UNKNOWN.
 A request error means the source is unavailable. Check Incident Workspace

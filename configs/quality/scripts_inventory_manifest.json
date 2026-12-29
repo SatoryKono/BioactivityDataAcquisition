@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-29T10:54:02.751088+00:00",
+  "generated_at": "2026-12-29T11:55:59.789270+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -26542,13 +26542,13 @@
         },
         {
           "path": "tests/integration/observability/test_evening_dashboard_queries.py",
-          "line": 273,
+          "line": 274,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._incident_explanations import ("
         },
         {
           "path": "tests/integration/observability/test_evening_dashboard_queries.py",
-          "line": 339,
+          "line": 340,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._incident_explanations import ("
         }

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 
@@ -659,11 +660,23 @@ def test_fleet_profiles_share_short_queries_and_identify_incomplete_totals():
         assert "INCOMPLETE" in panel["description"]
 
 
+_ALERT_GROUPS = {
+    "bioetl_control_plane_traceability_observability",
+    "bioetl_dq_observability",
+    "bioetl_monitoring_stack_observability",
+    "bioetl_optional_docker_runtime_stability",
+    "bioetl_pipeline_runtime_observability",
+    "bioetl_provider_health_observability",
+}
+
+
 def _fleet_telemetry(groups, scenario):
     scrape = {"down": "1 1 1 1 0", "stale_scrape": "1 _ _ _ _"}.get(scenario, "1+0x4")
     inputs = [{"series": 'up{job="prometheus",instance="local"}', "values": scrape}]
     if scenario == "no_scrape":
         inputs.clear()
+    if scenario == "retired_instead_of_active":
+        groups = ["bioetl", *groups[1:]]
     for index, group in enumerate(groups):
         if scenario == "missing" or (scenario == "partial" and not index):
             continue
@@ -702,6 +715,7 @@ def _fleet_telemetry(groups, scenario):
         "stale_scrape",
         "missing",
         "partial",
+        "retired_instead_of_active",
         "stale_rules",
         "future_rule",
         "failure",
@@ -719,7 +733,7 @@ def test_current_alert_counts_do_not_turn_missing_scrape_into_zero(
         for group in yaml.safe_load(path.read_bytes())["groups"]
     ]
     alert_groups = [g["name"] for g in groups if any("alert" in r for r in g["rules"])]
-    assert len(alert_groups) == 7
+    assert sorted(alert_groups) == sorted(_ALERT_GROUPS)
     expr = next(
         r["expr"]
         for g in groups
@@ -1481,13 +1495,7 @@ def test_terminal_exposure_uses_exact_age_and_record_floor(
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-@pytest.mark.parametrize(
-    "age,counter_age,verified",
-    [(-60, 0, False), (0, 44, True), (74, 44, True), (75, 44, False), (0, 45, False)],
-)
-def test_alert_rule_coverage_uses_exact_freshness_boundaries(
-    tmp_path, age, counter_age, verified
-):
+def _provisioned_alert_coverage() -> tuple[list[str], str]:
     groups = [
         group
         for path in sorted(Path("grafana/prometheus-rules").glob("*.yml"))
@@ -1498,13 +1506,33 @@ def test_alert_rule_coverage_uses_exact_freshness_boundaries(
         for group in groups
         if any("alert" in rule for rule in group["rules"])
     ]
-    expression = next(
+    (expression,) = (
         rule["expr"]
         for group in groups
         for rule in group["rules"]
         if rule.get("record") == "bioetl_alert_rules_coverage"
     )
-    assert len(alert_groups) == 7
+    return alert_groups, expression
+
+
+def test_alert_coverage_requires_the_exact_provisioned_group_set() -> None:
+    """A removed group must not keep totals incomplete, or displace a live group."""
+    active, expr = _provisioned_alert_coverage()
+    (selector,) = re.findall(r'rule_group=~"\.[*];\(([^"]+)\)"', expr)
+    assert active and len(active) == len(set(active))
+    assert sorted(selector.split("|")) == sorted(active)
+    assert re.search(rf"\)\s*==\s*{len(active)}\s*\)", expr)
+
+
+@pytest.mark.parametrize(
+    "age,counter_age,verified",
+    [(-60, 0, False), (0, 44, True), (74, 44, True), (75, 44, False), (0, 45, False)],
+)
+def test_alert_rule_coverage_uses_exact_freshness_boundaries(
+    tmp_path, age, counter_age, verified
+):
+    alert_groups, expression = _provisioned_alert_coverage()
+    assert sorted(alert_groups) == sorted(_ALERT_GROUPS)
     inputs = [{"series": 'up{job="prometheus",instance="local"}', "values": "1+0x120"}]
     for index, group in enumerate(alert_groups):
         labels = f'job="prometheus",instance="local",rule_group="rules.yml;{group}"'
@@ -1536,7 +1564,7 @@ def test_alert_rule_coverage_uses_exact_freshness_boundaries(
                             "exp_samples": [
                                 {
                                     "labels": '{instance="local",job="prometheus"}',
-                                    "value": 7,
+                                    "value": len(alert_groups),
                                 }
                             ]
                             if verified
