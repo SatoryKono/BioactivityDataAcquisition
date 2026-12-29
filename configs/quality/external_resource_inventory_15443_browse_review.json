@@ -1,18 +1,19 @@
 {
   "schema_version": 1,
   "catalog_ref": "d2108dc8d053503a648dde43b952401edb166f43",
-  "source_ref": "9349866fa0c0e6ff534fbdb3b6d1b29ffb439c96",
+  "source_ref": "c49383fcc35aa4cda273742978c32db6bb856a20",
   "source_reviews": {
-    "src/bioetl/interfaces/http/recent_pipeline_runs.py": "Issue #15443. A background publication can own a short-lived pool of up to three threads to check independent rows of the bounded page. Each reader receives a separate context and a distinct row. The publisher joins the pool on every exit. Composite reports and rows with unknown run types run serially. Direct browse and exact ID reads retain their original ownership."
+    "src/bioetl/interfaces/http/recent_pipeline_runs.py": "Issue #15443. Only the background catalog opts into concurrent row presentation. The caller supplies one ranked page and waits before publication. Report identity checks run through the existing presentation module.",
+    "src/bioetl/interfaces/http/_recent_run_presentation.py": "Issue #15443. A background publication can own a short-lived pool of up to three threads to check independent rows of the bounded page. Each reader receives a separate context and a distinct row. The publisher joins the pool on every exit. Composite reports and rows with unknown run types run serially. Direct browse and exact ID reads retain their original ownership."
   },
   "new_resources": [
     {
       "identity": "interfaces.http.run-explorer.background-page.executor",
       "type": "executor",
       "creator": [
-        "_present_snapshot_page"
+        "present_recent_rows"
       ],
-      "owner": "_present_snapshot_page",
+      "owner": "present_recent_rows",
       "closer": "ThreadPoolExecutor context manager",
       "shutdown_contract": "The context manager waits for all submitted checks on success and failure. Cancelling the asynchronous publisher cannot interrupt a running synchronous read.",
       "production_entrypoint": "run_periodic_run_explorer_snapshot",
@@ -21,22 +22,23 @@
         "RunExplorerSnapshotCache.refresh_once",
         "RunExplorerSnapshotCache._publish",
         "list_recent_pipeline_runs",
-        "_present_snapshot_page"
+        "_present_page",
+        "present_recent_rows"
       ],
       "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
       "lifetime": "One background page of up to twenty rows with at least two ordinary reports. At most three concurrent readers per publication.",
       "site_selectors": [
         {
-          "file": "src/bioetl/interfaces/http/recent_pipeline_runs.py",
-          "scope": "_present_snapshot_page",
+          "file": "src/bioetl/interfaces/http/_recent_run_presentation.py",
+          "scope": "present_recent_rows",
           "call": "ThreadPoolExecutor",
           "expression": "ThreadPoolExecutor(max_workers=3)"
         }
       ],
       "cleanup_selectors": [
         {
-          "file": "src/bioetl/interfaces/http/recent_pipeline_runs.py",
-          "scope": "_present_snapshot_page",
+          "file": "src/bioetl/interfaces/http/_recent_run_presentation.py",
+          "scope": "present_recent_rows",
           "segment": "with ThreadPoolExecutor(max_workers=3) as pool:"
         }
       ],
