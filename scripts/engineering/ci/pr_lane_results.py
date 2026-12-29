@@ -4133,6 +4133,13 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         SCRIPTS_LIFECYCLE_REGISTRY_TEST,
         "tests/unit/scripts/qa/test_lifecycle_review_output_destinations.py",
     ),
+    **dict.fromkeys(
+        (
+            "grafana/dashboards/bioetl-incident-v1.json",
+            "grafana/dashboards-adaptive/bioetl-incident-v1.json",
+        ),
+        ("tests/integration/test_trust_telemetry_coverage.py",),
+    ),
 }
 
 TAXONOMY_IDENTITY_TESTS = (
