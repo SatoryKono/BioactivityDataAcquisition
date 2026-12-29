@@ -7,6 +7,7 @@ import base64
 import json
 import math
 import os
+import re
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -863,6 +864,9 @@ def _substitute_dashboard_tokens(
     run_type = _prom_all_or_value(config.run_type, prometheus=prometheus)
     workflow_regex = _regex_all_or_value(config.workflow)
     pipeline_regex = _regex_all_or_value(config.pipeline)
+    # Mirror the hidden trb_pipe selector, including its unsupported-value fallback.
+    match = re.fullmatch(r"(?:workflow_)?([A-Za-z0-9_]+|[.][*])", pipeline_regex)
+    canonical = match[1] if match else "unknown"
     run_type_regex = _regex_all_or_value(config.run_type)
     quarantine_run_id = "" if config.run_id in {"", "-"} else config.run_id
     range_seconds_token = str(
@@ -877,6 +881,8 @@ def _substitute_dashboard_tokens(
         "${__timezone}": "UTC",
         "$workflow": workflow,
         "$pipeline": pipeline,
+        "$trb_pipe": canonical,
+        "${trb_pipe}": canonical,
         "$run_type": run_type,
         "$run_id": config.run_id,
         "${workflow}": workflow,

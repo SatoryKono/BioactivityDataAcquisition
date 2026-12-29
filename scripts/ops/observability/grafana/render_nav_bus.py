@@ -3899,7 +3899,12 @@ def apply_to_dashboard(
             apply_global_suspect_handoffs,
         )
 
+        from scripts.ops.observability.grafana._workflow_scope import (
+            normalize_incident_pipeline_queries,
+        )
+
         apply_global_suspect_handoffs(payload)
+        normalize_incident_pipeline_queries(payload)
     mark_native_snapshot_clocks(payload)
     _apply_operator_header_geometry(payload)
     _apply_v5_hero_typography(payload)

@@ -670,7 +670,7 @@ def test_control_plane_first_screen_normalizes_workflow_pipeline_aliases() -> No
             for target in panel.get("targets", [])
             if isinstance(target.get("expr"), str)
         )
-        assert 'pipeline=~"$pipeline"' in expr, (
+        assert 'pipeline=~"$trb_pipe"' in expr, (
             f"{title!r} must scope current-state metrics by pipeline selector"
         )
         assert len(expr) <= 200, f"{title!r} first-screen expr must stay <=200 chars"

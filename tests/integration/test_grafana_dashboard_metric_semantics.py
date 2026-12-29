@@ -340,7 +340,7 @@ def test_runtime_alert_condition_summaries_are_telemetry_anchored() -> None:
         ),
         "Inspect DQ Alert Conditions": (
             "bioetl_runtime_dq_alert_complete",
-            'pipeline=~"$pipeline"',
+            'pipeline=~"$trb_pipe"',
         ),
         "Inspect Control Plane Alerts": (
             "bioetl_runtime_control_plane_alert_complete",

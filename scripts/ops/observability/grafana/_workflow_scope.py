@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-_SCOPE = 'workflow=~"$workflow",pipeline=~"$pipeline",run_type=~"$run_type"'
+_SCOPE = 'workflow=~"$workflow",pipeline=~"$trb_pipe",run_type=~"$run_type"'
 _FIRST_ACTION_EXPR = (
     'bioetl_first_action{workflow=~"$workflow",pipeline=~"$pipeline",run_type=~"$run_type"}>0'
     ' or on() label_replace(label_replace(bioetl_fa_gap,"pipeline","$pipeline","",""),'
@@ -63,6 +63,24 @@ def _walk(panels: list[dict]):
     for panel in panels:
         yield panel
         yield from _walk(panel.get("panels", []))
+
+
+def normalize_incident_pipeline_queries(payload: dict) -> None:
+    """Use the same single, normalized pipeline as panel 130 on legacy links."""
+    for panel in _walk(payload["panels"]):
+        for target in panel.get("targets", []):
+            expr = target.get("expr")
+            if not expr or "pipeline_alias=" in expr or '"pipeline_raw"' in expr:
+                # These queries already map aliases to canonical records.
+                continue
+            # Match only the pipeline label, never context fields or URL variables.
+            # Some raw sources also retain the workflow-prefixed label.
+            target["expr"] = expr.replace(
+                'pipeline=~"$pipeline"', 'pipeline=~"$trb_pipe"'
+            ).replace(
+                'pipeline=~"(${pipeline:regex}|workflow_${pipeline:regex})"',
+                'pipeline=~"(${trb_pipe}|workflow_${trb_pipe})"',
+            )
 
 
 def _evidence_row(payload: dict, source: dict) -> None:

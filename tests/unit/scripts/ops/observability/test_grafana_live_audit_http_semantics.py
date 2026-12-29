@@ -7,6 +7,30 @@ from scripts.ops.observability.grafana import audit_live_grafana_panels as audit
 pytestmark = pytest.mark.unit
 
 
+@pytest.mark.parametrize(
+    ("selection", "canonical"),
+    [
+        ("All", ".*"),
+        ("audit", "audit"),
+        ("workflow_audit", "audit"),
+        ("a|b", "unknown"),
+    ],
+)
+def test_incident_promql_alias_does_not_rewrite_the_handoff(
+    selection: str, canonical: str
+) -> None:
+    config = audit_subject._parse_args(["--pipeline", selection])
+    rendered = audit_subject._substitute_dashboard_tokens(
+        'pipeline=~"$trb_pipe",raw=~"(${trb_pipe}|workflow_${trb_pipe})"',
+        config,
+        prometheus=True,
+    )
+    assert (
+        rendered == f'pipeline=~"{canonical}",raw=~"({canonical}|workflow_{canonical})"'
+    )
+    assert audit_subject._substitute_dashboard_tokens("$pipeline", config) == selection
+
+
 def test_selected_run_http_aliases_are_resolved() -> None:
     config = audit_subject._parse_args(
         ["--pipeline", "chembl_assay", "--run-id", "abc"]
