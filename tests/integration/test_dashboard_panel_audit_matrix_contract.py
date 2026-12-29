@@ -113,7 +113,9 @@ def test_query_matrix_includes_dynamic_requests_and_donors(tmp_path: Path) -> No
         assert "organize" in losses[0]["transformations"]
         nested = next(r for r in actual if r["panel_id"] == "18940")
         assert nested["kind"] == ("target" if profile == "canonical" else "currentView")
-        assert nested["instant"] == "true" and "pipeline" in nested["variables"]
+        assert nested["instant"] == "true" and "trb_pipe" in nested["variables"].split(
+            ","
+        )
     assert [
         (r["panel_id"], r["source"]) for r in rows if r["kind"] == "replayVerdict"
     ] == [("9422", "http")]

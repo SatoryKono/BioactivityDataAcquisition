@@ -50,7 +50,7 @@ def _panel_queries(profile: str) -> dict[str, str]:
     queries = {target["refId"]: target["expr"] for target in targets}
     return {
         "quality": queries["B"]
-        .replace("$pipeline", "chembl_assay")
+        .replace("$trb_pipe", "chembl_assay")
         .replace("$run_type", "backfill"),
         "rule_age": queries["C"],
     }

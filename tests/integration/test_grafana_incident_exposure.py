@@ -32,7 +32,7 @@ def test_incident_exposure_operands_match_acceptance_vectors(directory: str) -> 
         panel = panels[panel_id]
         expr = (
             panel["targets"][0]["expr"]
-            .replace("$pipeline", pipeline)
+            .replace("$trb_pipe", pipeline)
             .replace("$run_type", "incremental")
         )
         assert by_name[fixture_name]["promql_expr_test"][expr_index]["expr"] == expr
@@ -60,7 +60,7 @@ def test_incident_exposure_operands_match_acceptance_vectors(directory: str) -> 
     errors = panels[256]
     assert errors["targets"][0]["expr"] == (
         "sum by(stage, error_code) (increase("
-        'bioetl_errors_total{pipeline=~"$pipeline",stage!~"none.*"}[$__range]))'
+        'bioetl_errors_total{pipeline=~"$trb_pipe",stage!~"none.*"}[$__range]))'
     )
     assert "selected Pipeline, across all run types" in errors["description"]
     assert "Stage × error_code" in errors["description"]
@@ -75,7 +75,7 @@ def test_incident_exposure_operands_match_acceptance_vectors(directory: str) -> 
     assert "selected period end" in snapshot_panel["description"]
     transition = by_name["gf02-partial-live-stale-error"]["promql_expr_test"][-2:]
     snapshot_query = (
-        target["expr"].replace("$pipeline", "p").replace("$run_type", "incremental")
+        target["expr"].replace("$trb_pipe", "p").replace("$run_type", "incremental")
     )
     assert [case["expr"] for case in transition] == [snapshot_query, snapshot_query]
     assert transition[0]["exp_samples"] == [{"labels": "{}", "value": 0}]
@@ -93,7 +93,7 @@ def test_incident_exposure_operands_match_acceptance_vectors(directory: str) -> 
     )
     status_expr = status_queries[0]["expr"]
     assert 'workflow=~"$workflow"' in status_expr
-    assert 'pipeline=~"$pipeline"' in status_expr
+    assert 'pipeline=~"$trb_pipe"' in status_expr
     assert 'run_type=~"$run_type"' in status_expr
     assert "$run_id" not in status_expr
     assert "$provider" not in status_expr
@@ -103,7 +103,14 @@ def test_incident_exposure_operands_match_acceptance_vectors(directory: str) -> 
         suspects.get("targets") or suspects["options"]["currentView"]["queries"]
     )
     suspect_expr = suspect_queries[0]["expr"]
-    for selector in ("$workflow", "$pipeline", "$run_type", "$run_id", "$provider"):
+    for selector in (
+        "$workflow",
+        "$pipeline",
+        "$trb_pipe",
+        "$run_type",
+        "$run_id",
+        "$provider",
+    ):
         assert selector not in suspect_expr
     assert "GLOBAL" in suspects["description"]
     assert "Pipeline and Run ID" in panels[9400]["description"]
@@ -129,3 +136,27 @@ def test_incident_exposure_operands_match_acceptance_vectors(directory: str) -> 
         and mapping["options"]["result"]["text"] == "UNKNOWN"
         for mapping in defaults["mappings"]
     )
+
+
+@pytest.mark.parametrize("directory", ["dashboards", "dashboards-adaptive"])
+def test_legacy_pipeline_scope_reaches_blockers_and_workflow_evidence(
+    directory: str,
+) -> None:
+    dashboard = load_dashboard(Path("grafana", directory, "bioetl-incident-v1.json"))
+    panels = {panel["id"]: panel for panel in get_dashboard_panels(dashboard)}
+    variables = {item["name"]: item for item in dashboard["templating"]["list"]}
+    assert "trb_pipe" in variables
+    for panel_id in (9401, 18940, 9701):
+        panel = panels[panel_id]
+        queries = panel.get("targets") or panel["options"]["currentView"]["queries"]
+        assert len(queries) == (5 if panel_id == 9701 else 1)
+        for query in queries:
+            assert 'pipeline=~"$trb_pipe"' in query["expr"]
+            assert "$pipeline" not in query["expr"]
+    if directory == "dashboards":
+        heading = variables["workflow_evidence_freshness"]["query"]["query"]
+        assert 'pipeline=~"$trb_pipe"' in heading
+        assert "$pipeline" not in heading
+    for panel_id in (21, 238, 239):
+        for query in panels[panel_id]["targets"]:
+            assert 'pipeline=~"(${trb_pipe}|workflow_${trb_pipe})"' in query["expr"]

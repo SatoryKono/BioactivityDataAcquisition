@@ -85,10 +85,10 @@ def test_blocker_drilldown_scope_matches_condition(tmp_path, profile):
                 "values": "1x2",
             }
         )
-    for panel_id in (16, 242, 9101):
+    for panel_id, ref_id in ((16, "A"), (242, "F"), (242, "J"), (9101, "A")):
         panel = panels[panel_id]
         queries = panel["targets"] or panel["options"]["currentView"]["queries"]
-        expr = next(q["expr"] for q in queries if panel_id != 242 or q["refId"] == "F")
+        expr = next(q["expr"] for q in queries if q["refId"] == ref_id)
         for selection, count in (
             (".*", 2),
             ("audit", 1),
@@ -96,8 +96,10 @@ def test_blocker_drilldown_scope_matches_condition(tmp_path, profile):
             ("workflow_clean", 0),
             ("absent", None),
         ):
-            scoped = expr.replace("$pipeline", selection).replace(
-                "$run_type", "backfill"
+            scoped = (
+                expr.replace("$pipeline", selection)
+                .replace("$trb_pipe", selection.removeprefix("workflow_"))
+                .replace("$run_type", "backfill")
             )
             expected = count
             if panel_id != 16:
@@ -865,7 +867,7 @@ def test_incident_stale_entities_filters_invalid_timestamps_before_aggregation(
                     "promql_expr_test": [
                         {
                             "expr": panel["targets"][0]["expr"].replace(
-                                "$pipeline", "audit"
+                                "$trb_pipe", "audit"
                             ),
                             "eval_time": "240h",
                             "exp_samples": samples,
@@ -902,7 +904,7 @@ def test_incident_terminal_ratio_follows_completion_clock(tmp_path, profile, lat
         )
     expr = (
         panel["targets"][0]["expr"]
-        .replace("$pipeline", "audit")
+        .replace("$trb_pipe", "audit")
         .replace("$run_type", ".*")
     )
     result = _evaluate(
@@ -1023,7 +1025,7 @@ def test_replay_and_ledger_require_coverage_for_zero(
         )
         expr = (
             targets[0]["expr"]
-            .replace("$pipeline", "audit")
+            .replace("$trb_pipe", "audit")
             .replace("$run_type", "backfill")
         )
         queries.append(
@@ -1078,7 +1080,7 @@ def test_memory_pressure_uses_latest_measured_stage(
         }
         for stage, mode, values in observations
     ]
-    expression = panel["targets"][0]["expr"].replace("${pipeline:regex}", "audit")
+    expression = panel["targets"][0]["expr"].replace("${trb_pipe}", "audit")
     result = _evaluate(
         tmp_path,
         {
@@ -1141,7 +1143,7 @@ def test_incident_observed_count_and_coverage_share_period_end(
 
     expressions = [
         target["expr"]
-        .replace("$pipeline", "audit")
+        .replace("$trb_pipe", "audit")
         .replace("$provider", "audit")
         .replace("$run_type", "backfill")
         for target in panel["targets"]
@@ -1365,7 +1367,7 @@ def test_memory_pressure_does_not_reuse_earlier_ok_when_disabled(tmp_path, profi
             "values": "_ 0",
         },
     ]
-    expression = panel["targets"][0]["expr"].replace("${pipeline:regex}", "audit")
+    expression = panel["targets"][0]["expr"].replace("${trb_pipe}", "audit")
     result = _evaluate(
         tmp_path,
         {

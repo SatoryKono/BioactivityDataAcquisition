@@ -17,7 +17,7 @@ def test_stale_entity_promtool_cases_execute_the_shipped_expression() -> None:
     assert target["instant"] is True and target["range"] is False
     assert panel["fieldConfig"]["defaults"]["decimals"] == 0
     assert panel["fieldConfig"]["defaults"]["unit"] == "suffix: entities"
-    expression = target["expr"].replace("$pipeline", "chembl_assay")
+    expression = target["expr"].replace("$trb_pipe", "chembl_assay")
     suite = yaml.safe_load(
         Path("grafana/prometheus-rules/tests/bioetl_observability.test.yml").read_text(
             encoding="utf-8"

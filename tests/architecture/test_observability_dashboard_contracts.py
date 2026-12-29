@@ -190,7 +190,10 @@ def test_pipeline_summary_dashboards_apply_run_type_to_labelled_metrics() -> Non
             for expr in _panel_expressions(panel):
                 # Global incident evidence is intentionally independent of the
                 # selected pipeline. Apply run-type parity to selected scope.
-                if "$pipeline" not in expr and "${pipeline" not in expr:
+                if not any(
+                    token in expr
+                    for token in ("$pipeline", "${pipeline", "$trb_pipe", "${trb_pipe}")
+                ):
                     continue
                 for metric_name, selector_body in _PROMQL_METRIC_SELECTOR_RE.findall(
                     expr

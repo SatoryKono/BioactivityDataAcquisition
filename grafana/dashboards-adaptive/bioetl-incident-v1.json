@@ -764,7 +764,7 @@
             {
               "refId": "A",
               "instant": true,
-              "expr": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
+              "expr": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
               "legendFormat": "{{workflow}} · {{input}}",
               "datasource": {
                 "type": "prometheus",
@@ -2617,7 +2617,7 @@
                   }
                 },
                 {
-                  "expr": "label_replace(min(bioetl_rt_stage_ratio{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or on() vector(-1),\"k\",\"stages\",\"\",\"\") or label_replace(bioetl_runtime_trust_gap_active_10m,\"k\",\"quality\",\"\",\"\")",
+                  "expr": "label_replace(min(bioetl_rt_stage_ratio{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) or on() vector(-1),\"k\",\"stages\",\"\",\"\") or label_replace(bioetl_runtime_trust_gap_active_10m,\"k\",\"quality\",\"\",\"\")",
                   "refId": "B",
                   "instant": true,
                   "legendFormat": "{{k}}",
@@ -2637,7 +2637,7 @@
                   }
                 },
                 {
-                  "expr": "count(bioetl_runtime_stage_evidence_status{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == 3) or count(bioetl_runtime_stage_evidence_status{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0",
+                  "expr": "count(bioetl_runtime_stage_evidence_status{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} == 3) or count(bioetl_runtime_stage_evidence_status{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) * 0",
                   "refId": "D",
                   "instant": true,
                   "legendFormat": "Unknown stage catalogs",
@@ -2769,7 +2769,7 @@
               "clockScope": "selected",
               "queries": [
                 {
-                  "expr": "clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}), 2)",
+                  "expr": "clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}), 2)",
                   "instant": true,
                   "refId": "A",
                   "datasource": {
@@ -2876,7 +2876,7 @@
               "queries": [
                 {
                   "refId": "A",
-                  "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"manifest\"})",
+                  "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"manifest\"})",
                   "instant": true,
                   "legendFormat": "Manifest writes (5m)",
                   "datasource": {
@@ -2886,7 +2886,7 @@
                 },
                 {
                   "refId": "B",
-                  "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"ledger\"})",
+                  "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"ledger\"})",
                   "instant": true,
                   "legendFormat": "Ledger appends (5m)",
                   "datasource": {
@@ -2896,7 +2896,7 @@
                 },
                 {
                   "refId": "C",
-                  "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"risk\"})",
+                  "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"risk\"})",
                   "instant": true,
                   "legendFormat": "Replay risk pair (5m)",
                   "datasource": {
@@ -2906,7 +2906,7 @@
                 },
                 {
                   "refId": "D",
-                  "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"integrity\"})",
+                  "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"integrity\"})",
                   "instant": true,
                   "legendFormat": "Integrity pair (5m)",
                   "datasource": {
@@ -2916,7 +2916,7 @@
                 },
                 {
                   "refId": "E",
-                  "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"publication\"})",
+                  "expr": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"publication\"})",
                   "instant": true,
                   "legendFormat": "Publication timestamp",
                   "datasource": {
@@ -6531,7 +6531,7 @@
                   "refId": "A",
                   "instant": true,
                   "format": "table",
-                  "expr": "label_replace(max by(workflow)(bioetl_workflow_scope_input_status{input=\"workflow\",workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}),\"reason\",\"Reason unavailable\",\"\",\"\")",
+                  "expr": "label_replace(max by(workflow)(bioetl_workflow_scope_input_status{input=\"workflow\",workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}),\"reason\",\"Reason unavailable\",\"\",\"\")",
                   "datasource": {
                     "type": "prometheus",
                     "uid": "prometheus"
@@ -6541,7 +6541,7 @@
                   "refId": "B",
                   "instant": true,
                   "format": "table",
-                  "expr": "((((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) * 1000) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
+                  "expr": "((((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})) * 1000) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
                   "datasource": {
                     "type": "prometheus",
                     "uid": "prometheus"
@@ -6551,7 +6551,7 @@
                   "refId": "C",
                   "instant": true,
                   "format": "table",
-                  "expr": "((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
+                  "expr": "((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}))) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
                   "datasource": {
                     "type": "prometheus",
                     "uid": "prometheus"
@@ -6561,7 +6561,7 @@
                   "refId": "D",
                   "instant": true,
                   "format": "table",
-                  "expr": "group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 86400",
+                  "expr": "group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) * 86400",
                   "datasource": {
                     "type": "prometheus",
                     "uid": "prometheus"
@@ -6571,7 +6571,7 @@
                   "refId": "E",
                   "instant": true,
                   "format": "table",
-                  "expr": "(((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) > bool 86400) or on(workflow) (((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()))) * 0 + 2))",
+                  "expr": "(((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}))) > bool 86400) or on(workflow) (((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()))) * 0 + 2))",
                   "datasource": {
                     "type": "prometheus",
                     "uid": "prometheus"
@@ -6786,7 +6786,7 @@
                 {
                   "refId": "A",
                   "instant": true,
-                  "expr": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
+                  "expr": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
                   "legendFormat": "{{workflow}} · {{input}}",
                   "datasource": {
                     "type": "prometheus",
@@ -7407,7 +7407,7 @@
           },
           "targets": [
             {
-              "expr": "(sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) > 0) or (sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1)) or ((min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) * 0 - 1) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) != 1))",
+              "expr": "(sum(bioetl_runtime_dq_alert_count{pipeline=~\"$trb_pipe\"}) > 0) or (sum(bioetl_runtime_dq_alert_count{pipeline=~\"$trb_pipe\"}) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$trb_pipe\"}) == 1)) or ((min(bioetl_runtime_dq_alert_complete{pipeline=~\"$trb_pipe\"}) * 0 - 1) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$trb_pipe\"}) != 1))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -7418,7 +7418,7 @@
               "range": false
             },
             {
-              "expr": "min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) or vector(-1)",
+              "expr": "min(bioetl_runtime_dq_alert_complete{pipeline=~\"$trb_pipe\"}) or vector(-1)",
               "refId": "B",
               "datasource": {
                 "type": "prometheus",
@@ -7556,7 +7556,7 @@
           },
           "targets": [
             {
-              "expr": "(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) > 0) or (sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1)) or ((min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"}))) > 0) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) != 1))",
+              "expr": "(sum(bioetl_cp_alert_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$trb_pipe\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) > 0) or (sum(bioetl_cp_alert_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$trb_pipe\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) == 1)) or ((min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(sum(bioetl_cp_alert_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$trb_pipe\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"}))) > 0) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) != 1))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -7567,7 +7567,7 @@
               "range": false
             },
             {
-              "expr": "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(-1)",
+              "expr": "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) or vector(-1)",
               "refId": "B",
               "datasource": {
                 "type": "prometheus",
@@ -8022,7 +8022,7 @@
           },
           "targets": [
             {
-              "expr": "sum by (terminal_status) (last_over_time(bioetl_control_plane_terminal_events_total{pipeline=~\"$pipeline\"}[$__range]))",
+              "expr": "sum by (terminal_status) (last_over_time(bioetl_control_plane_terminal_events_total{pipeline=~\"$trb_pipe\"}[$__range]))",
               "instant": true,
               "legendFormat": "{{terminal_status}}",
               "refId": "A",
@@ -8123,7 +8123,7 @@
           },
           "targets": [
             {
-              "expr": "(histogram_quantile(0.50, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+              "expr": "(histogram_quantile(0.50, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
               "legendFormat": "{{phase}} / {{status}} p50",
               "refId": "A",
               "datasource": {
@@ -8132,7 +8132,7 @@
               }
             },
             {
-              "expr": "(histogram_quantile(0.95, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+              "expr": "(histogram_quantile(0.95, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
               "legendFormat": "{{phase}} / {{status}} p95",
               "refId": "B",
               "datasource": {
@@ -8141,7 +8141,7 @@
               }
             },
             {
-              "expr": "(histogram_quantile(0.99, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+              "expr": "(histogram_quantile(0.99, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
               "legendFormat": "{{phase}} / {{status}} p99",
               "refId": "C",
               "datasource": {
@@ -8242,7 +8242,7 @@
           },
           "targets": [
             {
-              "expr": "(sum(increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",status=\"failed\"}[$__range])) and (count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) > 0)) unless count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]) unless on (pipeline, run_type) (count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) >= 2)) unless count(count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) < 2)",
+              "expr": "(sum(increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",status=\"failed\"}[$__range])) and (count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range])) > 0)) unless count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range]) unless on (pipeline, run_type) (count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) >= 2)) unless count(count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) < 2)",
               "instant": true,
               "range": false,
               "refId": "A",
@@ -8327,7 +8327,7 @@
           },
           "targets": [
             {
-              "expr": "(histogram_quantile(0.50, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
+              "expr": "(histogram_quantile(0.50, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
               "legendFormat": "{{stage}} / {{status}} / {{run_type}} p50",
               "refId": "A",
               "datasource": {
@@ -8336,7 +8336,7 @@
               }
             },
             {
-              "expr": "(histogram_quantile(0.95, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
+              "expr": "(histogram_quantile(0.95, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
               "legendFormat": "{{stage}} / {{status}} / {{run_type}} p95",
               "refId": "B",
               "datasource": {
@@ -8345,7 +8345,7 @@
               }
             },
             {
-              "expr": "(histogram_quantile(0.99, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
+              "expr": "(histogram_quantile(0.99, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
               "legendFormat": "{{stage}} / {{status}} / {{run_type}} p99",
               "refId": "C",
               "datasource": {
@@ -8461,7 +8461,7 @@
           },
           "targets": [
             {
-              "expr": "((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0)) or ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0) and on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0))",
+              "expr": "((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$trb_pipe\"}) > 0)) or ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) > bool 0) and on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$trb_pipe\"}) > 0))",
               "instant": true,
               "range": false,
               "refId": "A",
@@ -8665,7 +8665,7 @@
           },
           "targets": [
             {
-              "expr": "(((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0) and (count((increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))) > bool 0)) * 0) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))) and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))))) > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) unless bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) or count((count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) unless bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})))",
+              "expr": "(((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m])) > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) > bool 0) and (count((increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]))) > bool 0)) * 0) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})) unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]))) and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]))))) > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) unless bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})) or count((count_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) unless bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})))",
               "refId": "A",
               "instant": true,
               "range": false,
@@ -8905,7 +8905,7 @@
           },
           "targets": [
             {
-              "expr": "sum by(stage, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",stage!~\"none.*\"}[$__range]))",
+              "expr": "sum by(stage, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",stage!~\"none.*\"}[$__range]))",
               "instant": true,
               "refId": "A",
               "legendFormat": "{{stage}} · {{run_type}}",
@@ -9086,7 +9086,7 @@
           },
           "targets": [
             {
-              "expr": "sum by(stage) (max_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__interval]))",
+              "expr": "sum by(stage) (max_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__interval]))",
               "legendFormat": "{{stage}}",
               "refId": "A",
               "datasource": {
@@ -9371,7 +9371,7 @@
           "pluginVersion": "10.4.0",
           "targets": [
             {
-              "expr": "topk(20, bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0)",
+              "expr": "topk(20, bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} > 0)",
               "legendFormat": "{{pipeline}} / {{reason}} / {{severity}} / {{action_target}}",
               "refId": "J",
               "instant": true,
@@ -9742,7 +9742,7 @@
               "queries": [
                 {
                   "refId": "A",
-                  "expr": "bioetl_runtime_stage_progress_by_scope{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}",
+                  "expr": "bioetl_runtime_stage_progress_by_scope{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}",
                   "instant": true,
                   "format": "table",
                   "datasource": {
@@ -9925,7 +9925,7 @@
           },
           "targets": [
             {
-              "expr": "max by(stage) (bioetl_stage_backlog_records{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"})",
+              "expr": "max by(stage) (bioetl_stage_backlog_records{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"})",
               "legendFormat": "{{stage}}",
               "refId": "A",
               "datasource": {
@@ -10286,7 +10286,7 @@
           "description": "TIME RANGE · Maximum memory-pressure state across stages for the selected pipelines at the end of the time range. Run Type does not affect this panel. 0=OK, 1=WARN, 2=CRIT, -1=DISABLED, null=UNKNOWN. Review structured report files and checkpoint/resume pressure before retrying.",
           "targets": [
             {
-              "expr": "(max((bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0)))) or ((count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode=\"disabled\"}) * 0 - 1) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0))",
+              "expr": "(max((bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode!=\"disabled\"} >= 0)))) or ((count(bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode=\"disabled\"}) * 0 - 1) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode!=\"disabled\"} >= 0))",
               "refId": "A",
               "datasource": {
                 "type": "prometheus",
@@ -10473,7 +10473,7 @@
           },
           "targets": [
             {
-              "expr": "sum by(stage, error_code) (increase(bioetl_errors_total{pipeline=~\"$pipeline\",stage!~\"none.*\"}[$__range]))",
+              "expr": "sum by(stage, error_code) (increase(bioetl_errors_total{pipeline=~\"$trb_pipe\",stage!~\"none.*\"}[$__range]))",
               "instant": true,
               "refId": "A",
               "format": "table",
@@ -10524,7 +10524,7 @@
           },
           "targets": [
             {
-              "expr": "max by (stage) (bioetl_stage_lag_seconds{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})",
+              "expr": "max by (stage) (bioetl_stage_lag_seconds{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})",
               "legendFormat": "{{stage}}",
               "refId": "A",
               "instant": false,
@@ -10947,7 +10947,7 @@
           "pluginVersion": "10.4.0",
           "targets": [
             {
-              "expr": "bioetl_pipeline_stage_expected{pipeline=~\"$pipeline\"}",
+              "expr": "bioetl_pipeline_stage_expected{pipeline=~\"$trb_pipe\"}",
               "legendFormat": "{{stage}}",
               "refId": "A",
               "instant": true,
@@ -10958,7 +10958,7 @@
               }
             },
             {
-              "expr": "max by (pipeline, stage) (max_over_time(bioetl_stage_records_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[15m]))",
+              "expr": "max by (pipeline, stage) (max_over_time(bioetl_stage_records_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[15m]))",
               "legendFormat": "{{stage}} records",
               "refId": "B",
               "instant": true,
@@ -11094,7 +11094,7 @@
           },
           "targets": [
             {
-              "expr": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" · \", \"basis\", \"pipeline\", \"run_type\")",
+              "expr": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$trb_pipe\"}) or vector(NaN), \"basis\", \"Live · 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" · \", \"basis\", \"pipeline\", \"run_type\")",
               "refId": "A",
               "instant": true,
               "range": false,
@@ -11206,7 +11206,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "round((sum(increase(bioetl_lineage_refs_missing_total{pipeline=~\"$pipeline\"}[$__range]))))",
+              "expr": "round((sum(increase(bioetl_lineage_refs_missing_total{pipeline=~\"$trb_pipe\"}[$__range]))))",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -11301,7 +11301,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "round((sum(increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))",
+              "expr": "round((sum(increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$trb_pipe\", status=\"failed\"}[$__range]))))",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -11398,7 +11398,7 @@
               "clockScope": "selected",
               "queries": [
                 {
-                  "expr": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
+                  "expr": "(max(bioetl_cpr{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})>0)or max(bioetl_cpr{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})==0)",
                   "instant": true,
                   "refId": "A",
                   "datasource": {
@@ -11496,7 +11496,7 @@
               "clockScope": "selected",
               "queries": [
                 {
-                  "expr": "max(bioetl_checkpoint_age_seconds{pipeline=~\"$pipeline\"})",
+                  "expr": "max(bioetl_checkpoint_age_seconds{pipeline=~\"$trb_pipe\"})",
                   "refId": "A",
                   "instant": true,
                   "datasource": {
@@ -11639,7 +11639,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "round((sum(increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\", status=\"failed\"}[$__range]))))",
+              "expr": "round((sum(increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\", status=\"failed\"}[$__range]))))",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -11735,7 +11735,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "round((sum(increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$pipeline\", disposition=~\".*_incompatible\"}[$__range]))))",
+              "expr": "round((sum(increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$trb_pipe\", disposition=~\".*_incompatible\"}[$__range]))))",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -11832,7 +11832,7 @@
               "clockScope": "selected",
               "queries": [
                 {
-                  "expr": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
+                  "expr": "(max(bioetl_cpl{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})>0)or max(bioetl_cpl{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})==0)",
                   "instant": true,
                   "refId": "A",
                   "datasource": {
@@ -11951,7 +11951,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "round((sum(increase(bioetl_replay_reconstructability_events_total{pipeline=~\"$pipeline\", status=\"not_reconstructable\"}[$__range]))))",
+              "expr": "round((sum(increase(bioetl_replay_reconstructability_events_total{pipeline=~\"$trb_pipe\", status=\"not_reconstructable\"}[$__range]))))",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -12046,7 +12046,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "round((sum(increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))",
+              "expr": "round((sum(increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$trb_pipe\", status=\"failed\"}[$__range]))))",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -12199,7 +12199,7 @@
           },
           "targets": [
             {
-              "expr": "sum by (layer, ref_type) (increase(bioetl_lineage_refs_missing_total{pipeline=~\"$pipeline\"}[$__range]))",
+              "expr": "sum by (layer, ref_type) (increase(bioetl_lineage_refs_missing_total{pipeline=~\"$trb_pipe\"}[$__range]))",
               "instant": true,
               "legendFormat": "{{layer}} / {{ref_type}}",
               "refId": "A",
@@ -12479,7 +12479,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "max(bioetl_control_plane_ledger_fail_severity_30m{pipeline=~\"$pipeline\"})",
+              "expr": "max(bioetl_control_plane_ledger_fail_severity_30m{pipeline=~\"$trb_pipe\"})",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -12574,7 +12574,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "max(max_over_time(bioetl_replay_lag_seconds{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__range]))",
+              "expr": "max(max_over_time(bioetl_replay_lag_seconds{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"}[$__range]))",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -12661,7 +12661,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "round((sum(increase(bioetl_replay_drift_events_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__range]))))",
+              "expr": "round((sum(increase(bioetl_replay_drift_events_total{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"}[$__range]))))",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -12735,7 +12735,7 @@
           },
           "targets": [
             {
-              "expr": "sum by (replay_capability, drift_type, status) (increase(bioetl_replay_drift_events_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__rate_interval]))",
+              "expr": "sum by (replay_capability, drift_type, status) (increase(bioetl_replay_drift_events_total{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"}[$__rate_interval]))",
               "legendFormat": "{{replay_capability}} / {{drift_type}} / {{status}}",
               "refId": "A",
               "datasource": {
@@ -12853,7 +12853,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "max(bioetl_control_plane_manifest_fail_severity_30m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})",
+              "expr": "max(bioetl_control_plane_manifest_fail_severity_30m{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -12921,7 +12921,7 @@
           },
           "targets": [
             {
-              "expr": "sum by (status, run_type) (increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__rate_interval]))",
+              "expr": "sum by (status, run_type) (increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"}[$__rate_interval]))",
               "legendFormat": "{{run_type}} / {{status}}",
               "refId": "A",
               "datasource": {
@@ -12984,7 +12984,7 @@
           },
           "targets": [
             {
-              "expr": "sum by (disposition) (increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$pipeline\"}[$__rate_interval]))",
+              "expr": "sum by (disposition) (increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$trb_pipe\"}[$__rate_interval]))",
               "legendFormat": "{{disposition}}",
               "refId": "A",
               "datasource": {
@@ -13047,7 +13047,7 @@
           },
           "targets": [
             {
-              "expr": "sum by (layer, status) (increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$pipeline\"}[$__rate_interval]))",
+              "expr": "sum by (layer, status) (increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$trb_pipe\"}[$__rate_interval]))",
               "legendFormat": "{{layer}} / {{status}}",
               "refId": "A",
               "datasource": {
@@ -13124,7 +13124,7 @@
           },
           "targets": [
             {
-              "expr": "max by (replay_capability, status) (bioetl_replay_lag_seconds{pipeline=~\"$pipeline\", run_type=~\"$run_type\"})",
+              "expr": "max by (replay_capability, status) (bioetl_replay_lag_seconds{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"})",
               "legendFormat": "{{replay_capability}} / {{status}}",
               "refId": "A",
               "datasource": {
@@ -13191,7 +13191,7 @@
           },
           "targets": [
             {
-              "expr": "sum by (event_type, status) (increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$pipeline\"}[$__rate_interval]))",
+              "expr": "sum by (event_type, status) (increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$trb_pipe\"}[$__rate_interval]))",
               "legendFormat": "{{event_type}} / {{status}}",
               "refId": "A",
               "datasource": {
@@ -13272,7 +13272,7 @@
           },
           "targets": [
             {
-              "expr": "(histogram_quantile(0.50, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+              "expr": "(histogram_quantile(0.50, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
               "legendFormat": "p50 {{pipeline}} / {{operation}}",
               "refId": "A",
               "datasource": {
@@ -13281,7 +13281,7 @@
               }
             },
             {
-              "expr": "(histogram_quantile(0.95, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+              "expr": "(histogram_quantile(0.95, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
               "legendFormat": "p95 {{pipeline}} / {{operation}}",
               "refId": "B",
               "datasource": {
@@ -13290,7 +13290,7 @@
               }
             },
             {
-              "expr": "(histogram_quantile(0.99, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+              "expr": "(histogram_quantile(0.99, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
               "legendFormat": "p99 {{pipeline}} / {{operation}}",
               "refId": "C",
               "datasource": {
@@ -13512,7 +13512,7 @@
           },
           "targets": [
             {
-              "expr": "sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} > 0) and (bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} <= time()))) > bool 86400)",
+              "expr": "sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~\"$trb_pipe\"} > 0) and (bioetl_data_freshness_seconds{pipeline=~\"$trb_pipe\"} <= time()))) > bool 86400)",
               "refId": "A",
               "instant": true,
               "range": false,
@@ -13909,7 +13909,7 @@
               "queries": [
                 {
                   "refId": "A",
-                  "expr": "bioetl_runtime_stage_evidence_detail{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}",
+                  "expr": "bioetl_runtime_stage_evidence_detail{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}",
                   "format": "table",
                   "instant": true,
                   "datasource": {
@@ -14495,7 +14495,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "round((sum(increase(bioetl_checkpoint_load_events_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))",
+              "expr": "round((sum(increase(bioetl_checkpoint_load_events_total{pipeline=~\"$trb_pipe\", status=\"failed\"}[$__range]))))",
               "instant": true,
               "refId": "A",
               "datasource": {
@@ -14676,7 +14676,7 @@
           "pluginVersion": "9.5.0",
           "targets": [
             {
-              "expr": "round((sum(increase(bioetl_checkpoint_save_events_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))",
+              "expr": "round((sum(increase(bioetl_checkpoint_save_events_total{pipeline=~\"$trb_pipe\", status=\"failed\"}[$__range]))))",
               "instant": true,
               "refId": "A",
               "datasource": {
