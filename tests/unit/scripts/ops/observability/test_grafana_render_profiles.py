@@ -325,9 +325,66 @@ def test_full_matrix_requires_distinct_instances_and_cannot_be_filtered():
     assert {p.width for p in extended} == {1366, 1440, 1920, 2560, 3840}
 
 
-def test_active_matrix_binds_nested_panel_to_zoom_and_actual_source():
-    from scripts.ops.observability.grafana import capture_acceptance as acceptance
+@pytest.mark.parametrize("name", ["active", "active-extended"])
+def test_active_matrix_requests_explicit_default_selectors(name, monkeypatch, tmp_path):
     from scripts.ops.observability.grafana import run_grafana_render_matrix as matrix
+
+    flags = [
+        "--matrix",
+        name,
+        "--range-from",
+        "1",
+        "--range-to",
+        "2",
+        "--dashboard-profile",
+        "both",
+        "--adaptive-base-url",
+        "http://localhost:3102",
+    ]
+    captured = []
+
+    def record(argv):
+        config = subject._parse_args(argv)
+        captured.append(subject._scope_query_params(config))
+        return 0
+
+    monkeypatch.setattr(subject, "main", record)
+    for extra in (
+        [],
+        ["--variable", "pipeline=selected", "--variable", "stage=silver"],
+    ):
+        args = matrix._parse_args([*flags, *extra])
+        matrix._render_one_profile(
+            args,
+            matrix._selected_profiles(args)[0],
+            output_dir=tmp_path,
+            profile_root=tmp_path,
+            dashboard_profile="native",
+        )
+    assert captured[0]["var-pipeline"] == "$__all"
+    assert captured[1]["var-pipeline"] == "selected"
+    assert captured[1]["var-stage"] == "silver"
+    for query in captured:
+        assert query["var-workflow"] == query["var-run_type"] == "$__all"
+        assert query["var-run_id"] == "-"
+    assert not matrix._parse_args(["--range-from", "1", "--range-to", "2"]).variable
+    with pytest.raises(SystemExit):
+        record(
+            [
+                "--range-from",
+                "1",
+                "--range-to",
+                "2",
+                "--var",
+                "pipeline=a",
+                "--var",
+                "pipeline=b",
+            ]
+        )
+
+
+def _active_zoom_case():
+    from scripts.ops.observability.grafana import capture_acceptance as acceptance
 
     viewport = {"width": 1366, "height": 768}
     requested = {
@@ -367,7 +424,37 @@ def test_active_matrix_binds_nested_panel_to_zoom_and_actual_source():
         "capture_context": {"row_state": {"expand_collapsed_rows": True}},
         "dashboards": dashboards,
     }
-    check = acceptance.active_capture_errors
+    return manifest, expected, acceptance.active_capture_errors
+
+
+def test_active_matrix_checks_table_pages_and_clipped_values():
+    manifest, expected, check = _active_zoom_case()
+    dashboards = manifest["dashboards"]
+    table = dashboards[0]["provisionedModel"]["before"]["panels"][0]["panels"][0]
+    table["type"] = "table"
+    assert "table coverage" in check(manifest, "adaptive", expected)[0]
+    page = {"page": 21, "inspectedValues": [{"status": "INSPECT_UNAVAILABLE"}]}
+    pages = {"panelId": 18, "status": "COMPLETE", "pages": [page]}
+    dashboards[0]["tablePagination"] = [pages]
+    assert "incomplete table inspect: 18/21" in check(manifest, "adaptive", expected)[0]
+    page["inspectedValues"][0]["status"] = "VERIFIED"
+    assert check(manifest, "adaptive", expected) == []
+    table.update(
+        type="bioetl-selectorshell-panel",
+        options={"viewMode": "current", "currentView": {"pluginId": "table"}},
+    )
+    assert check(manifest, "adaptive", expected) == []
+    dashboards[0]["tablePagination"] = [pages, pages]
+    assert "table coverage" in check(manifest, "adaptive", expected)[0]
+    dashboards[0]["tablePagination"] = [dict(pages, pages=[])]
+    assert "missing table pages" in check(manifest, "adaptive", expected)[0]
+
+
+def test_active_matrix_binds_nested_panel_to_zoom_and_actual_source():
+    from scripts.ops.observability.grafana import run_grafana_render_matrix as matrix
+
+    manifest, expected, check = _active_zoom_case()
+    dashboards = manifest["dashboards"]
     assert check(manifest, "adaptive", expected) == []
     assert check(manifest, "native", expected)
     for size in (5, 6):

@@ -636,6 +636,32 @@ def expanded_panel_errors(dashboard: dict, requested: dict) -> list[str]:
     return errors
 
 
+def _renders_table(panel: dict) -> bool:
+    """Follow managedCaptureVisualization for native and Selector Shell tables."""
+    if panel.get("type") != "bioetl-selectorshell-panel":
+        return panel.get("type") == "table"
+    options = panel.get("options", {})
+    mode = options.get("viewMode")
+    return mode in ("rows", "runs", "record") or (
+        mode == "current" and options.get("currentView", {}).get("pluginId") == "table"
+    )
+
+
+def _active_table_errors(dashboard: dict) -> list[str]:
+    expected = {
+        key for key, panel in model_panels(dashboard).items() if _renders_table(panel)
+    }
+    tables = dashboard.get("tablePagination", [])
+    observed = [table.get("panelId") for table in tables]
+    errors = _table_page_reasons(dashboard)
+    if set(observed) != expected or len(observed) != len(expected):
+        errors.append("table coverage differs from model")
+    for table in tables:
+        if not table.get("pages"):
+            errors.append(f"missing table pages: {table.get('panelId')}")
+    return errors
+
+
 def active_capture_errors(manifest: dict, profile: str, expected: tuple) -> list[str]:
     """Bind a measured full-surface group to one cell of the active matrix."""
     errors = []
@@ -652,8 +678,9 @@ def active_capture_errors(manifest: dict, profile: str, expected: tuple) -> list
         errors.append("expected seven distinct active UIDs")
     for dashboard in dashboards:
         uid = dashboard.get("uid", "?")
-        for error in expanded_panel_errors(dashboard, requested):
-            errors.append(f"{uid}: {error}")
+        issues = expanded_panel_errors(dashboard, requested)
+        issues.extend(_active_table_errors(dashboard))
+        errors.extend(f"{uid}: {error}" for error in issues)
     return errors
 
 

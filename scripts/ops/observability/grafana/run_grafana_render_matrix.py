@@ -295,6 +295,14 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         parser.error(
             "active matrices require both profiles and all seven UIDs without filters"
         )
+    if args.matrix in ACTIVE_MATRICES:
+        # Grafana writes the resolved defaults into the browser URL. Request
+        # those selectors up front so the receipt can require an exact match.
+        supplied = {value.partition("=")[0].strip() for value in args.variable}
+        for selector in ("workflow", "pipeline", "run_type", "run_id"):
+            if selector not in supplied:
+                default = "-" if selector == "run_id" else "$__all"
+                args.variable.append(f"{selector}={default}")
     return args
 
 
