@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "d2108dc8d053503a648dde43b952401edb166f43",
+  "source_ref": "9349866fa0c0e6ff534fbdb3b6d1b29ffb439c96",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/recent_pipeline_runs.py": "Issue #15443. A background publication can own a short-lived pool of up to three threads to check independent rows of the bounded page. Each reader receives a separate context and a distinct row. The publisher joins the pool on every exit. Composite reports and rows with unknown run types run serially. Direct browse and exact ID reads retain their original ownership."
+  },
+  "new_resources": [
+    {
+      "identity": "interfaces.http.run-explorer.background-page.executor",
+      "type": "executor",
+      "creator": [
+        "_present_snapshot_page"
+      ],
+      "owner": "_present_snapshot_page",
+      "closer": "ThreadPoolExecutor context manager",
+      "shutdown_contract": "The context manager waits for all submitted checks on success and failure. Cancelling the asynchronous publisher cannot interrupt a running synchronous read.",
+      "production_entrypoint": "run_periodic_run_explorer_snapshot",
+      "call_path": [
+        "run_periodic_run_explorer_snapshot",
+        "RunExplorerSnapshotCache.refresh_once",
+        "RunExplorerSnapshotCache._publish",
+        "list_recent_pipeline_runs",
+        "_present_snapshot_page"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "lifetime": "One background page of up to twenty rows with at least two ordinary reports. At most three concurrent readers per publication.",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/interfaces/http/recent_pipeline_runs.py",
+          "scope": "_present_snapshot_page",
+          "call": "ThreadPoolExecutor",
+          "expression": "ThreadPoolExecutor(max_workers=3)"
+        }
+      ],
+      "cleanup_selectors": [
+        {
+          "file": "src/bioetl/interfaces/http/recent_pipeline_runs.py",
+          "scope": "_present_snapshot_page",
+          "segment": "with ThreadPoolExecutor(max_workers=3) as pool:"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "At least two ordinary rows in the background page",
+          "expected": "Workers finish before the catalog publishes the complete ordered page.",
+          "observation": "Track active readers, result order and worker exit at publication.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "A worker raises while checking artifacts",
+          "expected": "The pool joins all submitted calls and the read raises before publication.",
+          "observation": "Fail one check and inspect worker threads and the prior snapshot after the exception.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "The asynchronous publisher is cancelled during a read",
+          "expected": "A running offload can finish its reads after cancellation. Its context manager joins its workers.",
+          "observation": "Cancel the publisher while one row is blocked and verify worker exit after release.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "An artifact read outlasts the previous snapshot",
+          "expected": "The last successful page expires on schedule. Synchronous shutdown waits for pending reads.",
+          "observation": "Hold a read beyond the TTL and inspect expiry and shutdown on release.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "A new periodic scan follows a failed publication",
+          "expected": "Each eligible scan gets its own pool. The prior failure cannot publish a partial result.",
+          "observation": "Compare thread identities and rows across a failed scan and the following successful scan.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  ]
+}
