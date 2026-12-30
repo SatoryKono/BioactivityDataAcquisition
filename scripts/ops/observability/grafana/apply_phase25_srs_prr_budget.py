@@ -798,6 +798,13 @@ _INC_DONOR = _normalized_donor(
 
 # --- Control Plane donor --------------------------------------------------
 
+# The dashboard datasource retains the old frame on a selector change.
+# Keep a mismatched row out of both the old and the new selection.
+_CP_REPLAY_RUN = (
+    "($scope := $$.replay_readiness[0].run_id; "
+    "$scope and ($not($exists($$.run_id)) or $$.run_id = $scope) "
+    "and ($not($exists($row.run_id)) or $row.run_id = $scope) ? $scope : null)"
+)
 _CP_REPLAY_READY = (
     "[$map(replay_readiness, function($row) {"
     "($first := $split($row.blockers ? $row.blockers : '', ', ')[0]; "
@@ -808,7 +815,7 @@ _CP_REPLAY_READY = (
     ": ($action ? $action : $row.explanation); "
     "$merge([$row, {'explanation': $explanation, "
     "'detail': $explanation ? $explanation : 'Open replay checks for details', "
-    f"'{FRAME}': 'replay_readiness'"
+    f"'run_id': {_CP_REPLAY_RUN}, '{FRAME}': 'replay_readiness'"
     "}]))})]"
 )
 _CP_REPLAY_CHECKS = (
@@ -816,7 +823,7 @@ _CP_REPLAY_CHECKS = (
     "{'check':$check,'ordinal':$index}})"
     "^(check.result='fail' ? 0 : check.result='unknown' ? 1 : "
     "check.result='pass' ? 2 : 3, ordinal).check, function($row){"
-    f"$merge([$row, {{'{FRAME}': 'replay_checks'}}])}})"
+    f"$merge([$row, {{'run_id': {_CP_REPLAY_RUN}, '{FRAME}': 'replay_checks'}}])}})"
 )
 _CP_DONOR = _normalized_donor(TRUST_ROWS, _CP_REPLAY_READY, _CP_REPLAY_CHECKS)
 
@@ -1857,9 +1864,19 @@ def apply_incident(data: dict[str, Any]) -> None:
     _stamp_read_latency_context(data)
 
 
+def _replay_run_matcher() -> dict[str, Any]:
+    """Re-evaluate the frame against the current selection during loading."""
+    return {
+        "fieldName": "run_id",
+        "config": {"id": "equal", "options": {"value": "${run_id:raw}"}},
+    }
+
+
 def _cp_trust_donor_transforms() -> list[dict[str, Any]]:
+    trust = _filter_frame("trust")
+    trust["options"]["filters"].append(_replay_run_matcher())
     return [
-        _filter_frame("trust"),
+        trust,
         {
             "id": "convertFieldType",
             "options": {
@@ -2053,6 +2070,7 @@ def apply_control_plane(data: dict[str, Any]) -> None:
         panel["datasource"] = dict(DASH_DS)
         panel["targets"] = [_dash_target(9418)]
         _prepend_frame_filter(panel, frame)
+        panel["transformations"][0]["options"]["filters"].append(_replay_run_matcher())
 
     action = _by_id(data, 9400)
     # Authored scope rail: the readability contract pins the display title,

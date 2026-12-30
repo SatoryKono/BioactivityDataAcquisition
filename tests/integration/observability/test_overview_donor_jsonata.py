@@ -1599,5 +1599,58 @@ def test_anchors_prioritize_required_missing_values_without_truncating(profile):
     assert full[-1]["name"] == "aa_replay_only"
     assert len(full) == len({item["name"] for item in full}) == 44
     assert all(item["value_full"] == 0 for item in full[2:-1])
-    assert single == rows[-1:]
+    assert single == [rows[-1] | {"context_run_id": None}]
     assert empty[0]["status"] == "UNKNOWN"
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_replay_donor_carries_exact_scope_across_projection(profile):
+    path = Path("grafana") / profile / "bioetl-control-plane-v1.json"
+    panels = {p["id"]: p for p in json.loads(path.read_bytes())["panels"]}
+    expression = panels[9418]["targets"][0]["root_selector"]
+    payload = {
+        "run_id": "run-a",
+        "presentation_trust": [{"trust_status": "OK", "reasons_count": 0}],
+        "replay_readiness": [{"run_id": "run-a", "verdict": "READY"}],
+        "replay_checks": [
+            {"code": "owned", "result": "pass"},
+            {"code": "foreign", "result": "pass", "run_id": "run-b"},
+        ],
+    }
+    rows = evaluate_donor(payload, expression)
+    assert {row["_bioetl_frame"] for row in rows} == {
+        "trust",
+        "replay_readiness",
+        "replay_checks",
+    }
+    assert all(
+        row["run_id"] == (None if row.get("code") == "foreign" else "run-a")
+        for row in rows
+    )
+    assert len(rows) == 4
+    payload["run_id"] = "run-other"
+    stale = evaluate_donor(payload, expression)
+    assert all(
+        row["run_id"] is None for row in stale if row["_bioetl_frame"] != "trust"
+    )
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_replay_anchors_use_response_identity_even_after_filter_change(profile):
+    path = Path("grafana") / profile / "bioetl-control-plane-v1.json"
+    panels = json.loads(path.read_bytes())["panels"]
+    target = next(p for p in panels if p["id"] == 9408)["targets"][0]
+    selector = target["root_selector"].replace("${run_id:percentencode}", "run-b")
+    positive = {"name": "saved", "present": True, "status": "OK", "value_full": 0}
+    (result,) = evaluate_donor(
+        {"selected_run_id": "run-a", "rows": [positive]}, selector
+    )
+    assert result["context_run_id"] == "run-a"
+    assert result["value_full"] == 0
+    (orphan,) = evaluate_donor({"rows": [positive]}, selector)
+    assert orphan["context_run_id"] is None
+    (timeout,) = evaluate_donor({"status": "evidence_build_timeout"}, selector)
+    assert timeout["status"] == "SOURCE TIMEOUT"
+    assert timeout["context_run_id"] == "run-b"
+    (empty,) = evaluate_donor({"status": "SELECT RUN"}, selector)
+    assert empty["context_run_id"] == "-"

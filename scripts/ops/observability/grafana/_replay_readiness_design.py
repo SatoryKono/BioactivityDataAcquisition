@@ -37,6 +37,42 @@ def _map_replay_values(panel: dict, field: str, values: dict[str, str]) -> None:
     )
 
 
+def _bind_anchor_scope(evidence: dict) -> None:
+    """Drop a retained frame as soon as the selected Run ID changes."""
+    target = evidence["targets"][0]
+    # Timeout responses can lack selected_run_id. Bind only the diagnostic
+    # placeholder to the request. A real anchor needs the source's own ID.
+    target["root_selector"] = (
+        '($scope := selected_run_id; $requested := "${run_id:percentencode}"; '
+        "[$map((" + target["root_selector"] + "), function($row){"
+        "$merge([$row, {'context_run_id': $scope ? $encodeUrlComponent($scope) : "
+        "($row.status = 'SELECT RUN' ? '-' : ($row.status in "
+        "['SOURCE TIMEOUT','SOURCE ERROR','SOURCE QUEUE','TELEMETRY MISSING','UNKNOWN'] "
+        "? $requested : null))}])})])"
+    )
+    field = "context_run_id"
+    guard = {
+        "fieldName": field,
+        "config": {"id": "equal", "options": {"value": "${run_id:percentencode}"}},
+    }
+    transforms = evidence["transformations"]
+    transforms[:] = [
+        t
+        for t in transforms
+        if not (
+            t["id"] == "filterByValue"
+            and any(f.get("fieldName") == field for f in t["options"]["filters"])
+        )
+    ]
+    transforms.insert(
+        0,
+        {
+            "id": "filterByValue",
+            "options": {"type": "include", "match": "all", "filters": [guard]},
+        },
+    )
+
+
 def stamp_exact_replay_queries(payload: dict) -> None:
     """Retain approved backend exact-run guards after legacy layout passes."""
     if payload.get("uid") != "bioetl-control-plane-v1":
@@ -115,6 +151,7 @@ def stamp_exact_replay_queries(payload: dict) -> None:
         ),
     )
     evidence_target.pop("uql", None)
+    _bind_anchor_scope(evidence)
     trust_target = panels[9418]["targets"][0]
     # The exact-run endpoint emits donor rows for SELECT RUN and unavailable states.
     # Reuse them so Dashboard datasource consumers receive the same frame types.
@@ -126,7 +163,7 @@ TRUST_ROWS = (
     "[presentation_trust.($base := $sift($, function($v,$k){$k != 'trust_reasons_action'}); "
     "$merge([$base, {'reasons_text': trust_status = 'SELECT RUN' ? 'Choose a Run ID in Run Explorer' "
     ": (reasons_text ? reasons_text : (reasons_count = 0 ? 'No trust issues' : 'Not assessed')), "
-    "'_bioetl_frame': 'trust'}]))]"
+    "'run_id': $$.run_id, '_bioetl_frame': 'trust'}]))]"
 )
 
 
