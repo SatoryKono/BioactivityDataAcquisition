@@ -438,6 +438,23 @@ def test_report_link_rechecks_disappeared_file_and_rejects_unsafe_identity(tmp_p
     assert missing["report_label"] == "REPORT MISSING"
 
 
+def test_report_read_error_does_not_offer_an_unusable_link(tmp_path, monkeypatch):
+    from bioetl.interfaces.http import recent_pipeline_runs as recent
+
+    reader = Mock(side_effect=PermissionError("report unreadable"))
+    monkeypatch.setattr(recent, "load_pipeline_run_report_artifact", reader)
+    row = {"pipeline": "chembl_target", "run_id": str(UUID(int=1))}
+    link = recent._report_link(row, tmp_path)
+
+    reader.assert_called_once()
+    assert link == {
+        "report_url": "",
+        "report_format": None,
+        "report_label": "REPORT READ ERROR",
+        "report_state": "REPORT READ ERROR",
+    }
+
+
 def test_exact_lookup_precedes_recent_limit_and_respects_scope(tmp_path):
     for index in range(1, 13):
         _report(
@@ -932,6 +949,7 @@ def test_corrupt_report_preserves_the_independent_terminal_ledger_outcome(tmp_pa
 
 
 @pytest.mark.asyncio
+@pytest.mark.usefixtures("real_to_thread")
 @pytest.mark.parametrize("has_report", [True, False])
 async def test_default_browse_rechecks_source_between_refreshes(
     tmp_path, monkeypatch, has_report

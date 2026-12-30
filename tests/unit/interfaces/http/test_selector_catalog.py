@@ -16,15 +16,6 @@ from bioetl.interfaces.http.health_server import HealthServer
 pytestmark = pytest.mark.unit
 
 
-@pytest.fixture
-def real_to_thread(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Keep worker offload for tests that block a loader on a threading event."""
-    original = getattr(
-        asyncio.to_thread, "_bioetl_original_to_thread", asyncio.to_thread
-    )
-    monkeypatch.setattr(asyncio, "to_thread", original)
-
-
 @pytest.mark.asyncio
 async def test_opt_in_reuses_projection_and_status_does_not_refresh(monkeypatch):
     host = HealthServer()
