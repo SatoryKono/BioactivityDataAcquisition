@@ -272,3 +272,36 @@ def test_replay_evidence_has_room_for_six_anchors_and_keeps_all_pages(profile):
     # At 200% zoom the measured table has 548 CSS pixels for its four columns.
     reserved = sum(widths[key] for key in ("Parameter", "Checkpoint", "Result"))
     assert "Current" not in widths and 548 - reserved >= 110
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_replay_discards_prior_run_before_projection(profile):
+    """Dashboard datasource retains its previous response until the next one arrives."""
+    model = Path("grafana") / profile / "bioetl-control-plane-v1.json"
+    panels = {p["id"]: p for p in json.loads(model.read_bytes())["panels"]}
+    for panel_id, frame in (
+        (9418, "trust"),
+        (9422, "replay_readiness"),
+        (9423, "replay_checks"),
+        (9408, None),
+    ):
+        panel = panels[panel_id]
+        if panel_id == 9422 and profile == "dashboards-adaptive":
+            # The selector shell handles in-flight changes at the proxy boundary.
+            assert panel["options"]["viewMode"] == "replay-verdict"
+            continue
+        guard = panel["transformations"][0]
+        assert guard["id"] == "filterByValue"
+        options = guard["options"]
+        assert (options["type"], options["match"]) == ("include", "all")
+        predicates = options["filters"]
+        assert all(item["config"]["id"] == "equal" for item in predicates)
+        expected = (
+            {"_bioetl_frame": frame, "run_id": "${run_id:raw}"}
+            if frame
+            else {"context_run_id": "${run_id:percentencode}"}
+        )
+        assert {
+            f["fieldName"]: f["config"]["options"]["value"] for f in predicates
+        } == expected
+    assert panels[9423]["fieldConfig"]["defaults"]["noValue"] == "UNKNOWN"

@@ -3930,12 +3930,13 @@ def apply_to_dashboard(
 
 _CP_EXACT_REPLAY_NO_VALUE: dict[int, str] = {
     9422: (_SELECT_RUN_OR_SOURCE_UNAVAILABLE),
-    9423: (_SELECT_RUN_OR_SOURCE_UNAVAILABLE),
+    # After excluding the previous run there is no current verdict yet.
+    9423: "UNKNOWN",
 }
 
 
 def _stamp_control_plane_exact_replay_no_value(panel: dict[str, Any]) -> None:
-    """Keep SELECT RUN / QUERY ERROR guidance consistent across replay views."""
+    """Keep the waiting state distinct from typed rows returned by Ops."""
     panel_id = panel.get("id")
     if not isinstance(panel_id, int):
         return

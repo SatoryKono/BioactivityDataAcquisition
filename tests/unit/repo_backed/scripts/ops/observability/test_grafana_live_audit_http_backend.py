@@ -160,10 +160,33 @@ def test_replay_status_panels_resolve_donor_and_explain_empty_values() -> None:
         target = audit_subject._select_target(panel, spec, field="url")
         assert target is not None
         assert target["url"].startswith("/ops/observability/selected-run-status?")
-        assert panel["fieldConfig"]["defaults"]["noValue"] == (
-            "SELECT RUN if no Run ID is selected. "
-            "SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed."
+        fallback = panel["fieldConfig"]["defaults"]["noValue"]
+        if panel_id == 9422:
+            assert fallback == (
+                "SELECT RUN if no Run ID is selected. "
+                "SOURCE TIMEOUT / SOURCE QUEUE / SOURCE ERROR if the source failed."
+            )
+            continue
+        # The old frame has been filtered out but the new one is pending.
+        # Once Ops responds, the Reason column owns the specific guidance.
+        assert fallback == "UNKNOWN"
+        reasons = next(
+            override
+            for override in panel["fieldConfig"]["overrides"]
+            if override["matcher"] == {"id": "byName", "options": "Reason"}
         )
+        mappings = next(
+            prop["value"] for prop in reasons["properties"] if prop["id"] == "mappings"
+        )
+        labels = next(item["options"] for item in mappings if item["type"] == "value")
+        assert labels["exact_run_required"]["text"] == "Choose a Run ID in Run Explorer"
+        for reason, message in (
+            ("deadline_exceeded", "Source timeout"),
+            ("capacity_exhausted", "Source busy"),
+            ("shutting_down", "Source busy"),
+            ("request_failed", "Source error"),
+        ):
+            assert labels[reason]["text"] == f"{message} · retry the evidence query"
 
 
 def test_control_plane_table_contracts_are_not_processed_records() -> None:
