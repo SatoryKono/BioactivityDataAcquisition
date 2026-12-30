@@ -2529,7 +2529,7 @@
           "id": 9473,
           "title": "Inspect Recorded Losses",
           "type": "table",
-          "description": "SELECTED RUN · Ledger outcome counts in records from Inspect Processed Records (9403). SELECT RUN requests a Run ID in Run Explorer. UNKNOWN means missing evidence. N/A means the outcome does not apply. SELECTOR CONFLICT — correct selection in Run Explorer. Check the Run ID for RUN NOT FOUND and saved evidence for MANIFEST MISSING. SOURCE TIMEOUT, SOURCE QUEUE and SOURCE ERROR indicate a failed read. Silver dedup evidence distinguishes a measured count from a calculated difference. The saved stage report has its own removal counts in Inspect Selected Run Stages.",
+          "description": "SELECTED RUN · Ledger counts in records from Inspect Processed Records (9403). Excluded means excluded by contract. Dedup basis marks a calculated Silver difference with ≈. Inspect cells for full evidence. SELECT RUN in Run Explorer. UNKNOWN means missing evidence. N/A means inapplicable. Conflict means SELECTOR CONFLICT — correct selection. No run means RUN NOT FOUND. Missing means MANIFEST MISSING. Timeout, Busy and Error indicate SOURCE TIMEOUT, SOURCE QUEUE and SOURCE ERROR. Inspect Selected Run Stages shows the stage report's own removal counts.",
           "gridPos": {
             "x": 0,
             "y": 39,
@@ -2588,11 +2588,11 @@
                 },
                 "renameByName": {
                   "parameter": "Stage",
-                  "excluded": "Excluded by contract",
-                  "quarantined": "Quarantined",
+                  "excluded": "Excluded",
+                  "quarantined": "Quaran­tined",
                   "filtered": "Filtered out",
-                  "deduplicated": "Deduplicated",
-                  "deduplication_source": "Silver dedup evidence",
+                  "deduplicated": "Dedupli­cated",
+                  "deduplication_source": "Dedup basis",
                   "skipped": "Skipped"
                 }
               }
@@ -2605,7 +2605,47 @@
                 "minWidth": 50,
                 "wrapHeaderText": true
               },
-              "noValue": "UNKNOWN"
+              "noValue": "UNKNOWN",
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "Run Explorer": {
+                      "text": "Explorer"
+                    },
+                    "SOURCE TIMEOUT": {
+                      "text": "Timeout"
+                    },
+                    "SOURCE ERROR": {
+                      "text": "Error"
+                    },
+                    "SOURCE QUEUE": {
+                      "text": "Busy"
+                    },
+                    "RUN NOT FOUND": {
+                      "text": "No run"
+                    },
+                    "MANIFEST MISSING": {
+                      "text": "Missing"
+                    },
+                    "SELECTOR CONFLICT — correct selection": {
+                      "text": "Conflict"
+                    },
+                    "UNKNOWN": {
+                      "text": "Unknown"
+                    }
+                  }
+                },
+                {
+                  "type": "regex",
+                  "options": {
+                    "pattern": "^Estimated difference: (.+)$",
+                    "result": {
+                      "text": "≈$1"
+                    }
+                  }
+                }
+              ]
             },
             "overrides": [
               {
@@ -2636,6 +2676,29 @@
                   {
                     "id": "custom.align",
                     "value": "left"
+                  },
+                  {
+                    "id": "custom.wrapText",
+                    "value": true
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "type": "auto",
+                      "wrapText": true
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Dedup basis"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 95
                   }
                 ]
               }
@@ -2644,6 +2707,7 @@
           "options": {
             "showHeader": true,
             "cellHeight": "sm",
+            "maxRowHeight": 36,
             "footer": {
               "show": false
             }

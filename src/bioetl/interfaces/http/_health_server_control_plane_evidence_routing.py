@@ -246,12 +246,22 @@ async def _checkpoint_payload(
     if error_payload is not None:
         return error_payload
     assert scope is not None
-    target_pipeline = (
-        scope.resolved_manifest.pipeline_name
-        if scope.resolved_manifest is not None
-        else scope.requested_pipeline
-    )
     try:
+        scope = await _reconcile_validation_scope(host, scope)
+        scope, service = await asyncio.to_thread(
+            _bind_selected_validation,
+            host,
+            scope,
+            service,
+            checkpoint_reference=callable(
+                getattr(host, "_checkpoint_port_for_selected_run", None)
+            ),
+        )
+        target_pipeline = (
+            scope.resolved_manifest.pipeline_name
+            if scope.resolved_manifest is not None
+            else scope.requested_pipeline
+        )
         (
             checkpoint,
             evidence_source,
@@ -303,7 +313,7 @@ async def _service_payload(
         return error_payload
     assert scope is not None
     try:
-        scope = await _reconcile_validation_scope(host, scope, endpoint=endpoint)
+        scope = await _reconcile_validation_scope(host, scope)
         bound_scope, bound_service = await asyncio.to_thread(
             _bind_selected_validation, host, scope, service
         )

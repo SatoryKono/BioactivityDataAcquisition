@@ -2,10 +2,15 @@
 
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 from tests.conftest import _is_wsl
+from tests.helpers.deterministic_ids import deterministic_run_id
 
+from bioetl.infrastructure.storage.run_report_store_adapter import (
+    FileRunReportStoreAdapter,
+)
 from bioetl.interfaces.http._report_selector_options import supplement_report_options
 
 pytestmark = pytest.mark.unit
@@ -357,6 +362,35 @@ def test_corrupt_reports_are_errors(tmp_path: Path, damage: str) -> None:
         path.write_text("{" if damage == "json" else "{}", encoding="utf-8")
     with pytest.raises(ValueError, match="selector report"):
         _options(tmp_path)
+
+
+@pytest.mark.parametrize("run_id", [deterministic_run_id("selector"), "selected"])
+def test_exact_selector_reads_only_matching_identity(
+    tmp_path: Path, run_id: str
+) -> None:
+    from bioetl.interfaces.http import _report_selector_options as subject
+
+    _report(tmp_path, run_id="sibling")
+    _report(tmp_path, run_id=run_id)
+    store = FileRunReportStoreAdapter()
+    with patch.object(
+        store, "read_identity_text", wraps=store.read_identity_text
+    ) as reads:
+        identity = subject.verified_report_identity_for_run(
+            run_id, {}, root=tmp_path, store=store
+        )
+    assert identity is not None and identity["run_id"] == run_id
+    assert [Path(call.args[0]).parent.name for call in reads.call_args_list] == [run_id]
+
+
+@pytest.mark.parametrize("ids", [(), ("$__all",), ("first", "second")])
+def test_selector_catalog_keeps_all_matching_runs(tmp_path: Path, ids: tuple[str, ...]):
+    from bioetl.interfaces.http import _report_selector_options as subject
+
+    for run_id in ("first", "second"):
+        _report(tmp_path, run_id=run_id)
+    rows = subject._iter_verified_report_identities({"run_id": ids}, root=tmp_path)
+    assert {row[0] for row in rows} == {"first", "second"}
 
 
 def test_verified_identity_for_run_ignores_unrelated_corrupt_report(

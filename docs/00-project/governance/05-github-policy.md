@@ -219,8 +219,15 @@ and do **not** grow tech-debt exemptions.
 `ws` `GHSA-37g9-w4hg-h9qr`, `minimatch` `GHSA-cf2h-pxjq-68xw`, and
 `websocket-driver` `GHSA-9g4r-f5gq-qjrr` / `GHSA-c4gv-fww2-jp3r` /
 `GHSA-v36f-rjg3-3v46` (published 2026-12-01) are likewise remediated without an
-OSV-gate allowlist: npm `overrides` pin `ws@8.23.1`, `minimatch@11.0.10`, and
-`websocket-driver@0.8.2` in Grafana plugin lockfiles and setup-mermaid.
+OSV-gate allowlist. The Grafana plugin locks pin `ws@8.23.1`,
+`minimatch@11.0.25`, and `websocket-driver@0.8.3`. The setup-mermaid lock
+also pins `ws@8.23.1`.
+
+For `GHSA-p9q2-3w37-w9wr`, check every 11.x copy of `minimatch` in both
+plugin locks and the `minimatch-fixed` alias in the private build adapter.
+For `GHSA-xmcr-vgrj-vxj8`, the plugin overrides resolve the Faro SDK's
+`ua-parser-js@1.0.41` dependency to 1.0.42. Verify the rebuilt bundles
+separately before making a claim about the deployed Grafana image.
 
 ### 2.3.3 GitHub supply-chain settings (#10264)
 

@@ -27,7 +27,9 @@ from bioetl.interfaces.http._recent_run_presentation import (
 from bioetl.interfaces.http._recent_run_presentation import (
     TERMINAL_STATUSES,
     apply_recent_presentation,
+    apply_report_link_status,
     apply_unverified_report_status,
+    present_recent_rows,
     run_timestamp,
     workflow_scope,
 )
@@ -255,11 +257,9 @@ def list_recent_pipeline_runs(
         }
         for item in _report_rows(payload)
     }
-    pipelines, workflows, run_types = (
-        _scope(pipeline),
-        _scope(workflow),
-        _scope(run_type),
-    )
+    pipelines = _scope(pipeline)
+    workflows = _scope(workflow)
+    run_types = _scope(run_type)
     _merge_catalog_rows(
         rows,
         manifest_port=manifest_port,
@@ -291,8 +291,15 @@ def list_recent_pipeline_runs(
         # separate from the mutable presentation of the first page.
         ranked_rows.extend(items)
     items = [dict(row) for row in items[:limit]]
-    observed_at = now or current_utc_time()
-    _present_page(items, root, manifest_port, observed_at, selected_run_id, resolver)
+    _present_page(
+        items,
+        root,
+        manifest_port,
+        now or current_utc_time(),
+        selected_run_id,
+        resolver,
+        background=ranked_rows is not None,
+    )
     return {
         **payload,
         "items": items,
@@ -380,26 +387,14 @@ def _present_page(
     observed_at: datetime,
     selected_run_id: str | None,
     resolver: EvidenceLocationResolver | None = None,
+    *,
+    background: bool = False,
 ) -> None:
     """Enrich only the bounded page after filtering and ranking all identities."""
-    for item in items:
+
+    def present(item: dict[str, object]) -> None:
         item.update(_report_link(item, root))
-        report_state = str(item.get("report_state", ""))
-        identity_error = {
-            "REPORT IDENTITY MISMATCH": "identity_mismatch",
-            "UNSUPPORTED REPORT SCHEMA": "unsupported_schema",
-        }.get(report_state)
-        if identity_error:
-            item["identity_check"] = identity_error
-            if item.get("status_source") != "run_ledger_terminal_event":
-                item.update(
-                    status=report_state,
-                    processing_status=report_state,
-                    status_source=identity_error,
-                    completed_at=None,
-                )
-        if item.get("scope_conflicts"):
-            item["report_label"] = f"SCOPE CONFLICT · {item['report_label']}"
+        apply_report_link_status(item)
         apply_recent_presentation(item, root, manifest_port, resolver)
         item.update(_timing_fields(item, observed_at))
         run_identity = str(item["run_id"])
@@ -414,3 +409,5 @@ def _present_page(
         item["diagnostics_handoff"] = "Open"
         item["provider_handoff"] = "Open"
         item["quality_handoff"] = "Open"
+
+    present_recent_rows(items, present, background=background)

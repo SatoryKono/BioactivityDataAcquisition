@@ -798,6 +798,13 @@ _INC_DONOR = _normalized_donor(
 
 # --- Control Plane donor --------------------------------------------------
 
+# The dashboard datasource retains the old frame on a selector change.
+# Keep a mismatched row out of both the old and the new selection.
+_CP_REPLAY_RUN = (
+    "($scope := $$.replay_readiness[0].run_id; "
+    "$scope and ($not($exists($$.run_id)) or $$.run_id = $scope) "
+    "and ($not($exists($row.run_id)) or $row.run_id = $scope) ? $scope : null)"
+)
 _CP_REPLAY_READY = (
     "[$map(replay_readiness, function($row) {"
     "($first := $split($row.blockers ? $row.blockers : '', ', ')[0]; "
@@ -808,7 +815,7 @@ _CP_REPLAY_READY = (
     ": ($action ? $action : $row.explanation); "
     "$merge([$row, {'explanation': $explanation, "
     "'detail': $explanation ? $explanation : 'Open replay checks for details', "
-    f"'{FRAME}': 'replay_readiness'"
+    f"'run_id': {_CP_REPLAY_RUN}, '{FRAME}': 'replay_readiness'"
     "}]))})]"
 )
 _CP_REPLAY_CHECKS = (
@@ -816,7 +823,7 @@ _CP_REPLAY_CHECKS = (
     "{'check':$check,'ordinal':$index}})"
     "^(check.result='fail' ? 0 : check.result='unknown' ? 1 : "
     "check.result='pass' ? 2 : 3, ordinal).check, function($row){"
-    f"$merge([$row, {{'{FRAME}': 'replay_checks'}}])}})"
+    f"$merge([$row, {{'run_id': {_CP_REPLAY_RUN}, '{FRAME}': 'replay_checks'}}])}})"
 )
 _CP_DONOR = _normalized_donor(TRUST_ROWS, _CP_REPLAY_READY, _CP_REPLAY_CHECKS)
 
@@ -1510,6 +1517,10 @@ def apply_overview(data: dict[str, Any]) -> None:
 
 def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
     """Expose the original ledger removal counts from the shared accounting frame."""
+    from scripts.ops.observability.grafana._selected_run_panels import (
+        recorded_loss_field_config,
+    )
+
     row = _by_id(data, 9450)
     children = row["panels"]
     children[:] = [child for child in children if child["id"] != 9473]
@@ -1521,11 +1532,11 @@ def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
     bottom = max(child["gridPos"]["y"] + child["gridPos"]["h"] for child in children)
     labels = {
         "parameter": "Stage",
-        "excluded": "Excluded by contract",
-        "quarantined": "Quarantined",
+        "excluded": "Excluded",
+        "quarantined": "Quaran\u00adtined",
         "filtered": "Filtered out",
-        "deduplicated": "Deduplicated",
-        "deduplication_source": "Silver dedup evidence",
+        "deduplicated": "Dedupli\u00adcated",
+        "deduplication_source": "Dedup basis",
         "skipped": "Skipped",
     }
     children.append(
@@ -1534,14 +1545,14 @@ def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
             "title": "Inspect Recorded Losses",
             "type": "table",
             "description": (
-                "SELECTED RUN · Ledger outcome counts in records from Inspect Processed "
-                "Records (9403). SELECT RUN requests a Run ID in Run Explorer. UNKNOWN means missing "
-                "evidence. N/A means the outcome does not apply. SELECTOR CONFLICT — "
-                "correct selection in Run Explorer. Check the Run ID for RUN NOT FOUND "
-                "and saved evidence for MANIFEST MISSING. SOURCE TIMEOUT, SOURCE QUEUE "
-                "and SOURCE ERROR indicate a failed read. Silver dedup evidence distinguishes "
-                "a measured count from a calculated difference. The saved stage report "
-                "has its own removal counts in Inspect Selected Run Stages."
+                "SELECTED RUN · Ledger counts in records from Inspect Processed Records "
+                "(9403). Excluded means excluded by contract. Dedup basis marks a "
+                "calculated Silver difference with ≈. Inspect cells for full evidence. "
+                "SELECT RUN in Run Explorer. UNKNOWN means missing evidence. N/A means "
+                "inapplicable. Conflict means SELECTOR CONFLICT — correct selection. "
+                "No run means RUN NOT FOUND. Missing means MANIFEST MISSING. Timeout, "
+                "Busy and Error indicate SOURCE TIMEOUT, SOURCE QUEUE and SOURCE ERROR. "
+                "Inspect Selected Run Stages shows the stage report's own removal counts."
             ),
             "gridPos": {"x": 0, "y": bottom, "w": 24, "h": 6},
             "datasource": dict(DASH_DS),
@@ -1557,16 +1568,11 @@ def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
                     },
                 },
             ],
-            "fieldConfig": {
-                "defaults": {
-                    "custom": {"inspect": True, "minWidth": 50},
-                    "noValue": "UNKNOWN",
-                },
-                "overrides": stage_overrides,
-            },
+            "fieldConfig": recorded_loss_field_config(stage_overrides),
             "options": {
                 "showHeader": True,
                 "cellHeight": "sm",
+                "maxRowHeight": 36,
                 "footer": {"show": False},
             },
         }
@@ -1858,9 +1864,19 @@ def apply_incident(data: dict[str, Any]) -> None:
     _stamp_read_latency_context(data)
 
 
+def _replay_run_matcher() -> dict[str, Any]:
+    """Re-evaluate the frame against the current selection during loading."""
+    return {
+        "fieldName": "run_id",
+        "config": {"id": "equal", "options": {"value": "${run_id:raw}"}},
+    }
+
+
 def _cp_trust_donor_transforms() -> list[dict[str, Any]]:
+    trust = _filter_frame("trust")
+    trust["options"]["filters"].append(_replay_run_matcher())
     return [
-        _filter_frame("trust"),
+        trust,
         {
             "id": "convertFieldType",
             "options": {
@@ -2054,6 +2070,7 @@ def apply_control_plane(data: dict[str, Any]) -> None:
         panel["datasource"] = dict(DASH_DS)
         panel["targets"] = [_dash_target(9418)]
         _prepend_frame_filter(panel, frame)
+        panel["transformations"][0]["options"]["filters"].append(_replay_run_matcher())
 
     action = _by_id(data, 9400)
     # Authored scope rail: the readability contract pins the display title,

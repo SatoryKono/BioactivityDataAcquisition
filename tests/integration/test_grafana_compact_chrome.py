@@ -404,6 +404,139 @@ const source = readFileSync(process.argv[1], 'utf8');
     assert completed.returncode == 0, completed.stderr
 
 
+def test_native_grid_keyboard_run_and_alert_links(browser_runtime):
+    """Grafana 13 focuses the grid cell, skipping the link nested inside it."""
+    node, env = browser_runtime
+    program = """
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const {chromium} = require('playwright');
+const source = readFileSync(process.argv[1], 'utf8');
+(async () => {
+  const browser = await chromium.launch({
+    headless: true, executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined,
+  });
+  try {
+    const page = await browser.newPage();
+    const pathname = '/d/bioetl-run-explorer-v1/1-run-explorer';
+    await page.route('**/*', route => route.fulfill({contentType:'text/html', body:'<main></main>'}));
+    await page.goto('https://grafana.test' + pathname);
+    await page.addScriptTag({content: [
+      '(function (define) {', source, '})((deps, factory) => {',
+      'const locationService = {',
+      '  getLocation: () => location,',
+      '  getLocationObservable: () => ({subscribe: set => { window.navigate = set; }}),',
+      '};',
+      'factory({AppPlugin: class {}}, {locationService}).plugin.init();',
+      '});',
+    ].join(String.fromCharCode(10))});
+    await page.evaluate(() => {
+      window.visits = [];
+      document.addEventListener('click', event => {
+        event.preventDefault();
+        window.visits.push(event.target.getAttribute('href'));
+      });
+    });
+    const overview = '/d/bioetl-overview-v2/3-run-overview';
+    const replay = '/d/bioetl-control-plane-v1/2-replay-readiness';
+    const params = '?var-workflow=A&var-pipeline=B&var-run_type=full&var-run_id=a%2Bb&from=1&to=2';
+    const redraw = (url, extra = '', panel = '3010') => page.locator('main').evaluate(
+      (main, [url, extra, panel]) => {
+        main.innerHTML = `<section data-viz-panel-key="panel-${panel}"><div role="grid">
+          <div role="gridcell" aria-readonly="true" tabindex="0">
+            <div><a href="${url}">Open</a>${extra}</div>
+          </div></div></section>`;
+      }, [url, extra, panel]);
+    const visits = () => page.evaluate(() => window.visits);
+    const cell = page.getByRole('gridcell');
+
+    await redraw(overview + params);
+    await page.keyboard.press('Tab');
+    assert.ok(await cell.evaluate(el => el === document.activeElement));
+    for (const key of ['Shift+Enter', 'Control+Enter', 'Alt+Enter', 'Meta+Enter', 'Space']) {
+      await page.keyboard.press(key);
+    }
+    await cell.evaluate(el => el.addEventListener('keydown', e => e.preventDefault(), {once:true}));
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await visits(), []);
+    await page.keyboard.press('Enter');
+    assert.deepEqual(await visits(), [overview + params]);
+
+    for (const args of [
+      [overview + params, '<button>Menu</button>'],
+      [overview + params, '<a href="#two">Two</a>'],
+      [overview + params, '', '9400'],
+      ['https://other.test' + overview + params],
+      ['/d/bioetl-incident-v1/5-incident-workspace' + params],
+      [overview], [overview + '?var-run_id=-'], [overview + params + '&var-run_id=b'],
+    ]) {
+      await redraw(...args);
+      await cell.press('Enter');
+    }
+    await redraw(replay + params);
+    await cell.evaluate(el => el.setAttribute('aria-disabled', 'true'));
+    await cell.press('Enter');
+    await cell.evaluate(el => el.removeAttribute('aria-disabled'));
+    await cell.dispatchEvent('keydown', {key:'Enter', repeat:true});
+    await cell.dispatchEvent('keydown', {key:'Enter', isComposing:true});
+    await page.evaluate(() => window.navigate({pathname:'/d/bioetl-incident-v1/5-incident-workspace'}));
+    await cell.press('Enter');
+    assert.deepEqual(await visits(), [overview + params]);
+    await page.evaluate(pathname => window.navigate({pathname}), pathname);
+    await cell.press('Enter');
+    await page.getByRole('link').press('Enter');
+    assert.deepEqual(await visits(), [overview + params, replay + params, replay + params]);
+
+    // A menu in the alert column must keep Grafana's row-specific link.
+    const incident = '/d/bioetl-incident-v1/5-incident-workspace';
+    const history = incident + '?viewPanel=2006&var-alert_history=Stale%3Bsample%3Bv2';
+    await page.evaluate(({incident,history}) => {
+      window.navigate({pathname:incident});
+      document.querySelector('main').innerHTML = `
+        <a href="${incident}?viewPanel=2006&var-alert_history=-">History header</a>
+        <section data-viz-panel-key="panel-22005"><div role="grid">
+          <div role="gridcell" aria-colindex="3" tabindex="0">
+            <a aria-haspopup="menu">Stale</a><button>Inspect</button>
+          </div>
+        </div></section>`;
+      document.querySelector('[aria-haspopup]').addEventListener('click', () => {
+        const menu = document.createElement('div');
+        menu.dataset.testid = 'data-testid Data links actions tooltip wrapper';
+        menu.innerHTML = `<a href="${history}">Open alert history</a>`;
+        document.body.appendChild(menu);
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') menu.remove();
+        }, {once:true});
+      });
+    }, {incident, history});
+    const rowLink = page.getByRole('link', {name:'Open alert history'});
+    await cell.press('Enter');
+    await rowLink.waitFor({timeout:3000});
+    await page.waitForFunction(() => document.activeElement.textContent === 'Open alert history',
+      null, {timeout:3000});
+    assert.equal(await rowLink.getAttribute('href'), history);
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => document.activeElement.getAttribute('role') === 'gridcell',
+      null, {timeout:3000});
+    await cell.press('Enter');
+    await page.waitForFunction(() => document.activeElement.textContent === 'Open alert history',
+      null, {timeout:3000});
+    await page.keyboard.press('Enter');
+    assert.equal((await visits()).at(-1), history);
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });
+"""
+    completed = subprocess.run(
+        [node, "-e", program, str(_PLUGIN.resolve())],
+        capture_output=True,
+        env=env,
+        timeout=60,
+        check=False,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr
+
+
 def test_scope_banner_defines_adaptive_light_and_dark_css_tokens() -> None:
     """DASH-AUD-006 / Workspace v5: scope banners adapt border/bg across Light and Dark."""
     source = _PLUGIN.read_text(encoding="utf-8")

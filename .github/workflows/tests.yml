@@ -1312,6 +1312,31 @@ jobs:
           pytest-cache-prefix: "pytest-${{ matrix.python-version }}-${{ matrix.test-group.name }}"
           pytest-cache-fingerprint: ${{ hashFiles(matrix.test-group.cache_glob, 'tests/conftest.py', 'pyproject.toml') }}
 
+      - name: Set up Node for Grafana integration tests
+        if: matrix.test-group.name == 'integration'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Prepare Chromium and promtool for observability assertions
+        if: matrix.test-group.name == 'integration'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --include=dev --ignore-scripts --no-fund --no-audit
+          node node_modules/playwright/cli.js install chromium
+
+          # Reuse the digest checked by the rule-vector gate. Never start the image.
+          image=$(python -c 'from scripts.engineering.qa.check_prometheus_rules import PROMETHEUS_IMAGE; print(PROMETHEUS_IMAGE)')
+          [[ "$image" =~ ^prom/prometheus:v[0-9.]+@sha256:[a-f0-9]{64}$ ]]
+          tool_dir=$(mktemp -d "$RUNNER_TEMP/promtool.XXXXXX")
+          container=$(docker create "$image")
+          trap 'docker rm -v "$container" >/dev/null' EXIT
+          docker cp "$container:/bin/promtool" "$tool_dir/promtool"
+          "$tool_dir/promtool" --version
+          echo "PROMTOOL=$tool_dir/promtool" >> "$GITHUB_ENV"
+
       - name: Run Tests (${{ matrix.test-group.name }} on Python ${{ matrix.python-version }})
         id: run-tests
         env:

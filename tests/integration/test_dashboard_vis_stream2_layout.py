@@ -79,6 +79,7 @@ def test_replay_anchor_tables_hide_internal_columns_and_rename_operator_fields()
     assert tooltips["Current"]["custom.inspect"] is True
     assert tooltips["Checkpoint"]["custom.inspect"] is True
     for column in ("Current", "Checkpoint"):
+        assert tooltips[column]["noValue"] == "UNKNOWN"
         mappings = tooltips[column]["mappings"]
         assert mappings[0]["type"] == "regex"
         assert mappings[0]["options"]["pattern"] == r"/^(\S{12})\S+$/"

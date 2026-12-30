@@ -24,9 +24,10 @@ def test_gateway_persistence_file_is_on_a_named_volume() -> None:
     )
 
 
-def test_promtool_scenarios_cover_the_shipped_panel_queries() -> None:
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_promtool_scenarios_cover_the_shipped_panel_queries(profile: str) -> None:
     dashboard = json.loads(
-        (ROOT / "grafana/dashboards/bioetl-incident-v1.json").read_text(
+        (ROOT / "grafana" / profile / "bioetl-incident-v1.json").read_text(
             encoding="utf-8"
         )
     )
@@ -35,13 +36,24 @@ def test_promtool_scenarios_cover_the_shipped_panel_queries() -> None:
         for row in dashboard["panels"]
         for panel in row.get("panels", [])
     }
-    expressions = {
-        target["expr"]
-        .replace("$pipeline", "uniprot_protein")
-        .replace("$run_type", "incremental")
-        for panel_id in (9491, 907)
-        for target in panels[panel_id]["targets"]
-    }
+    expressions: set[str] = set()
+    for panel_id, count in ((9491, 5), (907, 1)):
+        panel = panels[panel_id]
+        targets = (
+            panel["options"]["currentView"]["queries"]
+            if profile == "dashboards-adaptive"
+            else panel["targets"]
+        )
+        assert len(targets) == count
+        for target in targets:
+            expr = target["expr"]
+            assert 'pipeline=~"$trb_pipe"' in expr
+            expressions.add(
+                expr.replace("$trb_pipe", "uniprot_protein").replace(
+                    "$run_type", "incremental"
+                )
+            )
+    assert len(expressions) == 6
     # Panel 907 caps the aggregate at CRIT. Keep testing the uncapped
     # recording rule separately, so missing-family counts cannot regress.
     recording_rule = (

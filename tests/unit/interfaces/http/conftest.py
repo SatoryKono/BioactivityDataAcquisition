@@ -26,10 +26,11 @@
 # pyright: reportConstantRedefinition=false
 # pyright: reportInvalidTypeForm=false
 # PD6 residual test mock/fixture surface — product NewTypes/Ports stay strict (#7048).
-"""Local socket capability guard for HTTP interface unit tests."""
+"""Thread and socket fixtures for HTTP interface unit tests."""
 
 from __future__ import annotations
 
+import asyncio
 from functools import cache
 from pathlib import Path
 import socket
@@ -60,6 +61,15 @@ def _local_tcp_socket_available() -> bool:
     finally:
         sock.close()
     return True
+
+
+@pytest.fixture
+def real_to_thread(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Use real worker threads when the test depends on offloading under WSL."""
+    original = getattr(
+        asyncio.to_thread, "_bioetl_original_to_thread", asyncio.to_thread
+    )
+    monkeypatch.setattr(asyncio, "to_thread", original)
 
 
 @pytest.fixture

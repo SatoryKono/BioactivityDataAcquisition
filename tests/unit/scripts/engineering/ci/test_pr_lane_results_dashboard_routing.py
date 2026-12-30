@@ -295,3 +295,14 @@ def test_scenes_parity_report_routes_only_the_known_ledger(path: str) -> None:
     assert set(build_shadow_compare([path], repo_root=root)["selected"]) == owners
     with pytest.raises(ValueError, match="unmapped paths"):
         build_shadow_compare([path, path + ".unknown"], repo_root=root)
+
+
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_incident_changes_route_to_telemetry_queries(profile: str) -> None:
+    root = Path(__file__).resolve().parents[5]
+    changed = [f"grafana/{profile}/bioetl-incident-v1.json"]
+    owner = "tests/integration/test_trust_telemetry_coverage.py"
+    assert owner in affected_pytest_targets(changed, repo_root=root)
+    report = build_shadow_compare(changed, repo_root=root)
+    assert owner in report["selected"]
+    assert report["covers_full_suite"] is False

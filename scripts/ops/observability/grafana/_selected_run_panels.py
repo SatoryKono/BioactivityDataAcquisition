@@ -5,7 +5,10 @@ from __future__ import annotations
 from copy import deepcopy
 
 from scripts.ops.observability.grafana._source_ui_states import (
+    SOURCE_ERROR,
     SOURCE_FAILURE_COPY,
+    SOURCE_QUEUE,
+    SOURCE_TIMEOUT,
     stamp_source_ui_value_map,
 )
 from scripts.ops.observability.grafana.dashboard_context_links import build_handoff_url
@@ -111,6 +114,53 @@ def _panel(
             },
         ],
         "links": [],
+    }
+
+
+def recorded_loss_field_config(stage_overrides: list[dict]) -> dict:
+    """Compact ledger cells at high zoom without changing the shared frame."""
+    for stage in stage_overrides:
+        stage["properties"].extend(
+            [
+                {"id": _WRAP_TEXT, "value": True},
+                {"id": _CELL_OPTIONS, "value": {"type": "auto", "wrapText": True}},
+            ]
+        )
+    labels = {
+        "Run Explorer": "Explorer",
+        SOURCE_TIMEOUT: "Timeout",
+        SOURCE_ERROR: "Error",
+        SOURCE_QUEUE: "Busy",
+        "RUN NOT FOUND": "No run",
+        "MANIFEST MISSING": "Missing",
+        "SELECTOR CONFLICT — correct selection": "Conflict",
+        "UNKNOWN": "Unknown",
+    }
+    return {
+        "defaults": {
+            "custom": {"inspect": True, "minWidth": 50},
+            "noValue": "UNKNOWN",
+            "mappings": [
+                {
+                    "type": "value",
+                    "options": {key: {"text": val} for key, val in labels.items()},
+                },
+                {
+                    "type": "regex",
+                    "options": {
+                        "pattern": "^Estimated difference: (.+)$",
+                        "result": {"text": "≈$1"},
+                    },
+                },
+            ],
+        },
+        "overrides": [
+            *stage_overrides,
+            {
+                "matcher": {"id": "byName", "options": "Dedup basis"},
+                "properties": [{"id": _CUSTOM_WIDTH, "value": 95}],
+            },
+        ],
     }
 
 

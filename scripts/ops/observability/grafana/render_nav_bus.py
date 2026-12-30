@@ -2649,6 +2649,9 @@ def _consolidate_incident_alert_row(rows: dict[Any, dict[str, Any]]) -> None:
         "and domain suspect measurements across the fleet."
     )
     row_2020["collapsed"] = True
+    # Keep several alert names visible above pagination and the table footer.
+    if full_alerts := children_by_id.get(22005):
+        full_alerts["gridPos"]["h"] = 11
     y_start = int((row_2020.get("gridPos") or {}).get("y") or 24) + 1
     _stack_full_width_children(ordered, y_start)
     row_2020["panels"] = ordered
@@ -3899,7 +3902,12 @@ def apply_to_dashboard(
             apply_global_suspect_handoffs,
         )
 
+        from scripts.ops.observability.grafana._workflow_scope import (
+            normalize_incident_pipeline_queries,
+        )
+
         apply_global_suspect_handoffs(payload)
+        normalize_incident_pipeline_queries(payload)
     mark_native_snapshot_clocks(payload)
     _apply_operator_header_geometry(payload)
     _apply_v5_hero_typography(payload)
@@ -3922,12 +3930,13 @@ def apply_to_dashboard(
 
 _CP_EXACT_REPLAY_NO_VALUE: dict[int, str] = {
     9422: (_SELECT_RUN_OR_SOURCE_UNAVAILABLE),
-    9423: (_SELECT_RUN_OR_SOURCE_UNAVAILABLE),
+    # After excluding the previous run there is no current verdict yet.
+    9423: "UNKNOWN",
 }
 
 
 def _stamp_control_plane_exact_replay_no_value(panel: dict[str, Any]) -> None:
-    """Keep SELECT RUN / QUERY ERROR guidance consistent across replay views."""
+    """Keep the waiting state distinct from typed rows returned by Ops."""
     panel_id = panel.get("id")
     if not isinstance(panel_id, int):
         return

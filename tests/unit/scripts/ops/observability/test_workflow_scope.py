@@ -114,7 +114,8 @@ def test_workflow_freshness_is_scoped_publication_age_not_saved_run_health():
     for expr in queries.values():
         assert "$run_id" not in expr
         assert 'workflow=~"$workflow"' in expr
-        assert 'pipeline=~"$pipeline"' in expr
+        assert 'pipeline=~"$trb_pipe"' in expr
+        assert "$pipeline" not in expr
         assert 'run_type=~"$run_type"' in expr
     variable = next(
         v
@@ -124,6 +125,11 @@ def test_workflow_freshness_is_scoped_publication_age_not_saved_run_health():
     assert variable["skipUrlSync"] is True
     assert variable["current"]["value"] == "Not verified"
     state_query = variable["query"]["query"]
+    assert 'pipeline=~"$trb_pipe"' in state_query
+    assert "$pipeline" not in state_query
+    pipeline = next(v for v in payload["templating"]["list"] if v["name"] == "trb_pipe")
+    assert pipeline["skipUrlSync"] is True
+    assert '"$pipeline"' in pipeline["query"]["query"]
     assert "unless on(workflow)" in state_query
     assert '"STALE"' in state_query and '"Not verified"' in state_query
     assert "absent(" in state_query
@@ -133,3 +139,34 @@ def test_workflow_freshness_is_scoped_publication_age_not_saved_run_health():
     assert props["noValue"] == "Not verified"
     assert props["mappings"][0]["options"]["1"]["text"] == "STALE"
     assert props["mappings"][0]["options"]["2"]["text"] == "Not verified"
+
+
+@pytest.mark.parametrize(
+    ("selection", "canonical"),
+    [
+        ("All", ".*"),
+        ("audit", "audit"),
+        ("workflow_audit", "audit"),
+        ("workflow_A7_b", "A7_b"),
+        ("workflow_café", "unknown"),
+        ("a.b", "unknown"),
+        ("a|b", "unknown"),
+    ],
+)
+def test_incident_promql_alias_does_not_rewrite_the_handoff(
+    selection: str, canonical: str
+) -> None:
+    from scripts.ops.observability.grafana import (
+        audit_live_grafana_panels as audit_subject,
+    )
+
+    config = audit_subject._parse_args(["--pipeline", selection])
+    rendered = audit_subject._substitute_dashboard_tokens(
+        'pipeline=~"$trb_pipe",raw=~"(${trb_pipe}|workflow_${trb_pipe})"',
+        config,
+        prometheus=True,
+    )
+    assert (
+        rendered == f'pipeline=~"{canonical}",raw=~"({canonical}|workflow_{canonical})"'
+    )
+    assert audit_subject._substitute_dashboard_tokens("$pipeline", config) == selection

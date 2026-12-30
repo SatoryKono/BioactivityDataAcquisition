@@ -1,7 +1,7 @@
 # Contract Coverage Matrix
 
 - schema_version: `contract-coverage-matrix-v3`
-- snapshot_date: 2026-12-29
+- snapshot_date: 2026-12-30
 - row_count: 27
 - gold_enabled_count: 27
 - gold_contract_available_count: 27

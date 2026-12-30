@@ -440,14 +440,7 @@ async def test_missing_uuid_keeps_scope_diagnostic_with_real_selected_file_conte
     assert list(root.rglob("*")) == []
 
 
-@pytest.mark.parametrize(
-    "pipeline", ["chembl_activity", "All", ".*", "uniprot_protein"]
-)
-@pytest.mark.parametrize("source_matches", [True, False])
-def test_report_owned_nested_locator_preserves_selector_and_source(
-    tmp_path, monkeypatch, pipeline, source_matches
-):
-    """Verified report ownership must select a real nested root for All tokens."""
+def _nested_report_owner(tmp_path, monkeypatch, source_matches):
     import json
 
     from bioetl.application.services.evidence_location.resolver import (
@@ -457,7 +450,6 @@ def test_report_owned_nested_locator_preserves_selector_and_source(
         default_evidence_root_alias_registry,
     )
     from bioetl.composition.control_plane_paths import FileEvidenceReadContextFactory
-    from bioetl.composition.observability_runtime import create_run_report_store
     from bioetl.domain.control_plane import RunManifest
     from bioetl.domain.control_plane.run_evidence_location import (
         build_run_evidence_location,
@@ -520,6 +512,22 @@ def test_report_owned_nested_locator_preserves_selector_and_source(
         return verifier(run_id, scopes, root=reports, **kwargs)
 
     monkeypatch.setattr(scope_module, "verified_report_identity_for_run", verify)
+    return owner, manifest, resolver
+
+
+@pytest.mark.parametrize(
+    "pipeline", ["chembl_activity", "All", ".*", "uniprot_protein"]
+)
+@pytest.mark.parametrize("source_matches", [True, False])
+def test_report_owned_nested_locator_preserves_selector_and_source(
+    tmp_path, monkeypatch, pipeline, source_matches
+):
+    """Verified report ownership must select a real nested root for All tokens."""
+    from bioetl.composition.observability_runtime import create_run_report_store
+
+    owner, manifest, resolver = _nested_report_owner(
+        tmp_path, monkeypatch, source_matches
+    )
     scope = _IdentityScope(
         requested_pipeline=pipeline,
         selected_pipelines=(pipeline,),
@@ -548,3 +556,103 @@ def test_report_owned_nested_locator_preserves_selector_and_source(
         bound, _ = scope_module._bind_selected_validation(host, selected, service)
         assert bound.resolved_manifest == manifest
         assert bound.requested_pipeline == pipeline
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "retention-compliance",
+        "lineage-validation",
+        "manifest-validation",
+        "trust-summary",
+        "failure-reasons",
+        "checkpoint-validation",
+    ],
+)
+async def test_nested_validation_uses_the_same_exact_owner_for_all_and_concrete(
+    tmp_path, monkeypatch, endpoint
+):
+    from unittest.mock import AsyncMock, Mock
+
+    from bioetl.interfaces.http._health_server_control_plane_evidence_routing import (
+        _checkpoint_payload,
+    )
+    from bioetl.interfaces.http.health_server import (
+        HealthServer,
+        HealthServerControlPlaneDeps,
+    )
+    from tests.helpers.control_plane import InMemoryRunManifestStore
+
+    owner, manifest, resolver = _nested_report_owner(tmp_path, monkeypatch, True)
+    checkpoint = Mock()
+    checkpoint.load_for_manifest_id = AsyncMock(return_value=None)
+    checkpoint.load_for_run = AsyncMock(return_value=None)
+    select_checkpoint = Mock(return_value=checkpoint)
+    global_service = Mock(wraps=ControlPlaneEvidenceService())
+    host = HealthServer(
+        control_plane=HealthServerControlPlaneDeps(
+            run_manifest_port=InMemoryRunManifestStore(),
+            control_plane_evidence_service=global_service,
+            evidence_location_resolver=resolver,
+            runtime_source_id="a" * 64,
+            checkpoint_port_for_selected_run=select_checkpoint,
+        )
+    )
+    checks = []
+    for pipeline in (".*", owner):
+        q = {"pipeline": pipeline, "run_type": ".*", "run_id": _RUN_ID}
+        if endpoint == "checkpoint-validation":
+            payload = await _checkpoint_payload(host, q)
+            select_checkpoint.assert_called_with(owner, _RUN_ID, "a" * 64)
+            checkpoint.load_for_manifest_id.assert_awaited_with(manifest.manifest_id)
+            checkpoint.load_for_run.assert_awaited_with(owner, manifest.run_id)
+        else:
+            payload = await _service_payload(host, q, endpoint=endpoint)
+        assert payload["run_id"] == _RUN_ID
+        assert payload["resolved_via"] == "selected_run_id"
+        assert payload["rows"]
+        checks.append([(r.get("status"), r.get("reason")) for r in payload["rows"]])
+    assert checks[0] == checks[1]
+    assert not global_service.mock_calls
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("missing", [True, False])
+async def test_checkpoint_lookup_requires_verified_selected_root(
+    tmp_path, monkeypatch, missing
+):
+    from unittest.mock import Mock
+
+    from bioetl.interfaces.http._health_server_control_plane_evidence_routing import (
+        _checkpoint_payload,
+    )
+    from bioetl.interfaces.http.health_server import (
+        HealthServer,
+        HealthServerControlPlaneDeps,
+    )
+    from tests.helpers.control_plane import InMemoryRunManifestStore
+
+    _, _, resolver = _nested_report_owner(tmp_path, monkeypatch, False)
+    if missing:
+        monkeypatch.setattr(
+            scope_module, "verified_report_identity_for_run", lambda *a, **kw: None
+        )
+    select = Mock(side_effect=AssertionError("unverified checkpoint"))
+    host = HealthServer(
+        control_plane=HealthServerControlPlaneDeps(
+            run_manifest_port=InMemoryRunManifestStore(),
+            control_plane_evidence_service=ControlPlaneEvidenceService(),
+            evidence_location_resolver=resolver,
+            runtime_source_id="a" * 64,
+            checkpoint_port_for_selected_run=select,
+        )
+    )
+    result = await _checkpoint_payload(
+        host, {"pipeline": ".*", "run_type": ".*", "run_id": _RUN_ID}
+    )
+    assert result["status"] == "UNKNOWN"
+    assert result["rows"][0]["reason"] == (
+        "selected_run_id_not_found" if missing else "checkpoint_parse_error"
+    )
+    select.assert_not_called()

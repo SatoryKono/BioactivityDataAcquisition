@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 
@@ -84,10 +85,10 @@ def test_blocker_drilldown_scope_matches_condition(tmp_path, profile):
                 "values": "1x2",
             }
         )
-    for panel_id in (16, 242, 9101):
+    for panel_id, ref_id in ((16, "A"), (242, "F"), (242, "J"), (9101, "A")):
         panel = panels[panel_id]
         queries = panel["targets"] or panel["options"]["currentView"]["queries"]
-        expr = next(q["expr"] for q in queries if panel_id != 242 or q["refId"] == "F")
+        expr = next(q["expr"] for q in queries if q["refId"] == ref_id)
         for selection, count in (
             (".*", 2),
             ("audit", 1),
@@ -95,8 +96,10 @@ def test_blocker_drilldown_scope_matches_condition(tmp_path, profile):
             ("workflow_clean", 0),
             ("absent", None),
         ):
-            scoped = expr.replace("$pipeline", selection).replace(
-                "$run_type", "backfill"
+            scoped = (
+                expr.replace("$pipeline", selection)
+                .replace("$trb_pipe", selection.removeprefix("workflow_"))
+                .replace("$run_type", "backfill")
             )
             expected = count
             if panel_id != 16:
@@ -659,11 +662,23 @@ def test_fleet_profiles_share_short_queries_and_identify_incomplete_totals():
         assert "INCOMPLETE" in panel["description"]
 
 
+_ALERT_GROUPS = {
+    "bioetl_control_plane_traceability_observability",
+    "bioetl_dq_observability",
+    "bioetl_monitoring_stack_observability",
+    "bioetl_optional_docker_runtime_stability",
+    "bioetl_pipeline_runtime_observability",
+    "bioetl_provider_health_observability",
+}
+
+
 def _fleet_telemetry(groups, scenario):
     scrape = {"down": "1 1 1 1 0", "stale_scrape": "1 _ _ _ _"}.get(scenario, "1+0x4")
     inputs = [{"series": 'up{job="prometheus",instance="local"}', "values": scrape}]
     if scenario == "no_scrape":
         inputs.clear()
+    if scenario == "retired_instead_of_active":
+        groups = ["bioetl", *groups[1:]]
     for index, group in enumerate(groups):
         if scenario == "missing" or (scenario == "partial" and not index):
             continue
@@ -702,6 +717,7 @@ def _fleet_telemetry(groups, scenario):
         "stale_scrape",
         "missing",
         "partial",
+        "retired_instead_of_active",
         "stale_rules",
         "future_rule",
         "failure",
@@ -719,7 +735,7 @@ def test_current_alert_counts_do_not_turn_missing_scrape_into_zero(
         for group in yaml.safe_load(path.read_bytes())["groups"]
     ]
     alert_groups = [g["name"] for g in groups if any("alert" in r for r in g["rules"])]
-    assert len(alert_groups) == 7
+    assert sorted(alert_groups) == sorted(_ALERT_GROUPS)
     expr = next(
         r["expr"]
         for g in groups
@@ -851,7 +867,7 @@ def test_incident_stale_entities_filters_invalid_timestamps_before_aggregation(
                     "promql_expr_test": [
                         {
                             "expr": panel["targets"][0]["expr"].replace(
-                                "$pipeline", "audit"
+                                "$trb_pipe", "audit"
                             ),
                             "eval_time": "240h",
                             "exp_samples": samples,
@@ -888,7 +904,7 @@ def test_incident_terminal_ratio_follows_completion_clock(tmp_path, profile, lat
         )
     expr = (
         panel["targets"][0]["expr"]
-        .replace("$pipeline", "audit")
+        .replace("$trb_pipe", "audit")
         .replace("$run_type", ".*")
     )
     result = _evaluate(
@@ -1009,7 +1025,7 @@ def test_replay_and_ledger_require_coverage_for_zero(
         )
         expr = (
             targets[0]["expr"]
-            .replace("$pipeline", "audit")
+            .replace("$trb_pipe", "audit")
             .replace("$run_type", "backfill")
         )
         queries.append(
@@ -1064,7 +1080,7 @@ def test_memory_pressure_uses_latest_measured_stage(
         }
         for stage, mode, values in observations
     ]
-    expression = panel["targets"][0]["expr"].replace("${pipeline:regex}", "audit")
+    expression = panel["targets"][0]["expr"].replace("${trb_pipe}", "audit")
     result = _evaluate(
         tmp_path,
         {
@@ -1127,7 +1143,7 @@ def test_incident_observed_count_and_coverage_share_period_end(
 
     expressions = [
         target["expr"]
-        .replace("$pipeline", "audit")
+        .replace("$trb_pipe", "audit")
         .replace("$provider", "audit")
         .replace("$run_type", "backfill")
         for target in panel["targets"]
@@ -1351,7 +1367,7 @@ def test_memory_pressure_does_not_reuse_earlier_ok_when_disabled(tmp_path, profi
             "values": "_ 0",
         },
     ]
-    expression = panel["targets"][0]["expr"].replace("${pipeline:regex}", "audit")
+    expression = panel["targets"][0]["expr"].replace("${trb_pipe}", "audit")
     result = _evaluate(
         tmp_path,
         {
@@ -1481,13 +1497,7 @@ def test_terminal_exposure_uses_exact_age_and_record_floor(
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-@pytest.mark.parametrize(
-    "age,counter_age,verified",
-    [(-60, 0, False), (0, 44, True), (74, 44, True), (75, 44, False), (0, 45, False)],
-)
-def test_alert_rule_coverage_uses_exact_freshness_boundaries(
-    tmp_path, age, counter_age, verified
-):
+def _provisioned_alert_coverage() -> tuple[list[str], str]:
     groups = [
         group
         for path in sorted(Path("grafana/prometheus-rules").glob("*.yml"))
@@ -1498,13 +1508,33 @@ def test_alert_rule_coverage_uses_exact_freshness_boundaries(
         for group in groups
         if any("alert" in rule for rule in group["rules"])
     ]
-    expression = next(
+    (expression,) = (
         rule["expr"]
         for group in groups
         for rule in group["rules"]
         if rule.get("record") == "bioetl_alert_rules_coverage"
     )
-    assert len(alert_groups) == 7
+    return alert_groups, expression
+
+
+def test_alert_coverage_requires_the_exact_provisioned_group_set() -> None:
+    """A removed group must not keep totals incomplete, or displace a live group."""
+    active, expr = _provisioned_alert_coverage()
+    (selector,) = re.findall(r'rule_group=~"\.[*];\(([^"]+)\)"', expr)
+    assert active and len(active) == len(set(active))
+    assert sorted(selector.split("|")) == sorted(active)
+    assert re.search(rf"\)\s*==\s*{len(active)}\s*\)", expr)
+
+
+@pytest.mark.parametrize(
+    "age,counter_age,verified",
+    [(-60, 0, False), (0, 44, True), (74, 44, True), (75, 44, False), (0, 45, False)],
+)
+def test_alert_rule_coverage_uses_exact_freshness_boundaries(
+    tmp_path, age, counter_age, verified
+):
+    alert_groups, expression = _provisioned_alert_coverage()
+    assert sorted(alert_groups) == sorted(_ALERT_GROUPS)
     inputs = [{"series": 'up{job="prometheus",instance="local"}', "values": "1+0x120"}]
     for index, group in enumerate(alert_groups):
         labels = f'job="prometheus",instance="local",rule_group="rules.yml;{group}"'
@@ -1536,7 +1566,7 @@ def test_alert_rule_coverage_uses_exact_freshness_boundaries(
                             "exp_samples": [
                                 {
                                     "labels": '{instance="local",job="prometheus"}',
-                                    "value": 7,
+                                    "value": len(alert_groups),
                                 }
                             ]
                             if verified

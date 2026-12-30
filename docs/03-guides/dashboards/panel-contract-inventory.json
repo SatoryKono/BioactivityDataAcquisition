@@ -245,11 +245,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "round((sum(increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\", status=\"failed\"}[$__range]))))",
+      "formula": "round((sum(increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\", status=\"failed\"}[$__range]))))",
       "kind": "promql",
       "panel_id": 1,
       "panel_title": "Track Manifest Failures",
-      "query": "round((sum(increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\", status=\"failed\"}[$__range]))))",
+      "query": "round((sum(increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\", status=\"failed\"}[$__range]))))",
       "query_tokens": [
         "bioetl_control_plane_manifest_writes_total"
       ],
@@ -278,11 +278,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "round((sum(increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))",
+      "formula": "round((sum(increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$trb_pipe\", status=\"failed\"}[$__range]))))",
       "kind": "promql",
       "panel_id": 2,
       "panel_title": "Track Ledger Failures",
-      "query": "round((sum(increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))",
+      "query": "round((sum(increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$trb_pipe\", status=\"failed\"}[$__range]))))",
       "query_tokens": [
         "bioetl_control_plane_ledger_appends_total"
       ],
@@ -311,11 +311,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "round((sum(increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$pipeline\", disposition=~\".*_incompatible\"}[$__range]))))",
+      "formula": "round((sum(increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$trb_pipe\", disposition=~\".*_incompatible\"}[$__range]))))",
       "kind": "promql",
       "panel_id": 3,
       "panel_title": "Track Incompatibilities",
-      "query": "round((sum(increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$pipeline\", disposition=~\".*_incompatible\"}[$__range]))))",
+      "query": "round((sum(increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$trb_pipe\", disposition=~\".*_incompatible\"}[$__range]))))",
       "query_tokens": [
         "bioetl_checkpoint_compatibility_events_total"
       ],
@@ -344,11 +344,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "(sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) > 0) or (sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1)) or ((min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) * 0 - 1) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) != 1))",
+      "formula": "(sum(bioetl_runtime_dq_alert_count{pipeline=~\"$trb_pipe\"}) > 0) or (sum(bioetl_runtime_dq_alert_count{pipeline=~\"$trb_pipe\"}) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$trb_pipe\"}) == 1)) or ((min(bioetl_runtime_dq_alert_complete{pipeline=~\"$trb_pipe\"}) * 0 - 1) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$trb_pipe\"}) != 1))",
       "kind": "promql",
       "panel_id": 4,
       "panel_title": "Inspect DQ Alert Conditions",
-      "query": "(sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) > 0) or (sum(bioetl_runtime_dq_alert_count{pipeline=~\"$pipeline\"}) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) == 1)) or ((min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) * 0 - 1) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) != 1))",
+      "query": "(sum(bioetl_runtime_dq_alert_count{pipeline=~\"$trb_pipe\"}) > 0) or (sum(bioetl_runtime_dq_alert_count{pipeline=~\"$trb_pipe\"}) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$trb_pipe\"}) == 1)) or ((min(bioetl_runtime_dq_alert_complete{pipeline=~\"$trb_pipe\"}) * 0 - 1) and on() (min(bioetl_runtime_dq_alert_complete{pipeline=~\"$trb_pipe\"}) != 1))",
       "query_tokens": [
         "bioetl_runtime_dq_alert_complete",
         "bioetl_runtime_dq_alert_count"
@@ -378,11 +378,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) or vector(-1)",
+      "formula": "min(bioetl_runtime_dq_alert_complete{pipeline=~\"$trb_pipe\"}) or vector(-1)",
       "kind": "promql",
       "panel_id": 4,
       "panel_title": "Inspect DQ Alert Conditions",
-      "query": "min(bioetl_runtime_dq_alert_complete{pipeline=~\"$pipeline\"}) or vector(-1)",
+      "query": "min(bioetl_runtime_dq_alert_complete{pipeline=~\"$trb_pipe\"}) or vector(-1)",
       "query_tokens": [
         "bioetl_runtime_dq_alert_complete"
       ],
@@ -411,11 +411,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) > 0) or (sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1)) or ((min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"}))) > 0) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) != 1))",
+      "formula": "(sum(bioetl_cp_alert_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$trb_pipe\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) > 0) or (sum(bioetl_cp_alert_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$trb_pipe\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) == 1)) or ((min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(sum(bioetl_cp_alert_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$trb_pipe\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"}))) > 0) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) != 1))",
       "kind": "promql",
       "panel_id": 5,
       "panel_title": "Inspect Control Plane Alerts",
-      "query": "(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) > 0) or (sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) == 1)) or ((min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(sum(bioetl_cp_alert_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$pipeline\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"}))) > 0) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) != 1))",
+      "query": "(sum(bioetl_cp_alert_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$trb_pipe\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) > 0) or (sum(bioetl_cp_alert_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$trb_pipe\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"})) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) == 1)) or ((min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(sum(bioetl_cp_alert_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} or (bioetl_cp_alert_shared{pipeline=~\"$trb_pipe\"} and on(pipeline) bioetl_runtime_pipeline_run_type_universe{run_type=~\"$run_type\"}))) > 0) and on() (min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) != 1))",
       "query_tokens": [
         "bioetl_cp_alert_scoped",
         "bioetl_cp_alert_shared",
@@ -447,11 +447,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(-1)",
+      "formula": "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) or vector(-1)",
       "kind": "promql",
       "panel_id": 5,
       "panel_title": "Inspect Control Plane Alerts",
-      "query": "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or vector(-1)",
+      "query": "min(bioetl_runtime_control_plane_alert_complete{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) or vector(-1)",
       "query_tokens": [
         "bioetl_runtime_control_plane_alert_complete"
       ],
@@ -548,11 +548,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} > 0) and (bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} <= time()))) > bool 86400)",
+      "formula": "sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~\"$trb_pipe\"} > 0) and (bioetl_data_freshness_seconds{pipeline=~\"$trb_pipe\"} <= time()))) > bool 86400)",
       "kind": "promql",
       "panel_id": 7,
       "panel_title": "Inspect Entities Stale Over 24h",
-      "query": "sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} > 0) and (bioetl_data_freshness_seconds{pipeline=~\"$pipeline\"} <= time()))) > bool 86400)",
+      "query": "sum((time() - max by (pipeline, entity) ((bioetl_data_freshness_seconds{pipeline=~\"$trb_pipe\"} > 0) and (bioetl_data_freshness_seconds{pipeline=~\"$trb_pipe\"} <= time()))) > bool 86400)",
       "query_tokens": [
         "bioetl_data_freshness_seconds"
       ],
@@ -612,11 +612,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "(max((bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0)))) or ((count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode=\"disabled\"}) * 0 - 1) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0))",
+      "formula": "(max((bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode!=\"disabled\"} >= 0)))) or ((count(bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode=\"disabled\"}) * 0 - 1) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode!=\"disabled\"} >= 0))",
       "kind": "promql",
       "panel_id": 21,
       "panel_title": "Monitor Memory Pressure",
-      "query": "(max((bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0)))) or ((count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode=\"disabled\"}) * 0 - 1) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",monitor_mode!=\"disabled\"} >= 0))",
+      "query": "(max((bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode!=\"disabled\"} >= 0) > 0) or (max(bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode!=\"disabled\"} >= 0) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\"} unless (bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode!=\"disabled\"} >= 0)))) or ((count(bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode=\"disabled\"}) * 0 - 1) unless on() count(bioetl_memory_pressure_state{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",monitor_mode!=\"disabled\"} >= 0))",
       "query_tokens": [
         "bioetl_memory_pressure_state"
       ],
@@ -645,11 +645,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "round((sum(increase(bioetl_checkpoint_load_events_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))",
+      "formula": "round((sum(increase(bioetl_checkpoint_load_events_total{pipeline=~\"$trb_pipe\", status=\"failed\"}[$__range]))))",
       "kind": "promql",
       "panel_id": 101,
       "panel_title": "Track Load Failures",
-      "query": "round((sum(increase(bioetl_checkpoint_load_events_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))",
+      "query": "round((sum(increase(bioetl_checkpoint_load_events_total{pipeline=~\"$trb_pipe\", status=\"failed\"}[$__range]))))",
       "query_tokens": [
         "bioetl_checkpoint_load_events_total"
       ],
@@ -678,11 +678,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "round((sum(increase(bioetl_checkpoint_save_events_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))",
+      "formula": "round((sum(increase(bioetl_checkpoint_save_events_total{pipeline=~\"$trb_pipe\", status=\"failed\"}[$__range]))))",
       "kind": "promql",
       "panel_id": 102,
       "panel_title": "Track Save Failures",
-      "query": "round((sum(increase(bioetl_checkpoint_save_events_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))",
+      "query": "round((sum(increase(bioetl_checkpoint_save_events_total{pipeline=~\"$trb_pipe\", status=\"failed\"}[$__range]))))",
       "query_tokens": [
         "bioetl_checkpoint_save_events_total"
       ],
@@ -744,11 +744,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "round((sum(increase(bioetl_replay_reconstructability_events_total{pipeline=~\"$pipeline\", status=\"not_reconstructable\"}[$__range]))))",
+      "formula": "round((sum(increase(bioetl_replay_reconstructability_events_total{pipeline=~\"$trb_pipe\", status=\"not_reconstructable\"}[$__range]))))",
       "kind": "promql",
       "panel_id": 104,
       "panel_title": "Track Unreconstructable",
-      "query": "round((sum(increase(bioetl_replay_reconstructability_events_total{pipeline=~\"$pipeline\", status=\"not_reconstructable\"}[$__range]))))",
+      "query": "round((sum(increase(bioetl_replay_reconstructability_events_total{pipeline=~\"$trb_pipe\", status=\"not_reconstructable\"}[$__range]))))",
       "query_tokens": [
         "bioetl_replay_reconstructability_events_total"
       ],
@@ -777,11 +777,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "valid_empty",
-      "formula": "(histogram_quantile(0.50, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+      "formula": "(histogram_quantile(0.50, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
       "kind": "promql",
       "panel_id": 105,
       "panel_title": "Track Checkpoint Save Latency",
-      "query": "(histogram_quantile(0.50, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+      "query": "(histogram_quantile(0.50, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
       "query_tokens": [
         "bioetl_checkpoint_save_duration_seconds_bucket",
         "bioetl_checkpoint_save_duration_seconds_created"
@@ -811,11 +811,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "valid_empty",
-      "formula": "(histogram_quantile(0.95, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+      "formula": "(histogram_quantile(0.95, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
       "kind": "promql",
       "panel_id": 105,
       "panel_title": "Track Checkpoint Save Latency",
-      "query": "(histogram_quantile(0.95, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+      "query": "(histogram_quantile(0.95, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
       "query_tokens": [
         "bioetl_checkpoint_save_duration_seconds_bucket",
         "bioetl_checkpoint_save_duration_seconds_created"
@@ -845,11 +845,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "valid_empty",
-      "formula": "(histogram_quantile(0.99, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+      "formula": "(histogram_quantile(0.99, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
       "kind": "promql",
       "panel_id": 105,
       "panel_title": "Track Checkpoint Save Latency",
-      "query": "(histogram_quantile(0.99, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+      "query": "(histogram_quantile(0.99, (sum by (le, pipeline, operation) (increase(bioetl_checkpoint_save_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (pipeline, operation) (sum by (pipeline, operation) (changes(bioetl_checkpoint_save_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
       "query_tokens": [
         "bioetl_checkpoint_save_duration_seconds_bucket",
         "bioetl_checkpoint_save_duration_seconds_created"
@@ -1251,11 +1251,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "valid_empty",
-      "formula": "sum by (layer, status) (increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$pipeline\"}[$__rate_interval]))",
+      "formula": "sum by (layer, status) (increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$trb_pipe\"}[$__rate_interval]))",
       "kind": "promql",
       "panel_id": 112,
       "panel_title": "Compare Lineage Persistence Outcomes",
-      "query": "sum by (layer, status) (increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$pipeline\"}[$__rate_interval]))",
+      "query": "sum by (layer, status) (increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$trb_pipe\"}[$__rate_interval]))",
       "query_tokens": [
         "bioetl_lineage_fragments_emitted_total"
       ],
@@ -1271,11 +1271,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "round((sum(increase(bioetl_replay_drift_events_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__range]))))",
+      "formula": "round((sum(increase(bioetl_replay_drift_events_total{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"}[$__range]))))",
       "kind": "promql",
       "panel_id": 120,
       "panel_title": "Track Replay Drift",
-      "query": "round((sum(increase(bioetl_replay_drift_events_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__range]))))",
+      "query": "round((sum(increase(bioetl_replay_drift_events_total{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"}[$__range]))))",
       "query_tokens": [
         "bioetl_replay_drift_events_total"
       ],
@@ -1304,11 +1304,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "max(max_over_time(bioetl_replay_lag_seconds{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__range]))",
+      "formula": "max(max_over_time(bioetl_replay_lag_seconds{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"}[$__range]))",
       "kind": "promql",
       "panel_id": 121,
       "panel_title": "Track Peak Replay Lag",
-      "query": "max(max_over_time(bioetl_replay_lag_seconds{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__range]))",
+      "query": "max(max_over_time(bioetl_replay_lag_seconds{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"}[$__range]))",
       "query_tokens": [
         "bioetl_replay_lag_seconds"
       ],
@@ -1337,11 +1337,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "round((sum(increase(bioetl_lineage_refs_missing_total{pipeline=~\"$pipeline\"}[$__range]))))",
+      "formula": "round((sum(increase(bioetl_lineage_refs_missing_total{pipeline=~\"$trb_pipe\"}[$__range]))))",
       "kind": "promql",
       "panel_id": 122,
       "panel_title": "Track Missing Lineage",
-      "query": "round((sum(increase(bioetl_lineage_refs_missing_total{pipeline=~\"$pipeline\"}[$__range]))))",
+      "query": "round((sum(increase(bioetl_lineage_refs_missing_total{pipeline=~\"$trb_pipe\"}[$__range]))))",
       "query_tokens": [
         "bioetl_lineage_refs_missing_total"
       ],
@@ -1438,11 +1438,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "sum by (status, run_type) (increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__rate_interval]))",
+      "formula": "sum by (status, run_type) (increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"}[$__rate_interval]))",
       "kind": "promql",
       "panel_id": 131,
       "panel_title": "Track Observed Manifest Write Increments",
-      "query": "sum by (status, run_type) (increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__rate_interval]))",
+      "query": "sum by (status, run_type) (increase(bioetl_control_plane_manifest_writes_total{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"}[$__rate_interval]))",
       "query_tokens": [
         "bioetl_control_plane_manifest_writes_total"
       ],
@@ -1458,11 +1458,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "max(bioetl_control_plane_manifest_fail_severity_30m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})",
+      "formula": "max(bioetl_control_plane_manifest_fail_severity_30m{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})",
       "kind": "promql",
       "panel_id": 132,
       "panel_title": "Monitor Manifest (30m)",
-      "query": "max(bioetl_control_plane_manifest_fail_severity_30m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})",
+      "query": "max(bioetl_control_plane_manifest_fail_severity_30m{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})",
       "query_tokens": [
         "bioetl_control_plane_manifest_fail_severity_30m"
       ],
@@ -1491,11 +1491,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "max(bioetl_control_plane_ledger_fail_severity_30m{pipeline=~\"$pipeline\"})",
+      "formula": "max(bioetl_control_plane_ledger_fail_severity_30m{pipeline=~\"$trb_pipe\"})",
       "kind": "promql",
       "panel_id": 133,
       "panel_title": "Monitor Ledger (30m)",
-      "query": "max(bioetl_control_plane_ledger_fail_severity_30m{pipeline=~\"$pipeline\"})",
+      "query": "max(bioetl_control_plane_ledger_fail_severity_30m{pipeline=~\"$trb_pipe\"})",
       "query_tokens": [
         "bioetl_control_plane_ledger_fail_severity_30m"
       ],
@@ -1524,11 +1524,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "valid_empty",
-      "formula": "sum by (replay_capability, drift_type, status) (increase(bioetl_replay_drift_events_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__rate_interval]))",
+      "formula": "sum by (replay_capability, drift_type, status) (increase(bioetl_replay_drift_events_total{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"}[$__rate_interval]))",
       "kind": "promql",
       "panel_id": 134,
       "panel_title": "Track Replay Drift by Type",
-      "query": "sum by (replay_capability, drift_type, status) (increase(bioetl_replay_drift_events_total{pipeline=~\"$pipeline\", run_type=~\"$run_type\"}[$__rate_interval]))",
+      "query": "sum by (replay_capability, drift_type, status) (increase(bioetl_replay_drift_events_total{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"}[$__rate_interval]))",
       "query_tokens": [
         "bioetl_replay_drift_events_total"
       ],
@@ -1553,11 +1553,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "coverage_gap",
-      "formula": "max by (replay_capability, status) (bioetl_replay_lag_seconds{pipeline=~\"$pipeline\", run_type=~\"$run_type\"})",
+      "formula": "max by (replay_capability, status) (bioetl_replay_lag_seconds{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"})",
       "kind": "promql",
       "panel_id": 135,
       "panel_title": "Track Replay Lag",
-      "query": "max by (replay_capability, status) (bioetl_replay_lag_seconds{pipeline=~\"$pipeline\", run_type=~\"$run_type\"})",
+      "query": "max by (replay_capability, status) (bioetl_replay_lag_seconds{pipeline=~\"$trb_pipe\", run_type=~\"$run_type\"})",
       "query_tokens": [
         "bioetl_replay_lag_seconds"
       ],
@@ -1619,11 +1619,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "round((sum(increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))",
+      "formula": "round((sum(increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$trb_pipe\", status=\"failed\"}[$__range]))))",
       "kind": "promql",
       "panel_id": 137,
       "panel_title": "Track Lineage Failures",
-      "query": "round((sum(increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$pipeline\", status=\"failed\"}[$__range]))))",
+      "query": "round((sum(increase(bioetl_lineage_fragments_emitted_total{pipeline=~\"$trb_pipe\", status=\"failed\"}[$__range]))))",
       "query_tokens": [
         "bioetl_lineage_fragments_emitted_total"
       ],
@@ -1652,11 +1652,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "valid_empty",
-      "formula": "sum by (layer, ref_type) (increase(bioetl_lineage_refs_missing_total{pipeline=~\"$pipeline\"}[$__range]))",
+      "formula": "sum by (layer, ref_type) (increase(bioetl_lineage_refs_missing_total{pipeline=~\"$trb_pipe\"}[$__range]))",
       "kind": "promql",
       "panel_id": 138,
       "panel_title": "Review Missing Lineage by Layer",
-      "query": "sum by (layer, ref_type) (increase(bioetl_lineage_refs_missing_total{pipeline=~\"$pipeline\"}[$__range]))",
+      "query": "sum by (layer, ref_type) (increase(bioetl_lineage_refs_missing_total{pipeline=~\"$trb_pipe\"}[$__range]))",
       "query_tokens": [
         "bioetl_lineage_refs_missing_total"
       ],
@@ -1689,11 +1689,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "(sum(increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",status=\"failed\"}[$__range])) and (count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) > 0)) unless count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]) unless on (pipeline, run_type) (count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) >= 2)) unless count(count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) < 2)",
+      "formula": "(sum(increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",status=\"failed\"}[$__range])) and (count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range])) > 0)) unless count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range]) unless on (pipeline, run_type) (count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) >= 2)) unless count(count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) < 2)",
       "kind": "promql",
       "panel_id": 205,
       "panel_title": "Monitor Failed Runs",
-      "query": "(sum(increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",status=\"failed\"}[$__range])) and (count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range])) > 0)) unless count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__range]) unless on (pipeline, run_type) (count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) >= 2)) unless count(count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) < 2)",
+      "query": "(sum(increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",status=\"failed\"}[$__range])) and (count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range])) > 0)) unless count(max_over_time(bioetl_runtime_pipeline_run_type_universe_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__range]) unless on (pipeline, run_type) (count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) >= 2)) unless count(count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",status=\"failed\"}[$__range]) < 2)",
       "query_tokens": [
         "bioetl_pipeline_runs_total",
         "bioetl_runtime_pipeline_run_type_universe_scoped"
@@ -1723,11 +1723,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "(histogram_quantile(0.50, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+      "formula": "(histogram_quantile(0.50, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
       "kind": "promql",
       "panel_id": 207,
       "panel_title": "Track Phase Duration",
-      "query": "(histogram_quantile(0.50, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+      "query": "(histogram_quantile(0.50, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
       "query_tokens": [
         "bioetl_phase_duration_seconds_bucket",
         "bioetl_phase_duration_seconds_created"
@@ -1749,11 +1749,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "(histogram_quantile(0.95, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+      "formula": "(histogram_quantile(0.95, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
       "kind": "promql",
       "panel_id": 207,
       "panel_title": "Track Phase Duration",
-      "query": "(histogram_quantile(0.95, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+      "query": "(histogram_quantile(0.95, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
       "query_tokens": [
         "bioetl_phase_duration_seconds_bucket",
         "bioetl_phase_duration_seconds_created"
@@ -1775,11 +1775,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "(histogram_quantile(0.99, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+      "formula": "(histogram_quantile(0.99, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
       "kind": "promql",
       "panel_id": 207,
       "panel_title": "Track Phase Duration",
-      "query": "(histogram_quantile(0.99, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$pipeline\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$pipeline\"}[$__rate_interval]) > 0))))) >= 0",
+      "query": "(histogram_quantile(0.99, (sum by (le, phase, status) (rate(bioetl_phase_duration_seconds_bucket{pipeline=~\"$trb_pipe\"}[$__rate_interval])) unless on (phase, status) (sum by (phase, status) (changes(bioetl_phase_duration_seconds_created{pipeline=~\"$trb_pipe\"}[$__rate_interval]) > 0))))) >= 0",
       "query_tokens": [
         "bioetl_phase_duration_seconds_bucket",
         "bioetl_phase_duration_seconds_created"
@@ -1851,11 +1851,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live \u00b7 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" \u00b7 \", \"basis\", \"pipeline\", \"run_type\")",
+      "formula": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$trb_pipe\"}) or vector(NaN), \"basis\", \"Live \u00b7 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" \u00b7 \", \"basis\", \"pipeline\", \"run_type\")",
       "kind": "promql",
       "panel_id": 220,
       "panel_title": "Monitor Runtime Error Rate",
-      "query": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) or vector(NaN), \"basis\", \"Live \u00b7 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" \u00b7 \", \"basis\", \"pipeline\", \"run_type\")",
+      "query": "label_replace(max(bioetl_runtime_error_rate_30m{pipeline=~\"$trb_pipe\"}) or vector(NaN), \"basis\", \"Live \u00b7 30m cumulative\", \"__name__\", \".*\") or label_join(label_replace((bioetl_runtime_terminal_run_error_rate{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} and on(pipeline,run_type) (bioetl_runtime_terminal_run_timestamp{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} == on() group_left max(bioetl_runtime_terminal_run_timestamp{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}))) or vector(NaN), \"basis\", \"Latest terminal run\", \"__name__\", \".*\"), \"basis\", \" \u00b7 \", \"basis\", \"pipeline\", \"run_type\")",
       "query_tokens": [
         "bioetl_runtime_error_rate_30m",
         "bioetl_runtime_terminal_run_error_rate",
@@ -1886,11 +1886,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0)) or ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0) and on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0))",
+      "formula": "((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$trb_pipe\"}) > 0)) or ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) > bool 0) and on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$trb_pipe\"}) > 0))",
       "kind": "promql",
       "panel_id": 230,
       "panel_title": "Monitor Pipeline Alerts",
-      "query": "((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0)) or ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0) and on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$pipeline\"}) > 0))",
+      "query": "((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) > bool 0)) unless on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$trb_pipe\"}) > 0)) or ((sum(bioetl_runtime_pipeline_alert_count{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) * 0 - 1) and on() (count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) > bool 0) and on() (count(group by (pipeline) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on (pipeline) bioetl_runtime_error_rate_30m{pipeline=~\"$trb_pipe\"}) > 0))",
       "query_tokens": [
         "bioetl_runtime_error_rate_30m",
         "bioetl_runtime_pipeline_alert_count",
@@ -1921,11 +1921,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "(((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0) and (count((increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))) > bool 0)) * 0) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))) and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))))) > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) unless bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) or count((count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) unless bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})))",
+      "formula": "(((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m])) > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) > bool 0) and (count((increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]))) > bool 0)) * 0) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})) unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]))) and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]))))) > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) unless bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})) or count((count_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) unless bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})))",
       "kind": "promql",
       "panel_id": 236,
       "panel_title": "Monitor Groups Without Records",
-      "query": "(((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) > bool 0) and (count((increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))) > bool 0)) * 0) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))) and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]))))) > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) unless bioetl_pipeline_runs_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) or count((count_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[30m]) unless bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})))",
+      "query": "(((count(((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (sum by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m])) > 0)) and on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) > 1))) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) > 1))) > 0)) or ((((count(bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) > bool 0) and (count((increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]))) > bool 0)) * 0) unless (count((sum by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m])) > 0) unless on (pipeline, run_type) (count by (pipeline, run_type) (count_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) > 1))) > 0))) unless (count((group by (pipeline, run_type) (bioetl_runtime_pipeline_run_type_universe{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})) unless on (pipeline, run_type) ((group by (pipeline, run_type) (increase(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]))) and on (pipeline, run_type) (group by (pipeline, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]))))) > 0)) unless (count((count_over_time(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) unless bioetl_pipeline_runs_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})) or count((count_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) < 2) or (present_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[30m]) unless bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})))",
       "query_tokens": [
         "bioetl_pipeline_runs_total",
         "bioetl_records_processed_total",
@@ -1989,11 +1989,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "coverage_gap",
-      "formula": "max by(stage) (bioetl_stage_backlog_records{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"})",
+      "formula": "max by(stage) (bioetl_stage_backlog_records{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"})",
       "kind": "promql",
       "panel_id": 238,
       "panel_title": "Track Stage Backlog Trend",
-      "query": "max by(stage) (bioetl_stage_backlog_records{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"})",
+      "query": "max by(stage) (bioetl_stage_backlog_records{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"})",
       "query_tokens": [
         "bioetl_stage_backlog_records"
       ],
@@ -2014,11 +2014,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "(histogram_quantile(0.50, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
+      "formula": "(histogram_quantile(0.50, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
       "kind": "promql",
       "panel_id": 239,
       "panel_title": "Track Pipeline Duration",
-      "query": "(histogram_quantile(0.50, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
+      "query": "(histogram_quantile(0.50, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
       "query_tokens": [
         "bioetl_pipeline_duration_seconds_bucket",
         "bioetl_pipeline_duration_seconds_created"
@@ -2040,11 +2040,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "(histogram_quantile(0.95, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
+      "formula": "(histogram_quantile(0.95, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
       "kind": "promql",
       "panel_id": 239,
       "panel_title": "Track Pipeline Duration",
-      "query": "(histogram_quantile(0.95, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
+      "query": "(histogram_quantile(0.95, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
       "query_tokens": [
         "bioetl_pipeline_duration_seconds_bucket",
         "bioetl_pipeline_duration_seconds_created"
@@ -2066,11 +2066,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "(histogram_quantile(0.99, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
+      "formula": "(histogram_quantile(0.99, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
       "kind": "promql",
       "panel_id": 239,
       "panel_title": "Track Pipeline Duration",
-      "query": "(histogram_quantile(0.99, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${pipeline:regex}|workflow_${pipeline:regex})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
+      "query": "(histogram_quantile(0.99, (sum by (le, stage, status, run_type) (rate(bioetl_pipeline_duration_seconds_bucket{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval])) unless on (stage, status, run_type) (sum by (stage, status, run_type) (changes(bioetl_pipeline_duration_seconds_created{pipeline=~\"(${trb_pipe}|workflow_${trb_pipe})\",run_type=~\"$run_type\"}[$__rate_interval]) > 0))))) >= 0",
       "query_tokens": [
         "bioetl_pipeline_duration_seconds_bucket",
         "bioetl_pipeline_duration_seconds_created"
@@ -2092,11 +2092,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "valid_empty",
-      "formula": "sum by(stage) (max_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__interval]))",
+      "formula": "sum by(stage) (max_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__interval]))",
       "kind": "promql",
       "panel_id": 240,
       "panel_title": "Track Records by Stage / Interval",
-      "query": "sum by(stage) (max_over_time(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[$__interval]))",
+      "query": "sum by(stage) (max_over_time(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[$__interval]))",
       "query_tokens": [
         "bioetl_records_processed_total"
       ],
@@ -2117,11 +2117,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "valid_empty",
-      "formula": "sum by(stage, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",stage!~\"none.*\"}[$__range]))",
+      "formula": "sum by(stage, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",stage!~\"none.*\"}[$__range]))",
       "kind": "promql",
       "panel_id": 241,
       "panel_title": "Compare Records by Stage & Run Type",
-      "query": "sum by(stage, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\",stage!~\"none.*\"}[$__range]))",
+      "query": "sum by(stage, run_type) (increase(bioetl_records_processed_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",stage!~\"none.*\"}[$__range]))",
       "query_tokens": [
         "bioetl_records_processed_total"
       ],
@@ -2443,11 +2443,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "coverage_gap",
-      "formula": "topk(20, bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0)",
+      "formula": "topk(20, bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} > 0)",
       "kind": "promql",
       "panel_id": 242,
       "panel_title": "Inspect Active Runtime Blocker Detail",
-      "query": "topk(20, bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} > 0)",
+      "query": "topk(20, bioetl_runtime_current_blocker_reason_scoped{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} > 0)",
       "query_tokens": [
         "bioetl_runtime_current_blocker_reason_scoped"
       ],
@@ -2476,11 +2476,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "coverage_gap",
-      "formula": "bioetl_pipeline_stage_expected{pipeline=~\"$pipeline\"}",
+      "formula": "bioetl_pipeline_stage_expected{pipeline=~\"$trb_pipe\"}",
       "kind": "promql",
       "panel_id": 243,
       "panel_title": "Inspect Stage Expectedness",
-      "query": "bioetl_pipeline_stage_expected{pipeline=~\"$pipeline\"}",
+      "query": "bioetl_pipeline_stage_expected{pipeline=~\"$trb_pipe\"}",
       "query_tokens": [
         "bioetl_pipeline_stage_expected"
       ],
@@ -2505,11 +2505,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "valid_empty",
-      "formula": "max by (pipeline, stage) (max_over_time(bioetl_stage_records_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[15m]))",
+      "formula": "max by (pipeline, stage) (max_over_time(bioetl_stage_records_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[15m]))",
       "kind": "promql",
       "panel_id": 243,
       "panel_title": "Inspect Stage Expectedness",
-      "query": "max by (pipeline, stage) (max_over_time(bioetl_stage_records_total{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}[15m]))",
+      "query": "max by (pipeline, stage) (max_over_time(bioetl_stage_records_total{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}[15m]))",
       "query_tokens": [
         "bioetl_stage_records_total"
       ],
@@ -2534,11 +2534,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "valid_empty",
-      "formula": "sum by(stage, error_code) (increase(bioetl_errors_total{pipeline=~\"$pipeline\",stage!~\"none.*\"}[$__range]))",
+      "formula": "sum by(stage, error_code) (increase(bioetl_errors_total{pipeline=~\"$trb_pipe\",stage!~\"none.*\"}[$__range]))",
       "kind": "promql",
       "panel_id": 256,
       "panel_title": "Review Errors by Stage & Code",
-      "query": "sum by(stage, error_code) (increase(bioetl_errors_total{pipeline=~\"$pipeline\",stage!~\"none.*\"}[$__range]))",
+      "query": "sum by(stage, error_code) (increase(bioetl_errors_total{pipeline=~\"$trb_pipe\",stage!~\"none.*\"}[$__range]))",
       "query_tokens": [
         "bioetl_errors_total"
       ],
@@ -2599,11 +2599,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
+      "formula": "(max(bioetl_cpr{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})>0)or max(bioetl_cpr{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})==0)",
       "kind": "promql",
       "panel_id": 891,
       "panel_title": "Monitor Replay \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "(max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpr{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
+      "query": "(max(bioetl_cpr{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})>0)or max(bioetl_cpr{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})==0)",
       "query_tokens": [
         "bioetl_cpr",
         "bioetl_cpt"
@@ -2633,11 +2633,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "max(bioetl_checkpoint_age_seconds{pipeline=~\"$pipeline\"})",
+      "formula": "max(bioetl_checkpoint_age_seconds{pipeline=~\"$trb_pipe\"})",
       "kind": "promql",
       "panel_id": 892,
       "panel_title": "Track Checkpoint \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "max(bioetl_checkpoint_age_seconds{pipeline=~\"$pipeline\"})",
+      "query": "max(bioetl_checkpoint_age_seconds{pipeline=~\"$trb_pipe\"})",
       "query_tokens": [
         "bioetl_checkpoint_age_seconds"
       ],
@@ -2658,11 +2658,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
+      "formula": "(max(bioetl_cpl{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})>0)or max(bioetl_cpl{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})==0)",
       "kind": "promql",
       "panel_id": 893,
       "panel_title": "Monitor Ledger \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "(max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})>0)or max(bioetl_cpl{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})==0)",
+      "query": "(max(bioetl_cpl{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})>0)or max(bioetl_cpl{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})and on()(max(bioetl_cpt{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})==0)",
       "query_tokens": [
         "bioetl_cpl",
         "bioetl_cpt"
@@ -2692,11 +2692,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}), 2)",
+      "formula": "clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}), 2)",
       "kind": "promql",
       "panel_id": 907,
       "panel_title": "Monitor Telemetry \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}), 2)",
+      "query": "clamp_max(max(bioetl_control_plane_telemetry_missing_5m{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}), 2)",
       "query_tokens": [
         "bioetl_control_plane_telemetry_missing_5m"
       ],
@@ -2725,11 +2725,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "valid_empty",
-      "formula": "sum by (terminal_status) (last_over_time(bioetl_control_plane_terminal_events_total{pipeline=~\"$pipeline\"}[$__range]))",
+      "formula": "sum by (terminal_status) (last_over_time(bioetl_control_plane_terminal_events_total{pipeline=~\"$trb_pipe\"}[$__range]))",
       "kind": "promql",
       "panel_id": 908,
       "panel_title": "Review Observed Terminal Counters",
-      "query": "sum by (terminal_status) (last_over_time(bioetl_control_plane_terminal_events_total{pipeline=~\"$pipeline\"}[$__range]))",
+      "query": "sum by (terminal_status) (last_over_time(bioetl_control_plane_terminal_events_total{pipeline=~\"$trb_pipe\"}[$__range]))",
       "query_tokens": [
         "bioetl_control_plane_terminal_events_total"
       ],
@@ -3053,11 +3053,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "bioetl_runtime_stage_progress_by_scope{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}",
+      "formula": "bioetl_runtime_stage_progress_by_scope{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}",
       "kind": "promql",
       "panel_id": 2460,
       "panel_title": "Review Stage Progress \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "bioetl_runtime_stage_progress_by_scope{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}",
+      "query": "bioetl_runtime_stage_progress_by_scope{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}",
       "query_tokens": [
         "bioetl_runtime_stage_progress_by_scope"
       ],
@@ -3073,11 +3073,11 @@
       "documents_backend_down": true,
       "documents_valid_empty": true,
       "empty_state": "coverage_gap",
-      "formula": "bioetl_runtime_stage_evidence_detail{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}",
+      "formula": "bioetl_runtime_stage_evidence_detail{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}",
       "kind": "promql",
       "panel_id": 2461,
       "panel_title": "Inspect Snapshot Missing Stage Signals \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "bioetl_runtime_stage_evidence_detail{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}",
+      "query": "bioetl_runtime_stage_evidence_detail{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}",
       "query_tokens": [
         "bioetl_runtime_stage_evidence_detail"
       ],
@@ -3126,11 +3126,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "valid_empty",
-      "formula": "sum by (disposition) (increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$pipeline\"}[$__rate_interval]))",
+      "formula": "sum by (disposition) (increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$trb_pipe\"}[$__rate_interval]))",
       "kind": "promql",
       "panel_id": 8805,
       "panel_title": "Compare Checkpoint Outcomes",
-      "query": "sum by (disposition) (increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$pipeline\"}[$__rate_interval]))",
+      "query": "sum by (disposition) (increase(bioetl_checkpoint_compatibility_events_total{pipeline=~\"$trb_pipe\"}[$__rate_interval]))",
       "query_tokens": [
         "bioetl_checkpoint_compatibility_events_total"
       ],
@@ -3166,11 +3166,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": true,
       "empty_state": "valid_empty",
-      "formula": "sum by (event_type, status) (increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$pipeline\"}[$__rate_interval]))",
+      "formula": "sum by (event_type, status) (increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$trb_pipe\"}[$__rate_interval]))",
       "kind": "promql",
       "panel_id": 8807,
       "panel_title": "Compare Ledger Appends by Type & Status",
-      "query": "sum by (event_type, status) (increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$pipeline\"}[$__rate_interval]))",
+      "query": "sum by (event_type, status) (increase(bioetl_control_plane_ledger_appends_total{pipeline=~\"$trb_pipe\"}[$__rate_interval]))",
       "query_tokens": [
         "bioetl_control_plane_ledger_appends_total"
       ],
@@ -3257,11 +3257,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "label_replace(min(bioetl_rt_stage_ratio{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or on() vector(-1),\"k\",\"stages\",\"\",\"\") or label_replace(bioetl_runtime_trust_gap_active_10m,\"k\",\"quality\",\"\",\"\")",
+      "formula": "label_replace(min(bioetl_rt_stage_ratio{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) or on() vector(-1),\"k\",\"stages\",\"\",\"\") or label_replace(bioetl_runtime_trust_gap_active_10m,\"k\",\"quality\",\"\",\"\")",
       "kind": "promql",
       "panel_id": 9102,
       "panel_title": "Monitor Coverage \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "label_replace(min(bioetl_rt_stage_ratio{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) or on() vector(-1),\"k\",\"stages\",\"\",\"\") or label_replace(bioetl_runtime_trust_gap_active_10m,\"k\",\"quality\",\"\",\"\")",
+      "query": "label_replace(min(bioetl_rt_stage_ratio{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) or on() vector(-1),\"k\",\"stages\",\"\",\"\") or label_replace(bioetl_runtime_trust_gap_active_10m,\"k\",\"quality\",\"\",\"\")",
       "query_tokens": [
         "bioetl_rt_stage_ratio",
         "bioetl_runtime_trust_gap_active_10m"
@@ -3324,11 +3324,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "count(bioetl_runtime_stage_evidence_status{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == 3) or count(bioetl_runtime_stage_evidence_status{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0",
+      "formula": "count(bioetl_runtime_stage_evidence_status{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} == 3) or count(bioetl_runtime_stage_evidence_status{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) * 0",
       "kind": "promql",
       "panel_id": 9102,
       "panel_title": "Monitor Coverage \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "count(bioetl_runtime_stage_evidence_status{pipeline=~\"$pipeline\",run_type=~\"$run_type\"} == 3) or count(bioetl_runtime_stage_evidence_status{pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 0",
+      "query": "count(bioetl_runtime_stage_evidence_status{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"} == 3) or count(bioetl_runtime_stage_evidence_status{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) * 0",
       "query_tokens": [
         "bioetl_runtime_stage_evidence_status"
       ],
@@ -3357,11 +3357,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "max by (stage) (bioetl_stage_lag_seconds{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})",
+      "formula": "max by (stage) (bioetl_stage_lag_seconds{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})",
       "kind": "promql",
       "panel_id": 9105,
       "panel_title": "Track Stage Lag",
-      "query": "max by (stage) (bioetl_stage_lag_seconds{pipeline=~\"$pipeline\",run_type=~\"$run_type\"})",
+      "query": "max by (stage) (bioetl_stage_lag_seconds{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})",
       "query_tokens": [
         "bioetl_stage_lag_seconds"
       ],
@@ -3390,11 +3390,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
+      "formula": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
       "kind": "promql",
       "panel_id": 9401,
       "panel_title": "Monitor Scope Status \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
+      "query": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
       "query_tokens": [
         "bioetl_workflow_scope_priority_by_input"
       ],
@@ -3423,11 +3423,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"manifest\"})",
+      "formula": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"manifest\"})",
       "kind": "promql",
       "panel_id": 9491,
       "panel_title": "Inspect Telemetry Coverage \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"manifest\"})",
+      "query": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"manifest\"})",
       "query_tokens": [
         "bioetl_control_plane_telemetry_gap"
       ],
@@ -3456,11 +3456,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"ledger\"})",
+      "formula": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"ledger\"})",
       "kind": "promql",
       "panel_id": 9491,
       "panel_title": "Inspect Telemetry Coverage \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"ledger\"})",
+      "query": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"ledger\"})",
       "query_tokens": [
         "bioetl_control_plane_telemetry_gap"
       ],
@@ -3489,11 +3489,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"risk\"})",
+      "formula": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"risk\"})",
       "kind": "promql",
       "panel_id": 9491,
       "panel_title": "Inspect Telemetry Coverage \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"risk\"})",
+      "query": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"risk\"})",
       "query_tokens": [
         "bioetl_control_plane_telemetry_gap"
       ],
@@ -3522,11 +3522,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"integrity\"})",
+      "formula": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"integrity\"})",
       "kind": "promql",
       "panel_id": 9491,
       "panel_title": "Inspect Telemetry Coverage \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"integrity\"})",
+      "query": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"integrity\"})",
       "query_tokens": [
         "bioetl_control_plane_telemetry_gap"
       ],
@@ -3555,11 +3555,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"publication\"})",
+      "formula": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"publication\"})",
       "kind": "promql",
       "panel_id": 9491,
       "panel_title": "Inspect Telemetry Coverage \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$pipeline\",run_type=~\"$run_type\",family=\"publication\"})",
+      "query": "max(bioetl_control_plane_telemetry_gap{pipeline=~\"$trb_pipe\",run_type=~\"$run_type\",family=\"publication\"})",
       "query_tokens": [
         "bioetl_control_plane_telemetry_gap"
       ],
@@ -3588,11 +3588,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "label_replace(max by(workflow)(bioetl_workflow_scope_input_status{input=\"workflow\",workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}),\"reason\",\"Reason unavailable\",\"\",\"\")",
+      "formula": "label_replace(max by(workflow)(bioetl_workflow_scope_input_status{input=\"workflow\",workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}),\"reason\",\"Reason unavailable\",\"\",\"\")",
       "kind": "promql",
       "panel_id": 9701,
       "panel_title": "Review Snapshot Workflow Evidence \u00b7 ${workflow_evidence_freshness} \u00b7 threshold 24h \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "label_replace(max by(workflow)(bioetl_workflow_scope_input_status{input=\"workflow\",workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}),\"reason\",\"Reason unavailable\",\"\",\"\")",
+      "query": "label_replace(max by(workflow)(bioetl_workflow_scope_input_status{input=\"workflow\",workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}),\"reason\",\"Reason unavailable\",\"\",\"\")",
       "query_tokens": [
         "bioetl_workflow_scope_input_status"
       ],
@@ -3608,11 +3608,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "((((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) * 1000) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
+      "formula": "((((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})) * 1000) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
       "kind": "promql",
       "panel_id": 9701,
       "panel_title": "Review Snapshot Workflow Evidence \u00b7 ${workflow_evidence_freshness} \u00b7 threshold 24h \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "((((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"})) * 1000) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
+      "query": "((((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"})) * 1000) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
       "query_tokens": [
         "bioetl_workflow_scope_published_seconds",
         "bioetl_workflow_scope_universe"
@@ -3629,11 +3629,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
+      "formula": "((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}))) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
       "kind": "promql",
       "panel_id": 9701,
       "panel_title": "Review Snapshot Workflow Evidence \u00b7 ${workflow_evidence_freshness} \u00b7 threshold 24h \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
+      "query": "((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}))) or on(workflow) ((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time())) * 0 / 0))",
       "query_tokens": [
         "bioetl_workflow_scope_published_seconds",
         "bioetl_workflow_scope_universe"
@@ -3650,11 +3650,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 86400",
+      "formula": "group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) * 86400",
       "kind": "promql",
       "panel_id": 9701,
       "panel_title": "Review Snapshot Workflow Evidence \u00b7 ${workflow_evidence_freshness} \u00b7 threshold 24h \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) * 86400",
+      "query": "group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) * 86400",
       "query_tokens": [
         "bioetl_workflow_scope_universe"
       ],
@@ -3670,11 +3670,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "(((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) > bool 86400) or on(workflow) (((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()))) * 0 + 2))",
+      "formula": "(((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}))) > bool 86400) or on(workflow) (((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()))) * 0 + 2))",
       "kind": "promql",
       "panel_id": 9701,
       "panel_title": "Review Snapshot Workflow Evidence \u00b7 ${workflow_evidence_freshness} \u00b7 threshold 24h \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "(((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}))) > bool 86400) or on(workflow) (((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()))) * 0 + 2))",
+      "query": "(((time() - ((bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()) and on(workflow) group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}))) > bool 86400) or on(workflow) (((group by(workflow)(bioetl_workflow_scope_universe{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}) unless on(workflow) (bioetl_workflow_scope_published_seconds > 0 and bioetl_workflow_scope_published_seconds <= time()))) * 0 + 2))",
       "query_tokens": [
         "bioetl_workflow_scope_published_seconds",
         "bioetl_workflow_scope_universe"
@@ -3757,11 +3757,11 @@
       "documents_backend_down": false,
       "documents_valid_empty": false,
       "empty_state": "coverage_gap",
-      "formula": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
+      "formula": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
       "kind": "promql",
       "panel_id": 18940,
       "panel_title": "Monitor Pipeline Status \u00b7 Period End \u00b7 ${__to:date:YYYY-MM-DD HH}:${__to:date:mm} UTC${__to:date:Z}",
-      "query": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$pipeline\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
+      "query": "topk(1, label_replace(label_replace(bioetl_workflow_scope_priority_by_input{workflow=~\"$workflow\",pipeline=~\"$trb_pipe\",run_type=~\"$run_type\"}, \"workflow_key\", \"$1\", \"workflow\", \"(.+)\"), \"workflow\", \"Standalone\", \"workflow\", \"__standalone__\"))",
       "query_tokens": [
         "bioetl_workflow_scope_priority_by_input"
       ],

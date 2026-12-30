@@ -40,6 +40,7 @@ import pytest
 from tests.async_utils import collect_async_iterator
 
 from bioetl.domain.exceptions import StorageError
+from bioetl.domain.filtering import InputFilterConfig
 from bioetl.domain.types import HealthStatus
 from bioetl.infrastructure.adapters._cached_bronze_support import parse_bronze_date
 from bioetl.infrastructure.adapters.cached_bronze_data_source import (
@@ -103,6 +104,38 @@ def base_logger(bound_logger: MagicMock) -> MagicMock:
 @pytest.mark.unit
 class TestCachedBronzeDataSourceBasics:
     """Basic behavior and protocol-like methods."""
+
+    @pytest.mark.parametrize(
+        "filter_config",
+        [
+            InputFilterConfig(
+                enabled=True,
+                direct_multi_filter_ids={"target_id": ("A",), "component_id": ("1",)},
+            ),
+            InputFilterConfig(
+                enabled=True,
+                filter_field="target_id",
+                direct_filter_ids=("A",),
+                direct_fallback_mapping={"A": "B"},
+            ),
+        ],
+        ids=["multi-field", "fallback"],
+    )
+    def test_rejects_unsupported_selectors_before_reading(
+        self, base_logger: MagicMock, filter_config: InputFilterConfig
+    ) -> None:
+        reader = MagicMock()
+        with pytest.raises(
+            ValueError, match="does not support multi-field or fallback"
+        ):
+            CachedBronzeDataSource(
+                bronze_reader=reader,
+                provider="chembl",
+                entity_type="activity",
+                logger=base_logger,
+                filter_config=filter_config,
+            )
+        assert not reader.mock_calls
 
     @pytest.mark.asyncio
     async def test_provider_name_health_and_context_manager(

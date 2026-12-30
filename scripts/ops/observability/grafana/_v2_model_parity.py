@@ -5,6 +5,17 @@ from __future__ import annotations
 import copy
 
 
+def _normalize_range_bounds(mappings: list[dict]) -> None:
+    # Grafana v2 omits unbounded ends. RangeToText treats both null and
+    # absent bounds as infinity. Never discard zero or another finite bound.
+    for mapping in mappings:
+        if mapping.get("type") == "range":
+            options = mapping["options"]
+            for key in ("from", "to"):
+                if options.get(key) is None:
+                    options.pop(key, None)
+
+
 def _field_config(value: dict) -> dict:
     result = copy.deepcopy(value)
     defaults = result.setdefault("defaults", {})
@@ -14,12 +25,13 @@ def _field_config(value: dict) -> dict:
         if defaults.get(key) == []:
             defaults.pop(key)
     thresholds = [defaults.get("thresholds", {})]
-    thresholds.extend(
-        p.get("value", {})
-        for o in result["overrides"]
-        for p in o.get("properties", [])
-        if p.get("id") == "thresholds"
-    )
+    _normalize_range_bounds(defaults.get("mappings", []))
+    for override in result["overrides"]:
+        for prop in override.get("properties", []):
+            if prop.get("id") == "thresholds":
+                thresholds.append(prop.get("value", {}))
+            elif prop.get("id") == "mappings":
+                _normalize_range_bounds(prop["value"])
     for threshold in thresholds:
         steps = threshold.get("steps", [])
         if steps and steps[0].get("value") is None:

@@ -49,6 +49,14 @@ def _input_series(ages):
 
 
 def _run_promtool_case(tmp_path, expr, ages, expected):
+    # Both the heading and table use the normalized pipeline selected in Grafana.
+    assert 'pipeline=~"$trb_pipe"' in expr
+    assert "$pipeline" not in expr
+    expr = (
+        expr.replace("$trb_pipe", "chosen")
+        .replace("$workflow", ".*")
+        .replace("$run_type", ".*")
+    )
     promtool = os.environ.get("PROMTOOL") or shutil.which("promtool")
     if not promtool:
         pytest.skip("promtool unavailable; set PROMTOOL to evaluate generated PromQL")
@@ -107,8 +115,6 @@ def test_generated_heading_measures_age_and_missing_coverage_helper_asserted(
         if v["name"] == "workflow_evidence_freshness"
     )
     expr = variable["query"]["query"].removeprefix("query_result(")[:-1]
-    for name in ("workflow", "pipeline", "run_type"):
-        expr = expr.replace(f"${name}", "chosen" if name == "pipeline" else ".*")
     result = _run_promtool_case(
         tmp_path,
         f"({expr}) * 0 + 1",
@@ -146,8 +152,6 @@ def test_freshness_table_keeps_explicit_unknown_rows_helper_asserted(
     expr = next(
         target["expr"] for target in evidence["targets"] if target["refId"] == "E"
     )
-    for name in ("workflow", "pipeline", "run_type"):
-        expr = expr.replace(f"${name}", "chosen" if name == "pipeline" else ".*")
     samples = [
         {"labels": f'{{workflow="w{index}"}}', "value": value}
         for index, value in enumerate(expected)

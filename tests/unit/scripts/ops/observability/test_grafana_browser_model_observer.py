@@ -211,6 +211,51 @@ def _v2_evidence():
     }
 
 
+@pytest.mark.parametrize("bound", ["from", "to"])
+@pytest.mark.parametrize("override", [False, True])
+def test_v2_unbounded_range_preserves_every_finite_bound_and_result(bound, override):
+    source, evidence = _v2_evidence()
+    other = "to" if bound == "from" else "from"
+    options = {other: 72, bound: None, "result": {"text": "CRIT", "color": "red"}}
+    values = [{"type": "range", "options": options}]
+    if override:
+        fields = {
+            "overrides": [
+                {
+                    "matcher": {"id": "byName", "options": "Age"},
+                    "properties": [{"id": "mappings", "value": values}],
+                }
+            ]
+        }
+    else:
+        fields = {"defaults": {"mappings": values}}
+    source["panels"][0]["fieldConfig"] = fields
+
+    def compare(converted):
+        for dto in (
+            evidence["v2"]["before"],
+            *evidence["v2"]["loaded"],
+            evidence["v2"]["after"],
+        ):
+            viz = dto["spec"]["elements"]["panel-1"]["spec"]["vizConfig"]
+            config = copy.deepcopy(fields)
+            mapping = (
+                config["overrides"][0]["properties"][0]["value"]
+                if override
+                else config["defaults"]["mappings"]
+            )
+            mapping[0]["options"] = copy.deepcopy(converted)
+            viz["spec"]["fieldConfig"] = config
+        return model_errors(source, evidence)
+
+    open_end = {k: v for k, v in options.items() if k != bound}
+    assert compare(open_end) == []
+    assert compare({**open_end, bound: 0})
+    assert compare({**open_end, other: 73})
+    assert compare({**open_end, "result": {"text": "OK", "color": "green"}})
+    assert bound in options and options[bound] is None
+
+
 def test_v2_browser_model_matches_same_provisioned_generation():
     source, evidence = _v2_evidence()
     assert model_errors(source, evidence) == []

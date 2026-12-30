@@ -93,3 +93,56 @@ async def test_unresolved_evidence_scope_uses_safe_placeholder_on_reread() -> No
     assert fallback.requested_pipeline == ""
     assert fallback.resolved_via == "control_plane_source_read_failed"
     assert fallback.manifest is None
+
+
+@pytest.mark.parametrize(
+    ("cause", "expected"),
+    [
+        (TimeoutError("catalog deadline"), TimeoutError),
+        (OSError("catalog unavailable"), evidence_scope.IdentitySourceError),
+        (ValueError("invalid scope"), ValueError),
+    ],
+)
+def test_identity_scope_distinguishes_timeout_source_failure_and_bad_input(
+    cause: Exception, expected: type[Exception]
+) -> None:
+    host = _Host(pipeline_error=cause)
+    with pytest.raises(expected) as caught:
+        evidence_scope.resolve_identity_source(
+            cast(evidence_scope.EvidenceScopeHost, host),
+            {"pipeline": "chembl_activity"},
+        )
+    if expected is evidence_scope.IdentitySourceError:
+        assert caught.value.__cause__ is cause
+    else:
+        assert caught.value is cause
+    assert host.pipeline_reads == 1
+
+
+def test_identity_reconciliation_preserves_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from unittest.mock import Mock
+
+    host = _Host()
+    manifest = Mock()
+    manifest.get_by_run_id.return_value = None
+    host._run_manifest_port = manifest
+    resolver = Mock(spec=evidence_scope.EvidenceLocationResolver)
+    monkeypatch.setattr(host, "_evidence_location_resolver", resolver, raising=False)
+    error = TimeoutError("report store deadline")
+    reconcile = Mock(side_effect=error)
+    monkeypatch.setattr(
+        evidence_scope, "reconcile_manifest_validation_scope", reconcile
+    )
+    query = {
+        "pipeline": "chembl_activity",
+        "run_id": "00000000-0000-4000-8000-000000000001",
+    }
+    with pytest.raises(TimeoutError) as caught:
+        evidence_scope.resolve_identity_source(
+            cast(evidence_scope.EvidenceScopeHost, host), query
+        )
+    assert caught.value is error
+    reconcile.assert_called_once()
+    resolver.resolve.assert_not_called()

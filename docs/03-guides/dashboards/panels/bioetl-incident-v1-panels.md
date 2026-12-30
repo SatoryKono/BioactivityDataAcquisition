@@ -28,7 +28,7 @@ collapsed.
 
 The alert snapshot and fleet totals count raw BioETL alert instances, including
 run type and entity. Adaptive marks an empty snapshot VALID_EMPTY only when
-all seven alert rule groups have fresh evaluation and failure-counter evidence
+all six active alert groups have fresh evaluation and failure-counter evidence
 from one Prometheus target. Partial coverage retains visible alert rows and
 displays INCOMPLETE. The same coverage rule provides the history coverage row.
 

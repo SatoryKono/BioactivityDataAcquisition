@@ -163,6 +163,21 @@ class TestBuildContext:
         assert context.vacuum_enabled_override is True
         assert context.vacuum.retention_days == 7
 
+    def test_live_context_preserves_multi_field_ids(self) -> None:
+        selectors = {"target_id": ("A", "B"), "component_id": ("1",)}
+        context = PipelineRunContextService().build_context(
+            pipeline_name="chembl_activity",
+            run_id=deterministic_run_uuid_from_callsite(
+                "test_pipeline_run_context_service"
+            ),
+            options=RunOptions(multi_filter_ids=selectors),
+            started_at=FIXED_STARTED_AT,
+        )
+
+        assert context.has_input_filter
+        assert context.input_filter.multi_filter_ids == selectors
+        assert not context.has_cached_bronze
+
     def test_build_context_with_filter_ids_defaults_filter_field_to_doi(self) -> None:
         service = PipelineRunContextService()
 
@@ -296,6 +311,28 @@ class TestBuildContext:
 
         assert context.replay_of_run_id == "run-parent"
         assert context.replay_of_manifest_id == "manifest-parent"
+
+    @pytest.mark.parametrize("exact_replay", [False, True])
+    def test_rejects_cached_ids_combined_with_csv(self, exact_replay: bool) -> None:
+        options = RunOptions(
+            use_cached_bronze=not exact_replay,
+            exact_replay=exact_replay,
+            filter_ids=("selected",),
+            filter_field="target_id",
+            input_csv="other.csv",
+            filter_column="target_id",
+        )
+        with pytest.raises(
+            ValueError, match="Cannot combine cached direct IDs with CSV"
+        ):
+            PipelineRunContextService().build_context(
+                pipeline_name="chembl_activity",
+                run_id=deterministic_run_uuid_from_callsite(
+                    "test_pipeline_run_context_service"
+                ),
+                options=options,
+                started_at=FIXED_STARTED_AT,
+            )
 
     def test_build_context_rejects_exact_replay_without_cached_bronze_or_parentage(
         self,

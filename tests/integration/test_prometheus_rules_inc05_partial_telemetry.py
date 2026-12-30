@@ -25,18 +25,18 @@ PROM_TEST = (
 
 _PANEL_EXPR = {
     891: (
-        '(max(bioetl_cpr{pipeline=~"$pipeline",run_type=~"$run_type"})>0)'
+        '(max(bioetl_cpr{pipeline=~"$trb_pipe",run_type=~"$run_type"})>0)'
         "or "
-        'max(bioetl_cpr{pipeline=~"$pipeline",run_type=~"$run_type"})'
+        'max(bioetl_cpr{pipeline=~"$trb_pipe",run_type=~"$run_type"})'
         "and on()"
-        '(max(bioetl_cpt{pipeline=~"$pipeline",run_type=~"$run_type"})==0)'
+        '(max(bioetl_cpt{pipeline=~"$trb_pipe",run_type=~"$run_type"})==0)'
     ),
     893: (
-        '(max(bioetl_cpl{pipeline=~"$pipeline",run_type=~"$run_type"})>0)'
+        '(max(bioetl_cpl{pipeline=~"$trb_pipe",run_type=~"$run_type"})>0)'
         "or "
-        'max(bioetl_cpl{pipeline=~"$pipeline",run_type=~"$run_type"})'
+        'max(bioetl_cpl{pipeline=~"$trb_pipe",run_type=~"$run_type"})'
         "and on()"
-        '(max(bioetl_cpt{pipeline=~"$pipeline",run_type=~"$run_type"})==0)'
+        '(max(bioetl_cpt{pipeline=~"$trb_pipe",run_type=~"$run_type"})==0)'
     ),
 }
 _LEGACY_FILTER_BEFORE_MAX = re.compile(
@@ -111,7 +111,7 @@ def test_incident_891_893_use_display_priority(
     expr = _panel_expr(dashboard, panel_id)
     assert expr == _PANEL_EXPR[panel_id], f"{model}#{panel_id}"
     assert len(expr) <= 200, f"{model}#{panel_id} exceeds first-screen expr budget"
-    assert 'pipeline=~"$pipeline"' in expr
+    assert 'pipeline=~"$trb_pipe"' in expr
     assert _LEGACY_FILTER_BEFORE_MAX.search(expr) is None
     assert "INC-05" in (
         next(p for p in _walk(dashboard.get("panels")) if p.get("id") == panel_id).get(

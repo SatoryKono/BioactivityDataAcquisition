@@ -48,7 +48,7 @@ def test_failed_runs_promtool_cases_execute_the_shipped_expression() -> None:
     dashboard = load_dashboard(Path("grafana/dashboards/bioetl-incident-v1.json"))
     panel = next(p for p in get_dashboard_panels(dashboard) if p["id"] == 205)
     expression = panel["targets"][0]["expr"]
-    expression = expression.replace("$pipeline", "chembl_assay")
+    expression = expression.replace("$trb_pipe", "chembl_assay")
     path = Path("grafana/prometheus-rules/tests/bioetl_observability.test.yml")
     cases = {
         case["name"].removeprefix("runtime-selected-window-"): case
