@@ -99,6 +99,7 @@ def test_security_inventory_reviews_route_to_source_qualification_tests(audit):
         "configs/quality/external_resource_inventory_15503_review.json",
         "configs/quality/external_resource_inventory_15443_browse_review.json",
         "configs/quality/external_resource_inventory_15444_chain_review.json",
+        "configs/quality/external_resource_inventory_15449_selected_review.json",
     ],
 )
 def test_resource_review_keeps_bounded_source_qualification_routes(review: str) -> None:
