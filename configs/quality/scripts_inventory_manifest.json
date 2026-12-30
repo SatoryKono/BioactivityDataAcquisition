@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-30T01:47:45.026950+00:00",
+  "generated_at": "2026-12-30T02:35:21.995645+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -26448,19 +26448,19 @@
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 1263,
+          "line": 1272,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 1311,
+          "line": 1320,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 1337,
+          "line": 1346,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._gr_db_corrections import _DQ_STAGE_BALANCE"
         },
@@ -26932,7 +26932,7 @@
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 1035,
+          "line": 1044,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana._run_selection_context import ("
         },
@@ -27338,7 +27338,7 @@
         },
         {
           "path": "tests/integration/observability/test_overview_donor_jsonata.py",
-          "line": 630,
+          "line": 639,
           "source_group": "tests",
           "text": "from scripts.ops.observability.grafana.apply_phase25_srs_prr_budget import ("
         }
