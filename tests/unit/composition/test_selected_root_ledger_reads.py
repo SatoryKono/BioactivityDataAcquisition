@@ -19,6 +19,8 @@ from bioetl.domain.control_plane.run_evidence_location import (
 from bioetl.domain.exceptions import StorageError
 from bioetl.domain.types import RunID
 
+pytestmark = pytest.mark.unit
+
 _RUN = RunID(UUID(int=71))
 
 
