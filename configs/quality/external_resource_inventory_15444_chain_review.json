@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "catalog_ref": "091838cdca0b487c52bc750737e6b2b7320538c6",
-  "source_ref": "778b51380876188d47bf1bd6c5e90ff018b26425",
+  "source_ref": "6c3fac4e58ff97acec4aea31b35ca9b6765606b5",
   "source_reviews": {
     "src/bioetl/infrastructure/control_plane/file_evidence_read_context.py": "Issue #15444. The bound ledger opens the checked manifest leaf and validates its indexed chain once per selection. Empty and unindexed records retain the validation of the requested chain. The predecessor read remains synchronous and Path.read_text closes the file before returning. No acquisition or cleanup ownership changed."
   },
