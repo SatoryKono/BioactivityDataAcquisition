@@ -515,6 +515,15 @@ def test_full_replay_donor_preserves_gap_and_error_frames_with_null_reason_count
     assert target["parser"] == "backend"
     payload = unavailable_status(".*", "-", state, reason)
     rows = evaluate_donor(payload, target["root_selector"])
+    assert {row["run_id"] for row in rows} == {"-"}
+    if state == "QUERY ERROR":
+        selected = unavailable_status(".*", "run-fixture", state, reason)
+        failure = evaluate_donor(selected, target["root_selector"])
+        assert {r["run_id"] for r in failure} == {"run-fixture"}
+        assert any(
+            r["_bioetl_frame"] == "replay_checks" and r["reason"] == reason
+            for r in failure
+        )
     readiness = next(row for row in rows if row["_bioetl_frame"] == "replay_readiness")
     trust = next(row for row in rows if row["_bioetl_frame"] == "trust")
     assert readiness["verdict"] == state
