@@ -103,3 +103,78 @@ def test_unindexed_selection_still_checks_its_own_predecessors(
     )
     with pytest.raises(EvidenceLocationInvalidError):
         port.list_entries("orphan")
+
+
+@pytest.mark.parametrize("blocked", ["middle.jsonl", "middle.txt"])
+def test_rejected_chain_member_stops_before_pointer_or_store_read(
+    selected: tuple[_SelectedRootLedgerPort, Path],
+    monkeypatch: pytest.MonkeyPatch,
+    blocked: str,
+) -> None:
+    from bioetl.infrastructure.control_plane import (
+        file_evidence_read_context as evidence,
+    )
+
+    port, base = selected
+    check = evidence.assert_path_within_trusted_base
+    read = Path.read_text
+    checked = []
+
+    def reject(path, **kwargs):
+        if path.name == blocked:
+            raise EvidenceLocationInvalidError("untrusted chain member")
+        return check(path, **kwargs)
+
+    def track(path, *, encoding=None):
+        if path.is_relative_to(base):
+            checked.append(path.name)
+        return read(path, encoding=encoding)
+
+    monkeypatch.setattr(evidence, "assert_path_within_trusted_base", reject)
+    monkeypatch.setattr(Path, "read_text", track)
+    with pytest.raises(EvidenceLocationInvalidError, match="untrusted chain member"):
+        port.list_entries_by_run_id(_RUN)
+    assert not any(path.endswith(".jsonl") for path in checked)
+    assert checked.count(f"{_RUN}.txt") == 1
+    assert "middle.txt" not in checked
+
+
+@pytest.mark.parametrize("pointer_fails", [False, True])
+def test_chain_joins_its_single_worker_on_success_and_pointer_failure(
+    selected: tuple[_SelectedRootLedgerPort, Path],
+    monkeypatch: pytest.MonkeyPatch,
+    pointer_fails: bool,
+) -> None:
+    from threading import Event, current_thread
+
+    from bioetl.infrastructure.control_plane import (
+        file_evidence_read_context as evidence,
+    )
+
+    port, base = selected
+    original = evidence.assert_path_within_trusted_base
+    started, release = Event(), Event()
+    workers = set()
+
+    def observe(path, **kwargs):
+        if kwargs["field_name"] == "ledger record path":
+            workers.add(current_thread())
+            started.set()
+            assert release.wait(5)
+        if path == base / "_predecessors" / "latest.txt":
+            try:
+                assert started.wait(5)
+                if pointer_fails:
+                    raise EvidenceLocationInvalidError("untrusted pointer")
+            finally:
+                release.set()
+        return original(path, **kwargs)
+
+    monkeypatch.setattr(evidence, "assert_path_within_trusted_base", observe)
+    if pointer_fails:
+        with pytest.raises(EvidenceLocationInvalidError, match="untrusted pointer"):
+            port.list_entries_by_run_id(_RUN)
+    else:
+        assert len(port.list_entries_by_run_id(_RUN)) == 3
+    assert len(workers) == 1
+    assert not workers.pop().is_alive()

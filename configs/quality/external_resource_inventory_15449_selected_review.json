@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "89f90bb4c81439ac0af0e9eaecd0e5e540582b95",
+  "source_ref": "ddd676b9cb011af8e592a6095790ae265f5c6f0e",
+  "source_reviews": {
+    "src/bioetl/infrastructure/control_plane/file_evidence_read_context.py": "Issues #15444 and #15449. Both indexed and unindexed paths use the same synchronous chain walker. A request-local single worker validates the record while the caller validates its predecessor path. Both checks must succeed before the pointer is read. Each chain joins its worker on context exit. No store or path result is reused across requests.",
+    "src/bioetl/interfaces/http/_health_server_control_plane_evidence_scope.py": "Issue #15449. A missing manifest now triggers the existing awaited report owner lookup for each selected validation route. The default executor stays owned by the loop. No locator is opened for an unresolved wildcard.",
+    "src/bioetl/interfaces/http/_health_server_control_plane_evidence_routing.py": "Issue #15449. Checkpoint validation now binds the selected evidence context through one awaited to_thread before reading the checkpoint. Other validation methods keep their existing loop ownership and use the same verified report reconciliation."
+  },
+  "exclusion_moves": [
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/control_plane/file_evidence_read_context.py",
+        "line": 117,
+        "expression": "pointer.read_text(encoding='utf-8')"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/control_plane/file_evidence_read_context.py",
+        "scope": "_validate_ledger_chain",
+        "call": "pointer.read_text",
+        "expression": "pointer.read_text(encoding='utf-8')",
+        "reason": "Indexed run path now delegates to the shared chain check. Synchronous Path.read_text closes the checked predecessor file before returning or raising. No handle is retained."
+      }
+    },
+    {
+      "from": {
+        "file": "src/bioetl/infrastructure/control_plane/file_evidence_read_context.py",
+        "line": 292,
+        "expression": "pointer.read_text(encoding='utf-8')"
+      },
+      "to": {
+        "file": "src/bioetl/infrastructure/control_plane/file_evidence_read_context.py",
+        "scope": "_validate_ledger_chain",
+        "call": "pointer.read_text",
+        "expression": "pointer.read_text(encoding='utf-8')",
+        "reason": "Unindexed manifest path now delegates to the shared chain check. Synchronous Path.read_text closes the checked predecessor file before returning or raising. No handle is retained."
+      }
+    }
+  ],
+  "additional_sites": {
+    "asyncio.default-executor": [
+      {
+        "site": {
+          "file": "src/bioetl/interfaces/http/_health_server_control_plane_evidence_routing.py",
+          "scope": "_checkpoint_payload",
+          "call": "asyncio.to_thread",
+          "expression": "asyncio.to_thread(_bind_selected_validation, host, scope, service, checkpoint_reference=callable(getattr(host, '_checkpoint_port_for_selected_run', None)))"
+        },
+        "shutdown": "The loop owns the default executor. The handler awaits selected root binding before loading evidence. A cancelled waiter can leave synchronous work in progress until it completes. Loop shutdown joins remaining default executor tasks."
+      }
+    ]
+  },
+  "new_resources": [
+    {
+      "identity": "infrastructure.control_plane.file_evidence_read_context._validate_ledger_chain.executor",
+      "type": "executor",
+      "creator": [
+        "_validate_ledger_chain"
+      ],
+      "owner": "_validate_ledger_chain",
+      "closer": "ThreadPoolExecutor context manager",
+      "shutdown_contract": "The context manager waits for the pending record path check even if predecessor validation raises. A blocked filesystem operation must finish before worker shutdown can complete.",
+      "production_entrypoint": "handle_control_plane_identity_evidence",
+      "call_path": [
+        "handle_control_plane_identity_evidence",
+        "build_control_plane_identity_evidence_payload",
+        "ledger_entries_for",
+        "_SelectedRootLedgerPort.list_entries",
+        "FileEvidenceReadContext.get_ledger_entries_by_run_id",
+        "_validate_ledger_chain"
+      ],
+      "qualification": "SOURCE_QUALIFIED_NOT_RUNTIME_VERIFIED",
+      "lifetime": "One synchronous chain walk with at most one worker and one pending record path check.",
+      "site_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/control_plane/file_evidence_read_context.py",
+          "scope": "_validate_ledger_chain",
+          "call": "ThreadPoolExecutor",
+          "expression": "ThreadPoolExecutor(max_workers=1)"
+        }
+      ],
+      "cleanup_selectors": [
+        {
+          "file": "src/bioetl/infrastructure/control_plane/file_evidence_read_context.py",
+          "scope": "_validate_ledger_chain",
+          "segment": "with ThreadPoolExecutor(max_workers=1) as worker:"
+        }
+      ],
+      "scenarios": {
+        "normal": {
+          "applicability": "An indexed ledger has multiple predecessors.",
+          "expected": "The worker finishes each path check before the pointer read and is joined on return.",
+          "observation": "Track the worker through a multi-record chain and check liveness after return.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "error": {
+          "applicability": "A record or predecessor path fails containment.",
+          "expected": "No further pointer is read. Context exit joins the worker before the error leaves the chain.",
+          "observation": "Block the record check, fail the pointer check, release the worker and inspect the subsequent reads and thread lifetime.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "cancellation": {
+          "applicability": "An HTTP waiter is cancelled during a path check.",
+          "expected": "A running synchronous chain may outlive its waiter. It closes its own executor on exit.",
+          "observation": "Cancel the waiting task, release the pending check and observe worker shutdown.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "timeout": {
+          "applicability": "A filesystem call exceeds the caller deadline.",
+          "expected": "A timeout of the caller does not kill the file operation. Context exit waits for its completion.",
+          "observation": "Hold the record check beyond the request deadline, release it and observe shutdown.",
+          "runtime_result": "NOT_RUN_12553"
+        },
+        "retry": {
+          "applicability": "A second request reads the same ledger.",
+          "expected": "The independent invocation creates and joins its own executor. An earlier timed-out call can overlap it.",
+          "observation": "Observe worker ownership across successive and overlapping chain validations.",
+          "runtime_result": "NOT_RUN_12553"
+        }
+      }
+    }
+  ],
+  "line_updates": {
+    "src/bioetl/interfaces/http/_health_server_control_plane_evidence_routing.py": {
+      "212": 212,
+      "216": 216,
+      "321": 331,
+      "335": 345,
+      "340": 350,
+      "344": 354
+    }
+  }
+}

@@ -230,6 +230,9 @@ def _bind_selected_validation(
     ):
         return scope, service
     pipeline = _selected_validation_pipeline(host, scope)
+    if _is_all_scope(pipeline):
+        # Neither catalog supplied an owner. Keep the diagnostic, never open "All".
+        return scope, service
     try:
         resolved = resolver.resolve(
             kind="pipeline",
@@ -289,7 +292,7 @@ def reconcile_manifest_validation_scope(
 
     ``selected_run_id_not_found`` stays only when the run id is absent from the
     manifest catalog and from the report catalog. A manifest-catalog hit is
-    unchanged. Other validation routes do not call this helper.
+    unchanged. The report identifies the owner, never the validation verdict.
     """
     if scope.resolved_via != "selected_run_id_not_found":
         return scope
@@ -320,11 +323,9 @@ def reconcile_manifest_validation_scope(
 async def _reconcile_validation_scope(
     host: EvidenceScopeHost,
     scope: _IdentityScope,
-    *,
-    endpoint: str,
 ) -> _IdentityScope:
-    """Reconcile manifest catalog selection before binding its validation ports."""
-    if endpoint == "manifest-validation":
+    """Find the verified owner of a selected run missing from the global index."""
+    if scope.resolved_via == "selected_run_id_not_found":
         return await asyncio.to_thread(
             reconcile_manifest_validation_scope,
             scope,
