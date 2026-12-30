@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-30T02:35:21.995645+00:00",
+  "generated_at": "2026-12-30T03:53:27.617505+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -11747,7 +11747,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1959,
+          "line": 1984,
           "source_group": "ci",
           "text": "python -m scripts.engineering.ci.junit_duration_summary"
         },
@@ -12244,7 +12244,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1566,
+          "line": 1591,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.ci.pytest_event_journal \\"
         },
@@ -12336,7 +12336,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 2155,
+          "line": 2180,
           "source_group": "ci",
           "text": "\"python -m scripts.engineering.ci.quality_integral_gate\" \\"
         },
@@ -12568,7 +12568,7 @@
         },
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1540,
+          "line": 1565,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python scripts/engineering/ci/run_pytest_resilient.py \\"
         },
@@ -13526,7 +13526,7 @@
         },
         {
           "path": ".github/workflows/tests.yml",
-          "line": 2141,
+          "line": 2166,
           "source_group": "ci",
           "text": "\"bash scripts/engineering/dev/pretest_guardrails.sh\" \\"
         },
@@ -17482,7 +17482,7 @@
       "references": [
         {
           "path": ".github/workflows/tests.yml",
-          "line": 1453,
+          "line": 1478,
           "source_group": "ci",
           "text": "uv run --frozen --no-build python -m scripts.engineering.qa.generate_hotspot_degradation_report \\"
         },
