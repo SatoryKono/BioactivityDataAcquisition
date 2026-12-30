@@ -236,6 +236,7 @@ def test_publication_exceptions_are_sparse_but_workflow_evidence_is_required() -
     assert classes["bioetl_data_freshness_seconds"] == "required_current"
 
 
+@pytest.mark.architecture
 def test_typed_observability_inventory_is_bidirectional_and_source_specific() -> None:
     """Recording outputs, aliases, consumers, and HTTP targets stay distinct."""
     report = inventory.collect_typed_observability_inventory(ROOT)

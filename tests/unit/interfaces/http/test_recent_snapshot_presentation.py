@@ -10,6 +10,8 @@ import pytest
 from bioetl.interfaces.http import _recent_run_presentation as presentation
 from bioetl.interfaces.http import recent_pipeline_runs as recent
 
+pytestmark = pytest.mark.unit
+
 
 def _read(monkeypatch, present, *, ranked=None, lookup=None):
     rows = [
