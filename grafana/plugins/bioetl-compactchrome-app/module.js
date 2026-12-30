@@ -118,6 +118,62 @@ define(['@grafana/data', '@grafana/runtime'], function (data, runtime) {
     document.documentElement.dataset.bioetlTheme = detectLightTheme() ? 'light' : 'dark';
   }
 
+  // Grafana's native grid focuses the cell, skipping its nested links.
+  function actionCell(event, panel) {
+    if (event.key !== 'Enter' || event.defaultPrevented || event.repeat || event.isComposing ||
+        event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return null;
+    const cell = event.target;
+    if (cell !== document.activeElement || cell.isContentEditable ||
+        cell.closest('[aria-disabled="true"], [hidden], [inert]')) return null;
+    return cell.matches(`[data-viz-panel-key="panel-${panel}"] [role="grid"] [role="gridcell"]`) ? cell : null;
+  }
+
+  function openFocusedRun(event) {
+    const cell = actionCell(event, 3010);
+    if (!cell) return;
+    const controls = cell.querySelectorAll('a[href], button, input, select, textarea, [role="button"]');
+    if (controls.length !== 1) return;
+    const link = controls[0];
+    if (!(link instanceof HTMLAnchorElement) || link.origin !== location.origin ||
+        link.closest('[aria-disabled="true"], [hidden], [inert]') || !link.getClientRects().length ||
+        !/^\/d\/(?:bioetl-overview-v2|bioetl-control-plane-v1)\//.test(link.pathname)) return;
+    const ids = new URLSearchParams(link.search).getAll('var-run_id');
+    if (ids.length !== 1 || !ids[0].trim() || ids[0] === '-' || ids[0].includes('$')) return;
+
+    event.preventDefault();
+    link.click();
+  }
+
+  function openAlertMenu(event) {
+    const cell = actionCell(event, 22005);
+    if (!cell || cell.getAttribute('aria-colindex') !== '3') return;
+    const trigger = cell.querySelector('a[aria-haspopup="menu"]:not([href])');
+    const name = trigger?.textContent.trim();
+    if (!name || !trigger.getClientRects().length || trigger.matches('[aria-disabled="true"]')) return;
+
+    // Keep Grafana's menu and its full history key. The panel header also links
+    // to 2006 but does not identify the selected alert.
+    event.preventDefault();
+    trigger.click();
+    requestAnimationFrame(() => focusAlertHistory(cell, name));
+  }
+
+  function focusAlertHistory(cell, name) {
+    if (document.activeElement !== cell) return;
+    const menu = document.querySelector('[data-testid="data-testid Data links actions tooltip wrapper"]');
+    const link = menu?.querySelector('a[href*="viewPanel=2006"][href*="var-alert_history="]');
+    if (!link || link.origin !== location.origin || !link.getClientRects().length) return;
+    const query = new URLSearchParams(link.search);
+    if (query.get('viewPanel') !== '2006' || !query.get('var-alert_history')?.startsWith(name + ';')) return;
+    link.focus();
+    menu.addEventListener('keydown', key => {
+      if (key.key !== 'Escape') return;
+      requestAnimationFrame(() => {
+        if (cell.isConnected && document.activeElement === document.body) cell.focus();
+      });
+    });
+  }
+
   class CompactDashboardPlugin extends data.AppPlugin {
     init() {
       if (document.getElementById(styleId)) return;
@@ -386,6 +442,13 @@ ${lightThemeTokens}
       window.matchMedia?.('(prefers-color-scheme: light)').addEventListener?.('change', syncTheme);
       const applyLayout = ({ pathname }) => {
         const active = dashboardPath.test(pathname);
+        document.removeEventListener('keydown', openFocusedRun);
+        document.removeEventListener('keydown', openAlertMenu);
+        if (/^\/d\/bioetl-run-explorer-v1(?:\/|$)/.test(pathname)) {
+          document.addEventListener('keydown', openFocusedRun);
+        } else if (/^\/d\/bioetl-incident-v1(?:\/|$)/.test(pathname)) {
+          document.addEventListener('keydown', openAlertMenu);
+        }
         document.documentElement.classList.toggle(rootClass, active);
         syncTheme();
         bodyThemeObserver.disconnect();
