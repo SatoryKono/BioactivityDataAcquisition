@@ -35,7 +35,7 @@ __all__ = [
 
 # Shared Sonar-safe suffix for control-plane JSON records (manifest / config).
 _CONTROL_PLANE_JSON_RECORD_SUFFIX = ".json"
-
+_LEDGER_RECORD_PATH = "ledger record path"
 _TBoundRecord = TypeVar("_TBoundRecord")
 
 
@@ -107,7 +107,7 @@ class FileEvidenceReadContext:
             assert_path_within_trusted_base(
                 base / f"{record_id}.jsonl",
                 trusted_base=self.data_root,
-                field_name="ledger record path",
+                field_name=_LEDGER_RECORD_PATH,
             )
             pointer = base / "_predecessors" / f"{record_id}.txt"
             assert_path_within_trusted_base(
@@ -241,11 +241,24 @@ class _SelectedRootLedgerPort:
         raise NotImplementedError("selected validation ledger is read-only")
 
     def list_entries(self, manifest_id: str) -> list[RunLedgerEntry]:
-        self._assert_manifest_chain(manifest_id)
+        # The manifest lookup only opens this JSONL. Validate that leaf before
+        # using its run ID to locate the complete, possibly newer chain.
+        root = self.context.data_root
+        assert_path_within_trusted_base(
+            root / "output" / "control" / "run_ledger" / f"{manifest_id}.jsonl",
+            trusted_base=root,
+            field_name=_LEDGER_RECORD_PATH,
+        )
         entries = self.context.ledger_port.list_entries(manifest_id)
         if not entries:
+            self._assert_manifest_chain(manifest_id)
             return []
-        return list(self.context.get_ledger_entries_by_run_id(entries[0].run_id))
+        chain = self.context.get_ledger_entries_by_run_id(entries[0].run_id)
+        # The indexed read validates every predecessor before loading the
+        # chain. A missing or unrelated index cannot vouch for this manifest.
+        if not any(entry.manifest_id == manifest_id for entry in chain):
+            self._assert_manifest_chain(manifest_id)
+        return list(chain)
 
     def list_entries_by_run_id(self, run_id: RunID) -> list[RunLedgerEntry]:
         return list(self.context.get_ledger_entries_by_run_id(run_id))
@@ -267,7 +280,7 @@ class _SelectedRootLedgerPort:
             assert_path_within_trusted_base(
                 base / f"{record_id}.jsonl",
                 trusted_base=self.context.data_root,
-                field_name="ledger record path",
+                field_name=_LEDGER_RECORD_PATH,
             )
             pointer = base / "_predecessors" / f"{record_id}.txt"
             assert_path_within_trusted_base(

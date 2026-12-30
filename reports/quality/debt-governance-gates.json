@@ -46,8 +46,8 @@
       "status": "pass"
     },
     {
-      "current": "e8eeb77547697ada3e1c0741f2eeeec47e92e3f537487dc7483930d3681da8ce",
-      "limit": "e8eeb77547697ada3e1c0741f2eeeec47e92e3f537487dc7483930d3681da8ce",
+      "current": "6571fdf962c341c44a37c02f73050e5fd84f4822d30a24d7287e4ec03c6f22d7",
+      "limit": "6571fdf962c341c44a37c02f73050e5fd84f4822d30a24d7287e4ec03c6f22d7",
       "metric": "source_tree_sha256",
       "name": "module_coverage_source_tree_hash_current",
       "remediation": "Regenerate module coverage inventory before release gate closeout.",
@@ -57,13 +57,13 @@
     {
       "current": {
         "source_module_count": 2917,
-        "source_tree_sha256": "e8eeb77547697ada3e1c0741f2eeeec47e92e3f537487dc7483930d3681da8ce",
+        "source_tree_sha256": "6571fdf962c341c44a37c02f73050e5fd84f4822d30a24d7287e4ec03c6f22d7",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
       "limit": {
         "source_module_count": 2917,
-        "source_tree_sha256": "e8eeb77547697ada3e1c0741f2eeeec47e92e3f537487dc7483930d3681da8ce",
+        "source_tree_sha256": "6571fdf962c341c44a37c02f73050e5fd84f4822d30a24d7287e4ec03c6f22d7",
         "uncovered_module_count": 0,
         "unmeasured_module_count": 0
       },
@@ -262,7 +262,7 @@
       "status": "pass"
     },
     {
-      "current": 166,
+      "current": 167,
       "limit": [
         169,
         169
@@ -391,7 +391,7 @@
       "status": "pass"
     },
     {
-      "current": 6,
+      "current": 7,
       "limit": 21,
       "metric": "generated_at_age_days",
       "name": "observability_release_review_freshness",
@@ -427,7 +427,7 @@
       "status": "pass"
     },
     {
-      "current": "dfb9b71165a1a9feb17a075d0ce15849fef8c538ab08c2acebc265c77f371b7a",
+      "current": "e62d80b112d65722c418d054f5360ad8bb42a575ae21b330d3c4d2b208502820",
       "limit": "clean remote-main artifact blobs",
       "metric": "baseline_artifact_fingerprint",
       "name": "remote_main_architecture_debt_baseline",
