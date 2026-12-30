@@ -163,13 +163,39 @@ def test_vendored_extract_zip_validates_symlink_targets() -> None:
     assert 'cp -R "${ACTION_DIR}/vendor/." "${TOOL_DIR}/vendor/"' in action
 
 
+@pytest.mark.parametrize("lock_path", [SCENES_LOCK, SELECTOR_LOCK])
+def test_grafana_locks_cover_nested_matchers_and_user_agent_parser(
+    lock_path: Path,
+) -> None:
+    """Check nested copies as well as the root chosen by npm deduplication."""
+    packages = _json(lock_path)["packages"]
+    assert packages["node_modules/minimatch"]["version"] == "11.0.25"
+    for name, expected in (("minimatch", "11.0.25"), ("ua-parser-js", "1.0.42")):
+        versions = {
+            record["version"]
+            for path, record in packages.items()
+            if path.endswith(f"node_modules/{name}")
+            and (name != "minimatch" or not record["version"].startswith("3."))
+        }
+        assert versions == {expected}
+
+
+def test_private_matcher_adapter_uses_fixed_upstream() -> None:
+    """The build-tool alias is outside the two plugin lockfiles."""
+    adapter = _json(
+        ROOT / "grafana/tooling/router-v7-bridge/minimatch-legacy-compat/package.json"
+    )
+    assert adapter["dependencies"]["minimatch-fixed"] == "npm:minimatch@11.0.25"
+
+
 def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     """Only the explicit scenes bridge candidate may override the router seam."""
     audited_overrides = {
         "glob@>=9.0.0 <=14.0.5": "14.0.6",
         "cross-spawn@^7": "7.1.2",
-        "minimatch@>=7.0.0 <=11.0.6": "11.0.10",
-        "test-exclude": {"minimatch": "11.0.10"},
+        "minimatch@>=7.0.0 <11.0.25": "11.0.25",
+        "ua-parser-js@1.0.41": "1.0.42",
+        "test-exclude": {"minimatch": "11.0.25"},
         "postcss-selector-parser": "7.1.8",
         "parse5": "8.1.1",  # GHSA-wp8c-jm64-5g84
     }
@@ -244,7 +270,6 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
         assert (
             locked["node_modules/test-exclude/node_modules/glob"]["version"] == "14.0.6"
         )
-        assert locked["node_modules/minimatch"]["version"] == "11.0.10"
         assert locked["node_modules/ws"]["version"] == "8.23.1"
         assert locked["node_modules/websocket-driver"]["version"] == "0.8.3"
         assert not any(key.endswith("/sprintf-js") for key in locked)
