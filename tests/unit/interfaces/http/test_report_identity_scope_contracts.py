@@ -61,3 +61,36 @@ def test_invalid_timestamp_does_not_discard_verified_identity_or_invent_time(tmp
     assert len(rows) == 1
     assert rows[0][0] == "run-a"
     assert rows[0][1] is None
+
+
+def test_unrelated_run_is_filtered_before_loading_its_report(tmp_path):
+    selected = entry(tmp_path)
+    unrelated = replace(selected, run_id="run-b", identity_snapshot=None)
+    entries = [unrelated, selected]
+    scopes = {"run_id": (selected.run_id,)}
+    options = subject.supplement_report_options(
+        {"items": []},
+        dimension="run_id",
+        response_shape="values",
+        scopes=scopes,
+        entries=entries,
+        root=tmp_path,
+    )
+    assert options["items"] == [selected.run_id]
+    assert (
+        subject.verified_report_identity_for_run(
+            selected.run_id, {}, entries=entries, root=tmp_path
+        )
+        == selected.identity_snapshot
+    )
+
+
+def test_all_scope_does_not_promote_first_catalog_match_to_exact_identity(tmp_path):
+    item = entry(tmp_path)
+    assert subject.filtered_report_run_candidates({}, root=tmp_path, entries=[item])
+    assert (
+        subject.verified_report_identity_for_run(
+            "All", {}, root=tmp_path, entries=[item]
+        )
+        is None
+    )

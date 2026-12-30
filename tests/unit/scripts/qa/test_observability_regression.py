@@ -71,3 +71,25 @@ def test_skip_of_live_check_is_conditional_only_for_explicit_opt_out():
     audit.pytest_runtest_logreport(report)
     assert not audit.missing()
     assert not audit.completed
+
+
+def test_integration_installs_required_observability_tools_before_pytest():
+    from pathlib import Path
+
+    import yaml
+
+    path = Path(__file__).resolve().parents[4] / ".github/workflows/tests.yml"
+    steps = yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"]["test-matrix"][
+        "steps"
+    ]
+    run = next(i for i, step in enumerate(steps) if step.get("id") == "run-tests")
+    assert "tests.integration._observability_regression" in steps[run]["run"]
+    setup = next(
+        step for step in steps[:run] if "playwright/cli.js" in step.get("run", "")
+    )
+    assert setup["if"] == "matrix.test-group.name == 'integration'"
+    script = setup["run"]
+    assert "npm ci " in script and "install chromium" in script
+    assert "check_prometheus_rules import PROMETHEUS_IMAGE" in script
+    assert "/bin/promtool" in script
+    assert "PROMTOOL=" in script and "$GITHUB_ENV" in script
