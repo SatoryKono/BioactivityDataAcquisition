@@ -10,6 +10,7 @@ import subprocess
 import sys
 from dataclasses import asdict, replace
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 
 import pyarrow as pa
@@ -74,7 +75,7 @@ from bioetl.infrastructure.storage.target_migration_synthetic import (
 )
 from iuphar_target_class.stage0.io import sha256_file
 from scripts.ops import target_classification_migration as cli
-from scripts.ops.target_classification_rehearsal_receipt import main as receipt_main
+from scripts.ops import target_classification_rehearsal_receipt as receipt_cli
 from tests.helpers.iuphar_snapshot import write_fixture_json
 from tests.unit.composition.test_target_migration_rehearsal import (
     _bind,
@@ -419,6 +420,32 @@ def _make_source_history(paths, fields, source_profile):
             )
 
 
+def _bind_receipt_workspace(workspace: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Bind the real receipt digest to the same synthetic workspace as the spec."""
+    source = workspace / "src/example.py"
+    for relative in (
+        "src/example.py",
+        "tests/test_example.py",
+        "scripts/ops/example.py",
+        "scripts/__init__.py",
+        "scripts/engineering/__init__.py",
+        "scripts/engineering/common/__init__.py",
+        "scripts/engineering/common/repo_paths.py",
+        "pyproject.toml",
+        "uv.lock",
+    ):
+        path = workspace / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as stream:
+            stream.write(b"# synthetic rehearsal\n")
+    monkeypatch.setattr(receipt_cli, "_REPO", workspace)
+    # The default argument captured the host checkout at import time.
+    monkeypatch.setattr(
+        receipt_cli, "code_digest", partial(receipt_cli.code_digest, repo=workspace)
+    )
+    return source
+
+
 @pytest.mark.parametrize("source_profile", ["V31", "V32"])
 def test_four_tables_promote_and_restore_exact_bytes(
     rehearsal, source_profile, monkeypatch
@@ -486,16 +513,11 @@ def test_four_tables_promote_and_restore_exact_bytes(
     )
     common = ["--spec", str(spec), "--receipt", str(receipt)]
     with pytest.raises(ValueError, match="receipt spec escapes the approved workspace"):
-        receipt_main(["write", *common])
+        receipt_cli.main(["write", *common])
     assert not receipt.exists()
-    monkeypatch.setattr(
-        "scripts.ops.target_classification_rehearsal_receipt._REPO", paths.workspace
-    )
+    source = _bind_receipt_workspace(paths.workspace, monkeypatch)
     active = rehearsal[3]
-    monkeypatch.setattr(
-        "scripts.ops.target_classification_rehearsal_receipt.resolve_configs_root",
-        lambda: active,
-    )
+    monkeypatch.setattr(receipt_cli, "resolve_configs_root", lambda: active)
     active_settings = Settings(_env_file=None, data_dir=paths.workspace / "active-data")
     monkeypatch.setattr(
         target_rehearsal_protection, "get_settings", lambda: active_settings
@@ -507,9 +529,9 @@ def test_four_tables_promote_and_restore_exact_bytes(
             lambda: Settings(_env_file=None, data_dir=spec.parent / "active-data"),
         )
         with pytest.raises(ValueError, match="overlap active canonical"):
-            receipt_main(["write", *common])
+            receipt_cli.main(["write", *common])
     assert not receipt.exists()
-    assert receipt_main(["write", *common]) == 0
+    assert receipt_cli.main(["write", *common]) == 0
     document = json.loads(receipt.read_bytes())
     assert document["source_profile"] == source_profile
     assert document["qualification"] == "synthetic_not_admitted"
@@ -520,18 +542,25 @@ def test_four_tables_promote_and_restore_exact_bytes(
     assert sealed["live_admitted"] is False
     assert sealed["scope_id"] == binding.sealed_scope_id
     assert set(document["table_versions"]) == set(names) - {"config"}
-    assert receipt_main(["verify", *common]) == 0
+    assert receipt_cli.main(["verify", *common]) == 0
     with pytest.raises(ValueError, match="already exists"):
-        receipt_main(["write", *common])
+        receipt_cli.main(["write", *common])
+    original_source = source.read_bytes()
+    try:
+        source.write_bytes(original_source + b"# changed\n")
+        with pytest.raises(ValueError, match="receipt differs from physical evidence"):
+            receipt_cli.main(["verify", *common])
+    finally:
+        source.write_bytes(original_source)
     old_log = next((paths.backup / "failed-gold" / "_delta_log").glob("*.json"))
     original = old_log.read_bytes()
     try:
         old_log.write_bytes(original + b" ")
         with pytest.raises(ValueError, match="resource bytes"):
-            receipt_main(["verify", *common])
+            receipt_cli.main(["verify", *common])
     finally:
         old_log.write_bytes(original)
-    assert receipt_main(["verify", *common]) == 0
+    assert receipt_cli.main(["verify", *common]) == 0
 
 
 @pytest.mark.parametrize("interrupted", [False, True])
