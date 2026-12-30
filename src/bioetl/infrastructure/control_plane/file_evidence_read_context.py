@@ -35,7 +35,7 @@ __all__ = [
 
 # Shared Sonar-safe suffix for control-plane JSON records (manifest / config).
 _CONTROL_PLANE_JSON_RECORD_SUFFIX = ".json"
-
+_LEDGER_RECORD_PATH = "ledger record path"
 _TBoundRecord = TypeVar("_TBoundRecord")
 
 
@@ -107,7 +107,7 @@ class FileEvidenceReadContext:
             assert_path_within_trusted_base(
                 base / f"{record_id}.jsonl",
                 trusted_base=self.data_root,
-                field_name="ledger record path",
+                field_name=_LEDGER_RECORD_PATH,
             )
             pointer = base / "_predecessors" / f"{record_id}.txt"
             assert_path_within_trusted_base(
@@ -247,7 +247,7 @@ class _SelectedRootLedgerPort:
         assert_path_within_trusted_base(
             root / "output" / "control" / "run_ledger" / f"{manifest_id}.jsonl",
             trusted_base=root,
-            field_name="ledger record path",
+            field_name=_LEDGER_RECORD_PATH,
         )
         entries = self.context.ledger_port.list_entries(manifest_id)
         if not entries:
@@ -280,7 +280,7 @@ class _SelectedRootLedgerPort:
             assert_path_within_trusted_base(
                 base / f"{record_id}.jsonl",
                 trusted_base=self.context.data_root,
-                field_name="ledger record path",
+                field_name=_LEDGER_RECORD_PATH,
             )
             pointer = base / "_predecessors" / f"{record_id}.txt"
             assert_path_within_trusted_base(
