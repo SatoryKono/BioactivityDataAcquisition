@@ -454,6 +454,12 @@ def test_module_coverage_scorecard_coherence_gate_passes_when_metrics_align() ->
     assert gate.status == "pass"
 
 
+def test_module_coverage_scorecard_coherence_gate_fails_for_missing_inputs() -> None:
+    gate = gates._module_coverage_scorecard_coherence_gate({}, {})
+
+    assert gate.status == "fail"
+
+
 def test_module_coverage_scorecard_coherence_gate_fails_for_metric_drift() -> None:
     gate = gates._module_coverage_scorecard_coherence_gate(
         {

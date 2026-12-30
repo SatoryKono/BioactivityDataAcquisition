@@ -684,7 +684,10 @@ def _module_coverage_scorecard_coherence_gate(
         "uncovered_module_count": scorecard_metrics.get("uncovered_module_count"),
         "source_tree_sha256": coverage_source.get("source_tree_sha256"),
     }
-    aligned = all(current.get(key) == expected.get(key) for key in expected)
+    aligned = all(
+        value is not None and current.get(key) == value
+        for key, value in expected.items()
+    )
     return Gate(
         name="module_coverage_scorecard_coherence",
         status="pass" if aligned else "fail",
