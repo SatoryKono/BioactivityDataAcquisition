@@ -584,15 +584,18 @@ def native_zoom_matches(dashboard: dict, requested: dict) -> bool:
     """Require native browser API proof in addition to matching layout geometry."""
     proof = dashboard.get("nativeBrowserZoom", {})
     percent = requested.get("browser_zoom", 100)
-    if percent not in (100, 125, 150, 200):
+    if not isinstance(proof, dict) or percent not in (100, 125, 150, 200):
         return False
     scale = percent / 100
     viewport = requested.get("viewport", {})
     actual = proof.get("actual", {})
     return (
-        proof.get("actualFactor") == scale
+        isinstance(actual, dict)
+        and isinstance(viewport, dict)
+        and isinstance(proof.get("method"), str)
+        and proof["method"].startswith("chrome.tabs.setZoom/getZoom;")
+        and proof.get("actualFactor") == scale
         and proof.get("physicalContentViewport") == viewport
-        and proof.get("method", "").startswith("chrome.tabs.setZoom/getZoom;")
         and actual.get("devicePixelRatio") == scale
         # Chromium reports the nearest integer CSS size after tab zoom.
         and actual.get("innerWidth") == round(viewport.get("width", 0) / scale)

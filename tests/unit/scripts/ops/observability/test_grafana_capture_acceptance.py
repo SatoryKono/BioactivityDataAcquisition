@@ -2,6 +2,9 @@
 
 import copy
 import pytest
+from scripts.ops.observability.grafana import (
+    check_grafana_dashboard_audit_preflight as preflight,
+)
 from scripts.ops.observability.grafana.capture_acceptance import (
     SHIPPED_DASHBOARD_UIDS,
     contrast_summary,
@@ -15,6 +18,86 @@ from scripts.ops.observability.grafana.capture_acceptance import (
 pytestmark = pytest.mark.unit
 
 _SHIPPED_UIDS = tuple(sorted(SHIPPED_DASHBOARD_UIDS))
+
+
+@pytest.fixture
+def native_capture():
+    viewport = {"width": 1366, "height": 768}
+    method = "chrome.tabs.setZoom/getZoom; native content viewport; no device emulation"
+    version = "Chrome/131.0.6778.33"
+    requested = {"browser_zoom": 200, "viewport": viewport, "kiosk_mode": "off"}
+    board = {
+        "provisionedModel": {"browserVersion": version},
+        "browserState": {
+            "requestedZoom": 200,
+            "actualKiosk": "off",
+            "cssZoom": "1",
+            "visualViewportScale": 1,
+            "devicePixelRatio": 2,
+            "zoomEmulation": None,
+            "zoomMethod": method,
+            "layoutViewport": {"width": 683, "height": 384},
+            "physicalViewport": viewport.copy(),
+        },
+        "nativeBrowserZoom": {
+            "method": method,
+            "requestedPercent": 200,
+            "actualFactor": 2,
+            "physicalContentViewport": viewport.copy(),
+            "browserVersion": version,
+            "actual": {
+                "innerWidth": 683,
+                "innerHeight": 384,
+                "cssZoom": "1",
+                "devicePixelRatio": 2,
+            },
+        },
+    }
+    return board, requested
+
+
+def test_preflight_binds_real_zoom_to_capture_without_emulation(native_capture):
+    board, requested = native_capture
+    assert (
+        preflight._validate_browser_context(
+            {"requested": requested},
+            expected_uids=("active",),
+            dashboards={"active": board},
+        )
+        is None
+    )
+    del board["nativeBrowserZoom"]
+    assert preflight._browser_state_error("active", board, requested)
+    del board["browserState"]["zoomMethod"]
+    assert preflight._browser_state_error("active", board, requested)
+    # Older emulated evidence can be read but cannot prove native zoom.
+    board["browserState"]["zoomEmulation"] = "layout-viewport-and-device-scale-factor"
+    assert preflight._browser_state_error("active", board, requested) is None
+    assert not native_zoom_matches(board, requested)
+
+
+@pytest.mark.parametrize(
+    "group,key,value",
+    [
+        ("nativeBrowserZoom", "requestedPercent", 100),
+        ("nativeBrowserZoom", "actualFactor", 1),
+        ("nativeBrowserZoom", "actual", None),
+        ("nativeBrowserZoom", "physicalContentViewport", {"width": 683, "height": 384}),
+        ("nativeBrowserZoom", "method", None),
+        ("provisionedModel", "browserVersion", "other"),
+        ("browserState", "zoomMethod", "emulated"),
+        ("browserState", "zoomEmulation", "layout-viewport-and-device-scale-factor"),
+        ("browserState", "devicePixelRatio", 1),
+        ("browserState", "visualViewportScale", 2),
+        ("browserState", "cssZoom", "2"),
+        ("browserState", "layoutViewport", {"width": 1366, "height": 768}),
+        ("browserState", "layoutViewport", None),
+    ],
+)
+def test_preflight_rejects_mixed_zoom_evidence(native_capture, group, key, value):
+    board, requested = native_capture
+    board[group][key] = value
+    assert preflight._browser_state_error("active", board, requested)
 
 
 def test_native_zoom_requires_browser_api_proof_not_only_emulated_dimensions():
