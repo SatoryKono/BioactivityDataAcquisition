@@ -2,6 +2,32 @@
 const fs=require('node:fs');
 const crypto=require('node:crypto');
 
+// Runs in the browser. Re-read the sticky edge after every scroll because
+// Grafana can mount or move a toolbar between tiles. Measuring the rectangles
+// of thousands of ordinary table cells and chart elements forces layout.
+function measurePanelTile(el, target) {
+  const parent = document.querySelector('[data-bioetl-panel-scroll]');
+  const p = parent.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  let top = Math.max(0, p.top);
+  for (const node of parent.querySelectorAll('*')) {
+    if (node === el || el.contains(node)) continue;
+    const position = getComputedStyle(node).position;
+    if (position !== 'sticky' && position !== 'fixed') continue;
+    const box = node.getBoundingClientRect();
+    if (box.top >= 0 && box.top < innerHeight / 2 && box.width > innerWidth / 2) {
+      top = Math.max(top, box.bottom);
+    }
+  }
+  if (target !== null) {
+    parent.scrollTop += r.top - top + target;
+    return;
+  }
+  const y = Math.max(top, r.top);
+  const bottom = Math.min(innerHeight, p.bottom, r.bottom);
+  return {x: r.x, y, width: r.width, height: bottom - y, offset: y - r.top, totalHeight: r.height};
+}
+
 async function captureTallPanel(page,element,options,capture) {
   const state=await element.evaluate(el=>{
     let parent=el.parentElement;
@@ -13,29 +39,9 @@ async function captureTallPanel(page,element,options,capture) {
   const tiles=[];
   async function part(target) {
     if(tiles.length>=100)throw new Error('Panel viewport capture exceeded 100 tiles');
-    await element.evaluate((el,target)=>{
-      const parent=document.querySelector('[data-bioetl-panel-scroll]');
-      const p=parent.getBoundingClientRect(),r=el.getBoundingClientRect();
-      // Sticky/fixed chrome outside the panel only — ignore the panel header itself.
-      const top=[...parent.querySelectorAll('*')].reduce((edge,node)=>{
-        if(node===el || el.contains(node))return edge;
-        const b=node.getBoundingClientRect(),style=getComputedStyle(node);
-        return ['sticky','fixed'].includes(style.position) && b.top>=0 && b.top<innerHeight/2 && b.width>innerWidth/2 ? Math.max(edge,b.bottom):edge;
-      },Math.max(0,p.top));
-      parent.scrollTop+=r.top-top+target;
-    },target);
+    await element.evaluate(measurePanelTile, target);
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    const geometry=await element.evaluate(el=>{
-      const r=el.getBoundingClientRect();
-      const parent=document.querySelector('[data-bioetl-panel-scroll]'),p=parent.getBoundingClientRect();
-      const top=[...parent.querySelectorAll('*')].reduce((edge,node)=>{
-        if(node===el || el.contains(node))return edge;
-        const style=getComputedStyle(node),b=node.getBoundingClientRect();
-        return ['sticky','fixed'].includes(style.position) && b.top>=0 && b.top<innerHeight/2 && b.width>innerWidth/2 ? Math.max(edge,b.bottom):edge;
-      },Math.max(0,p.top));
-      const y=Math.max(top,r.top),bottom=Math.min(innerHeight,p.bottom,r.bottom);
-      return {x:r.x,y,width:r.width,height:bottom-y,offset:y-r.top,totalHeight:r.height};
-    });
+    const geometry = await element.evaluate(measurePanelTile, null);
     if(geometry.height<=0 || geometry.x<0)throw new Error('Panel tile is not visible');
     const covered=tiles.length ? tiles.at(-1).offset+tiles.at(-1).cssHeight:0;
     if(geometry.offset>covered+2 || geometry.offset+geometry.height<=covered)throw new Error('Panel tile coverage has a gap or made no progress');

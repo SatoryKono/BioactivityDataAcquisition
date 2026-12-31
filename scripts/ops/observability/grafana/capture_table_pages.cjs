@@ -372,8 +372,12 @@ async function captureScrollTiles(page, root, {dir,index,outputDir,pngEvidence,t
       const coordinates=positions(size.sh,size.h).flatMap(y=>positions(size.sw,size.w).map(x=>({x,y})));
       await sequential(coordinates, async ({x,y}) => {
         if(tiles.length>=1000)throw new Error('Table scroll capture exceeded 1000 tiles');
-        await grid.evaluate((el,{x,y})=>{el.scrollLeft=x;el.scrollTop=y;},{x,y});
-        await page.waitForTimeout(150);
+        await grid.evaluate(async (el, {x, y}) => {
+          el.scrollLeft = x;
+          el.scrollTop = y;
+          // Let the virtualized grid apply the scroll event and paint the new rows.
+          await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        }, {x, y});
         // Tile PNG must match recorded scroll offsets before Inspect moves the grid.
         const file=path.join(dir,`page-${index}-scroll-${tiles.length+1}.png`);
         const {evidence, bytes} = await captureObservedTable(page, root, {file, timeout, observe});

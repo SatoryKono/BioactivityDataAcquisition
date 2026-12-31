@@ -445,3 +445,95 @@ const page = {
             data.extend(png[offset + 8 : offset + 8 + size])
         offset += 12 + size
     assert zlib.decompress(data) == b"".join(i.to_bytes(5, "big") for i in range(42538))
+
+
+@pytest.mark.parametrize("shift", [-10, 0, 12])
+def test_tall_panel_remeasures_toolbar_without_laying_out_cells(tmp_path, shift):
+    """Both pre-scroll and post-paint geometry matter, including on failure."""
+    script = r"""
+const fs = require('node:fs'), path = require('node:path');
+const {captureTallPanel} = require(process.argv[1]);
+const dest = process.argv[2], shift = Number(process.argv[3]);
+global.innerHeight = 400;
+global.innerWidth = 800;
+global.requestAnimationFrame = cb => setImmediate(cb);
+global.getComputedStyle = node => node;
+const clips = [];
+const toolbar = position => ({
+  position, getBoundingClientRect: () => ({
+    top: 20, bottom: 70 + (parent.scrollTop > 0 ? shift : 0), width: 800,
+  }),
+});
+const cell = {
+  position: 'relative',
+  getBoundingClientRect() {throw Error('Measured a non-positioned cell');},
+};
+const header = {...cell, position: 'sticky'};
+const parent = {
+  dataset: {}, scrollTop: 0, scrollLeft: 7, clientHeight: 380, scrollHeight: 900,
+  overflowY: 'auto',
+  getBoundingClientRect: () => ({top: 20, bottom: 400}),
+  querySelectorAll: () => [
+    panel, cell, header, toolbar(clips.length ? 'fixed' : 'sticky'),
+    {position:'fixed', getBoundingClientRect: () => ({width:400, top:10, bottom:350})},
+  ],
+};
+const panel = {
+  parentElement: parent, contains: node => node === header,
+  getBoundingClientRect: () => ({
+    x: 4, width: 700, top: 100 - parent.scrollTop,
+    bottom: 720 - parent.scrollTop, height: 620,
+  }),
+};
+global.document = {querySelector: () => parent};
+const element = {evaluate: async (fn, arg) => fn(panel, arg)};
+const page = {
+  evaluate: async (fn, arg) => fn(arg),
+  context: () => ({newPage: async () => ({
+    evaluate: async (_, {images}) => images[0], close: async () => {},
+  })}),
+};
+async function capture(_, options) {
+  clips.push(options.clip);
+  const b = Buffer.alloc(24);
+  b.writeUInt32BE(options.clip.width, 16);
+  b.writeUInt32BE(options.clip.height, 20);
+  fs.writeFileSync(options.path, b);
+  return b;
+}
+(async () => {
+  const options = {path:path.join(dest,'panel.png')};
+  let outcome;
+  try {
+    const result = await captureTallPanel(page, element, options, capture);
+    outcome = result.viewportTiles.map(t => [t.offset, t.cssHeight]);
+  } catch (error) {
+    if (!error.message.includes('coverage has a gap')) throw error;
+    outcome = 'gap';
+  }
+  if (parent.scrollTop || parent.scrollLeft !== 7 || 'bioetlPanelScroll' in parent.dataset)
+    throw Error('Scroll state leaked');
+  console.log(JSON.stringify({outcome, top: clips.map(c => c.y)}));
+})();
+"""
+    result = subprocess.run(
+        [
+            "node",
+            "-e",
+            script,
+            str(COMPOSITOR.with_name("capture_tall_panel.cjs")),
+            str(tmp_path),
+            str(shift),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stderr
+    expected = (
+        {"outcome": "gap", "top": []}
+        if shift > 0
+        else {"outcome": [[0, 330], [329, 291]], "top": [70, 70 + shift]}
+    )
+    assert json.loads(result.stdout) == expected
