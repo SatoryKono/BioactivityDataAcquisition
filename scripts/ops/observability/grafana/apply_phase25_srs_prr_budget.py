@@ -27,6 +27,7 @@ from typing import Any
 
 from scripts.ops.observability.grafana._gr_db_corrections import (
     _DQ_ACCOUNTING_INPUTS,
+    _DQ_COUNT_GUIDANCE,
     _override,
 )
 from scripts.ops.observability.grafana._provider_evidence_columns import (
@@ -1548,7 +1549,7 @@ def _add_dq_ledger_outcomes(data: dict[str, Any]) -> None:
                 "SELECTED RUN · Ledger counts in records from Inspect Processed Records "
                 "(9403). Excluded means excluded by contract. Dedup basis marks a "
                 "calculated Silver difference with ≈. Inspect cells for full evidence. "
-                "SELECT RUN in Run Explorer. UNKNOWN means missing evidence. N/A means "
+                f"SELECT RUN in Run Explorer. {_DQ_COUNT_GUIDANCE} N/A means "
                 "inapplicable. Conflict means SELECTOR CONFLICT — correct selection. "
                 "No run means RUN NOT FOUND. Missing means MANIFEST MISSING. Timeout, "
                 "Busy and Error indicate SOURCE TIMEOUT, SOURCE QUEUE and SOURCE ERROR. "

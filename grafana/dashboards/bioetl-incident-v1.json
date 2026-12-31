@@ -9629,7 +9629,7 @@
             "x": 0,
             "y": 37,
             "w": 24,
-            "h": 7
+            "h": 9
           },
           "id": 2460,
           "options": {
@@ -9796,7 +9796,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 44,
+            "y": 46,
             "w": 24,
             "h": 10
           },
@@ -9846,7 +9846,7 @@
           "title": "Review Runtime Escalation",
           "gridPos": {
             "x": 0,
-            "y": 54,
+            "y": 56,
             "w": 24,
             "h": 3
           },
@@ -9913,7 +9913,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 57,
+            "y": 59,
             "w": 12,
             "h": 4
           },
@@ -10025,7 +10025,7 @@
           },
           "gridPos": {
             "x": 12,
-            "y": 57,
+            "y": 59,
             "w": 12,
             "h": 4
           },
@@ -10147,7 +10147,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 61,
+            "y": 63,
             "w": 10,
             "h": 6
           },
@@ -10322,7 +10322,7 @@
           },
           "gridPos": {
             "x": 10,
-            "y": 61,
+            "y": 63,
             "w": 14,
             "h": 6
           },
@@ -10401,7 +10401,7 @@
           "description": "TIME RANGE · Shows selected-range stage lag in seconds for Pipeline, Run Type, and Stage. No data means no emitted lag samples or unavailable telemetry, never zero lag. Use Worst Stage Lag and current blockers for severity",
           "gridPos": {
             "x": 0,
-            "y": 67,
+            "y": 69,
             "w": 24,
             "h": 10
           },
@@ -10812,7 +10812,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 77,
+            "y": 79,
             "w": 24,
             "h": 9
           },
@@ -10956,7 +10956,7 @@
           },
           "gridPos": {
             "x": 0,
-            "y": 86,
+            "y": 88,
             "w": 24,
             "h": 3
           },

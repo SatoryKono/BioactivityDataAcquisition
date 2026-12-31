@@ -64,6 +64,16 @@ def _incident_dashboard(profile: str) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize("profile", LAYOUT_PROFILES)
+def test_stage_progress_reserves_space_for_comparison(profile: str) -> None:
+    """At 1366x768 and 200% zoom, h=7 showed one of 126 stages at a time."""
+    row = next(
+        r for r in _collapsed_rows(_incident_dashboard(profile)) if r["id"] == 8813
+    )
+    panel = next(p for p in row_children(row) if p["id"] == 2460)
+    assert panel["gridPos"]["h"] >= 9
+
+
+@pytest.mark.parametrize("profile", LAYOUT_PROFILES)
 def test_incident_detail_rows_fill_each_grid_band(profile: str) -> None:
     """Expanded incident rows should leave no internal gaps or overlaps."""
     for row in _collapsed_rows(_incident_dashboard(profile)):

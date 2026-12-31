@@ -3173,7 +3173,7 @@ _FLEET_CARD_WIDTHS = {
 
 # Stage Progress needs space for several entries per page.
 _FLEET_CARD_MIN_HEIGHTS = {
-    2460: 7,
+    2460: 9,
     # Match the adjacent evidence panel without moving the next band.
     18940: 7,
     908: 6,

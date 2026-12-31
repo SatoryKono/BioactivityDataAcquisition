@@ -92,6 +92,27 @@ def test_context_and_balance_follow_the_same_exact_run(profile: str) -> None:
     assert panels[9406]["gridPos"]["y"] < panels[9403]["gridPos"]["y"]
 
 
+@pytest.mark.parametrize("profile", ["dashboards", "dashboards-adaptive"])
+def test_unknown_counts_explain_rejected_report_evidence(profile: str) -> None:
+    """A saved count can exist even when the ledger cannot be reconciled."""
+    dashboard = load_dashboard(Path("grafana") / profile / _DQ.name)
+    panels = {p["id"]: p for p in get_dashboard_panels(dashboard)}
+    for pid in (9403, 9473):
+        panel = panels[pid]
+        help_text = panel["description"]
+        assert "UNKNOWN means no verified count" in help_text
+        assert "totals do not balance" in help_text
+        assert "Open stage details" in help_text
+        assert "reconciliation" in help_text
+        assert "the value was not recorded" not in help_text
+        (details,) = [
+            link for link in panel["links"] if link["title"] == "Open stage details"
+        ]
+        assert "viewPanel=9460" in details["url"]
+        assert "${run_id:queryparam}" in details["url"]
+    assert panels[9460]["targets"][0]["panelId"] == 9406
+
+
 def test_dq_v2_silver_reject_mismatch_is_background_stat() -> None:
     dashboard = load_dashboard(_DQ)
     assert not any(
