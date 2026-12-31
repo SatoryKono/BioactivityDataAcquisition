@@ -74,6 +74,124 @@ function compositionSlices(surface, tiles) {
   return {canvasHeight, slices};
 }
 
+// The full Incident surface can be taller than a browser canvas and its
+// decoded tiles, canvas backing store and encoded copy can coexist. Keep the
+// small compositor for ordinary captures. For tall surfaces, decode only one
+// viewport at a time and feed the selected rows to a single PNG zlib stream.
+function pngChunk(type, payload) {
+  const chunk = Buffer.alloc(12 + payload.length);
+  chunk.writeUInt32BE(payload.length, 0);
+  chunk.write(type, 4, 4, 'ascii');
+  payload.copy(chunk, 8);
+  const crc = require('node:zlib').crc32(chunk.subarray(4, -4));
+  chunk.writeUInt32BE(crc, chunk.length - 4);
+  return chunk;
+}
+
+async function readScrollBand({image, width, sourceY, height}) {
+  const encoded = Uint8Array.from(atob(image), char => char.codePointAt(0));
+  const img = await createImageBitmap(new Blob([encoded], {type: 'image/png'}));
+  const canvas = document.createElement('canvas');
+  try {
+    if (img.width !== width || sourceY + height > img.height) {
+      throw new Error('Scroll tile dimensions differ from capture geometry');
+    }
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext('2d', {willReadFrequently: true});
+    context.drawImage(img, 0, sourceY, width, height, 0, 0, width, height);
+    const pixels = context.getImageData(0, 0, width, height).data;
+    const stride = width * 4;
+    // Each RGBA scanline starts with the PNG filter byte zero (None).
+    const rows = new Uint8Array((stride + 1) * height);
+    for (let y = 0; y < height; y++) {
+      rows.set(pixels.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
+    }
+    // Bound the Playwright transfer even for high-resolution viewports.
+    const stream = new Blob([rows]).stream().pipeThrough(new CompressionStream('deflate'));
+    const blob = await new Response(stream).blob();
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = () => reject(new Error('Unable to read scroll band', {cause: reader.error}));
+      reader.readAsDataURL(blob);
+    });
+  } finally {
+    canvas.width = 0;
+    img.close();
+  }
+}
+
+async function composeScrollBands(compositor, filePath, tiles, composition) {
+  const {createDeflate, inflateSync} = require('node:zlib');
+  const {pipeline} = require('node:stream/promises');
+  const width = tiles[0].width;
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(composition.canvasHeight, 4);
+  header[8] = 8; // bits per channel
+  header[9] = 6; // truecolour with alpha
+  const png = [Buffer.from('89504e470d0a1a0a', 'hex'), pngChunk('IHDR', header)];
+
+  async function* scanlines() {
+    let written = 0;
+    for (const [i, slice] of composition.slices.entries()) {
+      const {sourceY, destinationY, height} = slice;
+      if (destinationY !== written) throw new Error('Non-contiguous scroll band');
+      if (!height) continue;
+      const file = path.join(path.dirname(filePath), tiles[i].file);
+      const image = await fs.promises.readFile(file, 'base64');
+      const band = await compositor.evaluate(readScrollBand, {image, width, sourceY, height});
+      const length = (width * 4 + 1) * height;
+      const rows = inflateSync(Buffer.from(band, 'base64'), {maxOutputLength: length});
+      if (rows.length !== length) throw new Error('Incomplete scroll band');
+      yield rows;
+      written += height;
+    }
+    if (written !== composition.canvasHeight) throw new Error('Incomplete scroll surface');
+  }
+
+  await pipeline(scanlines, createDeflate(), async chunks => {
+    for await (const bytes of chunks) png.push(pngChunk('IDAT', bytes));
+  });
+  png.push(pngChunk('IEND', Buffer.alloc(0)));
+  await fs.promises.writeFile(filePath, Buffer.concat(png));
+}
+
+async function composeScrollCanvas(compositor, filePath, tiles, composition) {
+  // DOM, accessibility and terminal evidence belongs in the manifest. Passing
+  // it through Playwright again can dwarf the PNGs on fully expanded boards.
+  const width = tiles[0].width;
+  const images = [];
+  for (const tile of tiles) {
+    images.push(await fs.promises.readFile(path.join(path.dirname(filePath), tile.file), 'base64'));
+  }
+  const png = await compositor.evaluate(async ({composition, width, images}) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = composition.canvasHeight;
+    const context = canvas.getContext('2d');
+    for (let i = 0; i < images.length; i++) {
+      const {sourceY, destinationY, height} = composition.slices[i];
+      if (height === 0) continue;
+      const img = new Image();
+      img.src = 'data:image/png;base64,' + images[i];
+      await img.decode();
+      if (img.width !== width || sourceY + height > img.height) {
+        throw new Error('Scroll tile dimensions differ from capture geometry');
+      }
+      context.drawImage(img, 0, sourceY, width, height, 0, destinationY, width, height);
+      img.removeAttribute('src');
+    }
+    const result = canvas.toDataURL('image/png');
+    if (!result.startsWith('data:image/png;base64,')) {
+      throw new Error('Browser could not encode the complete scroll surface');
+    }
+    return result.split(',')[1];
+  }, {composition, width, images});
+  await fs.promises.writeFile(filePath,Buffer.from(png,'base64'));
+}
+
 async function captureScrollSurface(page, {filePath, timeout, pngEvidence, measure, verify}) {
   const surface = await page.evaluate(() => {
     const candidates = [...document.querySelectorAll('*')].filter(el => {
@@ -144,40 +262,17 @@ async function captureScrollSurface(page, {filePath, timeout, pngEvidence, measu
     target=next;
   }
   const composition=compositionSlices(surface,tiles);
-  // DOM, accessibility and terminal evidence belongs in the manifest. Passing
-  // it through Playwright again can dwarf the PNGs on fully expanded boards.
-  const width = tiles[0].width;
-  const images = [];
-  for (const tile of tiles) {
-    images.push(await fs.promises.readFile(path.join(path.dirname(filePath), tile.file), 'base64'));
-  }
-  const compositor=await page.context().newPage();
+  const compositor = await page.context().newPage();
   try {
-    const png = await compositor.evaluate(async ({composition, width, images}) => {
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = composition.canvasHeight;
-      const context = canvas.getContext('2d');
-      for (let i = 0; i < images.length; i++) {
-        const {sourceY, destinationY, height} = composition.slices[i];
-        if (height === 0) continue;
-        const img = new Image();
-        img.src = 'data:image/png;base64,' + images[i];
-        await img.decode();
-        if (img.width !== width || sourceY + height > img.height) {
-          throw new Error('Scroll tile dimensions differ from capture geometry');
-        }
-        context.drawImage(img, 0, sourceY, width, height, 0, destinationY, width, height);
-        img.removeAttribute('src');
-      }
-      const result = canvas.toDataURL('image/png');
-      if (!result.startsWith('data:image/png;base64,')) {
-        throw new Error('Browser could not encode the complete scroll surface');
-      }
-      return result.split(',')[1];
-    }, {composition, width, images});
-    await fs.promises.writeFile(filePath,Buffer.from(png,'base64'));
-  } finally {await compositor.close();}
+    // Limit a single RGBA canvas to 64 MiB, including narrow, tall captures.
+    const height = composition.canvasHeight;
+    const compose = height > 16384 || height * tiles[0].width > 16 * 1024 * 1024
+      ? composeScrollBands
+      : composeScrollCanvas;
+    await compose(compositor, filePath, tiles, composition);
+  } finally {
+    await compositor.close();
+  }
   await page.evaluate(()=>{
     const el=document.querySelector('[data-bioetl-capture-scroll]');el.scrollTop=0;delete el.dataset.bioetlCaptureScroll;
   });

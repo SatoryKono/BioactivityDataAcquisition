@@ -345,3 +345,98 @@ captureScrollSurface(page,{
         "positions": [0, 620, 620 + remainder],
         "height": (1536 + remainder) * scale,
     }
+
+
+@pytest.mark.parametrize("truncate", [False, True])
+def test_tall_surface_uses_one_band_per_viewport(
+    tmp_path: Path, truncate: bool
+) -> None:
+    """Check overlap, final row, the PNG stream and propagation of short bands."""
+    import zlib
+
+    from scripts.ops.observability.grafana.capture_provenance import (
+        png_structure_errors,
+    )
+
+    script = r"""
+const assert = require('node:assert/strict'), fs = require('node:fs');
+const path = require('node:path'), zlib = require('node:zlib');
+const [modulePath, output, truncate] = process.argv.slice(1);
+const {captureScrollSurface} = require(modulePath);
+const surface = {top:0,stickyBottom:0,clientHeight:228,scrollHeight:21269,scale:2};
+const native = require(path.join(path.dirname(modulePath),'native_browser_zoom.cjs'));
+let scrollTop=0, reads=0, closed=false;
+native.capturePageScreenshot = async (_page, options) => {
+  const tile=Buffer.from(String(2 * scrollTop));
+  fs.writeFileSync(options.path, tile);
+  return tile;
+};
+const compositor = {
+  evaluate: async (_fn, band) => {
+    assert.deepEqual(Object.keys(band).sort(), ['height','image','sourceY','width']);
+    assert(band.height <= 456 && band.sourceY + band.height <= 456);
+    const first = Number(Buffer.from(band.image,'base64')) + band.sourceY;
+    const rows = Buffer.alloc(5 * band.height);
+    for (let y=0; y<band.height; y++) rows.writeUInt32BE(first+y, y*5+1);
+    reads++;
+    const bytes = truncate === 'yes' && reads === 2 ? rows.subarray(1) : rows;
+    return zlib.deflateSync(bytes).toString('base64');
+  },
+  close: async () => {closed=true;},
+};
+const page = {
+  evaluate: async (fn,arg) => {
+    const code=fn.toString();
+    if (code.includes('const candidates')) return surface;
+    if (code.includes('el.scrollTop=y')) {
+      scrollTop=Math.min(arg,surface.scrollHeight-surface.clientHeight);
+    }
+    if (code.includes('getBoundingClientRect')) return [];
+    return scrollTop;
+  },
+  waitForTimeout:async()=>{},
+  context:()=>({newPage:async()=>compositor}),
+};
+(async()=>{
+  const result=captureScrollSurface(page,{filePath:output,timeout:2000,
+    pngEvidence:()=>({width:1,height:456}),measure:async()=>({})});
+  if (truncate === 'yes') {
+    await assert.rejects(result,/Incomplete scroll band/);
+    assert(!fs.existsSync(output));
+  } else {
+    assert.equal((await result).tiles.length,125);
+    assert.equal(reads,125);
+  }
+  assert(closed);
+})().catch(e=>{console.error(e);process.exitCode=1;});
+"""
+    target = tmp_path / "tall.png"
+    result = subprocess.run(
+        [
+            "node",
+            "-e",
+            script,
+            str(COMPOSITOR),
+            str(target),
+            "yes" if truncate else "no",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stderr
+    if truncate:
+        assert not target.exists()
+        return
+    png = target.read_bytes()
+    assert png_structure_errors(png) == []
+    assert int.from_bytes(png[16:20], "big") == 1
+    assert int.from_bytes(png[20:24], "big") == 42538
+    data = bytearray()
+    offset = 8
+    while offset < len(png):
+        size = int.from_bytes(png[offset : offset + 4], "big")
+        if png[offset + 4 : offset + 8] == b"IDAT":
+            data.extend(png[offset + 8 : offset + 8 + size])
+        offset += 12 + size
+    assert zlib.decompress(data) == b"".join(i.to_bytes(5, "big") for i in range(42538))
