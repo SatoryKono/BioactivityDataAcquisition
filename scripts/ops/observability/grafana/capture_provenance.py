@@ -158,8 +158,9 @@ def browser_scale_errors(requested: dict, state: dict) -> list[str]:
     ):
         errors.append("device scale mismatch")
     else:
+        layout = state.get("layoutViewport")
         for dimension in ("width", "height"):
-            actual = state.get("layoutViewport", {}).get(dimension)
+            actual = layout.get(dimension) if isinstance(layout, dict) else None
             if (
                 not isinstance(actual, (float, int))
                 or abs(actual * scale - requested["viewport"][dimension]) > 1
@@ -205,14 +206,11 @@ def browser_context_errors(manifest: dict, dashboard: dict) -> list[str]:
     model = dashboard.get("provisionedModel", {})
     context = manifest["capture_context"]
     errors = browser_url_errors(manifest, dashboard)
-    error = preflight._browser_state_error(
-        str(dashboard["uid"]),
-        state,
-        requested_zoom=requested.get("browser_zoom", 0),
-        requested_kiosk=requested.get("kiosk_mode", ""),
-    )
+    error = preflight._browser_state_error(str(dashboard["uid"]), dashboard, requested)
     if error:
         errors.append(error)
+    if not isinstance(state, dict):
+        return errors
     errors.extend(browser_scale_errors(requested, state))
     if dashboard.get("actualTheme") != requested.get("theme"):
         errors.append("actual theme mismatch")

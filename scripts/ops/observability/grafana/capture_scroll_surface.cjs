@@ -244,14 +244,16 @@ async function captureScrollSurface(page, {filePath, timeout, pngEvidence, measu
   const overlap=Math.min(64,Math.floor(visibleHeight/4));
   let target=0;
   for (;;) {
-    let actual=await page.evaluate(y=>{
-      const el=document.querySelector('[data-bioetl-capture-scroll]');el.scrollTop=y;return el.scrollTop;
+    let actual=await page.evaluate(async y=>{
+      const el=document.querySelector('[data-bioetl-capture-scroll]');
+      el.scrollTop=y;
+      // Let scroll listeners and virtualized rows paint before checking the
+      // panels. The bounded terminal checks still guard both sides of each PNG.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return el.scrollTop;
     },target);
     if(actual<=previous)throw new Error(`Dashboard scroll capture stalled at ${actual}; surface=${JSON.stringify(surface)}`);
     previous=actual;
-    // Give remounted Prom panels time to clear the loading aria before the
-    // tile's terminal-state gate starts its bounded poll (GD-28).
-    await page.waitForTimeout(1500);
     const tile = await captureStableTile(page, {tileDir,index:tiles.length,timeout,measure,verify,pngEvidence});
     actual = tile.scrollTop;
     tiles.push({...tile,file:path.relative(path.dirname(filePath),tile.file)});

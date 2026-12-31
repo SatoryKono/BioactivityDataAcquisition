@@ -28,7 +28,12 @@ from scripts.ops.observability.grafana import audit_live_grafana_panels as live_
 from scripts.ops.observability.grafana import (
     rerender_grafana_screenshots as rerender_screenshots,
 )
-from scripts.ops.observability.grafana.capture_provenance import dashboard_directory
+from scripts.ops.observability.grafana.capture_acceptance import native_zoom_matches
+from scripts.ops.observability.grafana.capture_provenance import (
+    browser_scale_errors,
+    dashboard_directory,
+    requested_viewport_valid,
+)
 from scripts.ops.runtime.docker import docker_runtime_preflight as runtime_preflight
 from bioetl.application.services.run_reports.source_identity import (
     IDENTITY_STATE_ALIGNED,
@@ -1097,25 +1102,39 @@ def _validate_browser_context(
     if not isinstance(requested_zoom, int) or not isinstance(requested_kiosk, str):
         return "render manifest lacks requested zoom/kiosk provenance"
     for uid in expected_uids:
-        browser_state = dashboards[uid].get("browserState")
-        error = _browser_state_error(
-            uid,
-            browser_state,
-            requested_zoom=requested_zoom,
-            requested_kiosk=requested_kiosk,
-        )
+        error = _browser_state_error(uid, dashboards[uid], requested)
         if error is not None:
             return error
     return None
 
 
-def _browser_state_error(
-    uid: str,
-    browser_state: object,
-    *,
-    requested_zoom: int,
-    requested_kiosk: str,
-) -> str | None:
+def _native_reflow_matches(dashboard: dict, requested: dict) -> bool:
+    """Bind the browser API reading to the actual capture, without emulation."""
+    state = dashboard["browserState"]
+    proof = dashboard.get("nativeBrowserZoom")
+    model = dashboard.get("provisionedModel")
+    if not isinstance(proof, dict) or not isinstance(model, dict):
+        return False
+    return (
+        state.get("zoomEmulation") is None
+        and state.get("zoomMethod") == proof.get("method")
+        and proof.get("requestedPercent") == requested.get("browser_zoom")
+        and proof.get("browserVersion") == model.get("browserVersion")
+        and requested_viewport_valid({"requested": requested})
+        and native_zoom_matches(dashboard, requested)
+        and not browser_scale_errors(requested, state)
+        and state["layoutViewport"]
+        == {
+            "width": proof["actual"]["innerWidth"],
+            "height": proof["actual"]["innerHeight"],
+        }
+    )
+
+
+def _browser_state_error(uid: str, dashboard: dict, requested: dict) -> str | None:
+    browser_state = dashboard.get("browserState")
+    requested_zoom = requested.get("browser_zoom", 0)
+    requested_kiosk = requested.get("kiosk_mode", "")
     if not isinstance(browser_state, dict):
         return f"render manifest dashboard {uid} lacks actual browser state"
     if browser_state.get("requestedZoom") != requested_zoom:
@@ -1124,6 +1143,12 @@ def _browser_state_error(
         return f"render manifest dashboard {uid} kiosk state drift"
     if browser_state.get("cssZoom") in {None, ""}:
         return f"render manifest dashboard {uid} lacks actual CSS zoom"
+    if "nativeBrowserZoom" in dashboard or "zoomMethod" in browser_state:
+        if not _native_reflow_matches(dashboard, requested):
+            return f"render manifest dashboard {uid} invalid native zoom evidence"
+        return None
+    # Legacy emulated captures have their own provenance. Active matrix
+    # acceptance independently requires the native browser API reading.
     if requested_zoom <= 100:
         return None
     if browser_state.get("zoomEmulation") != (
