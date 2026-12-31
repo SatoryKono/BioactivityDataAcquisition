@@ -47,6 +47,7 @@ pytestmark = pytest.mark.unit
 @pytest.mark.asyncio
 async def test_run_health_server_resolves_quarantine_before_build(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
     order: list[str] = []
     deps = MagicMock(name="deps")
@@ -82,8 +83,9 @@ async def test_run_health_server_resolves_quarantine_before_build(
     monkeypatch.setattr(
         lifecycle._deps, "close_health_server_resources", close_resources
     )
+    monkeypatch.setattr(sys, "pycache_prefix", None)
     monkeypatch.setattr(
-        lifecycle._deps, "build_health_server_pycache_prefix", lambda: Path("/tmp/p")
+        lifecycle._deps, "build_health_server_pycache_prefix", lambda: tmp_path
     )
     monkeypatch.setattr(
         lifecycle._observability, "_start_health_observability", lambda: None
@@ -98,6 +100,7 @@ async def test_run_health_server_resolves_quarantine_before_build(
     with pytest.raises(KeyboardInterrupt):
         await lifecycle._run_health_server("127.0.0.1", 9, start_metrics=False)
 
+    assert sys.pycache_prefix == str(tmp_path)
     assert order.index("get_quarantine") < order.index("build_server")
     assert order.index("get_deps") < order.index("build_server")
 

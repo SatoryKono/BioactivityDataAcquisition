@@ -5,7 +5,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from tests.conftest import _is_wsl
 from tests.helpers.deterministic_ids import deterministic_run_id
 
 from bioetl.infrastructure.storage.run_report_store_adapter import (
@@ -193,8 +192,6 @@ def test_selected_pipeline_does_not_read_foreign_report_identity(
 
 
 def test_catalog_owner_reads_overlap_and_keep_complete_index(tmp_path, monkeypatch):
-    if _is_wsl():
-        pytest.skip("WSL inline thread execution")
     from threading import Barrier
     from bioetl.interfaces.http import _report_selector_options as module
     from bioetl.composition.observability_runtime import create_run_report_store
@@ -287,9 +284,8 @@ def test_manifest_backed_pipeline_does_not_reload_duplicate_reports(
 
 
 @pytest.mark.asyncio
+@pytest.mark.usefixtures("real_to_thread")
 async def test_filter_catalog_reads_overlap_without_losing_options(monkeypatch) -> None:
-    if _is_wsl():
-        pytest.skip("WSL inline to_thread - skipping thread overlap check")
     import asyncio
     from threading import Barrier
     from unittest.mock import AsyncMock, Mock
