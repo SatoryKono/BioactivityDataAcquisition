@@ -267,7 +267,7 @@
       "snapshot_date": "2026-09-11"
     },
     "module_coverage_inventory": {
-      "coverage_xml_sha256": "ce4d6d4553949147c72f598b18e622c04e83f6e1f965802c11ad774ed8f3f8f9",
+      "coverage_xml_sha256": "e3227d4154d1d32b17d4fc9a624ca201ff2f0b6de18003b6a5383a17ef43269c",
       "path": "reports/quality/module-coverage-inventory.json",
       "source_tree_sha256": "717fe5e14d6118ac9466fe165ad40813ecab1cc1a73ea5cc90533dd9e975c273"
     },
