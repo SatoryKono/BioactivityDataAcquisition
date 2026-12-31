@@ -89,7 +89,7 @@ function pngChunk(type, payload) {
 }
 
 async function readScrollBand({image, width, sourceY, height}) {
-  const encoded = Uint8Array.from(atob(image), char => char.charCodeAt(0));
+  const encoded = Uint8Array.from(atob(image), char => char.codePointAt(0));
   const img = await createImageBitmap(new Blob([encoded], {type: 'image/png'}));
   const canvas = document.createElement('canvas');
   try {
@@ -113,7 +113,7 @@ async function readScrollBand({image, width, sourceY, height}) {
     return await new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result.split(',')[1]);
-      reader.onerror = () => reject(reader.error);
+      reader.onerror = () => reject(new Error('Unable to read scroll band', {cause: reader.error}));
       reader.readAsDataURL(blob);
     });
   } finally {
