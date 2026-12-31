@@ -10,7 +10,7 @@ Audited branch: main
 
 Audited commit SHA: `9c4625cfc2587f014e066feed5c84093640c9914`
 
-Evidence surface SHA-256: `e1d88893eb1dd1af9eb029cbeac7fea7dc94e26cbdcf8d519febebf1d8490cd8`
+Evidence surface SHA-256: `82d6496855c1d984152e38dc05ae77ff26c46cd5fae57bd017672c9ca97f14ad`
 
 ## Current evidence summary
 
@@ -44,9 +44,9 @@ Architecture quality integral score: **10.0** (`excellent`)
 
 source_module_count: **2917**
 
-fully_covered: **2611**
+fully_covered: **2612**
 
-partially_covered: **305**
+partially_covered: **304**
 
 no_executable_lines: **1**
 
@@ -74,7 +74,7 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
 {
   "audit_id": "total-tech-debt-main-2026-08-20-r1",
   "audited_commit_sha": "9c4625cfc2587f014e066feed5c84093640c9914",
-  "evidence_surface_sha256": "e1d88893eb1dd1af9eb029cbeac7fea7dc94e26cbdcf8d519febebf1d8490cd8",
+  "evidence_surface_sha256": "82d6496855c1d984152e38dc05ae77ff26c46cd5fae57bd017672c9ca97f14ad",
   "metrics": {
     "architecture_integral_score": 10.0,
     "architecture_interpretation": "excellent",
@@ -90,10 +90,10 @@ Registry: configs/quality/technical_debt_audit_registry.yaml
     ],
     "debt_gate_warn_count": 0,
     "expired_compat_count": 0,
-    "fully_covered_module_count": 2611,
+    "fully_covered_module_count": 2612,
     "layer_violation_count": 0,
     "no_executable_lines_module_count": 1,
-    "partially_covered_module_count": 305,
+    "partially_covered_module_count": 304,
     "source_module_count": 2917,
     "sunset_compat_count": 0,
     "transition_compat_count": 0,
