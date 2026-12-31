@@ -63,6 +63,21 @@ def test_report_without_manifest_is_insufficient() -> None:
     assert "effective_config_hash" not in projection["unknown_checks"]
 
 
+def test_unrecorded_replay_capability_keeps_verified_run_insufficient() -> None:
+    manifest = dict(_PASSING_MANIFEST)
+    del manifest["replay_capability"]
+    projection = project_selected_run_replay_readiness(
+        identity=_PASSING_IDENTITY,
+        manifest=manifest,
+        inventory_present=True,
+        artifact_probes=(_pass_probe(),),
+    )
+    assert projection["verdict"] == INSUFFICIENT
+    assert projection["unknown_checks"] == ["exact_replay_family"]
+    checks = {item["code"]: item for item in projection["checks"]}
+    assert checks["exact_replay_family"]["reason"] == "replay_capability_not_recorded"
+
+
 def test_missing_artifact_blocks_even_when_capability_is_exact() -> None:
     projection = project_selected_run_replay_readiness(
         identity=_PASSING_IDENTITY,

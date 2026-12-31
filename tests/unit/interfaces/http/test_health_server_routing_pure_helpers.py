@@ -62,7 +62,6 @@ from bioetl.interfaces.http._selector_catalog import SelectorCatalog
 from bioetl.interfaces.http.health_server_http_mixin import HealthServerHTTPMixin
 from bioetl.interfaces.http.health_server_routing_mixin import HealthServerRoutingMixin
 from bioetl.interfaces.http.types import HealthResponse
-from tests.conftest import _is_wsl
 
 pytestmark = pytest.mark.unit
 
@@ -357,9 +356,8 @@ async def test_routing_mixin_parses_queries_and_routes_without_sockets(
 
 
 @pytest.mark.asyncio
+@pytest.mark.usefixtures("real_to_thread")
 async def test_metrics_collection_runs_outside_http_event_loop(monkeypatch) -> None:
-    if _is_wsl():
-        pytest.skip("WSL inline to_thread - skipping thread identity check")
     host = _RoutingHost()
     loop_thread = get_ident()
     worker_threads = []

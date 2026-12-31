@@ -45,6 +45,14 @@ def test_registry_rejects_an_unlabeled_family_before_building_normalizers(monkey
         registry.build_reference_identifier_families({})
 
 
+def test_uninstalled_classification_has_no_accepted_taxonomy_values(monkeypatch):
+    monkeypatch.setattr(taxonomy, "classification_install", SimpleNamespace(data=None))
+    values = vocab._publication_taxonomy_vocabulary(
+        "validate_publication_type_unified_taxonomy"
+    )
+    assert values == frozenset()
+
+
 @pytest.mark.parametrize(
     "field", ["publication_type_unified", "publication_subclass", "publication_class"]
 )
