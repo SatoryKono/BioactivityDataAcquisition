@@ -649,7 +649,12 @@ function verifyNativeCatalogCapture(readCatalog, snapshot, classification, expec
   }
 }
 
-async function captureTablePages(page, {dashboard, outputDir, pngEvidence, timeout, readRunCatalog}) {
+async function captureTablePages(page, options) {
+  const {withTableCompositor} = require('./capture_tall_panel.cjs');
+  return withTableCompositor(page, () => collectTablePages(page, options));
+}
+
+async function collectTablePages(page, {dashboard, outputDir, pngEvidence, timeout, readRunCatalog}) {
   // PNG capture may legitimately be unlimited; UI transitions never may be.
   const transitionTimeout = Number.isFinite(timeout) && timeout > 0 ? timeout : 30000;
   const results = [];

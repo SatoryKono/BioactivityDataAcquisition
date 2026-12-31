@@ -2,6 +2,33 @@
 const fs=require('node:fs');
 const crypto=require('node:crypto');
 
+// Reuse only the blank tab, never pixels or canvas state. Each capture
+// evaluates a new composition using the images it just wrote.
+const tableSessions = new WeakMap();
+
+async function withTableCompositor(page, capture) {
+  if (!page.nativeZoomEvidence) return capture();
+  if (tableSessions.has(page)) throw new Error('Table capture already active on this page');
+  const session = {};
+  tableSessions.set(page, session);
+  try {
+    return await capture();
+  } finally {
+    tableSessions.delete(page);
+    await session.compositor?.close();
+  }
+}
+
+async function openCompositor(page, session) {
+  if (!session) return page.context().newPage();
+  if (!session.compositor) {
+    session.compositor = await page.context().newPage();
+    // Keep scroll painting and keyboard pagination on the dashboard tab.
+    await page.bringToFront();
+  }
+  return session.compositor;
+}
+
 // Runs in the browser. Re-read the sticky edge after every scroll because
 // Grafana can mount or move a toolbar between tiles. Measuring the rectangles
 // of thousands of ordinary table cells and chart elements forces layout.
@@ -60,7 +87,8 @@ async function captureTallPanel(page,element,options,capture) {
     },state);
   }
   const images=await Promise.all(tiles.map(tile=>fs.promises.readFile(tile.file).then(b=>b.toString('base64'))));
-  const compositor=await page.context().newPage();
+  const session = tableSessions.get(page);
+  const compositor = await openCompositor(page, session);
   try {
     const data=await compositor.evaluate(async({tiles,images})=>{
       const scale=tiles[0].width/tiles[0].cssWidth;
@@ -73,6 +101,8 @@ async function captureTallPanel(page,element,options,capture) {
     },{tiles,images});
     const bytes=Buffer.from(data,'base64');await fs.promises.writeFile(options.path,bytes);
     bytes.viewportTiles=tiles;return bytes;
-  } finally {await compositor.close();}
+  } finally {
+    if (!session) await compositor.close();
+  }
 }
-module.exports={captureTallPanel};
+module.exports={captureTallPanel, withTableCompositor};

@@ -537,3 +537,84 @@ async function capture(_, options) {
         else {"outcome": [[0, 330], [329, 291]], "top": [70, 70 + shift]}
     )
     assert json.loads(result.stdout) == expected
+
+
+def test_tall_table_compositor_lifetime(tmp_path: Path) -> None:
+    """Each table pass owns at most one blank page, even on failed composition."""
+    script = r"""
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {captureTallPanel, withTableCompositor} = require(process.argv[1]);
+const file = process.argv[2];
+const counts = {opened:0, closed:0, focused:0, composed:0, captures:0};
+const parent = {scrollTop:0, scrollLeft:0, dataset:{}};
+global.document = {scrollingElement:parent, querySelector:()=>parent};
+global.requestAnimationFrame = cb => setImmediate(cb);
+let fail = false;
+const page = {
+  nativeZoomEvidence:{actualFactor:2},
+  evaluate: async (fn,arg) => fn(arg),
+  bringToFront: async () => {counts.focused++;},
+  context: () => ({newPage: async () => {
+    counts.opened++;
+    return {
+      evaluate: async (_, {images}) => {
+        counts.composed++;
+        if (fail) throw Error('composition failed');
+        return images[0];
+      },
+      close: async () => {counts.closed++;},
+    };
+  }}),
+};
+const element = {
+  evaluate: async (fn,arg) => {
+    if (arg === undefined) return fn({parentElement: null});
+    if (arg !== null) return;
+    return {x:1, y:1, width:10, height:10, totalHeight:10, offset:0};
+  },
+};
+const capture = async (_, options) => {
+  const bytes = Buffer.alloc(24, ++counts.captures);
+  bytes.writeUInt32BE(20, 16);
+  bytes.writeUInt32BE(20, 20);
+  fs.writeFileSync(options.path, bytes);
+  return bytes;
+};
+const shot = () => captureTallPanel(page, element, {path:file}, capture);
+(async () => {
+  await withTableCompositor(page, async () => {});
+  assert.equal(counts.opened,0);
+  await withTableCompositor(page, async () => {
+    const first=await shot(), second=await shot();
+    assert.notEqual(first[0], second[0]);
+    assert.equal(counts.opened,1);
+    assert.equal(counts.closed,0);
+    await assert.rejects(withTableCompositor(page, shot),/already active/);
+  });
+  assert.equal(counts.closed,1);
+  fail=true;
+  await assert.rejects(withTableCompositor(page,shot),/composition failed/);
+  assert.equal(counts.closed,2);
+  fail=false;
+  await withTableCompositor(page,shot);
+  assert.deepEqual(counts,{opened:3,closed:3,focused:3,composed:4,captures:4});
+  await shot();
+  assert.equal(counts.opened,4);
+  assert.equal(counts.closed,4);
+})();
+"""
+    result = subprocess.run(
+        [
+            "node",
+            "-e",
+            script,
+            str(COMPOSITOR.with_name("capture_tall_panel.cjs")),
+            str(tmp_path / "panel.png"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stderr
