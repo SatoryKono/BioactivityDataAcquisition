@@ -3012,6 +3012,32 @@ async function renderDashboard(page, dashboard, index, total) {
   console.log(`rendered ${dashboard.uid} -> ${dashboard.file}`);
 }
 
+// A tall dashboard can have hundreds of measured viewports. Serialize each
+// tile separately so even a failed capture can persist its evidence.
+function* manifestChunks(value, pathKeys = ["dashboards", "scrollCapture", "tiles"]) {
+  if (Array.isArray(value)) {
+    yield "[";
+    for (const [index, item] of value.entries()) {
+      if (index) yield ",";
+      yield* manifestChunks(item, pathKeys);
+    }
+    yield "]";
+    return;
+  }
+  const [key, ...rest] = pathKeys;
+  if (!key || value?.[key] === undefined) {
+    yield JSON.stringify(value) ?? "null";
+    return;
+  }
+  const {[key]: children, ...metadata} = value;
+  const header = JSON.stringify(metadata);
+  yield header.slice(0, -1);
+  if (header !== "{}") yield ",";
+  yield JSON.stringify(key) + ":";
+  yield* manifestChunks(children, rest);
+  yield "}";
+}
+
 async function writeManifest(dashboards) {
   const terminalStatuses = dashboards.map(
     (dashboard) => dashboard.terminalStateValidation?.status || "missing",
@@ -3062,7 +3088,7 @@ async function writeManifest(dashboards) {
   };
   await fs.promises.writeFile(
     path.join(CONFIG.outputDir, "render-manifest.json"),
-    `${JSON.stringify(payload, null, 2)}\n`,
+    manifestChunks(payload),
     "utf8",
   );
 }
@@ -3150,6 +3176,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  writeManifest,
   collectPanelTerminalStates,
   createAuthenticatedApiContext,
   disableDashboardAutoRefresh,

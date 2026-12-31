@@ -618,3 +618,57 @@ const shot = () => captureTallPanel(page, element, {path:file}, capture);
         timeout=20,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_manifest_streams_tiles_without_losing_browser_evidence(tmp_path: Path) -> None:
+    """Bound JSON writes by tile size, even on a failed multi-dashboard render."""
+    script = r"""
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+process.env.GRAFANA_SCREENSHOT_OUTPUT_DIR = process.argv[2];
+const {writeManifest} = require(process.argv[1]);
+const label = 'a,"\n\u2603\\'.repeat(1024);
+const tiles = Array.from({length:125}, (_, index) => ({index, label, omitted:undefined}));
+const dashboards = [
+  {uid:'small', scrollCapture:null, terminalStateValidation:{status:'ok'}},
+  {uid:'empty', scrollCapture:{tiles:[]}},
+  {uid:'unstarted'},
+  {uid:'large', scrollCapture:{surface:{overlap:4},tiles},renderStatus:'error',
+   error:'insufficient coverage', tablePagination:[{pages:[1,2]}]},
+];
+const original = fs.promises.writeFile;
+let largest = 0;
+fs.promises.writeFile = (name, source, ...args) => {
+  assert.notEqual(typeof source, 'string', 'the entire manifest is one string');
+  async function* measure() {
+    for await (const part of source) {
+      largest = Math.max(largest, Buffer.byteLength(part));
+      yield part;
+    }
+  }
+  return original(name, measure(), ...args);
+};
+(async () => {
+  await writeManifest(dashboards);
+  const result = JSON.parse(fs.readFileSync(path.join(process.argv[2], 'render-manifest.json')));
+  assert.deepEqual(result.dashboards, JSON.parse(JSON.stringify(dashboards)));
+  assert.equal(result.terminal_state_validation.status,'error');
+  assert.equal(result.terminal_state_validation.dashboards.small,'ok');
+  assert.ok(largest > 0 && largest < 2 * Buffer.byteLength(JSON.stringify(tiles[0])));
+})();
+"""
+    result = subprocess.run(
+        [
+            "node",
+            "-e",
+            script,
+            str(COMPOSITOR.with_name("rerender_grafana_screenshots.cjs")),
+            str(tmp_path),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stderr
