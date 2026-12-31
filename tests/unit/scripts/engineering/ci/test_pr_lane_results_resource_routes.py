@@ -216,6 +216,18 @@ def test_security_backport_inputs_select_executable_security_contracts(
     assert owner in build_shadow_compare([changed], repo_root=root)["selected"]
 
 
+def test_nyc_yaml_compatibility_routes_only_the_shared_plugin_fixture() -> None:
+    root = Path(__file__).resolve().parents[5]
+    fixture = ".github/tooling/nyc-yaml-compat.test.cjs"
+    owner = "tests/architecture/test_residual_osv_9853.py"
+    assert owner in affected_pytest_targets([fixture], repo_root=root)
+    report = build_shadow_compare([fixture], repo_root=root)
+    assert owner in report["selected"]
+    assert report["covers_full_suite"] is False
+    with pytest.raises(ValueError, match="unmapped paths"):
+        build_shadow_compare([fixture + ".unowned"], repo_root=root)
+
+
 def test_static_lifecycle_review_routes_to_registry_and_expiry_owners() -> None:
     root = Path(__file__).resolve().parents[5]
     report = "reports/quality/scripts-lifecycle-static-review-20261222.json"

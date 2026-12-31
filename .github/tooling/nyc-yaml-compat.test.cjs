@@ -23,7 +23,7 @@ async function fixture(callback) {
 }
 
 test('the installed NYC loader uses YAML 4 without the vulnerable formatter', () => {
-  assert.equal(loaderRequire('js-yaml/package.json').version, '4.3.2');
+  assert.equal(loaderRequire('js-yaml/package.json').version, '4.3.3');
   assert.throws(() => consumer.resolve('sprintf-js'), { code: 'MODULE_NOT_FOUND' });
 });
 

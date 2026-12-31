@@ -3683,6 +3683,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/repo_backed/scripts/engineering/ci/test_makefile_benchmark_target.py",
     ),
     "Dockerfile.bioetl": (DOCKER_RUNTIME_CONTRACT_TEST,),
+    ".github/tooling/nyc-yaml-compat.test.cjs": (RESIDUAL_OSV_TEST,),
     "grafana/plugins/eslint-shared-config.mjs": (
         BRACES_BACKPORT_TEST,
         DASHBOARD_SCENES_CONTRACT_TEST,

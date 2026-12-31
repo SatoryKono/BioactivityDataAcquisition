@@ -132,8 +132,8 @@ def test_mermaid_lockfile_keeps_patched_overrides() -> None:
     overrides = pkg["overrides"]
     assert overrides["svgo"] == "3.3.5"
     assert overrides["tar-fs"] == "2.1.5"
-    assert overrides["ws"] == "8.23.1"
-    assert overrides["js-yaml"] == "4.3.2"
+    assert overrides["ws"] == "8.23.4"
+    assert overrides["js-yaml"] == "4.3.3"
     assert overrides["extract-zip"] == "$extract-zip"
 
     packages = _lock_packages(MERMAID_LOCK)
@@ -150,8 +150,8 @@ def test_mermaid_lockfile_keeps_patched_overrides() -> None:
             if path.endswith(f"node_modules/{dependency}")
         } == {version}
     assert packages["node_modules/tar-fs"]["version"] == "2.1.5"
-    assert packages["node_modules/ws"]["version"] == "8.23.1"
-    assert packages["node_modules/js-yaml"]["version"] == "4.3.2"
+    assert packages["node_modules/ws"]["version"] == "8.23.4"
+    assert packages["node_modules/js-yaml"]["version"] == "4.3.3"
 
 
 def test_vendored_extract_zip_validates_symlink_targets() -> None:
@@ -169,8 +169,13 @@ def test_grafana_locks_cover_nested_matchers_and_user_agent_parser(
 ) -> None:
     """Check nested copies as well as the root chosen by npm deduplication."""
     packages = _json(lock_path)["packages"]
-    assert packages["node_modules/minimatch"]["version"] == "11.0.25"
-    for name, expected in (("minimatch", "11.0.25"), ("ua-parser-js", "1.0.42")):
+    for name, expected in (
+        ("minimatch", "11.0.31"),
+        ("ua-parser-js", "1.0.42"),
+        ("glob", "15.0.20"),
+        ("ws", "8.23.4"),
+    ):
+        assert packages[f"node_modules/{name}"]["version"] == expected
         versions = {
             record["version"]
             for path, record in packages.items()
@@ -191,11 +196,13 @@ def test_private_matcher_adapter_uses_fixed_upstream() -> None:
 def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
     """Only the explicit scenes bridge candidate may override the router seam."""
     audited_overrides = {
-        "glob@>=9.0.0 <=14.0.5": "14.0.6",
+        "glob": "$glob",
+        "js-yaml": "4.3.3",
+        "ws": "8.23.4",
         "cross-spawn@^7": "7.1.2",
-        "minimatch@>=7.0.0 <11.0.25": "11.0.25",
+        "minimatch@>=7.0.0 <11.0.31": "11.0.31",
         "ua-parser-js@1.0.41": "1.0.42",
-        "test-exclude": {"minimatch": "11.0.25"},
+        "test-exclude": {"minimatch": "11.0.31"},
         "postcss-selector-parser": "7.1.8",
         "parse5": "8.1.1",  # GHSA-wp8c-jm64-5g84
     }
@@ -206,8 +213,6 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
         "react-router-dom-v5-compat": "$react-router-dom-v5-compat",
         "braces": "$braces",
         "picomatch": "$picomatch",
-        "@istanbuljs/load-nyc-config": {"js-yaml": "4.3.2"},
-        "ws": "8.23.1",
         "websocket-driver": "0.8.3",
     }
     scenes_pkg = _json(SCENES_PKG)
@@ -224,8 +229,6 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
         "braces": "$braces",
         "picomatch": "$picomatch",
         "react-router-dom-v5-compat": "$react-router-dom-v5-compat",
-        "@istanbuljs/load-nyc-config": {"js-yaml": "4.3.2"},
-        "ws": "8.23.1",
         "websocket-driver": "0.8.3",
     }
     # This candidate has a real adapter for Grafana's legacy history contract;
@@ -265,12 +268,10 @@ def test_grafana_plugins_do_not_force_router_or_uuid_majors() -> None:
             if path.endswith("node_modules/parse5")
         } == {audited_overrides["parse5"]}
         assert "nyc-yaml-compat.test.cjs" in package["scripts"]["test:ci"]
-        assert locked["node_modules/js-yaml"]["version"] == "4.3.2"
+        assert locked["node_modules/js-yaml"]["version"] == "4.3.3"
         assert locked["node_modules/cross-spawn"]["version"] == "7.1.2"
-        assert (
-            locked["node_modules/test-exclude/node_modules/glob"]["version"] == "14.0.6"
-        )
-        assert locked["node_modules/ws"]["version"] == "8.23.1"
+        assert package["devDependencies"]["glob"] == "15.0.20"
+        assert "glob" in locked["node_modules/test-exclude"]["dependencies"]
         assert locked["node_modules/websocket-driver"]["version"] == "0.8.3"
         assert not any(key.endswith("/sprintf-js") for key in locked)
         assert not any(
@@ -291,7 +292,7 @@ def test_grafana_locks_remove_vulnerable_legacy_yaml_chain(lock_path: Path) -> N
     """Keep the audited YAML replacement and patched parser/source-map versions."""
     packages = _lock_packages(lock_path)
     expected = {
-        "js-yaml": "4.3.2",
+        "js-yaml": "4.3.3",
         "argparse": "2.0.1",
         "postcss-selector-parser": "7.1.8",
         "source-map-js": "1.2.2",
