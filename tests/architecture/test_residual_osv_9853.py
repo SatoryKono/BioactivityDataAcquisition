@@ -132,8 +132,8 @@ def test_mermaid_lockfile_keeps_patched_overrides() -> None:
     overrides = pkg["overrides"]
     assert overrides["svgo"] == "3.3.5"
     assert overrides["tar-fs"] == "2.1.5"
-    assert overrides["ws"] == "8.23.1"
-    assert overrides["js-yaml"] == "4.3.2"
+    assert overrides["ws"] == "8.23.4"
+    assert overrides["js-yaml"] == "4.3.3"
     assert overrides["extract-zip"] == "$extract-zip"
 
     packages = _lock_packages(MERMAID_LOCK)
@@ -150,8 +150,8 @@ def test_mermaid_lockfile_keeps_patched_overrides() -> None:
             if path.endswith(f"node_modules/{dependency}")
         } == {version}
     assert packages["node_modules/tar-fs"]["version"] == "2.1.5"
-    assert packages["node_modules/ws"]["version"] == "8.23.1"
-    assert packages["node_modules/js-yaml"]["version"] == "4.3.2"
+    assert packages["node_modules/ws"]["version"] == "8.23.4"
+    assert packages["node_modules/js-yaml"]["version"] == "4.3.3"
 
 
 def test_vendored_extract_zip_validates_symlink_targets() -> None:
