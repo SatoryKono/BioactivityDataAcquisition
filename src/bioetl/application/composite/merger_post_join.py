@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from itertools import batched
 from typing import Protocol
 
 import polars as pl
@@ -16,6 +17,9 @@ from bioetl.application.composite.helpers.target_classification_stage import (
     SealIdentity,
     apply_joined_classification,
 )
+from bioetl.application.composite.helpers.target_composite_lineage import (
+    target_protein_coverage,
+)
 from bioetl.domain.composite import EnricherConfig
 from bioetl.domain.composite.cross_validation import CrossValidationStats
 from bioetl.domain.composite.result import (
@@ -24,6 +28,29 @@ from bioetl.domain.composite.result import (
     MergeResult,
 )
 from bioetl.domain.ports import LoggerPort
+
+
+def log_target_protein_coverage(
+    logger: LoggerPort,
+    silver: pl.DataFrame,
+    run_id: str,
+    frames: Mapping[str, pl.DataFrame] | None,
+    results: Mapping[str, DependencyResult] | None,
+) -> None:
+    """Публиковать наблюдение отдельно от DQ и статуса записи Silver."""
+    identity = {"pipeline": "composite_target", "run_id": run_id, "stage": "post_join"}
+    facts, groups = target_protein_coverage(silver, frames, results)
+    if facts["scope_ids"] is not None:
+        for category, ids in groups.items():
+            for batch in batched(ids, 100):
+                logger.debug(
+                    "target_protein_coverage_ids",
+                    **identity,
+                    scope_sha256=facts["scope_sha256"],
+                    category=category,
+                    target_ids=batch,
+                )
+    logger.info("target_protein_coverage", **identity, **facts)
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,6 +222,10 @@ def finalize_post_join_context(
         if stage is not None:
             merged_df = stage.seal_decision(merged_df)
             merged_df = stage.refresh_content_hash(merged_df)
+        if effective_seed_pipeline == "chembl_target":
+            log_target_protein_coverage(
+                host._logger, merged_df, run_id, dependency_dfs, dependency_results
+            )
         records_merged = len(merged_df)
         records_enriched = host._count_enriched_records(
             merged_df,
