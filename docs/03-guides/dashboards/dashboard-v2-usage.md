@@ -25,7 +25,7 @@ navigation contract in [the dashboard index](README.md) and
 3. Open Replay Readiness for the selected run's replay checks; UNKNOWN is not a pass.
 4. Open Data Quality for saved stage count in/count out/percentage. Missing
    denominators are N/A; skipped stages are omitted; recorded zeros are retained.
-5. Use Incident Workspace for CURRENT incidents, GLOBAL alerts and collapsed
+5. Use Incident Workspace for incident triage, GLOBAL alerts and collapsed
    fleet/range workflow diagnostics. This telemetry is not exact-run evidence.
 
 The header bus is on all five dashboards, numbered `1. Run Explorer`,
@@ -80,8 +80,9 @@ Operator triage updates (2026-09-07):
   evaluation age are separate neutral evidence indicators. Baseline PRESENT
   does not prove complete telemetry for the selected pipeline. Empty blockers
   means none observed; confirm telemetry before a health conclusion.
-- Incident Workspace ranks GLOBAL, CURRENT signals at query evaluation time
-  (the selected range end). Pipeline and Run ID do not filter the ranking or
+- Incident Workspace ranks GLOBAL signals at the selected period end in Native.
+  Adaptive uses an independent CURRENT clock for the same ranking.
+  Pipeline and Run ID do not filter the ranking or
   domain suspect details. Only positive signals are active suspects; a missing
   domain universe retains telemetry_gap / UNKNOWN. Rank reflects severity,
   with equal urgency for ties. Confidence remains UNVERIFIED until independent

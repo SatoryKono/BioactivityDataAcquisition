@@ -320,7 +320,8 @@ def test_first_window_scope_banners_name_current_range_and_selected_run() -> Non
         ),
         "bioetl-dq-v2.json": ("SELECTED RUN", "TIME RANGE", "never proves this run"),
         "bioetl-incident-v1.json": (
-            "CURRENT",
+            "PERIOD END SNAPSHOT",
+            "TIME RANGE SNAPSHOT",
             "SELECTED SCOPE",
             "GLOBAL Ranked Suspects",
             "Run ID does not filter",
