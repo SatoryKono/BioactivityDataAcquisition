@@ -61,10 +61,17 @@ captureScrollSurface(page,{
   measure:async()=>{
     if(frames<2)throw new Error('Measured before the scroll was painted');
     frames=0;
-    return {terminalMarker:42};
+    return {terminalMarker:42, text:{pairs:[{scrollTop}]}, graphics:[], canvas:[{pixelData:'xyz'}]};
   },
 }).then(result=>{
   if(!result.tiles.every(t=>t.evidence.terminalMarker===42))throw new Error('Evidence missing from manifest');
+  for (const tile of result.tiles) {
+    const {text, canvas} = tile.evidence;
+    if(text.pairs[0].scrollTop!==tile.scrollTop || canvas[0].pixelData!=='xyz')
+      throw new Error('Measurement belongs to the wrong tile');
+    text.pairs.length=0;
+    if(tile.evidence.text.pairs.length!==1)throw new Error('Retained mutable DOM measurement');
+  }
   if(height>684)throw new Error('Accepted an incomplete container clipped below the viewport');
   const positions=result.tiles.map(tile=>tile.scrollTop);
   if(positions.at(-1)!==maximum)throw new Error(`Missing actual scroll limit: ${positions}`);
@@ -629,7 +636,21 @@ const path = require('node:path');
 process.env.GRAFANA_SCREENSHOT_OUTPUT_DIR = process.argv[2];
 const {writeManifest} = require(process.argv[1]);
 const label = 'a,"\n\u2603\\'.repeat(1024);
-const tiles = Array.from({length:125}, (_, index) => ({index, label, omitted:undefined}));
+const {compactTileEvidence} = require(path.join(path.dirname(process.argv[1]),'capture_scroll_surface.cjs'));
+const source = Array.from({length:125}, (_, index) => ({
+  index, omitted:undefined, evidence:{
+    terminal:{status:'ok'}, typography:{violations:[]}, text:{pairs:[{label,index}]},
+    graphics:index % 2 ? [] : [{ratio:4.51}], canvas:index === 5 ? null : [{pixelData:label}],
+    terminalAfter:{status:index === 124 ? 'error' : 'ok'},
+  },
+}));
+const tiles = source.map(tile => ({...tile, evidence:compactTileEvidence(tile.evidence)}));
+assert.equal(tiles[0].evidence.terminal, source[0].evidence.terminal);
+assert.equal(tiles[0].evidence.typography, source[0].evidence.typography);
+assert.equal(tiles.at(-1).evidence.terminalAfter.status, 'error');
+for (const key of ['text','graphics','canvas']) {
+  assert.notEqual(tiles[0].evidence[key], source[0].evidence[key]);
+}
 const dashboards = [
   {uid:'small', scrollCapture:null, terminalStateValidation:{status:'ok'}},
   {uid:'empty', scrollCapture:{tiles:[]}},
@@ -653,6 +674,7 @@ fs.promises.writeFile = (name, source, ...args) => {
   await writeManifest(dashboards);
   const result = JSON.parse(fs.readFileSync(path.join(process.argv[2], 'render-manifest.json')));
   assert.deepEqual(result.dashboards, JSON.parse(JSON.stringify(dashboards)));
+  assert.deepEqual(result.dashboards.at(-1).scrollCapture.tiles, JSON.parse(JSON.stringify(source)));
   assert.equal(result.terminal_state_validation.status,'error');
   assert.equal(result.terminal_state_validation.dashboards.small,'ok');
   assert.ok(largest > 0 && largest < 2 * Buffer.byteLength(JSON.stringify(tiles[0])));
