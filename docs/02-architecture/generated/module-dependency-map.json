@@ -6,19 +6,19 @@
     "cross_layer_group_edges": 55,
     "cross_layer_group_edges_total": 330,
     "violations": 0,
-    "source_fingerprint": "6c8bcf9c4b1f9d1333c375efbf0432e2d65089c121e2cf7ab61dd8e354a8c5ec"
+    "source_fingerprint": "3cb26bd79a1cb9e163c4b5cacd46c673799b2dcb191defe4516a77b4d80bade0"
   },
   "layer_edges": [
     {
       "source": "application",
       "target": "application",
-      "imports": 1764,
+      "imports": 1765,
       "allowed": true
     },
     {
       "source": "application",
       "target": "domain",
-      "imports": 1227,
+      "imports": 1226,
       "allowed": true
     },
     {
@@ -140,14 +140,14 @@
       "imports": 61
     },
     {
-      "source": "application.composite",
-      "target": "domain.ports",
-      "imports": 58
-    },
-    {
       "source": "application.pipelines",
       "target": "domain.types",
       "imports": 58
+    },
+    {
+      "source": "application.composite",
+      "target": "domain.ports",
+      "imports": 57
     },
     {
       "source": "composition.factories",

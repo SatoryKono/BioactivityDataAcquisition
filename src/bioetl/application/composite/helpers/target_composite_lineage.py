@@ -6,14 +6,12 @@ import hashlib
 import json
 from collections import defaultdict
 from collections.abc import Mapping
-from itertools import batched
 
 import polars as pl
 
 from bioetl.domain.composite.result import DependencyResult, DependencyStatus
 from bioetl.domain.composite.target_classification_hash import TARGET_ID_COLUMNS
 from bioetl.domain.normalization.reference_ids import agreed_target_id
-from bioetl.domain.ports import LoggerPort
 
 
 def materialize_v40_composite_lineage(df: pl.DataFrame) -> pl.DataFrame:
@@ -174,71 +172,47 @@ def _source_index(
 def _measure(
     silver: pl.DataFrame,
     frames: Mapping[str, pl.DataFrame],
-    statuses: dict[str, str],
     facts: dict[str, object],
+    scope: list[str],
 ) -> dict[str, list[str]]:
     groups: dict[str, list[str]] = {name: [] for name in _CATEGORIES}
-    scope = sorted(_index(silver, TARGET_ID_COLUMNS, ()))
-    if not scope:
-        raise ValueError("missing_scope")
-    facts.update(
-        scope_ids=len(scope),
-        scope_sha256=hashlib.sha256(json.dumps(scope).encode()).hexdigest(),
-    )
-    groups["unknown"] = scope
-    if any(status != DependencyStatus.SUCCESS.value for status in statuses.values()):
-        facts["reason"] = "dependency_incomplete"
-        return groups
     fields = (*_JOIN_MAPPING, *_JOIN_VALUES)
     if not set(fields).issubset(silver.columns):
-        facts["reason"] = "missing_silver_columns"
-        return groups
-    try:
-        mappings = _source_index(frames, _MAPPING, "target_id", _MAPPING_FIELDS, scope)
-        accessions = sorted(
-            {
-                accession
-                for rows in mappings.values()
-                for _, accession in rows
-                if isinstance(accession, str)
-            }
-        )
-        proteins = _source_index(
-            frames, _PROTEIN, "accession", PROTEIN_FIELDS, accessions
-        )
-        merged = _index(silver, TARGET_ID_COLUMNS, fields)
-        facts["projection_sha256"] = {
-            _MAPPING: _fingerprint(mappings),
-            _PROTEIN: _fingerprint(proteins),
-            "composite_target": _fingerprint(merged),
+        raise ValueError("missing_silver_columns")
+    mappings = _source_index(frames, _MAPPING, "target_id", _MAPPING_FIELDS, scope)
+    accessions = sorted(
+        {
+            accession
+            for rows in mappings.values()
+            for _, accession in rows
+            if isinstance(accession, str)
         }
-    except (ValueError, TypeError, pl.exceptions.PolarsError) as exc:
-        facts["reason"] = (
-            str(exc) if isinstance(exc, ValueError) else type(exc).__name__
-        )
-        return groups
-    groups["unknown"] = []
+    )
+    proteins = _source_index(frames, _PROTEIN, "accession", PROTEIN_FIELDS, accessions)
+    merged = _index(silver, TARGET_ID_COLUMNS, fields)
+    facts["projection_sha256"] = {
+        _MAPPING: _fingerprint(mappings),
+        _PROTEIN: _fingerprint(proteins),
+        "composite_target": _fingerprint(merged),
+    }
     for key in scope:
         category = _category(merged[key], mappings.get(key, set()), proteins)
         groups[category].append(key)
     return groups
 
 
-def log_target_protein_coverage(
-    logger: LoggerPort,
+def target_protein_coverage(
     silver: pl.DataFrame,
-    run_id: str,
     frames: Mapping[str, pl.DataFrame] | None,
     results: Mapping[str, DependencyResult] | None,
-) -> None:
-    """Публиковать наблюдение отдельно от DQ и статуса записи Silver."""
+) -> tuple[dict[str, object], dict[str, list[str]]]:
+    """Сверить проекции Silver и вернуть факты и группы ID для журнала."""
     statuses = {
         name: result.status.value
         if (result := (results or {}).get(name)) and result.pipeline_name == name
         else "missing"
         for name in (_MAPPING, _PROTEIN)
     }
-    identity = {"pipeline": "composite_target", "run_id": run_id, "stage": "post_join"}
     facts: dict[str, object] = {
         "version": "protein_coverage_v1",
         "layer": "silver",
@@ -251,31 +225,24 @@ def log_target_protein_coverage(
         "numerator": None,
         "denominator": None,
     }
+    scope: list[str] = []
     try:
-        groups = _measure(silver, frames or {}, statuses, facts)
+        scope = sorted(_index(silver, TARGET_ID_COLUMNS, ()))
+        if not scope:
+            raise ValueError("missing_scope")
+        facts.update(
+            scope_ids=len(scope),
+            scope_sha256=hashlib.sha256(json.dumps(scope).encode()).hexdigest(),
+        )
+        if any(
+            status != DependencyStatus.SUCCESS.value for status in statuses.values()
+        ):
+            raise ValueError("dependency_incomplete")
+        groups = _measure(silver, frames or {}, facts, scope)
     except (ValueError, TypeError, pl.exceptions.PolarsError) as exc:
         facts["reason"] = (
             str(exc) if isinstance(exc, ValueError) else type(exc).__name__
         )
-    else:
-        counts = {name: len(ids) for name, ids in groups.items()}
-        facts["counts"] = counts
-        if not counts["unknown"] and not counts["error"]:
-            found = sum(
-                count for name, count in counts.items() if name.startswith("found_")
-            )
-            facts.update(
-                state="MEASURED" if found else "N/A",
-                numerator=counts["found_values"],
-                denominator=found,
-            )
-        for category, ids in groups.items():
-            for batch in batched(ids, 100):
-                logger.debug(
-                    "target_protein_coverage_ids",
-                    **identity,
-                    scope_sha256=facts["scope_sha256"],
-                    category=category,
-                    target_ids=batch,
-                )
-    logger.info("target_protein_coverage", **identity, **facts)
+        groups = {name: [] for name in _CATEGORIES}
+        groups["unknown"] = scope
+    return facts, groups

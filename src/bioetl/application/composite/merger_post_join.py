@@ -16,7 +16,7 @@ from bioetl.application.composite.helpers.target_classification_stage import (
     SealIdentity,
     apply_joined_classification,
 )
-from bioetl.application.composite.helpers.target_composite_lineage import (
+from bioetl.application.composite.merger_metrics_mixin import (
     log_target_protein_coverage,
 )
 from bioetl.domain.composite import EnricherConfig

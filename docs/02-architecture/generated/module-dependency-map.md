@@ -21,8 +21,8 @@ flowchart LR
     infrastructure[infrastructure]
     composition[composition]
     interfaces[interfaces]
-    application -->|1764 OK| application
-    application -->|1227 OK| domain
+    application -->|1765 OK| application
+    application -->|1226 OK| domain
     composition -->|283 OK| application
     composition -->|707 OK| composition
     composition -->|350 OK| domain
@@ -40,8 +40,8 @@ flowchart LR
 
 | From             | To               | Imports | Policy  |
 | ---------------- | ---------------- | ------: | ------- |
-| `application`    | `application`    |    1764 | allowed |
-| `application`    | `domain`         |    1227 | allowed |
+| `application`    | `application`    |    1765 | allowed |
+| `application`    | `domain`         |    1226 | allowed |
 | `composition`    | `application`    |     283 | allowed |
 | `composition`    | `composition`    |     707 | allowed |
 | `composition`    | `domain`         |     350 | allowed |
@@ -68,8 +68,8 @@ flowchart LR
 | `infrastructure.storage`       | `domain.ports`                 |      71 |
 | `composition.bootstrap`        | `application.services`         |      67 |
 | `application.services`         | `domain.ports`                 |      61 |
-| `application.composite`        | `domain.ports`                 |      58 |
 | `application.pipelines`        | `domain.types`                 |      58 |
+| `application.composite`        | `domain.ports`                 |      57 |
 | `composition.factories`        | `application.core`             |      55 |
 | `infrastructure.storage`       | `domain.value_objects`         |      44 |
 | `composition.bootstrap`        | `infrastructure.config`        |      43 |

@@ -4,11 +4,15 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import datetime
+from itertools import batched
 
 import polars as pl
 
+from bioetl.application.composite.helpers.target_composite_lineage import (
+    target_protein_coverage,
+)
 from bioetl.application.composite.join_planner_helpers import parse_pipeline_name
 from bioetl.domain.composite import EnricherConfig, MergeConfig
 from bioetl.domain.composite.result import DependencyResult, EnrichmentResult
@@ -198,3 +202,37 @@ class MergeMetricsRecorderMixin:
 
 
 __all__ = ["MergeMetricsRecorderMixin"]
+
+
+def log_target_protein_coverage(
+    logger: LoggerPort,
+    silver: pl.DataFrame,
+    run_id: str,
+    frames: Mapping[str, pl.DataFrame] | None,
+    results: Mapping[str, DependencyResult] | None,
+) -> None:
+    """Публиковать наблюдение отдельно от DQ и статуса записи Silver."""
+    identity = {"pipeline": "composite_target", "run_id": run_id, "stage": "post_join"}
+    facts, groups = target_protein_coverage(silver, frames, results)
+    if facts["scope_ids"] is not None:
+        counts = {name: len(ids) for name, ids in groups.items()}
+        facts["counts"] = counts
+        if not counts["unknown"] and not counts["error"]:
+            found = sum(
+                count for name, count in counts.items() if name.startswith("found_")
+            )
+            facts.update(
+                state="MEASURED" if found else "N/A",
+                numerator=counts["found_values"],
+                denominator=found,
+            )
+        for category, ids in groups.items():
+            for batch in batched(ids, 100):
+                logger.debug(
+                    "target_protein_coverage_ids",
+                    **identity,
+                    scope_sha256=facts["scope_sha256"],
+                    category=category,
+                    target_ids=batch,
+                )
+    logger.info("target_protein_coverage", **identity, **facts)
