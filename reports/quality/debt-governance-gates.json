@@ -264,8 +264,8 @@
     {
       "current": 167,
       "limit": [
-        169,
-        169
+        167,
+        167
       ],
       "metric": "expired_review_by_count",
       "name": "scripts_review_expiry_ratchet",
@@ -391,7 +391,7 @@
       "status": "pass"
     },
     {
-      "current": 7,
+      "current": 9,
       "limit": 21,
       "metric": "generated_at_age_days",
       "name": "observability_release_review_freshness",
@@ -427,7 +427,7 @@
       "status": "pass"
     },
     {
-      "current": "6d2f72fb37fa2207248fabf250cfe96fffd359ab188c6d1ad05baa0ce209c336",
+      "current": "7964a85fb939afd566d31dd55f4ac1788aae92cd3d25032c6227a60648f31960",
       "limit": "clean remote-main artifact blobs",
       "metric": "baseline_artifact_fingerprint",
       "name": "remote_main_architecture_debt_baseline",
