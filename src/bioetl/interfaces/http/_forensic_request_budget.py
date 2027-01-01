@@ -54,17 +54,16 @@ def _log_stage(request_id: str, endpoint: str, stage: str, elapsed: float) -> No
     )
 
 
-def _log_filter_options_completion(
+def _log_completion(
     request_id: str, endpoint: str, queue_seconds: float, started_at: float
 ) -> None:
-    if endpoint == "/ops/control-plane/filter-options":
-        _LOGGER.info(
-            "forensic_completed request_id=%s endpoint=%s queue_seconds=%.6f operation_seconds=%.6f",
-            request_id,
-            endpoint,
-            queue_seconds,
-            perf_counter() - started_at,
-        )
+    _LOGGER.info(
+        "forensic_completed request_id=%s endpoint=%s queue_seconds=%.6f operation_seconds=%.6f",
+        request_id,
+        endpoint,
+        queue_seconds,
+        perf_counter() - started_at,
+    )
 
 
 class ForensicEndpointUnavailable(RuntimeError):
@@ -211,7 +210,7 @@ async def run_bounded_forensic_operation[ResultT](
             asyncio.shield(operation_task),
             timeout=timeout_seconds,
         )
-        _log_filter_options_completion(request_id, endpoint, queue_seconds, started_at)
+        _log_completion(request_id, endpoint, queue_seconds, started_at)
         return result
     except TimeoutError as exc:
         _LOGGER.warning(

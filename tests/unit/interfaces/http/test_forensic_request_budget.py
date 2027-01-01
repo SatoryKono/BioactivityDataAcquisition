@@ -49,8 +49,9 @@ from bioetl.interfaces.http._forensic_request_budget import (
 pytestmark = pytest.mark.unit
 
 
+@pytest.mark.parametrize("endpoint", ["/ops/control-plane/filter-options", "/renamed"])
 @pytest.mark.asyncio
-async def test_filter_options_success_records_queue_and_operation(caplog) -> None:
+async def test_success_records_queue_and_operation(caplog, endpoint: str) -> None:
     caplog.set_level("INFO")
 
     async def operation() -> str:
@@ -59,7 +60,7 @@ async def test_filter_options_success_records_queue_and_operation(caplog) -> Non
     result = await run_bounded_forensic_operation(
         limiter=asyncio.Semaphore(1),
         operation_factory=operation,
-        endpoint="/ops/control-plane/filter-options",
+        endpoint=endpoint,
     )
     assert result == "result"
     message = next(
@@ -68,6 +69,7 @@ async def test_filter_options_success_records_queue_and_operation(caplog) -> Non
     assert "queue_seconds=" in message
     assert "operation_seconds=" in message
     assert "request_id=" in message
+    assert f"endpoint={endpoint}" in message
 
 
 @pytest.mark.asyncio
@@ -103,7 +105,10 @@ async def test_stage_context_crosses_threads_without_crossing_requests(caplog) -
     for message in messages:
         assert message.split()[2].split("=")[1] == message.split()[3].split("=")[1]
     read("outside_request")
-    assert len(caplog.records) == 2
+    assert (
+        len([r for r in caplog.records if r.getMessage().startswith("forensic_stage")])
+        == 2
+    )
 
 
 @pytest.mark.asyncio
