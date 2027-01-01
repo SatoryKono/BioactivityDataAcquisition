@@ -1040,7 +1040,7 @@ zoom.capturePageScreenshot=async(page,options)=>{
   const b=Buffer.from('inspect');fs.writeFileSync(options.path,b);return b;
 };
 let scrollY=0;
-const tileScrollAtShot=[];
+const tileScrollAtShot=[], painted=[];
 zoom.captureElementScreenshot=async(page,root,options)=>{
   tileScrollAtShot.push(scrollY);
   const b=Buffer.from('tile-'+scrollY);fs.writeFileSync(options.path,b);return b;
@@ -1058,7 +1058,12 @@ const root={
     if(sel.split(',').some(selector=>selector.trim()==='[role="grid"]'))return{count:async()=>1,nth:()=>({
       evaluate:async(fn,arg)=>{
         if(arg===undefined)return {w:100,h:100,sw:100,sh:200,x:0,y:0};
-        scrollY=arg.y;inspecting=null;
+        let frames = 0;
+        global.requestAnimationFrame=cb=>setImmediate(()=>{frames++;cb();});
+        const grid = {scrollLeft:0,scrollTop:scrollY};
+        await fn(grid,arg);
+        if (frames) painted.push(frames);
+        scrollY=grid.scrollTop;inspecting=null;
       },
     })};
     if(sel==='[role="cell"], [role="gridcell"]')return{filter:({hasText})=>{
@@ -1088,6 +1093,7 @@ const page={
     dashboard:{uid:'test',firstWindowPanels:[],tablePanels:[{id:1,type:'table'}]},
     outputDir:process.argv[2],pngEvidence:()=>({bytes:4}),timeout:1000,
   });
+  if (painted.join()!=='2,2,2') throw Error('Tiles captured before repaint');
   console.log(JSON.stringify({results,tileScrollAtShot}));
 })().catch(error=>console.log(JSON.stringify({error:error.message})));
 """

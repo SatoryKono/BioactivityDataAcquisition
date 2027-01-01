@@ -61,10 +61,17 @@ captureScrollSurface(page,{
   measure:async()=>{
     if(frames<2)throw new Error('Measured before the scroll was painted');
     frames=0;
-    return {terminalMarker:42};
+    return {terminalMarker:42, text:{pairs:[{scrollTop}]}, graphics:[], canvas:[{pixelData:'xyz'}]};
   },
 }).then(result=>{
   if(!result.tiles.every(t=>t.evidence.terminalMarker===42))throw new Error('Evidence missing from manifest');
+  for (const tile of result.tiles) {
+    const {text, canvas} = tile.evidence;
+    if(text.pairs[0].scrollTop!==tile.scrollTop || canvas[0].pixelData!=='xyz')
+      throw new Error('Measurement belongs to the wrong tile');
+    text.pairs.length=0;
+    if(tile.evidence.text.pairs.length!==1)throw new Error('Retained mutable DOM measurement');
+  }
   if(height>684)throw new Error('Accepted an incomplete container clipped below the viewport');
   const positions=result.tiles.map(tile=>tile.scrollTop);
   if(positions.at(-1)!==maximum)throw new Error(`Missing actual scroll limit: ${positions}`);
@@ -445,3 +452,245 @@ const page = {
             data.extend(png[offset + 8 : offset + 8 + size])
         offset += 12 + size
     assert zlib.decompress(data) == b"".join(i.to_bytes(5, "big") for i in range(42538))
+
+
+@pytest.mark.parametrize("shift", [-10, 0, 12])
+def test_tall_panel_remeasures_toolbar_without_laying_out_cells(tmp_path, shift):
+    """Both pre-scroll and post-paint geometry matter, including on failure."""
+    script = r"""
+const fs = require('node:fs'), path = require('node:path');
+const {captureTallPanel} = require(process.argv[1]);
+const dest = process.argv[2], shift = Number(process.argv[3]);
+global.innerHeight = 400;
+global.innerWidth = 800;
+global.requestAnimationFrame = cb => setImmediate(cb);
+global.getComputedStyle = node => node;
+const clips = [];
+const toolbar = position => ({
+  position, getBoundingClientRect: () => ({
+    top: 20, bottom: 70 + (parent.scrollTop > 0 ? shift : 0), width: 800,
+  }),
+});
+const cell = {
+  position: 'relative',
+  getBoundingClientRect() {throw Error('Measured a non-positioned cell');},
+};
+const header = {...cell, position: 'sticky'};
+const parent = {
+  dataset: {}, scrollTop: 0, scrollLeft: 7, clientHeight: 380, scrollHeight: 900,
+  overflowY: 'auto',
+  getBoundingClientRect: () => ({top: 20, bottom: 400}),
+  querySelectorAll: () => [
+    panel, cell, header, toolbar(clips.length ? 'fixed' : 'sticky'),
+    {position:'fixed', getBoundingClientRect: () => ({width:400, top:10, bottom:350})},
+  ],
+};
+const panel = {
+  parentElement: parent, contains: node => node === header,
+  getBoundingClientRect: () => ({
+    x: 4, width: 700, top: 100 - parent.scrollTop,
+    bottom: 720 - parent.scrollTop, height: 620,
+  }),
+};
+global.document = {querySelector: () => parent};
+const element = {evaluate: async (fn, arg) => fn(panel, arg)};
+const page = {
+  evaluate: async (fn, arg) => fn(arg),
+  context: () => ({newPage: async () => ({
+    evaluate: async (_, {images}) => images[0], close: async () => {},
+  })}),
+};
+async function capture(_, options) {
+  clips.push(options.clip);
+  const b = Buffer.alloc(24);
+  b.writeUInt32BE(options.clip.width, 16);
+  b.writeUInt32BE(options.clip.height, 20);
+  fs.writeFileSync(options.path, b);
+  return b;
+}
+(async () => {
+  const options = {path:path.join(dest,'panel.png')};
+  let outcome;
+  try {
+    const result = await captureTallPanel(page, element, options, capture);
+    outcome = result.viewportTiles.map(t => [t.offset, t.cssHeight]);
+  } catch (error) {
+    if (!error.message.includes('coverage has a gap')) throw error;
+    outcome = 'gap';
+  }
+  if (parent.scrollTop || parent.scrollLeft !== 7 || 'bioetlPanelScroll' in parent.dataset)
+    throw Error('Scroll state leaked');
+  console.log(JSON.stringify({outcome, top: clips.map(c => c.y)}));
+})();
+"""
+    result = subprocess.run(
+        [
+            "node",
+            "-e",
+            script,
+            str(COMPOSITOR.with_name("capture_tall_panel.cjs")),
+            str(tmp_path),
+            str(shift),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stderr
+    expected = (
+        {"outcome": "gap", "top": []}
+        if shift > 0
+        else {"outcome": [[0, 330], [329, 291]], "top": [70, 70 + shift]}
+    )
+    assert json.loads(result.stdout) == expected
+
+
+def test_tall_table_compositor_lifetime(tmp_path: Path) -> None:
+    """Each table pass owns at most one blank page, even on failed composition."""
+    script = r"""
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {captureTallPanel, withTableCompositor} = require(process.argv[1]);
+const file = process.argv[2];
+const counts = {opened:0, closed:0, focused:0, composed:0, captures:0};
+const parent = {scrollTop:0, scrollLeft:0, dataset:{}};
+global.document = {scrollingElement:parent, querySelector:()=>parent};
+global.requestAnimationFrame = cb => setImmediate(cb);
+let fail = false;
+const page = {
+  nativeZoomEvidence:{actualFactor:2},
+  evaluate: async (fn,arg) => fn(arg),
+  bringToFront: async () => {counts.focused++;},
+  context: () => ({newPage: async () => {
+    counts.opened++;
+    return {
+      evaluate: async (_, {images}) => {
+        counts.composed++;
+        if (fail) throw Error('composition failed');
+        return images[0];
+      },
+      close: async () => {counts.closed++;},
+    };
+  }}),
+};
+const element = {
+  evaluate: async (fn,arg) => {
+    if (arg === undefined) return fn({parentElement: null});
+    if (arg !== null) return;
+    return {x:1, y:1, width:10, height:10, totalHeight:10, offset:0};
+  },
+};
+const capture = async (_, options) => {
+  const bytes = Buffer.alloc(24, ++counts.captures);
+  bytes.writeUInt32BE(20, 16);
+  bytes.writeUInt32BE(20, 20);
+  fs.writeFileSync(options.path, bytes);
+  return bytes;
+};
+const shot = () => captureTallPanel(page, element, {path:file}, capture);
+(async () => {
+  await withTableCompositor(page, async () => {});
+  assert.equal(counts.opened,0);
+  await withTableCompositor(page, async () => {
+    const first=await shot(), second=await shot();
+    assert.notEqual(first[0], second[0]);
+    assert.equal(counts.opened,1);
+    assert.equal(counts.closed,0);
+    await assert.rejects(withTableCompositor(page, shot),/already active/);
+  });
+  assert.equal(counts.closed,1);
+  fail=true;
+  await assert.rejects(withTableCompositor(page,shot),/composition failed/);
+  assert.equal(counts.closed,2);
+  fail=false;
+  await withTableCompositor(page,shot);
+  assert.deepEqual(counts,{opened:3,closed:3,focused:3,composed:4,captures:4});
+  await shot();
+  assert.equal(counts.opened,4);
+  assert.equal(counts.closed,4);
+})();
+"""
+    result = subprocess.run(
+        [
+            "node",
+            "-e",
+            script,
+            str(COMPOSITOR.with_name("capture_tall_panel.cjs")),
+            str(tmp_path / "panel.png"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stderr
+
+
+def test_manifest_streams_tiles_without_losing_browser_evidence(tmp_path: Path) -> None:
+    """Bound JSON writes by tile size, even on a failed multi-dashboard render."""
+    script = r"""
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+process.env.GRAFANA_SCREENSHOT_OUTPUT_DIR = process.argv[2];
+const {writeManifest} = require(process.argv[1]);
+const label = 'a,"\n\u2603\\'.repeat(1024);
+const {compactTileEvidence} = require(path.join(path.dirname(process.argv[1]),'capture_scroll_surface.cjs'));
+const source = Array.from({length:125}, (_, index) => ({
+  index, omitted:undefined, evidence:{
+    terminal:{status:'ok'}, typography:{violations:[]}, text:{pairs:[{label,index}]},
+    graphics:index % 2 ? [] : [{ratio:4.51}], canvas:index === 5 ? null : [{pixelData:label}],
+    terminalAfter:{status:index === 124 ? 'error' : 'ok'},
+  },
+}));
+const tiles = source.map(tile => ({...tile, evidence:compactTileEvidence(tile.evidence)}));
+assert.equal(tiles[0].evidence.terminal, source[0].evidence.terminal);
+assert.equal(tiles[0].evidence.typography, source[0].evidence.typography);
+assert.equal(tiles.at(-1).evidence.terminalAfter.status, 'error');
+for (const key of ['text','graphics','canvas']) {
+  assert.notEqual(tiles[0].evidence[key], source[0].evidence[key]);
+}
+const dashboards = [
+  {uid:'small', scrollCapture:null, terminalStateValidation:{status:'ok'}},
+  {uid:'empty', scrollCapture:{tiles:[]}},
+  {uid:'unstarted'},
+  {uid:'large', scrollCapture:{surface:{overlap:4},tiles},renderStatus:'error',
+   error:'insufficient coverage', tablePagination:[{pages:[1,2]}]},
+];
+const original = fs.promises.writeFile;
+let largest = 0;
+fs.promises.writeFile = (name, source, ...args) => {
+  assert.notEqual(typeof source, 'string', 'the entire manifest is one string');
+  async function* measure() {
+    for await (const part of source) {
+      largest = Math.max(largest, Buffer.byteLength(part));
+      yield part;
+    }
+  }
+  return original(name, measure(), ...args);
+};
+(async () => {
+  await writeManifest(dashboards);
+  const result = JSON.parse(fs.readFileSync(path.join(process.argv[2], 'render-manifest.json')));
+  assert.deepEqual(result.dashboards, JSON.parse(JSON.stringify(dashboards)));
+  assert.deepEqual(result.dashboards.at(-1).scrollCapture.tiles, JSON.parse(JSON.stringify(source)));
+  assert.equal(result.terminal_state_validation.status,'error');
+  assert.equal(result.terminal_state_validation.dashboards.small,'ok');
+  assert.ok(largest > 0 && largest < 2 * Buffer.byteLength(JSON.stringify(tiles[0])));
+})();
+"""
+    result = subprocess.run(
+        [
+            "node",
+            "-e",
+            script,
+            str(COMPOSITOR.with_name("rerender_grafana_screenshots.cjs")),
+            str(tmp_path),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=20,
+    )
+    assert result.returncode == 0, result.stderr

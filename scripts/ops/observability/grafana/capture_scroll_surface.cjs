@@ -1,6 +1,27 @@
 /** Capture a scrolling dashboard without changing its layout viewport. */
 const fs = require('node:fs');
 const path = require('node:path');
+const {deflateSync, inflateSync} = require('node:zlib');
+
+// Preserve the exact JSON sample but release the browser's object graph while
+// the remaining tiles and table pages are captured. Each read is independent.
+function measurementReader(sample) {
+  // Copy out of zlib's allocation so a small sample cannot pin a full chunk.
+  const bytes = Uint8Array.from(deflateSync(JSON.stringify(sample), {level: 1}));
+  return () => JSON.parse(inflateSync(bytes).toString('utf8'));
+}
+
+function compactTileEvidence(evidence) {
+  const snapshot = {...evidence};
+  // Readiness and typography checks still need direct access before the
+  // manifest is written. Only the bulky, write-once measurements are packed.
+  for (const key of ['text', 'graphics', 'canvas']) {
+    if (snapshot[key] != null) {
+      Object.defineProperty(snapshot, key, {enumerable: true, get: measurementReader(snapshot[key])});
+    }
+  }
+  return snapshot;
+}
 
 function visiblePanelGeometryFromDom() {
   return [...document.querySelectorAll('[data-viz-panel-key]')].flatMap(el => {
@@ -31,7 +52,7 @@ async function captureStableTile(page, {tileDir, index, timeout, measure, verify
       {path:file,timeout,animations:'disabled',caret:'hide'});
     if (verify) evidence.terminalAfter = await verify();
     const scrollAfter = await page.evaluate(() => document.querySelector('[data-bioetl-capture-scroll]').scrollTop);
-    const result = {file, ...pngEvidence(bytes), panels, evidence, scrollTop};
+    const result = {file, ...pngEvidence(bytes), panels, evidence: compactTileEvidence(evidence), scrollTop};
     if (tileIsStable(evidence, scrollTop, scrollAfter, verify)) {
       return {...result, rejected};
     }
@@ -280,4 +301,4 @@ async function captureScrollSurface(page, {filePath, timeout, pngEvidence, measu
   });
   return {method:'overlapping vertical tiles; each document row copied once; original tiles retained',surface,overlap,composition,tiles};
 }
-module.exports={captureScrollSurface,compositionSlices};
+module.exports={captureScrollSurface,compactTileEvidence,compositionSlices};
