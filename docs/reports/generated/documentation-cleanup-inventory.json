@@ -98861,6 +98861,34 @@
       "lifecycle": "docs_reports_curated_or_historical_report",
       "outbound_links": 0,
       "owner": "BioETL Team",
+      "path": "docs/reports/dashboard-ux-checks/2027-01-01.md",
+      "recommended_action": "archive-after-migration",
+      "root_doc_kind": null,
+      "section": "reports",
+      "status": "Working",
+      "surface_family": "working",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
+      "diagram_kind": null,
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".md",
+      "freshness": "review-required",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": "docs_reports_curated_or_historical_report",
+      "outbound_links": 0,
+      "owner": "BioETL Team",
       "path": "docs/reports/dashboard-ux-checks/README.md",
       "recommended_action": "archive-after-migration",
       "root_doc_kind": null,
@@ -121853,7 +121881,7 @@
       "active_quality_baseline": 134,
       "closeout_evidence": 169,
       "docs_reports_curated_entrypoint": 2,
-      "docs_reports_curated_or_historical_report": 63,
+      "docs_reports_curated_or_historical_report": 64,
       "docs_reports_generated_or_route_owned": 8,
       "docs_reports_retention_sensitive_evidence": 29,
       "generated_skill_reference_mirror": 19,
@@ -121867,7 +121895,7 @@
       "working_report": 428
     },
     "by_recommended_action": {
-      "archive-after-migration": 493,
+      "archive-after-migration": 494,
       "generate-automatically": 1078,
       "keep": 2750
     },
@@ -121894,7 +121922,7 @@
       "filters": 4,
       "mkdocs.yml": 1,
       "plans": 8,
-      "reports": 840,
+      "reports": 841,
       "security": 2
     },
     "by_status": {
@@ -121902,19 +121930,19 @@
       "Archived": 1554,
       "Canonical": 85,
       "Generated": 1078,
-      "Working": 796
+      "Working": 797
     },
     "by_surface_family": {
       "active": 808,
       "archive": 1554,
       "canonical": 85,
       "generated": 1078,
-      "working": 796
+      "working": 797
     },
     "by_tracking_state": {
-      "tracked": 4321
+      "tracked": 4322
     },
-    "docs_reports_local_count": 102,
+    "docs_reports_local_count": 103,
     "duplicate_group_count": 80,
     "generated_route_count": 77,
     "generated_without_route_count": 214,
@@ -121925,8 +121953,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4321,
+    "total_doc_like": 4322,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4321
+    "total_doc_like_tracked": 4322
   }
 }

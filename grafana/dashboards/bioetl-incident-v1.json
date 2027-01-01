@@ -9962,7 +9962,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. CURRENT · 15m count chip supporting Review Runtime Blockers (9101). This is not a second summary table. Counts active canonical runtime blockers over the last 15 minutes for Pipeline and Run Type. 0=OK only with healthy status and coverage, >=1=CRIT, null=UNKNOWN. Inspect 9101 for owning conditions. TELEMETRY MISSING is not a zero.",
+          "description": "TIME RANGE SNAPSHOT · Evaluated at the selected period end. Counts active blocker signals for Pipeline and Run Type at evaluation time. Each rule has its own lookback window. CRIT means at least one signal is active. Review Runtime Blockers (9101) shows up to three reasons and their individual severity. A zero means OK only with healthy status and complete coverage. Missing telemetry stays UNKNOWN.",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -10049,7 +10049,7 @@
             },
             "bioetlCurrentPresentation": {
               "title": "Monitor Active Blocker Count",
-              "description": "CURRENT · 15m count chip supporting Review Runtime Blockers (9101). This is not a second summary table. Counts active canonical runtime blockers over the last 15 minutes for Pipeline and Run Type. 0=OK only with healthy status and coverage, >=1=CRIT, null=UNKNOWN. Inspect 9101 for owning conditions. TELEMETRY MISSING is not a zero."
+              "description": "CURRENT · Counts active blocker signals for Pipeline and Run Type at evaluation time. Each rule has its own lookback window. CRIT means at least one signal is active. Review Runtime Blockers (9101) shows up to three reasons and their individual severity. A zero means OK only with healthy status and complete coverage. Missing telemetry stays UNKNOWN."
             }
           },
           "targets": [

@@ -753,7 +753,17 @@ Variable handoff policy for dashboard links remains strict and bounded:
   denominator = Bronze input in the same window. Sustained growth = filter /
   quarantine pressure, spike = incident. Next action: `Top Silver Reject
   Reasons` + `bioetl quarantine inspect` (CLI).
-- `runtime.id=16 (Monitor Active Blocker Count)`: CURRENT 15m count chip supporting `9101`; non-zero = active blocker count; `UNKNOWN` means missing current runtime status/blocker telemetry and must not be treated as OK. Next action: runtime blockers table + culprit stage panels, затем file logs under `reports/logs/` при необходимости (no Grafana Loki/Tempo UI).
+- `bioetl-incident-v1`, панель 16 (Monitor Active Blocker Count). Native
+  показывает активные сигналы на конец выбранного периода. В Adaptive
+  время расчёта обновляется независимо от диапазона дашборда. Фильтры
+  Pipeline и Run Type задают область подсчёта. У правил разные интервалы
+  наблюдения. Например, для `no_terminal_run` это 30 минут.
+  Один активный сигнал уже даёт CRIT по порогу счётчика. В панели 9101
+  проверьте тяжесть причин (видны до трёх). Причина может иметь
+  уровень `degraded`. При UNKNOWN проверьте покрытие метрик. Считать ноль
+  признаком нормы можно только при исправном статусе и полном покрытии.
+  Для разбора этапа откройте его диагностику и при необходимости локальные
+  журналы в `reports/logs/`.
 - `runtime.id=9102 (Monitor Coverage)`: evidence fields separate Endpoint
   (`SCRAPING` / `UNAVAILABLE`), expected stage signals, Monitoring quality
   (`OK` / `DEGRADED`) and Rule age in seconds. Rule age is the oldest

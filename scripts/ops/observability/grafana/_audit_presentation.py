@@ -383,7 +383,7 @@ def _native_snapshot_description(panel: dict) -> str:
         + "Evaluated at the selected period end. "
         + panel["description"]
     )
-    if panel["id"] not in {9606, 9491, 2460}:
+    if panel["id"] not in {16, 2460, 9491, 9606}:
         return description
     return (
         description.replace("CURRENT · ", "")
