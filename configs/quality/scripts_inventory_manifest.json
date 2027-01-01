@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-31T14:15:09.141331+00:00",
+  "generated_at": "2027-01-01T14:27:41.409579+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -26369,7 +26369,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_audit_presentation.py",
-          "line": 662,
+          "line": 669,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._evidence_readability import _table"
         },
@@ -26481,7 +26481,7 @@
       "references": [
         {
           "path": "scripts/ops/observability/grafana/_audit_presentation.py",
-          "line": 663,
+          "line": 670,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._incident_alert_history import ("
         },
@@ -26832,7 +26832,7 @@
         },
         {
           "path": "scripts/ops/observability/grafana/_audit_presentation.py",
-          "line": 745,
+          "line": 752,
           "source_group": "scripts",
           "text": "from scripts.ops.observability.grafana._replay_readiness_design import ("
         },
