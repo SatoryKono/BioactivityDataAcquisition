@@ -601,8 +601,9 @@ def test_family_freeze_rejects_canonical_reference_without_matching_owner(
     [
         ("src/bioetl/application/composite/runner_pkg/runner.py", True),
         ("src/bioetl/application/composite/runner_pkg/unregistered.py", False),
+        ("src/bioetl/application/composite/runner.py", False),
     ],
-    ids=["canonical-owner", "same-name-wrong-owner"],
+    ids=["canonical-owner", "same-name-wrong-owner", "same-file-name-wrong-package"],
 )
 def test_composite_runner_registration_is_bound_to_exact_owner(
     relative_path: str, registered: bool
