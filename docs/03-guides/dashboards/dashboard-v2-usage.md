@@ -754,6 +754,13 @@ Variable handoff policy for dashboard links remains strict and bounded:
   denominator = Bronze input in the same window. Sustained growth = filter /
   quarantine pressure, spike = incident. Next action: `Top Silver Reject
   Reasons` + `bioetl quarantine inspect` (CLI).
+- `bioetl-incident-v1`, панель 237 (Monitor Worst Stage Lag). Для выбранных
+  Pipeline и Run Type каждый отсчёт показывает максимум по стадиям за 15 минут.
+  Карточка берёт последнее непустое значение в выбранном диапазоне.
+  При пропусках опроса оно может относиться к более раннему окну.
+  Даже 0 с описывает только полученные образцы. Откройте Inspect Stage Lag
+  (9105), сопоставьте конец графика с концом периода и проверьте пропуски
+  в Prometheus. Без наблюдений во всём диапазоне ожидается UNKNOWN.
 - `bioetl-incident-v1`, панель 16 (Monitor Active Blocker Count). Native
   показывает активные сигналы на конец выбранного периода. В Adaptive
   время расчёта обновляется независимо от диапазона дашборда. Фильтры

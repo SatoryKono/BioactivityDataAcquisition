@@ -9870,7 +9870,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "description": "TIME RANGE · Shows the worst stage lag over the last 15 minutes for Pipeline and Run Type across all stages. Mapping: <300s=OK, 300–899s=WARN, >=900s=CRIT, null=UNKNOWN. No data is missing lag evidence; inspect stage lag and backlog next",
+          "description": "TIME RANGE · Last available 15m maximum across stages for Pipeline and Run Type. <300s=OK, 300–899s=WARN, >=900s=CRIT. No data means UNKNOWN. Gaps can hide higher lag even at 0s. Open Inspect Stage Lag (9105) to check for gaps.",
           "fieldConfig": {
             "defaults": {
               "color": {
