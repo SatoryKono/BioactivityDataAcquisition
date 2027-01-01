@@ -378,16 +378,23 @@ def restore_native_current_presentation(
 
 
 def _native_snapshot_description(panel: dict) -> str:
-    description = (
-        _SNAPSHOT_PREFIX
-        + "Evaluated at the selected period end. "
-        + panel["description"]
-    )
-    if panel["id"] not in {16, 2460, 9491, 9606}:
+    # Preserve the source scope and the Adaptive copy. Only the leading
+    # clock label changes when projecting a query onto the selected end.
+    body = panel["description"]
+    for label, scope in (
+        ("GLOBAL / CURRENT · ", "GLOBAL · "),
+        ("SELECTED SCOPE · CURRENT · ", "SELECTED SCOPE · "),
+        ("CURRENT snapshot · ", ""),
+        ("CURRENT · ", ""),
+    ):
+        if body.startswith(label):
+            body = scope + body.removeprefix(label)
+            break
+    description = _SNAPSHOT_PREFIX + "Evaluated at the selected period end. " + body
+    if panel["id"] not in {2460, 9491, 9606}:
         return description
     return (
-        description.replace("CURRENT · ", "")
-        .replace(", and the historical range", "")
+        description.replace(", and the historical range", "")
         .replace(
             "the historical dashboard range does not set this clock",
             "the selected period end anchors the queries",

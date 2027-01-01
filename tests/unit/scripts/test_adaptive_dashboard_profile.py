@@ -678,6 +678,14 @@ def test_all_native_period_clocks_and_adaptive_current_queries_match_scope() -> 
             _assert_current_queries(current_views[i], original, i)
             expected_scope = "global" if i in global_scope[uid] else "selected"
             assert current_views[i]["clockScope"] == expected_scope
+            assert first["description"].startswith("TIME RANGE SNAPSHOT · ")
+            assert "CURRENT" not in first["description"], (uid, i)
+            assert "CURRENT" in second["description"], (uid, i)
+            if i in global_scope[uid]:
+                assert "GLOBAL" in first["description"].upper()
+                assert "GLOBAL / CURRENT" in second["description"]
+            if uid == "bioetl-incident-v1" and i == 9401:
+                assert "SELECTED SCOPE" in first["description"]
             assert first["gridPos"] == second["gridPos"]
             assert [link["url"] for link in first.get("links", [])] == [
                 link["url"] for link in second.get("links", [])
