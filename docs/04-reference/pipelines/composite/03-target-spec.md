@@ -142,6 +142,49 @@ their existing rules. A name that explicitly qualifies a protein as
 catalytically inactive and a bound EC code are retained together as conflicting
 evidence for review. An official pharmacological class retains its scope.
 
+## UniProt Protein coverage at the Silver boundary
+
+The structured INFO event `target_protein_coverage` describes the finalized
+post-join frame before persistence. Use `run_id`, `stage=post_join`, version
+`protein_coverage_v1` and `scope_sha256` to correlate the DEBUG event
+`target_protein_coverage_ids` (sorted target IDs in batches of up to 100 per
+category). The scope contains distinct ChEMBL target IDs after cross-validation.
+Conflicting target aliases or an empty scope leave the totals unknown.
+`projection_sha256` versions the relevant ID mapping, Protein and composite
+projections by content. Equal projected rows collapse before hashing. These
+digests describe the inputs seen by the merge, without asserting a Delta
+commit or subsequent write.
+
+Match the ID mapping by target ID and the Protein row by the mapped accession.
+Require agreement with the qualified Silver mapping and Protein values.
+The event lists the 25 fields in order: the `protein_function`, `disease_pharma`,
+`ontology_structure` and `protein_properties` groups in the target configuration,
+plus the Silver `publication_count` (non-negative). Only `uniprot.protein.*`
+values count. Zero publications, `reviewed=false` and valid empty collections
+such as serialized `[]` count as present. Accession, technical metadata and
+same-named ID mapping fields supply no value evidence. Composite Gold retains
+an accession anchor and reports `gold=N/A` for this Silver projection.
+
+For example, seven synthetic IDs yield the following partition:
+
+| Category | IDs | Interpretation |
+| --- | ---: | --- |
+| found_values | 3 | Matching record with at least one non-null value |
+| found_no_record | 1 | No row for the accession and all projected values null |
+| found_all_null | 1 | Matching row with every selected value null |
+| not_found | 1 | No mapping |
+| multiple | 1 | Ambiguous mapping, even with Protein values |
+| error | 0 | Mapping error |
+| unknown | 0 | Incomplete or contradictory evidence |
+
+Here `scope_ids=7`, `numerator=3` and `denominator=5` (all three found
+categories). A measured scope without found IDs is N/A. Mapping errors,
+conflicting duplicates, missing projections or incomplete dependencies yield
+UNKNOWN with null numerator and denominator. Check `dependencies` for execution
+status. Coverage describes presence only and assigns no DQ warning, error or
+scientific class. Historical A2/B2 counts used a different 62-column projection
+and require separate physical qualification.
+
 ## Contract References
 
 | Artifact             | Link                                                                                     |

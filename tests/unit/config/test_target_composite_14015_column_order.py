@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock
@@ -10,6 +11,7 @@ import pytest
 import yaml
 
 from bioetl.application.composite.column_service import ColumnOrderService
+from bioetl.application.composite.helpers.target_composite_lineage import PROTEIN_FIELDS
 from bioetl.domain.composite import ColumnGroupConfig, LayerColumnConfig
 
 pytestmark = pytest.mark.unit
@@ -82,3 +84,37 @@ def test_composite_target_layer_filters_keep_v37_classification_order() -> None:
             )
             == expected
         )
+
+
+def test_protein_coverage_projection_matches_silver_and_gold_contracts() -> None:
+    groups, schema = _read_target_groups()
+    selected = {
+        "protein_function",
+        "disease_pharma",
+        "ontology_structure",
+        "protein_properties",
+    }
+    assert selected.issubset(schema["silver"]["include_groups"])
+    fields = [
+        name
+        for group in groups
+        if group["name"] in selected
+        for name in group["fields"]
+    ]
+    assert (*fields, "publication_count") == PROTEIN_FIELDS
+    snapshot = (
+        REPO_ROOT
+        / "tests/contract/silver_schemas/snapshots/uniprot_protein_schema.json"
+    )
+    assert set(PROTEIN_FIELDS).issubset(
+        json.loads(snapshot.read_text(encoding="utf-8"))
+    )
+    for version in ("1.1", "1.7", "2.0"):
+        contract = (
+            REPO_ROOT
+            / f"docs/04-reference/contracts/gold/composite_target_v{version}.json"
+        )
+        properties = json.loads(contract.read_text(encoding="utf-8"))["properties"]
+        assert "uniprot_accession" in properties
+        assert set(PROTEIN_FIELDS).isdisjoint(properties)
+        assert not any(name.startswith("uniprot.protein.") for name in properties)

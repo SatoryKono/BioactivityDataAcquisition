@@ -16,6 +16,9 @@ from bioetl.application.composite.helpers.target_classification_stage import (
     SealIdentity,
     apply_joined_classification,
 )
+from bioetl.application.composite.helpers.target_composite_lineage import (
+    log_target_protein_coverage,
+)
 from bioetl.domain.composite import EnricherConfig
 from bioetl.domain.composite.cross_validation import CrossValidationStats
 from bioetl.domain.composite.result import (
@@ -195,6 +198,10 @@ def finalize_post_join_context(
         if stage is not None:
             merged_df = stage.seal_decision(merged_df)
             merged_df = stage.refresh_content_hash(merged_df)
+        if effective_seed_pipeline == "chembl_target":
+            log_target_protein_coverage(
+                host._logger, merged_df, run_id, dependency_dfs, dependency_results
+            )
         records_merged = len(merged_df)
         records_enriched = host._count_enriched_records(
             merged_df,

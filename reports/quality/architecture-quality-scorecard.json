@@ -269,7 +269,7 @@
     "module_coverage_inventory": {
       "coverage_xml_sha256": "e3227d4154d1d32b17d4fc9a624ca201ff2f0b6de18003b6a5383a17ef43269c",
       "path": "reports/quality/module-coverage-inventory.json",
-      "source_tree_sha256": "717fe5e14d6118ac9466fe165ad40813ecab1cc1a73ea5cc90533dd9e975c273"
+      "source_tree_sha256": "df645ad5f6b0ef63b8b73bdaee73d107eb9e796ba2b3b772f4130e5d15c41842"
     },
     "observability_runtime_cardinality_inventory": {
       "dashboarded_without_declaration_count": 0,
