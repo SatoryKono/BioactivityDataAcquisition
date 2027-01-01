@@ -50,6 +50,27 @@ pytestmark = pytest.mark.unit
 
 
 @pytest.mark.asyncio
+async def test_filter_options_success_records_queue_and_operation(caplog) -> None:
+    caplog.set_level("INFO")
+
+    async def operation() -> str:
+        return "result"
+
+    result = await run_bounded_forensic_operation(
+        limiter=asyncio.Semaphore(1),
+        operation_factory=operation,
+        endpoint="/ops/control-plane/filter-options",
+    )
+    assert result == "result"
+    message = next(
+        r.getMessage() for r in caplog.records if "forensic_completed" in r.getMessage()
+    )
+    assert "queue_seconds=" in message
+    assert "operation_seconds=" in message
+    assert "request_id=" in message
+
+
+@pytest.mark.asyncio
 async def test_stage_context_crosses_threads_without_crossing_requests(caplog) -> None:
     from bioetl.application.observability.control_plane_evidence.timing import (
         evidence_stage,

@@ -23,6 +23,10 @@ endpoints:
     # Workflow/Run Type, and ranks started_at before a global limit.
     # Time filter-options (20 s limit), recent, lookup_run_id and the first
     # visible row separately. The 60 s snapshot TTL bounds freshness only.
+    # Successful bounded filter-options reads log queue_seconds and
+    # operation_seconds; cached responses may not invoke a bounded read.
+    # Measure the complete HTTP response and UI rendering independently.
+    # Recent and exact-search latency targets await owner agreement.
     # Record initial and repeat timings, p50/p95/max and typed errors for
     # each path, including a read across the boundary between generations.
     # Background publication verifies up to three ordinary rows concurrently
