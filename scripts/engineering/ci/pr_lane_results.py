@@ -3638,6 +3638,11 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         "tests/unit/repo_backed/scripts/engineering/ci/test_presubmit_gate.py",
         MYPY_TARGET_CONTRACT_TEST,
     ),
+    "configs/quality/observability_metric_inventory_allowlist.yaml": (
+        "tests/architecture/test_observability_metric_governance.py",
+        "tests/unit/repo_backed/scripts/test_report_observability_metric_inventory_cli.py",
+        "tests/architecture/test_tech_debt_issues_5811_5816_closeout.py",
+    ),
     "configs/quality/debt_scorecard.yaml": (
         "tests/architecture/test_quality_debt_scorecard.py",
     ),

@@ -182,6 +182,22 @@ def test_operator_campaign_docs_route_to_campaign_contract(path: str) -> None:
     )
 
 
+def test_metric_exceptions_select_inventory_and_lifecycle_checks() -> None:
+    """Keep changes to expiring metric entries on the targeted test route."""
+    from scripts.engineering.ci.pr_lane_results import build_shadow_compare
+
+    result = build_shadow_compare(
+        ["configs/quality/observability_metric_inventory_allowlist.yaml"],
+        repo_root=Path(__file__).resolve().parents[5],
+    )
+    assert not result["covers_full_suite"]
+    assert {
+        "tests/architecture/test_observability_metric_governance.py",
+        "tests/unit/repo_backed/scripts/test_report_observability_metric_inventory_cli.py",
+        "tests/architecture/test_tech_debt_issues_5811_5816_closeout.py",
+    } <= set(result["selected"])
+
+
 def test_terminal_observability_contract_paths_route_to_owning_tests() -> None:
     """Exercise the promotion guard for terminal observability configuration."""
     from scripts.engineering.ci.pr_lane_results import build_shadow_compare
