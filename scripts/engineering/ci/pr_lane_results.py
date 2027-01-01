@@ -137,6 +137,9 @@ DASHBOARD_LAYOUT_CONTRACT_TESTS = (
     "tests/integration/test_grafana_dashboard_first_screen_contract.py",
     "tests/integration/test_dashboard_design_consistency.py",
 )
+OBSERVABILITY_METRIC_GOVERNANCE_TEST = (
+    "tests/architecture/test_observability_metric_governance.py"
+)
 GRAFANA_METRIC_SEMANTICS_TEST = (
     "tests/integration/test_grafana_dashboard_metric_semantics.py"
 )
@@ -2021,7 +2024,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         (
             PROMETHEUS_RULES_CONFIG_TEST,
             GRAFANA_METRIC_SEMANTICS_TEST,
-            "tests/architecture/test_observability_metric_governance.py",
+            OBSERVABILITY_METRIC_GOVERNANCE_TEST,
             INCIDENT_RUNBOOK_ALERT_SEMANTICS_TEST,
             "tests/integration/test_prometheus_rules_inc05_partial_telemetry.py",
             "tests/integration/test_incident_panel_130_counter_reset.py",
@@ -2920,7 +2923,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         MODULE_COVERAGE_INVENTORY_FRESHNESS_TESTS,
     ),
     "reports/observability/runtime_cardinality_review_deac-20261222_receipt.json": (
-        "tests/architecture/test_observability_metric_governance.py",
+        OBSERVABILITY_METRIC_GOVERNANCE_TEST,
         "tests/unit/repo_backed/scripts/test_report_observability_metric_inventory_cli.py",
     ),
     "reports/quality/response-body-13160-coverage.xml": (
@@ -3639,7 +3642,7 @@ AFFECTED_TESTS_BY_PATH: dict[str, tuple[str, ...]] = {
         MYPY_TARGET_CONTRACT_TEST,
     ),
     "configs/quality/observability_metric_inventory_allowlist.yaml": (
-        "tests/architecture/test_observability_metric_governance.py",
+        OBSERVABILITY_METRIC_GOVERNANCE_TEST,
         "tests/unit/repo_backed/scripts/test_report_observability_metric_inventory_cli.py",
         "tests/architecture/test_tech_debt_issues_5811_5816_closeout.py",
     ),
