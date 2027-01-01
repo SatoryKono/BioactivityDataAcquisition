@@ -54,6 +54,18 @@ def _log_stage(request_id: str, endpoint: str, stage: str, elapsed: float) -> No
     )
 
 
+def _log_completion(
+    request_id: str, endpoint: str, queue_seconds: float, started_at: float
+) -> None:
+    _LOGGER.info(
+        "forensic_completed request_id=%s endpoint=%s queue_seconds=%.6f operation_seconds=%.6f",
+        request_id,
+        endpoint,
+        queue_seconds,
+        perf_counter() - started_at,
+    )
+
+
 class ForensicEndpointUnavailable(RuntimeError):
     """Typed operator-endpoint failure with an explicit HTTP disposition."""
 
@@ -194,10 +206,12 @@ async def run_bounded_forensic_operation[ResultT](
             completed_task.exception()
 
     try:
-        return await asyncio.wait_for(
+        result = await asyncio.wait_for(
             asyncio.shield(operation_task),
             timeout=timeout_seconds,
         )
+        _log_completion(request_id, endpoint, queue_seconds, started_at)
+        return result
     except TimeoutError as exc:
         _LOGGER.warning(
             "forensic_deadline_exceeded request_id=%s endpoint=%s queue_seconds=%.6f "

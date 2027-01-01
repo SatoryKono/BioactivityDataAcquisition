@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "catalog_ref": "ef9b7ba8de5adbbb634d113205d550a98a4861aa",
+  "source_ref": "a3efd46da8d1708160787960dd7a5efc2d387205",
+  "source_reviews": {
+    "src/bioetl/interfaces/http/_forensic_request_budget.py": "Log successful bounded operations using the existing logger after completion. Resource acquisition, ownership and cleanup remain unchanged."
+  }
+}
