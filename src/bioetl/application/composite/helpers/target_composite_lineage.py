@@ -63,31 +63,16 @@ _MAPPING = "uniprot_idmapping"
 _PROTEIN = "uniprot_protein"
 _MAPPING_FIELDS = ("mapping_status", "uniprot_accession")
 # Четыре группы UniProt из target.yaml и допустимый нулевой счётчик Silver.
+_FIELD_GROUPS = (
+    "function_comment catalytic_activity activity_regulation pathway "
+    "subcellular_location tissue_specificity subunit",
+    "disease_involvement drugbank_ids guidetopharmacology_ids chembl_ids",
+    "go_terms pdb_xrefs interpro_xrefs pfam_xrefs reactome_xrefs keywords",
+    "protein_name gene_primary protein_existence annotation_score reviewed "
+    "sequence_length sequence_mass",
+)
 PROTEIN_FIELDS = (
-    "function_comment",
-    "catalytic_activity",
-    "activity_regulation",
-    "pathway",
-    "subcellular_location",
-    "tissue_specificity",
-    "subunit",
-    "disease_involvement",
-    "drugbank_ids",
-    "guidetopharmacology_ids",
-    "chembl_ids",
-    "go_terms",
-    "pdb_xrefs",
-    "interpro_xrefs",
-    "pfam_xrefs",
-    "reactome_xrefs",
-    "keywords",
-    "protein_name",
-    "gene_primary",
-    "protein_existence",
-    "annotation_score",
-    "reviewed",
-    "sequence_length",
-    "sequence_mass",
+    *(field for group in _FIELD_GROUPS for field in group.split()),
     "publication_count",
 )
 _JOIN_MAPPING = tuple(f"uniprot.idmapping.{name}" for name in _MAPPING_FIELDS)
@@ -245,4 +230,17 @@ def target_protein_coverage(
         )
         groups = {name: [] for name in _CATEGORIES}
         groups["unknown"] = scope
+    if not scope:
+        return facts, groups
+    counts = {name: len(ids) for name, ids in groups.items()}
+    facts["counts"] = counts
+    if not counts["unknown"] and not counts["error"]:
+        found = sum(
+            count for name, count in counts.items() if name.startswith("found_")
+        )
+        facts.update(
+            state="MEASURED" if found else "N/A",
+            numerator=counts["found_values"],
+            denominator=found,
+        )
     return facts, groups

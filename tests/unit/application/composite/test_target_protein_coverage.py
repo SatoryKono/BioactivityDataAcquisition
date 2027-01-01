@@ -8,7 +8,7 @@ import pytest
 from bioetl.application.composite.helpers.target_composite_lineage import (
     PROTEIN_FIELDS,
 )
-from bioetl.application.composite.merger_metrics_mixin import (
+from bioetl.application.composite.merger_post_join import (
     log_target_protein_coverage,
 )
 from bioetl.application.composite.merger_post_join import finalize_post_join_context

@@ -1806,7 +1806,7 @@
     "uuid4_call_sites": 0
   },
   "root": ".",
-  "source_tree_sha256": "a3b4e78fd0f4d639e6d62796f2457582b12ff917ec49f9979567f014a29bf7d8",
+  "source_tree_sha256": "87ec935cb6044bc79e9dbc4f7dcbfefdb4314eabe36808462882945fddac6873",
   "summary": {
     "assertion_branch_reachability_percent": 100.0,
     "assertless_total_candidates": 69,
