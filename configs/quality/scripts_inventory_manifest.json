@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-31T12:36:50.313621+00:00",
+  "generated_at": "2027-01-01T14:26:52.745747+00:00",
   "summary": {
     "total_scripts": 813,
     "status_counts": {
@@ -3888,8 +3888,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the MCP transport wrapper for Code Interpreter while canonical MCP configs route through it; keep it supporting unless it becomes a standalone governed CLI entrypoint."
+      "review_by": "2027-01-15",
+      "next_step": "Retain as the MCP transport wrapper for Code Interpreter while canonical MCP configs route through it; keep it supporting unless it becomes a standalone governed CLI entrypoint. Review 2027-01-01: .mcp.json references this helper. Recheck transport selection and wrapper ownership before changing MCP setup."
     },
     {
       "path": "scripts/ai/mcp/mcp_context7_wrapper.ps1",
@@ -4125,8 +4125,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "mcp_compatibility_wrapper",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the MCP wrapper for Docker server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint."
+      "review_by": "2027-01-15",
+      "next_step": "Retain as the MCP wrapper for Docker server integration; keep it supporting unless it becomes a governed CI workflow or first-class MCP entrypoint. Review 2027-01-01: .mcp.json references this helper. Recheck transport selection and wrapper ownership before changing MCP setup."
     },
     {
       "path": "scripts/ai/mcp/mcp_dockerhub_wrapper.ps1",
@@ -5012,8 +5012,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the MCP check.sh protocol helper. Ten offline tests verified initialization, tool listing, bounded inputs and rejection of unsupported destinations and commands."
+      "review_by": "2027-01-15",
+      "next_step": "Keep the MCP check.sh protocol helper. Ten offline tests verified initialization, tool listing, bounded inputs and rejection of unsupported destinations and commands. Review 2027-01-01: test_protocol_smoke.py covers the contract. Recheck transport selection and wrapper ownership before changing MCP setup."
     },
     {
       "path": "scripts/ai/mcp/public_fetch_wrapper.sh",
@@ -5777,8 +5777,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the protected Python lookup and file access checks internal to the Windows Fetch wrapper."
+      "review_by": "2027-01-15",
+      "next_step": "Keep the protected Python lookup and file access checks internal to the Windows Fetch wrapper. Review 2027-01-01: mcp_fetch_wrapper.ps1 references this helper. Recheck transport selection and wrapper ownership before changing MCP setup."
     },
     {
       "path": "scripts/ai/mcp/support/public_fetch_runtime.py",
@@ -6136,8 +6136,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the helper sourced by the Code Interpreter and mutmut wrappers. Four injected-resolver tests verified paths with spaces, default proxy behavior and environment restoration on success and error."
+      "review_by": "2027-01-15",
+      "next_step": "Keep the helper sourced by the Code Interpreter and mutmut wrappers. Four injected-resolver tests verified paths with spaces, default proxy behavior and environment restoration on success and error. Review 2027-01-01: mcp_code_interpreter_wrapper.ps1 references this helper. Recheck transport selection and wrapper ownership before changing MCP setup."
     },
     {
       "path": "scripts/ai/mcp/support/uv_resolver.sh",
@@ -6197,8 +6197,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the helper sourced by the Code Interpreter and mutmut shell wrappers. Twelve structure checks and three behavioral Git Bash probes verified proxy preservation, explicit clearing and quoted executable selection."
+      "review_by": "2027-01-15",
+      "next_step": "Keep the helper sourced by the Code Interpreter and mutmut shell wrappers. Twelve structure checks and three behavioral Git Bash probes verified proxy preservation, explicit clearing and quoted executable selection. Review 2027-01-01: test_uv_resolver.py covers the contract. Recheck transport selection and wrapper ownership before changing MCP setup."
     },
     {
       "path": "scripts/ai/mcp/test_env_loading.sh",
@@ -6279,8 +6279,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the shared wrapper resolver called by setup_mcp.py. Eight offline tests verified platform selection, deterministic rendering and rejection of retired Grafana and Prometheus aliases."
+      "review_by": "2027-01-15",
+      "next_step": "Keep the shared wrapper resolver called by setup_mcp.py. Eight offline tests verified platform selection, deterministic rendering and rejection of retired Grafana and Prometheus aliases. Review 2027-01-01: setup_mcp.py references this helper. Recheck transport selection and wrapper ownership before changing MCP setup."
     },
     {
       "path": "scripts/ai/opencode/check_agent_headers.py",
@@ -7955,8 +7955,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the shared shell path-helper library sourced by diagram shell tooling (run_diagram_checks.sh, validate_mermaid_syntax.sh); keep it supporting unless it becomes a standalone documented command."
+      "review_by": "2027-02-05",
+      "next_step": "Retain as the shared shell path-helper library sourced by diagram shell tooling (run_diagram_checks.sh, validate_mermaid_syntax.sh); keep it supporting unless it becomes a standalone documented command. Review 2027-01-01: run_diagram_checks.sh references this helper. Recheck the helper alongside its documentation or diagram consumer."
     },
     {
       "path": "scripts/diagrams/fix/add_svg_text_fallback.py",
@@ -8615,8 +8615,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the Git-bound diagram input selector and Mermaid extractor shared by the Docs workflow and shell validator through the canonical scripts.diagrams router. Preserve direct invocation for the already trusted Docs workflow during the pin rollout."
+      "review_by": "2027-02-05",
+      "next_step": "Retain as the Git-bound diagram input selector and Mermaid extractor shared by the Docs workflow and shell validator through the canonical scripts.diagrams router. Preserve direct invocation for the already trusted Docs workflow during the pin rollout. Review 2027-01-01: test_diagram_mermaid_scope.py covers the contract. Recheck the helper alongside its documentation or diagram consumer."
     },
     {
       "path": "scripts/diagrams/mmdc_wrapper.sh",
@@ -9853,8 +9853,8 @@
       ],
       "owner": "@bioetl-docs",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Canonical docs KPI reporter; invoke via python -m scripts.docs check-kpi (#8043)."
+      "review_by": "2027-02-05",
+      "next_step": "Canonical docs KPI reporter; invoke via python -m scripts.docs check-kpi (#8043). Review 2027-01-01: test_docs_internal_bootstrap_governance.py covers the contract. Recheck the helper alongside its documentation or diagram consumer."
     },
     {
       "path": "scripts/docs/checks/verify.py",
@@ -9959,8 +9959,8 @@
       ],
       "owner": "@bioetl-docs",
       "lifecycle_decision": "internal_helper_orphan",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as consolidated bootstrap for scripts.docs checks/matrix modules (#8043)."
+      "review_by": "2027-02-05",
+      "next_step": "Retain as consolidated bootstrap for scripts.docs checks/matrix modules (#8043). Review 2027-01-01: check_docstrings.py references this helper. Recheck the helper alongside its documentation or diagram consumer."
     },
     {
       "path": "scripts/docs/common/markdown.py",
@@ -10782,8 +10782,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the internal projector inventory used by scripts.docs passports and the docs workflow. Both check and check-source passed on the 112-file projection."
+      "review_by": "2027-02-05",
+      "next_step": "Keep the internal projector inventory used by scripts.docs passports and the docs workflow. Both check and check-source passed on the 112-file projection. Review 2027-01-01: test_passport_projector.py covers the contract. Recheck the helper alongside its documentation or diagram consumer."
     },
     {
       "path": "scripts/docs/passports/manual_sidecar.py",
@@ -11005,8 +11005,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the internal projector validator used by scripts.docs passports and the docs workflow. Both check and check-source passed against the current 112-file projection."
+      "review_by": "2027-02-05",
+      "next_step": "Keep the internal projector validator used by scripts.docs passports and the docs workflow. Both check and check-source passed against the current 112-file projection. Review 2027-01-01: projector.py references this helper. Recheck the helper alongside its documentation or diagram consumer."
     },
     {
       "path": "scripts/docs_parity_check.py",
@@ -11735,8 +11735,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the internal CI scheduling/receipt adapter used by pr-required and nightly workflows. Its bounded CLI delegates to pytest and existing validators; it is not a new independent operator or validation entrypoint. Keep policy ownership with the test matrix and existing producer commands."
+      "review_by": "2027-01-22",
+      "next_step": "Retain as the internal CI scheduling/receipt adapter used by pr-required and nightly workflows. Its bounded CLI delegates to pytest and existing validators; it is not a new independent operator or validation entrypoint. Keep policy ownership with the test matrix and existing producer commands. Review 2027-01-01: nightly.yml references this helper. Recheck routing when the required or nightly workflow changes."
     },
     {
       "path": "scripts/engineering/ci/junit_duration_summary.py",
@@ -11845,8 +11845,8 @@
       ],
       "owner": "@bioetl-quality",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the baseline updater helper. Twenty-seven local tests verified JUnit and XML input binding, rejection of invalid data and synthetic measurement exclusion."
+      "review_by": "2027-01-29",
+      "next_step": "Keep the baseline updater helper. Twenty-seven local tests verified JUnit and XML input binding, rejection of invalid data and synthetic measurement exclusion. Review 2027-01-01: test_local_test_telemetry.py covers the contract. Review with the pytest artifact and telemetry contracts."
     },
     {
       "path": "scripts/engineering/ci/mutation_protocol_contracts.py",
@@ -11925,8 +11925,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the N1 shadow partition, mandatory-skip guard, and immutable archive behind python -m scripts.engineering.ci nightly-shadow. Keep it supporting so active_script_count_max does not grow."
+      "review_by": "2027-01-22",
+      "next_step": "Retain as the N1 shadow partition, mandatory-skip guard, and immutable archive behind python -m scripts.engineering.ci nightly-shadow. Keep it supporting so active_script_count_max does not grow. Review 2027-01-01: __main__.py references this helper. Recheck routing when the required or nightly workflow changes."
     },
     {
       "path": "scripts/engineering/ci/pr_gate.py",
@@ -11986,8 +11986,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the classify and aggregate helper used by pr-required.yml. The focused tests verified rename classification and rejection of absent evidence, mixed heads and an empty diff."
+      "review_by": "2027-01-22",
+      "next_step": "Keep the classify and aggregate helper used by pr-required.yml. The focused tests verified rename classification and rejection of absent evidence, mixed heads and an empty diff. Review 2027-01-01: __main__.py references this helper. Recheck routing when the required or nightly workflow changes."
     },
     {
       "path": "scripts/engineering/ci/pr_gate_timing_evidence.py",
@@ -12011,8 +12011,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the read-only GitHub evidence collector imported by the governed report_pr_gate_timing command and its regression tests."
+      "review_by": "2027-01-22",
+      "next_step": "Retain as the read-only GitHub evidence collector imported by the governed report_pr_gate_timing command and its regression tests. Review 2027-01-01: report_pr_gate_timing.py references this helper. Recheck routing when the required or nightly workflow changes."
     },
     {
       "path": "scripts/engineering/ci/pr_lane_results.py",
@@ -12072,8 +12072,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep as the internal result-mapping implementation behind the canonical scripts.engineering.ci pr-lane-results command; do not expose a second workflow CLI surface."
+      "review_by": "2027-01-22",
+      "next_step": "Keep as the internal result-mapping implementation behind the canonical scripts.engineering.ci pr-lane-results command; do not expose a second workflow CLI surface. Review 2027-01-01: pr-required.yml references this helper. Recheck routing when the required or nightly workflow changes."
     },
     {
       "path": "scripts/engineering/ci/presubmit_gate.py",
@@ -12115,8 +12115,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the documented presubmit route. Focused tests verified lint/type/test ordering and failure on a timeout, unsafe ref or empty affected-test selection."
+      "review_by": "2027-01-22",
+      "next_step": "Keep the documented presubmit route. Focused tests verified lint/type/test ordering and failure on a timeout, unsafe ref or empty affected-test selection. Review 2027-01-01: test_presubmit_gate.py covers the contract. Recheck routing when the required or nightly workflow changes."
     },
     {
       "path": "scripts/engineering/ci/publish_docker_image.sh",
@@ -12232,8 +12232,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the run_pytest_resilient supervisor adapter. Six tests verified fresh JUnit evidence, exact exit handling, timeout and redaction of sensitive arguments."
+      "review_by": "2027-01-29",
+      "next_step": "Keep the run_pytest_resilient supervisor adapter. Six tests verified fresh JUnit evidence, exact exit handling, timeout and redaction of sensitive arguments. Review 2027-01-01: run_pytest_resilient.py references this helper. Review with the pytest artifact and telemetry contracts."
     },
     {
       "path": "scripts/engineering/ci/pytest_event_journal.py",
@@ -12324,8 +12324,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the receipt plugin loaded by run_pytest_resilient.py. Ten local nested-pytest tests covered partial execution, head binding, failure propagation and immutable receipts."
+      "review_by": "2027-01-29",
+      "next_step": "Keep the receipt plugin loaded by run_pytest_resilient.py. Ten local nested-pytest tests covered partial execution, head binding, failure propagation and immutable receipts. Review 2027-01-01: test_pytest_receipts.py covers the contract. Review with the pytest artifact and telemetry contracts."
     },
     {
       "path": "scripts/engineering/ci/quality_integral_gate.py",
@@ -12400,8 +12400,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the opt-in pytest fixture plugin consumed by the CircleCI replay-parity lane; it supplies deterministic operational inputs and has no standalone CLI. Keep full byte-level output comparison in the owning lane."
+      "review_by": "2027-01-08",
+      "next_step": "Keep the opt-in pytest input plugin documented for replay parity. Check whether the documented lane is still enabled before relying on it. Review 2027-01-01: ci-workflow-map.md documents the manual path. Confirm retention with the compatibility owner before the next review."
     },
     {
       "path": "scripts/engineering/ci/report_docker_actions_timing.py",
@@ -12443,8 +12443,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the documented docker-timing route. Eight fake GitHub response tests covered build, queue, publish and pagination metrics."
+      "review_by": "2027-01-22",
+      "next_step": "Keep the documented docker-timing route. Eight fake GitHub response tests covered build, queue, publish and pagination metrics. Review 2027-01-01: test_report_docker_actions_timing.py covers the contract. Recheck routing when the required or nightly workflow changes."
     },
     {
       "path": "scripts/engineering/ci/report_gate_platform_matrix.py",
@@ -12468,8 +12468,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the implementation behind python -m scripts.engineering.ci gate-platform-matrix."
+      "review_by": "2027-01-22",
+      "next_step": "Retain as the implementation behind python -m scripts.engineering.ci gate-platform-matrix. Review 2027-01-01: test_gate_platform_matrix.py covers the contract. Recheck routing when the required or nightly workflow changes."
     },
     {
       "path": "scripts/engineering/ci/report_pr_gate_timing.py",
@@ -12505,8 +12505,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the documented pr-gate-timing route. Five fixture-backed tests covered wall duration, timing paths, pagination and sample completeness."
+      "review_by": "2027-01-22",
+      "next_step": "Keep the documented pr-gate-timing route. Five fixture-backed tests covered wall duration, timing paths, pagination and sample completeness. Review 2027-01-01: test_report_pr_gate_timing.py covers the contract. Recheck routing when the required or nightly workflow changes."
     },
     {
       "path": "scripts/engineering/ci/report_quality_debt_weekly.py",
@@ -12644,8 +12644,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the setup-python-uv action helper. Thirteen tests using a substituted uv command confirmed the fixed sync arguments and environment drift rejection."
+      "review_by": "2027-01-22",
+      "next_step": "Keep the setup-python-uv action helper. Thirteen tests using a substituted uv command confirmed the fixed sync arguments and environment drift rejection. Review 2027-01-01: test_sync_control.py covers the contract. Recheck routing when the required or nightly workflow changes."
     },
     {
       "path": "scripts/engineering/ci/test_telemetry_provenance.py",
@@ -12705,8 +12705,8 @@
       ],
       "owner": "@bioetl-quality",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the telemetry baseline provenance helper. Eleven tests combined synthetic Git and mocked GitHub results to exercise squash verification and rejection of forged data."
+      "review_by": "2027-01-29",
+      "next_step": "Keep the telemetry baseline provenance helper. Eleven tests combined synthetic Git and mocked GitHub results to exercise squash verification and rejection of forged data. Review 2027-01-01: update_test_telemetry_baseline.py references this helper. Review with the pytest artifact and telemetry contracts."
     },
     {
       "path": "scripts/engineering/ci/update_test_telemetry_baseline.py",
@@ -13088,8 +13088,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the shared environment detector used by setup_mcp.py and wrappers. Seven tests verified Windows, WSL, Linux and macOS detection and shell selection."
+      "review_by": "2027-02-12",
+      "next_step": "Keep the shared environment detector used by setup_mcp.py and wrappers. Seven tests verified Windows, WSL, Linux and macOS detection and shell selection. Review 2027-01-01: setup_mcp.py references this helper. Verify the shared dev or CI caller before changing command routing."
     },
     {
       "path": "scripts/engineering/common/repo_paths.py",
@@ -13149,8 +13149,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Classify as a shared helper because cli_dispatch.py and many current consumers import it directly. Twenty-three tests covered path containment, loopback URL constraints and argument boundaries."
+      "review_by": "2027-02-12",
+      "next_step": "Classify as a shared helper because cli_dispatch.py and many current consumers import it directly. Twenty-three tests covered path containment, loopback URL constraints and argument boundaries. Review 2027-01-01: cli_dispatch.py references this helper. Verify the shared dev or CI caller before changing command routing."
     },
     {
       "path": "scripts/engineering/common/report_outputs.py",
@@ -13358,8 +13358,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "internal_helper_orphan",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the dependency-light commit-msg checker invoked directly by .pre-commit-config.yaml and pinned by hook_installation.py. Six local tests covered normal, merge, revert, invalid and overlong messages and CLI input."
+      "review_by": "2027-02-12",
+      "next_step": "Keep the dependency-light commit-msg checker invoked directly by .pre-commit-config.yaml and pinned by hook_installation.py. Six local tests covered normal, merge, revert, invalid and overlong messages and CLI input. Review 2027-01-01: hook_installation.py references this helper. Verify the shared dev or CI caller before changing command routing."
     },
     {
       "path": "scripts/engineering/dev/create_pipeline.py",
@@ -13446,8 +13446,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the auxiliary single-package installer dispatched via the dev router install-deps command; keep it supporting because it is not a standalone setup entrypoint."
+      "review_by": "2027-02-12",
+      "next_step": "Retain as the auxiliary single-package installer dispatched via the dev router install-deps command; keep it supporting because it is not a standalone setup entrypoint. Review 2027-01-01: __main__.py references this helper. Verify the shared dev or CI caller before changing command routing."
     },
     {
       "path": "scripts/engineering/dev/metrics_mock_server.py",
@@ -13477,8 +13477,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the Prometheus mock server helper dispatched via the dev router mock-metrics command for local dashboard development; keep it supporting unless mock observability becomes a governed CI surface."
+      "review_by": "2027-02-12",
+      "next_step": "Retain as the Prometheus mock server helper dispatched via the dev router mock-metrics command for local dashboard development; keep it supporting unless mock observability becomes a governed CI surface. Review 2027-01-01: test_metrics_mock_server.py covers the contract. Verify the shared dev or CI caller before changing command routing."
     },
     {
       "path": "scripts/engineering/dev/pretest_guardrails.ps1",
@@ -13508,8 +13508,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "windows_compatibility_wrapper",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the PowerShell bridge invoked by run_pytest.ps1. The wrapper test covered a missing Bash executable and exit 2; the script propagates the Bash guardrail exit status."
+      "review_by": "2027-02-12",
+      "next_step": "Keep the PowerShell bridge invoked by run_pytest.ps1. The wrapper test covered a missing Bash executable and exit 2; the script propagates the Bash guardrail exit status. Review 2027-01-01: run_pytest.ps1 references this helper. Verify the shared dev or CI caller before changing command routing."
     },
     {
       "path": "scripts/engineering/dev/pretest_guardrails.sh",
@@ -13596,8 +13596,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the pytest collection plugin loaded by tests/conftest.py; it has no standalone CLI and owns only the scheduling partition used by governed CI/daily lanes."
+      "review_by": "2027-01-29",
+      "next_step": "Retain as the pytest collection plugin loaded by tests/conftest.py; it has no standalone CLI and owns only the scheduling partition used by governed CI/daily lanes. Review 2027-01-01: generated_artifact_checks.py references this helper. Review with the pytest artifact and telemetry contracts."
     },
     {
       "path": "scripts/engineering/dev/pytest_junit_subtests.py",
@@ -13712,8 +13712,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the quarantine explorer mock API helper dispatched via the dev router mock-quarantine command; keep it supporting unless mock quarantine APIs become a governed CI surface."
+      "review_by": "2027-01-08",
+      "next_step": "Keep the mock-quarantine command for offline diagnostics only. It does not enable the retired monitoring UI. Review 2027-01-01: __main__.py references this helper. Confirm retention with the compatibility owner before the next review."
     },
     {
       "path": "scripts/engineering/dev/run_mypy.ps1",
@@ -14562,8 +14562,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the manual Zed route dispatched by zed_run.py. The isolated main-function probe passed the root import-linter configuration and no-cache flag, and propagated the tool exit code."
+      "review_by": "2027-01-19",
+      "next_step": "Keep the manual Zed route dispatched by zed_run.py. The isolated main-function probe passed the root import-linter configuration and no-cache flag, and propagated the tool exit code. Review 2027-01-01: zed_run.py references this helper. Confirm that the manual entry point or offline test still needs this implementation."
     },
     {
       "path": "scripts/engineering/dev/zed_mypy.py",
@@ -14684,8 +14684,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the manual Zed route dispatched by zed_run.py. The isolated finding probe verified source and whitelist selection, skipped test/private fixtures, and returned failure for a real finding."
+      "review_by": "2027-01-19",
+      "next_step": "Keep the manual Zed route dispatched by zed_run.py. The isolated finding probe verified source and whitelist selection, skipped test/private fixtures, and returned failure for a real finding. Review 2027-01-01: zed_run.py references this helper. Confirm that the manual entry point or offline test still needs this implementation."
     },
     {
       "path": "scripts/engineering/dev/zed_xenon.py",
@@ -14721,8 +14721,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the manual Zed route dispatched by zed_run.py. Its isolated main-function probe verified CI excludes, B/B/A thresholds, repository working directory and exit propagation."
+      "review_by": "2027-01-19",
+      "next_step": "Keep the manual Zed route dispatched by zed_run.py. Its isolated main-function probe verified CI excludes, B/B/A thresholds, repository working directory and exit propagation. Review 2027-01-01: zed_run.py references this helper. Confirm that the manual entry point or offline test still needs this implementation."
     },
     {
       "path": "scripts/engineering/diagnostics/__main__.py",
@@ -15173,8 +15173,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the implementation behind python -m scripts.engineering.ci actions-health and retain the previous direct invocation for compatibility."
+      "review_by": "2027-02-12",
+      "next_step": "Keep the implementation behind python -m scripts.engineering.ci actions-health and retain the previous direct invocation for compatibility. Review 2027-01-01: test_actions_health.py covers the contract. Verify the shared dev or CI caller before changing command routing."
     },
     {
       "path": "scripts/engineering/performance/capture_delta_merge.py",
@@ -15192,8 +15192,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the manual evidence recorder documented in benchmark_provenance.md. Tests with synthetic results verified preservation of raw data and rejection of incomplete execution or an unverified source SHA."
+      "review_by": "2027-01-19",
+      "next_step": "Keep the manual evidence recorder documented in benchmark_provenance.md. Tests with synthetic results verified preservation of raw data and rejection of incomplete execution or an unverified source SHA. Review 2027-01-01: test_capture_delta_merge.py covers the contract. Confirm that the manual entry point or offline test still needs this implementation."
     },
     {
       "path": "scripts/engineering/performance/check_hash.py",
@@ -15562,8 +15562,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the pytest nodeid inventory builder imported by its unit test. It is not routed through python -m scripts.engineering.qa and has no workflow entrypoint. Keep it supporting so active_script_count_max does not grow; promote only after an active slot is freed and the command is on the QA router."
+      "review_by": "2027-01-29",
+      "next_step": "Retain as the pytest nodeid inventory builder imported by its unit test. It is not routed through python -m scripts.engineering.qa and has no workflow entrypoint. Keep it supporting so active_script_count_max does not grow; promote only after an active slot is freed and the command is on the QA router. Review 2027-01-01: test_build_pytest_nodeid_inventory.py covers the contract. Review with the pytest artifact and telemetry contracts."
     },
     {
       "path": "scripts/engineering/qa/calibrate_hotspot_budgets.py",
@@ -17470,8 +17470,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the design-system content contract generator used by PR checks. The exact check passed; tests covered query/column preservation and the limits of exact-run coverage."
+      "review_by": "2027-01-26",
+      "next_step": "Keep the design-system content contract generator used by PR checks. The exact check passed; tests covered query/column preservation and the limits of exact-run coverage. Review 2027-01-01: test_dashboard_content_contract.py covers the contract. Recheck the generated models and dashboard contracts with the next UI release."
     },
     {
       "path": "scripts/engineering/qa/generate_hotspot_degradation_report.py",
@@ -18475,8 +18475,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the manual reporting refresh documented in testing.md. Tests exercised stale input rejection and an isolated write of all three reports from one payload."
+      "review_by": "2027-01-29",
+      "next_step": "Keep the manual reporting refresh documented in testing.md. Tests exercised stale input rejection and an isolated write of all three reports from one payload. Review 2027-01-01: test_refresh_test_governance_baseline.py covers the contract. Review with the pytest artifact and telemetry contracts."
     },
     {
       "path": "scripts/engineering/qa/report_adr_enforcement_matrix.py",
@@ -19219,8 +19219,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the check used by dashboard-adaptive-profile.yml. The exact tracked JSON and Markdown ledger check and offline digest/path tests passed."
+      "review_by": "2027-01-26",
+      "next_step": "Keep the check used by dashboard-adaptive-profile.yml. The exact tracked JSON and Markdown ledger check and offline digest/path tests passed. Review 2027-01-01: dashboard-adaptive-profile.yml references this helper. Recheck the generated models and dashboard contracts with the next UI release."
     },
     {
       "path": "scripts/engineering/qa/report_dead_code_inventory.py",
@@ -19628,8 +19628,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the historical audit reporter routed through scripts.engineering.qa. Classifications and fixture tests passed; the direct check still reports stale source links for F01, F02 and F09. Refresh or archive those historical outputs separately."
+      "review_by": "2027-01-19",
+      "next_step": "Keep the historical audit reporter routed through scripts.engineering.qa. Classifications and fixture tests passed; the direct check still reports stale source links for F01, F02 and F09. Refresh or archive those historical outputs separately. Review 2027-01-01: __main__.py references this helper. Confirm that the manual entry point or offline test still needs this implementation."
     },
     {
       "path": "scripts/engineering/qa/report_lazy_import_inventory.py",
@@ -19780,8 +19780,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the normalization inventory generator documented in the reference guide. Isolated generation/check and stale-output rejection passed; the normal local output files were absent."
+      "review_by": "2027-01-19",
+      "next_step": "Keep the normalization inventory generator documented in the reference guide. Isolated generation/check and stale-output rejection passed; the normal local output files were absent. Review 2027-01-01: test_report_non_chembl_observed_value_inventory.py covers the contract. Confirm that the manual entry point or offline test still needs this implementation."
     },
     {
       "path": "scripts/engineering/qa/report_normalization_fallback_inventory.py",
@@ -20265,8 +20265,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the routed requalification helper. Offline tests verified reviewed source deltas, idempotent update and preservation of history, invalid-delta rejection and an explicit NOT_RUN runtime status."
+      "review_by": "2027-01-12",
+      "next_step": "Keep the routed requalification helper. Offline tests verified reviewed source deltas, idempotent update and preservation of history, invalid-delta rejection and an explicit NOT_RUN runtime status. Review 2027-01-01: test_requalify_external_resource_inventory.py covers the contract. Verify authorization boundaries and evidence consumers before the next operational rollout."
     },
     {
       "path": "scripts/engineering/qa/run_architecture_audit_read_only.py",
@@ -20345,8 +20345,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the separately authorized manual campaign in the image promotion runbook. Eight simulated tests verified completion and signature gates, timeouts and protected summaries; no live campaign was run."
+      "review_by": "2027-01-12",
+      "next_step": "Keep the separately authorized manual campaign in the image promotion runbook. Eight simulated tests verified completion and signature gates, timeouts and protected summaries; no live campaign was run. Review 2027-01-01: docker-image-resource-promotion.md documents the manual path. Verify authorization boundaries and evidence consumers before the next operational rollout."
     },
     {
       "path": "scripts/engineering/qa/run_historical_replay_closure_campaign.py",
@@ -21186,8 +21186,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the migration check used by the PR selector. Unit and CLI tests exercised valid movement, stale digests, path boundaries, old imports and dirty trees."
+      "review_by": "2027-01-19",
+      "next_step": "Keep the migration check used by the PR selector. Unit and CLI tests exercised valid movement, stale digests, path boundaries, old imports and dirty trees. Review 2027-01-01: test_verify_quality_move.py covers the contract. Confirm that the manual entry point or offline test still needs this implementation."
     },
     {
       "path": "scripts/engineering/quality/_baseline_validation.py",
@@ -22770,8 +22770,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the offline operator planning utility routed through scripts/engineering/repo/__main__.py. The synthetic inventory probe planned three unprotected branches, preserved main, and blocked GitHub requests."
+      "review_by": "2027-01-19",
+      "next_step": "Keep the offline operator planning utility routed through scripts/engineering/repo/__main__.py. The synthetic inventory probe planned three unprotected branches, preserved main, and blocked GitHub requests. Review 2027-01-01: __main__.py references this helper. Confirm that the manual entry point or offline test still needs this implementation."
     },
     {
       "path": "scripts/engineering/repo/branch_hygiene.py",
@@ -23343,8 +23343,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the manual cleanup-root-local-clutter route documented in scripts/engineering/repo/README.md. The preview with the current path policy selected coverage.xml and left its bytes intact; the allowlist tests passed."
+      "review_by": "2027-01-19",
+      "next_step": "Keep the manual cleanup-root-local-clutter route documented in scripts/engineering/repo/README.md. The preview with the current path policy selected coverage.xml and left its bytes intact; the allowlist tests passed. Review 2027-01-01: AGENTS.md documents the manual path. Confirm that the manual entry point or offline test still needs this implementation."
     },
     {
       "path": "scripts/engineering/repo/closeout_runtime.py",
@@ -25938,8 +25938,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the scripts.ops archive-control-plane backend. Thirty-one local tests and a verify-only control confirmed archive verification, failed absence and no creation by the verification route."
+      "review_by": "2027-01-12",
+      "next_step": "Keep the scripts.ops archive-control-plane backend. Thirty-one local tests and a verify-only control confirmed archive verification, failed absence and no creation by the verification route. Review 2027-01-01: test_archive_control_plane.py covers the contract. Verify authorization boundaries and evidence consumers before the next operational rollout."
     },
     {
       "path": "scripts/ops/observability/campaign_report_artifacts.py",
@@ -26204,8 +26204,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the Incident transform imported by render_nav_bus.py. The focused tests verified repeat application and preserved panel sources; use the canonical generator for current dashboards."
+      "review_by": "2027-01-26",
+      "next_step": "Keep the Incident transform imported by render_nav_bus.py. The focused tests verified repeat application and preserved panel sources; use the canonical generator for current dashboards. Review 2027-01-01: render_nav_bus.py references this helper. Recheck the generated models and dashboard contracts with the next UI release."
     },
     {
       "path": "scripts/ops/observability/grafana/_audit_presentation.py",
@@ -26494,8 +26494,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep scoped alert history and comparison table transformations internal to the existing Grafana generators."
+      "review_by": "2027-01-26",
+      "next_step": "Keep scoped alert history and comparison table transformations internal to the existing Grafana generators. Review 2027-01-01: _incident_explanations.py references this helper. Recheck the generated models and dashboard contracts with the next UI release."
     },
     {
       "path": "scripts/ops/observability/grafana/_incident_explanations.py",
@@ -26647,8 +26647,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the panel transform called by render_nav_bus.py. The focused navigation tests verified the documented Ops query, selected-run preservation and idempotence."
+      "review_by": "2027-01-26",
+      "next_step": "Keep the panel transform called by render_nav_bus.py. The focused navigation tests verified the documented Ops query, selected-run preservation and idempotence. Review 2027-01-01: render_nav_bus.py references this helper. Recheck the generated models and dashboard contracts with the next UI release."
     },
     {
       "path": "scripts/ops/observability/grafana/_overview_global_alerts.py",
@@ -26721,8 +26721,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain the Overview identity transforms as imports of render_nav_bus.py, _workflow_scope.py and _audit_presentation.py. The public entry point for regenerating dashboards remains render_nav_bus.py."
+      "review_by": "2027-01-26",
+      "next_step": "Retain the Overview identity transforms as imports of render_nav_bus.py, _workflow_scope.py and _audit_presentation.py. The public entry point for regenerating dashboards remains render_nav_bus.py. Review 2027-01-01: _audit_presentation.py references this helper. Recheck the generated models and dashboard contracts with the next UI release."
     },
     {
       "path": "scripts/ops/observability/grafana/_overview_quality.py",
@@ -26783,8 +26783,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the Overview transform called by render_nav_bus.py. Artifact checks and repeated application to an in-memory Overview copy confirmed stable panel identity and cached Bronze evidence text."
+      "review_by": "2027-01-26",
+      "next_step": "Keep the Overview transform called by render_nav_bus.py. Artifact checks and repeated application to an in-memory Overview copy confirmed stable panel identity and cached Bronze evidence text. Review 2027-01-01: render_nav_bus.py references this helper. Recheck the generated models and dashboard contracts with the next UI release."
     },
     {
       "path": "scripts/ops/observability/grafana/_replay_layout.py",
@@ -26814,8 +26814,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the replay layout transform in render_nav_bus.py. Four focused tests verified exact run selection and preservation of other catalog query parameters."
+      "review_by": "2027-01-26",
+      "next_step": "Keep the replay layout transform in render_nav_bus.py. Four focused tests verified exact run selection and preservation of other catalog query parameters. Review 2027-01-01: test_dashboard_replay_layout.py covers the contract. Recheck the generated models and dashboard contracts with the next UI release."
     },
     {
       "path": "scripts/ops/observability/grafana/_replay_readiness_design.py",
@@ -26908,8 +26908,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the presentation transform called by render_nav_bus.py. The native/adaptive column integration tests passed; the panel guide now directs operators to that verification surface."
+      "review_by": "2027-01-26",
+      "next_step": "Keep the presentation transform called by render_nav_bus.py. The native/adaptive column integration tests passed; the panel guide now directs operators to that verification surface. Review 2027-01-01: test_run_explorer_columns.py covers the contract. Recheck the generated models and dashboard contracts with the next UI release."
     },
     {
       "path": "scripts/ops/observability/grafana/_run_selection_context.py",
@@ -27265,8 +27265,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep navigation route validation for render_nav_bus.py. Three unit tests included the allowlisted query targets and rejection of an unknown target."
+      "review_by": "2027-01-26",
+      "next_step": "Keep navigation route validation for render_nav_bus.py. Three unit tests included the allowlisted query targets and rejection of an unknown target. Review 2027-01-01: test_action_target_routes.py covers the contract. Recheck the generated models and dashboard contracts with the next UI release."
     },
     {
       "path": "scripts/ops/observability/grafana/apply_dux2_residual.py",
@@ -27715,8 +27715,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the scripts.ops panel-fill command. Twenty mocked tests covered shipped panels, query construction, a Grafana failure and a valid empty response."
+      "review_by": "2027-01-26",
+      "next_step": "Keep the scripts.ops panel-fill command. Twenty mocked tests covered shipped panels, query construction, a Grafana failure and a valid empty response. Review 2027-01-01: test_check_dashboard_panel_fill.py covers the contract. Recheck the generated models and dashboard contracts with the next UI release."
     },
     {
       "path": "scripts/ops/observability/grafana/check_grafana_dashboard_audit_preflight.py",
@@ -27833,8 +27833,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the context-link transform called by render_nav_bus.py. Twenty-three tests verified link serialization, route rules and clearing out-of-scope context."
+      "review_by": "2027-01-26",
+      "next_step": "Keep the context-link transform called by render_nav_bus.py. Twenty-three tests verified link serialization, route rules and clearing out-of-scope context. Review 2027-01-01: _action_affordances.py references this helper. Recheck the generated models and dashboard contracts with the next UI release."
     },
     {
       "path": "scripts/ops/observability/grafana/dashboard_state_fixture_v2.py",
@@ -27877,8 +27877,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the documented retirement message behind the legacy scripts.ops route. A direct local invocation returned exit 2 and the retirement diagnostic."
+      "review_by": "2027-01-08",
+      "next_step": "Keep the CLI retirement notice while the old command is routed. No Quarantine Explorer service is started. Review 2027-01-01: __main__.py references this helper. Confirm retention with the compatibility owner before the next review."
     },
     {
       "path": "scripts/ops/observability/grafana/generate_dux4_issue_pack.py",
@@ -28175,8 +28175,8 @@
       ],
       "owner": "@bioetl-observability",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the helper consumed by the documented run-grafana-audit-cycle acceptance input. Forty-seven offline tests covered valid source evidence, missing evidence and tampering."
+      "review_by": "2027-01-12",
+      "next_step": "Keep the helper consumed by the documented run-grafana-audit-cycle acceptance input. Forty-seven offline tests covered valid source evidence, missing evidence and tampering. Review 2027-01-01: test_regression_acceptance.py covers the contract. Verify authorization boundaries and evidence consumers before the next operational rollout."
     },
     {
       "path": "scripts/ops/observability/grafana/render_all_grafana_screenshots.ps1",
@@ -28267,8 +28267,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the dashboard navigation generator used by dashboard-adaptive-profile.yml. Both offline --adaptive-profile --check and --check passed and confirmed the five shipped dashboard models."
+      "review_by": "2027-01-26",
+      "next_step": "Keep the dashboard navigation generator used by dashboard-adaptive-profile.yml. Both offline --adaptive-profile --check and --check passed and confirmed the five shipped dashboard models. Review 2027-01-01: dashboard-adaptive-profile.yml references this helper. Recheck the generated models and dashboard contracts with the next UI release."
     },
     {
       "path": "scripts/ops/observability/grafana/repair_grafana_metrics_dashboard.py",
@@ -28631,8 +28631,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the render-grafana-matrix backend documented in the dashboard guides. Four fake-render tests verified profile, immutable manifest digest and geometry drift detection."
+      "review_by": "2027-01-12",
+      "next_step": "Keep the render-grafana-matrix backend documented in the dashboard guides. Four fake-render tests verified profile, immutable manifest digest and geometry drift detection. Review 2027-01-01: test_grafana_render_contract.py covers the contract. Verify authorization boundaries and evidence consumers before the next operational rollout."
     },
     {
       "path": "scripts/ops/observability/grafana/run_trust_fixture_closeup_matrix.ps1",
@@ -28853,8 +28853,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the trusted executable resolver used by router_rootfs.py and the router workflow. Offline tests verified approved publisher selection and rejection before Docker image calls."
+      "review_by": "2027-01-12",
+      "next_step": "Keep the trusted executable resolver used by router_rootfs.py and the router workflow. Offline tests verified approved publisher selection and rejection before Docker image calls. Review 2027-01-01: router_candidate.py references this helper. Verify authorization boundaries and evidence consumers before the next operational rollout."
     },
     {
       "path": "scripts/ops/observability/green_acceptance.py",
@@ -29238,8 +29238,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the operator validator called by observability-checklist.md with an explicit Grafana profile. Sixty simulated tests verified the CLI, health/HTTP error handling and report contract."
+      "review_by": "2027-01-12",
+      "next_step": "Keep the operator validator called by observability-checklist.md with an explicit Grafana profile. Sixty simulated tests verified the CLI, health/HTTP error handling and report contract. Review 2027-01-01: test_stability_window.py covers the contract. Verify authorization boundaries and evidence consumers before the next operational rollout."
     },
     {
       "path": "scripts/ops/observability/validate_metric_to_panel_mapping.py",
@@ -29534,8 +29534,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the Windows fallback used by ensure-stable.ps1. Eight isolated tests covered absent or foreign networks, bounded membership inspection, and contract-scoped creation controlled by the explicit --ensure flag."
+      "review_by": "2027-01-12",
+      "next_step": "Keep the Windows fallback used by ensure-stable.ps1. Eight isolated tests covered absent or foreign networks, bounded membership inspection, and contract-scoped creation controlled by the explicit --ensure flag. Review 2027-01-01: test_check_network_preconditions.py covers the contract. Verify authorization boundaries and evidence consumers before the next operational rollout."
     },
     {
       "path": "scripts/ops/runtime/docker/cleanup-mcp-orphans.ps1",
@@ -29849,8 +29849,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the manual cutover command from docker-compose-project-migration.md. Spy tests verified existing-name fallback and explicit main up --build. Use only for approved replacement, outside existing-only recovery."
+      "review_by": "2027-01-12",
+      "next_step": "Keep the manual cutover command from docker-compose-project-migration.md. Spy tests verified existing-name fallback and explicit main up --build. Use only for approved replacement, outside existing-only recovery. Review 2027-01-01: test_recreate_cutover_stacks.py covers the contract. Verify authorization boundaries and evidence consumers before the next operational rollout."
     },
     {
       "path": "scripts/ops/runtime/docker/reset-mcp-host-sessions.ps1",
@@ -30223,8 +30223,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the manual Grok projection documented in scripts/ai/grok/README.md and OPERATOR.md. A temporary config exercise verified the Context7 route, retired monitoring aliases and preservation of an unrelated custom entry."
+      "review_by": "2027-02-02",
+      "next_step": "Keep the manual Grok projection documented in scripts/ai/grok/README.md and OPERATOR.md. A temporary config exercise verified the Context7 route, retired monitoring aliases and preservation of an unrelated custom entry. Review 2027-01-01: test_patch_grok_mcp_tokens.py covers the contract. Review the platform bridge and its caller together."
     },
     {
       "path": "scripts/ops/runtime/mcp/health-shared.ps1",
@@ -30329,8 +30329,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the shell delegate called by ensure-mcp.sh. Stubbed Git Bash execution checked daily, all and explicit profiles, forwarded timeout and no-write arguments, and propagated failure without starting MCP."
+      "review_by": "2027-02-02",
+      "next_step": "Keep the shell delegate called by ensure-mcp.sh. Stubbed Git Bash execution checked daily, all and explicit profiles, forwarded timeout and no-write arguments, and propagated failure without starting MCP. Review 2027-01-01: Makefile references this helper. Review the platform bridge and its caller together."
     },
     {
       "path": "scripts/ops/runtime/mcp/shared-auth-probe.ps1",
@@ -30634,8 +30634,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the shell selector used by ensure-mcp.sh and documented in OPERATOR.md. Offline daily, all and explicit selection probes ran without sockets or subprocesses; daily excluded Docker and all selections excluded the retired monitoring routes."
+      "review_by": "2027-02-02",
+      "next_step": "Keep the shell selector used by ensure-mcp.sh and documented in OPERATOR.md. Offline daily, all and explicit selection probes ran without sockets or subprocesses; daily excluded Docker and all selections excluded the retired monitoring routes. Review 2027-01-01: Makefile references this helper. Review the platform bridge and its caller together."
     },
     {
       "path": "scripts/ops/runtime/mcp/stop-shared.ps1",
@@ -30772,8 +30772,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the binary relay called by windows_docker_mcp_bridge.py. Six isolated bridge tests and a temporary loopback fixture verified bidirectional binary byte preservation."
+      "review_by": "2027-02-02",
+      "next_step": "Keep the binary relay called by windows_docker_mcp_bridge.py. Six isolated bridge tests and a temporary loopback fixture verified bidirectional binary byte preservation. Review 2027-01-01: windows_docker_mcp_bridge.py references this helper. Review the platform bridge and its caller together."
     },
     {
       "path": "scripts/ops/runtime/migrate_evidence_locations.py",
@@ -30791,8 +30791,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "legacy_manual_utility",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the bounded RF-006 historical evidence-location migration CLI (`python -m scripts.ops.runtime.migrate_evidence_locations`) behind an explicit targets JSON list; keep it supporting so active_script_count_max stays flat, and promote only after an active slot is freed and the migration window closes."
+      "review_by": "2027-01-19",
+      "next_step": "Retain as the bounded RF-006 historical evidence-location migration CLI (`python -m scripts.ops.runtime.migrate_evidence_locations`) behind an explicit targets JSON list; keep it supporting so active_script_count_max stays flat, and promote only after an active slot is freed and the migration window closes. Review 2027-01-01: test_migrate_evidence_locations.py covers the contract. Confirm that the manual entry point or offline test still needs this implementation."
     },
     {
       "path": "scripts/ops/runtime/neo4j/neo4j-recovery-checklist.ps1",
@@ -31281,8 +31281,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "compatibility_wrapper",
-      "review_by": "2026-12-31",
-      "next_step": "Keep the compatibility wrapper called by skills-consistency.yml and scripts.ops check-mirror. Its actual Git Bash check passed on the current AI governance surfaces."
+      "review_by": "2027-02-02",
+      "next_step": "Keep the compatibility wrapper called by skills-consistency.yml and scripts.ops check-mirror. Its actual Git Bash check passed on the current AI governance surfaces. Review 2027-01-01: skills-consistency.yml references this helper. Review the platform bridge and its caller together."
     },
     {
       "path": "scripts/ops/target_classification_contour.py",
@@ -31920,8 +31920,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the pipeline schema generator helper routed via the schema command surface; keep it supporting unless it becomes a documented public schema generation entrypoint."
+      "review_by": "2027-02-09",
+      "next_step": "Retain as the pipeline schema generator helper routed via the schema command surface; keep it supporting unless it becomes a documented public schema generation entrypoint. Review 2027-01-01: __main__.py references this helper. Confirm the schema CLI still dispatches to this implementation."
     },
     {
       "path": "scripts/schema/generation/generate_protein_class_l1_target_type_artifacts.py",
@@ -32060,8 +32060,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Canonical scripts.schema generate-typed-arrow surface; keep routed via python -m scripts.schema."
+      "review_by": "2027-02-09",
+      "next_step": "Canonical scripts.schema generate-typed-arrow surface; keep routed via python -m scripts.schema. Review 2027-01-01: __main__.py references this helper. Confirm the schema CLI still dispatches to this implementation."
     },
     {
       "path": "scripts/schema/validation/audit_effective_optionality.py",
@@ -32262,8 +32262,8 @@
       ],
       "owner": "@bioetl-platform",
       "lifecycle_decision": "shared_helper_module",
-      "review_by": "2026-12-31",
-      "next_step": "Retain as the unified config validation helper routed via the schema command surface; keep it supporting unless config validation becomes a standalone governed CI entrypoint."
+      "review_by": "2027-02-09",
+      "next_step": "Retain as the unified config validation helper routed via the schema command surface; keep it supporting unless config validation becomes a standalone governed CI entrypoint. Review 2027-01-01: __main__.py references this helper. Confirm the schema CLI still dispatches to this implementation."
     },
     {
       "path": "scripts/schema/validation/verify_schema_parity.py",
