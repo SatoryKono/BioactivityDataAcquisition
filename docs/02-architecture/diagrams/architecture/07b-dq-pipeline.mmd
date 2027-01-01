@@ -2,12 +2,12 @@
 %% Pipeline DQ checks, domain value objects, and infrastructure config/report writers.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @view    dq-pipeline
 %% @parent  07-dq-system.mmd
-%% @nodes   10
+%% @nodes   11
 %%{init: {
   'flowchart': {
     'subGraphTitleMargin': { 'top': 12, 'bottom': 12 }
@@ -20,30 +20,33 @@
   }
 }}%%
 graph TB
-%% keep-orphan: DQConfig, AN, DQMetrics, DQRW, DQReport, DQResult
     subgraph Pipeline["Pipeline Integration"]
-        BT["BatchTransformer<br/>_check_dq_thresholds()"]:::size-sm
-        QM["QuarantineManager<br/>quarantines failed records"]:::size-sm
-        EC["ErrorClassifier<br/>recoverable vs fatal"]:::size-sm
+        BT["BatchTransformer<br/>transform_batch"]:::size-sm
+        QM["QuarantineRuntimeService"]:::size-sm
+        EC["ErrorClassifier<br/>classify: ErrorType"]:::size-sm
     end
 
     subgraph DomainTypes["Domain Value Objects"]
-        DQMetrics["DQMetrics<br/>null_rate / duplicate_rate"]:::size-sm
-        DQResult["DQResult<br/>passed / error_rate"]:::size-sm
-        DQReport["DQReport<br/>layer / table_name / results"]:::size-sm
-        DQConfig["DQConfig<br/>soft / hard error thresholds"]:::size-sm
-        AN["Anomaly<br/>type / severity / metric_name"]:::size-sm
+        DQMetrics["BatchDQMetrics<br/>total_records, error_records"]:::size-sm
+        DQResult["DQResult<br/>status, error_rate, anomalies"]:::size-sm
+        DQReport["BronzeDQReport / SilverDQReport<br/>GoldDQReport"]:::size-sm
+        DQConfig["DQConfig<br/>soft_fail_threshold, hard_fail_threshold"]:::size-sm
+        AN["DQAnomaly<br/>anomaly_type, severity, metric_name"]:::size-sm
     end
 
     subgraph InfraImpl["Infrastructure Implementations"]
-        DQCL["DQConfigLoader<br/>YAML → DQConfig"]:::size-sm
-        DQRW["DQReportWriter<br/>JSON reports"]:::size-sm
+        DQCL["DQConfigLoader<br/>load"]:::size-sm
+        DQRW["DQReportWriter<br/>layer-specific reports"]:::size-sm
     end
 
     %% Pipeline composition
     BT --> QM
+    DQReport -.-> DQRW
+    DQConfig -.-> Eval[DataQualityService]
+    DQMetrics -.->|error_rate| Eval
+    Eval --> DQResult
     BT --> EC
-    BT --> DQConfig
+    DQResult --> AN
 
     %% Config loading
     DQCL --> DQConfig

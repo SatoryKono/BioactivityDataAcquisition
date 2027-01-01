@@ -2,247 +2,149 @@
 %% Logging, metrics, tracing implementations.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    classDiagram
 %% @level   Class / Interface
-%% @nodes   19
-%% @uniform class width=200 height=198 max_title_len=20 max_desc_lines=9
+%% @nodes   20
 
+%% Selected public surface. Parameter names in declaration order; defaults and multi-argument generic details omitted.
 classDiagram
     direction LR
     class LoggerPort {
         <<Protocol>>
-        +bind(**kwargs): LoggerPort
-        +info(msg, **fields): None
-        +error(msg, **fields): None
-
-
+        +bind(**kwargs): Self
+        +info(_event, **kwargs): Any
+        +error(_event, **kwargs): Any
+        +warning(_event, **kwargs): Any
+        +debug(_event, **kwargs): Any
     }
-
     class UnifiedLogger {
-        -_logger: BoundLogger
-        -_pipeline: str
-        -_run_id: str
-        +bind(**kwargs): LoggerPort
-        +info(msg, **fields): None
-        +error(msg, **fields): None
+        +bind(**kwargs): Self
+        +info(_event, **kwargs): Any
+        +error(_event, **kwargs): Any
+        +warning(_event, **kwargs): Any
+        +debug(_event, **kwargs): Any
     }
-
     class StructlogLogger {
-        Wraps structlog directly
-
-
-
-
-
-
-
-
+        +bind(**kwargs): Self
+        +info(_event, **kwargs): Any
+        +warning(_event, **kwargs): Any
+        +error(_event, **kwargs): Any
+        +debug(_event, **kwargs): Any
     }
-
     class NoOpLogger {
-        <<Null Object>>
-        All methods are no-ops
-
-
-
-
-
-
-
+        +bind(**_kwargs): Self
+        +info(_event, **_kwargs): None
+        +warning(_event, **_kwargs): None
+        +error(_event, **_kwargs): None
+        +debug(_event, **_kwargs): None
     }
-
     class MetricsPort {
         <<Protocol>>
         +observe_histogram(name, value, labels): None
-        +increment_counter(name, labels): None
-
-
-
-
+        +increment_counter(name, value, labels): None
+        +set_gauge(name, value, labels): None
+        +close(): None
     }
-
     class MetricsCollector {
-        +observe_histogram(name, value, labels): None
-        +increment_counter(name, labels): None
-
-
-
-
-
+        +record_processed(layer, count, run_type): None
+        +record_error(error_code, stage): None
     }
-
     class PrometheusMetrics {
-        Integrates with prometheus_client
-        +observe_histogram(): None
-        +increment_counter(): None
-
-
-
-
-
+        +observe_histogram(name, value, labels): None
+        +increment_counter(name, value, labels): None
+        +set_gauge(name, value, labels): None
+        +close(): None
     }
-
     class NoOpMetrics {
-        <<Null Object>>
-
-
-
-
-
-
-
-
+        +reset_warning(): None
+        +observe_histogram(name, value, labels): None
+        +increment_counter(name, value, labels): None
+        +set_gauge(name, value, labels): None
+        +close(): None
     }
-
     class MetricsServerAdapter {
-        +start(): None
-        HTTP /metrics endpoint
-
-
-
-
-
-
+        +start(port, addr, *, started_at, fail_fast, retry_count, retry_delay): bool
+        +is_running(): bool
+        +get_runtime_status(): MetricsServerRuntimeStatus
+        +reset(): None
     }
-
     class TracingPort {
         <<Protocol>>
-        +get_tracer(name): Tracer
-
-
-
-
-
-
+        +get_tracer(name): TracerHandle
+        +close(): None
+        +flush(): None
     }
-
     class OpenTelemetryTracer {
-        Integrates with OpenTelemetry SDK
-        +get_tracer(name): Tracer
-
-
-
-
-
-
+        +get_tracer(name): _TracerAdapter
+        +flush(): None
+        +close(): None
     }
-
     class NoOpTracing {
-        <<Null Object>>
-        +get_tracer(name): NoOpTracer
-
-
-
-
-
-
-
+        +get_tracer(name): TracerHandle
+        +close(): None
+        +flush(): None
     }
-
     class AnomalyDetector {
-        +detect(metrics): list~Anomaly~
-
-
-
-
-
-
-
-
+        +detect(metric_name, current_value, timestamp): DQAnomaly or None
+        +update_baseline(metric_name, values): None
+        +add_baseline_value(metric_name, value): None
+        +set_threshold(metric_name, min_value, max_value): None
     }
-
     class DetectorStrategy {
-        <<ABC>>
-        +detect(values, baseline): Anomaly | None
-
-
-
-
-
-
-
+        <<Abstract>>
+        +detect(metric_name,current_value,baseline,threshold,timestamp): AnomalyRecord or None
+        +get_severity(score): AnomalySeverity
     }
-
     class ZScoreDetector {
-        +z_threshold: float
-        +detect(values, baseline): Anomaly | None
-
-
-
-
-
-
-
+        +detect(metric_name, current_value, baseline, threshold, timestamp): DQAnomaly or None
+        +get_severity(score): DQAnomalySeverity
     }
-
-    class Anomaly {
-        <<dataclass>>
-        +type: AnomalyType
-        +severity: AnomalySeverity
+    class DQAnomaly {
         +metric_name: str
         +current_value: float
-        +baseline_value: float
-
-
-
+        +baseline_mean: float
+        +baseline_stddev: float
+        +anomaly_type: DQAnomalyType
+        +severity: DQAnomalySeverity
+        +z_score: float
     }
-
-    class AnomalyType {
-        <<Enum>>
+    class DQAnomalyType {
+        <<enumeration>>
         SPIKE
         DROP
-        DRIFT
-
-
-
-
-
+        THRESHOLD_EXCEEDED
+        TREND_CHANGE
     }
-
-    class AnomalySeverity {
-        <<Enum>>
+    class DQAnomalySeverity {
+        <<enumeration>>
         LOW
         MEDIUM
         HIGH
         CRITICAL
-
-
-
-
     }
-
-    class AdapterMetrics {
-        +metrics: MetricsPort
+    class AdapterMetricsRecorder {
+        +metrics: MetricsPort or None
         +provider: str
-        +measure_request(): ContextManager
-
-
-
-
-
-
+        +measure_request(endpoint): Iterator~None~
     }
-
+    class MetricsServerPort {
+        <<Protocol>>
+        +start(port, addr, *, started_at, fail_fast, retry_count, retry_delay): bool
+    }
     LoggerPort <|.. UnifiedLogger
-    LoggerPort <|.. StructlogLogger
-    LoggerPort <|.. NoOpLogger
-
-    MetricsPort <|.. MetricsCollector
+    MetricsCollector --> MetricsPort : records through
     MetricsPort <|.. PrometheusMetrics
-    MetricsPort <|.. NoOpMetrics
-
     TracingPort <|.. OpenTelemetryTracer
     TracingPort <|.. NoOpTracing
-
-    PrometheusMetrics --> MetricsServerAdapter
-
+    MetricsServerPort <|.. MetricsServerAdapter
+    LoggerPort <|.. StructlogLogger
+    LoggerPort <|.. NoOpLogger
+    MetricsPort <|.. NoOpMetrics
+    AdapterMetricsRecorder --> MetricsPort
     DetectorStrategy <|-- ZScoreDetector
     AnomalyDetector --> DetectorStrategy
-    AnomalyDetector --> Anomaly
-    Anomaly --> AnomalyType
-    Anomaly --> AnomalySeverity
-
-    note for LoggerPort "See 14a for extra log methods"
-    note for MetricsPort "See 14a for set_gauge/close"
-    note for TracingPort "See 14a for close lifecycle op"
+    AnomalyDetector --> DQAnomaly
+    DQAnomaly --> DQAnomalyType
+    DQAnomaly --> DQAnomalySeverity
+    note for MetricsCollector "See 14a for the method catalog"

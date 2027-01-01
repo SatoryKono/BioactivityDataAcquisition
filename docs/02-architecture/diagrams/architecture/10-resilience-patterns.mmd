@@ -2,7 +2,7 @@
 %% Circuit Breaker, Rate Limiter, Retry, Health Check patterns.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @nodes   15
@@ -35,7 +35,7 @@ graph TB
             OPEN["OPEN<br/>(fail fast)"]:::size-md
             HALF["HALF_OPEN<br/>(probe request)"]:::size-md
             CLOSED -->|"failures ≥ threshold"| OPEN
-            OPEN -->|"recovery_timeout elapsed"| HALF
+            OPEN -->|"attempt after recovery_timeout"| HALF
             HALF -->|"success"| CLOSED
             HALF -->|"failure"| OPEN
         end
@@ -45,26 +45,26 @@ graph TB
         TB["TokenBucketRateLimiter<br/>--------<br/>rate, capacity, provider<br/>+ acquire(tokens=1)<br/>+ _refill()"]:::size-md
         subgraph Rates["Provider Rate Limits"]
             R_PC["PubChem: 5 req/s"]:::size-sm
-            R_UP["UniProt: 100 req/s"]:::size-sm
+            R_UP["UniProt: 10 / 100 req/s"]:::size-sm
             R_OA["OpenAlex: 10 req/s"]:::size-sm
             R_CR["CrossRef: 50 req/s"]:::size-sm
-            R_SS["Semantic Scholar: 0.33 req/s"]:::size-sm
+            R_SS["Semantic Scholar: 0.01 / 1 req/s"]:::size-sm
             R_PM["PubMed: 3-10 req/s"]:::size-sm
         end
     end
 
     subgraph Retry["Retry Logic"]
-        RP["RetryPolicy (UnifiedHTTPClient)<br/>max_retries + backoff_factor<br/>exp backoff + jitter"]:::size-md
+        RP["RetryConfig<br/>UnifiedHTTPClient retry policy"]:::size-md
     end
 
     subgraph HealthCheck["Health Check Template"]
         HCPM["HealthCheckProviderMixin<br/>--------<br/>probe -> log -> metrics<br/>return HealthCheckResult"]:::size-md
-        HCR["HealthCheckResult<br/>--------<br/>status, latency, provider<br/>endpoint, last_error"]:::size-md
+        HCR["HealthCheckResult<br/>status, latency_ms, provider<br/>endpoint, last_error"]:::size-md
         HS["HealthStatus<br/>--------<br/>HEALTHY / DEGRADED / UNHEALTHY"]:::size-sm
     end
 
     subgraph Client["UnifiedHTTPClient"]
-        UHC["UnifiedHTTPClient<br/>--------<br/>rate limit -> circuit breaker<br/>request -> retry -> metrics"]:::size-md
+        UHC["UnifiedHTTPClient<br/>--------<br/>precheck, cooldown, rate limit, guard<br/>request -> retry -> metrics"]:::size-md
     end
 
     subgraph Decorators["Data Source Decorators"]

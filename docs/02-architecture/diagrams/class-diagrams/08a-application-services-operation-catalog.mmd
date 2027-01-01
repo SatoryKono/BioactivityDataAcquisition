@@ -2,71 +2,71 @@
 %% Detailed operational methods extracted from 08-application-services L1 overview.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    classDiagram
 %% @level   Class / Interface
 %% @nodes   9
 
+%% Selected public surface. Parameter names in declaration order; defaults and multi-argument generic details omitted. Ellipsis marks trailing parameters.
 classDiagram
     direction TB
-
     class MedallionLifecycleService {
-        <<dataclass>>
         +prepare_for_run(config, runtime): PrepareResult
-        +finalize_run(config, runtime): VacuumResult
-        +clear(): None
-        +vacuum(): None
-        +archive(): None
+        +finalize_run(config, runtime, metrics): VacuumResult
+        +clear(policy, silver_table, gold_table, dry_run): ClearResult
+        +vacuum(table, retention_days, dry_run): int
+        +archive(table, target_path, remove_source): int
+        +storage: MedallionStorageProtocol
+        +logger: LoggerPort
     }
-
     class VacuumService {
-        <<dataclass>>
-        +vacuum_table(table_name): None
-        +vacuum_all(): None
+        +vacuum_table(table_name, layer, retention_days, dry_run): TableVacuumResult
+        +vacuum_all(tables, retention_days, dry_run): VacuumAllResult
+        +collect_tables(layer): list
+        +lifecycle: MedallionLifecycleService
+        +logger: LoggerPort
+        +table_collector: TableCollectorPort
     }
-
     class PipelineObserver {
-        +\_\_enter\_\_(): Self
-        +\_\_exit\_\_(...): None
-        +emit_event(event): None
-        +on_preflight(): None
-        +on_execution(): None
-        +on_postrun(): None
+        +emit_domain_event(event, *, phase): None
+        +emit_event(event_name, phase, level, **extra): None
+        +emit_phase_started(phase, **extra): float
+        +emit_phase_completed(phase, start_time, success, **extra): None
+        +capture_execution_metrics(metrics_snapshot): None
     }
-
     class CheckpointService {
-        +list_checkpoints(): list
-        +delete_checkpoint(key): None
+        +list_checkpoints(): list~CheckpointInfo~
+        +delete_checkpoint(pipeline_name): bool
+        +get_checkpoint(pipeline_name): CheckpointInfo or None
+        +get_checkpoint_for_run(pipeline_name, run_id): CheckpointInfo or None
+        +get_checkpoint_for_manifest_id(pipeline_name, manifest_id): CheckpointInfo or None
+        +aclose(): None
+        +checkpoint_port: CheckpointPort
+        +logger: LoggerPort
     }
-
     class MetricsService {
-        +start_server(): None
-        +stop_server(): None
+        +start(port, addr, *, fail_fast, retry_count, retry_delay): StartResult
+        +get_status(): MetricsServerStatus
+        +is_running(): bool
+        +push_to_gateway(*, gateway, run_label, grouping_key, metric_names): PushResult
+        +delete_from_gateway(*, gateway, run_label, grouping_key): DeleteResult
+        +TRACER_NAME: ClassVar~str~
+        +tracer: TracingPort or None
+        +logger: LoggerPort
     }
-
     class QuarantineService {
-        +inspect(pipeline, limit): list
-        +get_stats(pipeline): dict
-        +replay(pipeline): int
-        +purge(pipeline): int
+        +inspect(pipeline, limit, error_code): list~QuarantineRecord~
+        +get_stats(pipeline, error_code): JsonDict
+        +list_filtered_records(*, pipeline, run_type, …): JsonDict
+        +get_filtered_record(*, payload_hash, pipeline): JsonDict or None
+        +aclose(): None
     }
-
     class BronzeDQAnalyzer {
-        +analyze(records): DQMetrics
-        +check_completeness(): float
-        +check_format(): float
+        +analyze(records, *, run_id, …): BronzeDQReport
     }
-
     class SilverDQAnalyzer {
-        +analyze(delta_table): DQMetrics
-        +check_nullability(): float
-        +check_schema(): float
+        +analyze(request, *args, **kwargs): SilverDQReport
     }
-
     class GoldDQAnalyzer {
-        +analyze(delta_table): DQMetrics
-        +check_pk_uniqueness(): float
-        +validate_schema(): float
+        +analyze(data, *, run_id, …): GoldDQReport
     }
-
-    note for PipelineObserver "L2 detail for 08-application-services"

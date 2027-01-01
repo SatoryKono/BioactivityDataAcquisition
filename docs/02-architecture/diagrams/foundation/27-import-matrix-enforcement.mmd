@@ -1,13 +1,13 @@
 %% Title: Five-Layer Import Matrix Enforcement (ARCH-001)
-%% Covers: RULES.md §1.1, docs/00-project/ai/rules/bioetl-ai-rules.md ARCH-001
+%% Covers: RULES.md §1.1, ARCH-001
 %% Rank: 2 (Score 9.00) — Critical architectural rule visualization
-%% Updated: 2026-07-31
+%% Updated: 2027-01-01
 
 %% @version 1.0.0
-%% @date    2026-02-24
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   Mixed (System / Component / Class)
-%% @nodes   11
+%% @nodes   10
 %%{init: {
   'flowchart': {
     'subGraphTitleMargin': { 'top': 12, 'bottom': 12 }
@@ -21,7 +21,7 @@
 }}%%
 %% @uniform width=272 height=128 max_title_len=27 max_desc_lines=5
 flowchart TB
-%% keep-orphan: BLOCK, OK, SR
+%% keep-orphan: BLOCK, OK
     subgraph Legend["Legend"]
         direction LR
         OK["✅ Allowed Import<br/>"]
@@ -39,7 +39,7 @@ flowchart TB
     %% Allowed imports (solid green arrows)
     INT -->|"✅ imports"| COMP
     INT -->|"✅ imports"| APP
-    INT -->|"✅ imports"| INFRA
+    INT -.->|"❌ concrete adapters"| INFRA
     INT -->|"✅ imports"| DOM
 
     COMP -->|"✅ imports"| APP
@@ -51,29 +51,30 @@ flowchart TB
     INFRA -->|"✅ imports"| DOM
 
     %% Forbidden imports (red dashed arrows)
-    DOM -.-x|"❌ FORBIDDEN"| APP
-    DOM -.-x|"❌ FORBIDDEN"| INFRA
-    DOM -.-x|"❌ FORBIDDEN"| COMP
-    DOM -.-x|"❌ FORBIDDEN"| INT
+    DOM -.->|"❌ FORBIDDEN"| APP
+    DOM -.->|"❌ FORBIDDEN"| INFRA
+    DOM -.->|"❌ FORBIDDEN"| COMP
+    DOM -.->|"❌ FORBIDDEN"| INT
 
-    APP -.-x|"❌ FORBIDDEN"| INFRA
-    APP -.-x|"❌ FORBIDDEN"| COMP
-    APP -.-x|"❌ FORBIDDEN"| INT
+    APP -.->|"❌ FORBIDDEN"| INFRA
+    APP -.->|"❌ FORBIDDEN"| COMP
+    APP -.->|"❌ FORBIDDEN"| INT
 
-    INFRA -.-x|"❌ FORBIDDEN"| APP
-    INFRA -.-x|"❌ FORBIDDEN"| COMP
-    INFRA -.-x|"❌ FORBIDDEN"| INT
+    INFRA -.->|"❌ FORBIDDEN"| APP
+    INFRA -.->|"❌ FORBIDDEN"| COMP
+    INFRA -.->|"❌ FORBIDDEN"| INT
 
-    COMP -.-x|"❌ FORBIDDEN"| INT
+    COMP -.->|"❌ FORBIDDEN"| INT
 
     subgraph Enforcement["Enforcement Mechanism"]
         IL["import-linter<br/>Blocks PR on violation<br/>"]
         AT["tests/architecture/<br/>pytest architecture tests<br/>"]
-        SR["bioetl-ai-rules.md<br/>ARCH-001 detection scripts<br/>"]
+        SR["RULES.md<br/>Layer boundaries<br/>"]
     end
 
     IL -.-> Layers
     AT -.-> Layers
+    SR -.-> Layers
 
     %% Styling
     style DOM fill:#f0fdf4,stroke:#16a34a,stroke-width:3px

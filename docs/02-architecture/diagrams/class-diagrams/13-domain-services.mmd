@@ -2,64 +2,86 @@
 %% Pure domain services without I/O.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    classDiagram
 %% @level   Class / Interface
 %% @nodes   10
-%% @uniform class width=248 height=72 max_title_len=26 max_desc_lines=2
 
+%% Selected public surface. Parameter names in declaration order; defaults and multi-argument generic details omitted. Ellipsis marks trailing parameters.
 classDiagram
     direction LR
-    class IdentityService {
+    class EntityIdentityGenerator {
         +compute_entity_id(provider, entity_type, source_id, record): EntityID
-        +compute_content_hash(provider, record): ContentHash
+        +compute_content_hash(provider, record, …): ContentHash
+        +has_explicit_content_hash_policy(): bool
     }
-
-    class NormalizationService {
-        +normalize_text(text): str
-        +normalize_values(values): dict
+    class BioactivityNormalizer {
+        +normalize_activity(value, unit, activity_type, *, validate): NormalizationResult
+        +normalize_to_pchembl(value, unit, *, validate): PChemblValue or None
+        +is_potent(pchembl_value): bool
+        +is_highly_potent(pchembl_value): bool
+        +classify_potency(pchembl_value): str
+        +normalize_multiple(values, …): NormalizationResult or list~NormalizationResult~
+        +normalize_concentrations(concentrations, activity_type): NormalizationResult
+        +config: NormalizationConfig
     }
-
-    class DataNormalizationService {
-        +normalize_field(value, field_type): Any
-
+    class DefaultDataNormalizer {
+        +normalize_doi(doi): str or None
+        +normalize_pmid(pmid): str or None
+        +normalize_year(year): tuple
+        +normalize_partial_date(date_str): str or None
+        +format_date_parts(date_parts): str or None
+        +strip_html_tags(text): str or None
+        +normalize_oa_status(status): str or None
+        +normalize_string(value): str or None
     }
-
-    class AuthorNormalizationService {
-        +normalize_author_name(name): str
-        +normalize_author_list(authors): list~str~
+    class AuthorNormalizer {
+        +normalize_author_list(authors): str or None
+        +normalize_authors(authors, salt): str or None
+        +parse_authors_to_list(authors): list~str~
+        +normalize_affiliations(affiliations): str or None
+        +extract_affiliations_from_authors(authors): list~str~
+        +normalize_author_keys(authors): str or None
     }
-
     class ActivityAggregator {
-        +aggregate(activities): AggregatedActivity
-
+        +aggregate_concentrations(concentrations, method): Concentration
+        +aggregate_concentrations_with_uncertainty(concentrations, method): tuple
+        +weighted_aggregate(values, weights): float
+        +filter_and_aggregate(values, method, *, min_value, max_value): float or None
+        +aggregate_values(values, method): float
+        +aggregate_with_uncertainty(values, method): tuple
+        +config: NormalizationConfig or None
+        +default_method: AggregationMethod
     }
-
     class UnitConverter {
         +convert(value, from_unit, to_unit): float
-        +normalize_unit(unit): str
+        +to_concentration(value, unit): Concentration
+        +to_pchembl(concentration): PChemblValue
+        +pchembl_to_concentration(pchembl, target_unit): Concentration
+        +normalize_to_nanomolar(value, unit): float
+        +normalize_to_micromolar(value, unit): float
+        +value_to_pchembl(value, unit): PChemblValue
     }
-
     class ValueValidator {
-        +validate(value, constraints): ValidationResult
-
+        +validate_concentration(value, unit): tuple
+        +validate_pchembl(value): tuple
+        +validate_activity_value(value, activity_type, unit): tuple
+        +is_potent(pchembl_value, threshold): bool
+        +is_highly_potent(pchembl_value, threshold): bool
+        +set_concentration_range(unit, min_value, max_value): None
+        +config: NormalizationConfig or None
+        +strict: bool
     }
-
-    class TextSimilarity {
-        +similarity_score(text1, text2): float
-        +is_similar(text1, text2, threshold): bool
+    class text_similarity {
+        <<module>>
+        +normalize_text(text): str
+        +jaccard_similarity(text_a, text_b): float
     }
-
     class DQMetricsCalculator {
-        +calculate(records, config): DQMetrics
-
+        +calculate(input_data): BatchDQMetrics
     }
-
-    class DQSerializer {
-        +serialize(metrics): dict
-        +deserialize(data): DQMetrics
+    class DQReportSerializer {
+        +serialize(report, format): str
+        +to_dict(report): JsonDict
     }
-
-    note for IdentityService "Deterministic IDs and content hashes"
-    note for UnitConverter "Bioactivity unit conversion (nM/uM)"
-    note for TextSimilarity "Title similarity for enrichment"
+    AuthorNormalizer <|-- DefaultDataNormalizer

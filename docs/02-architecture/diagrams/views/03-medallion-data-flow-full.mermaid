@@ -1,6 +1,17 @@
 %% View: Full | Parent: 03-medallion-data-flow.mmd
 %% Parent source: docs/02-architecture/diagrams/architecture/03-medallion-data-flow.mmd
 %% Full reference diagram retained after decomposition.
+%% BioETL — Medallion Architecture Data Flow (Bronze → Silver → Gold)
+%% Shows how data flows through the three medallion layers.
+
+%% @version 1.0.0
+%% @date    2027-01-01
+%% @type    flowchart
+%% @level   System / Component
+%% @nodes   36
+%% @reference  Canonical medallion flow — at threshold boundary
+%% Legend: docs/02-architecture/diagrams/views/00-legend.mermaid
+
 %%{init: {
   'flowchart': {
     'subGraphTitleMargin': { 'top': 12, 'bottom': 12 }
@@ -12,7 +23,7 @@
     'edgeRouting': 'ORTHOGONAL'
   }
 }}%%
-%% @uniform width=184 height=64 max_title_len=18 max_desc_lines=1
+%% @uniform width=200 height=56 max_title_len=20 max_desc_lines=1
 graph LR
     subgraph Sources["External Data Sources"]
         API1["ChEMBL API<br/>"]:::size-sm
@@ -25,7 +36,7 @@ graph LR
     end
 
     subgraph Ingestion["Data Ingestion"]
-        DS["DataSourcePort<br/>fetch() / fetch_filtered()"]:::size-sm
+        DS["DataSourcePort: fetch<br/>FilterableDataSourcePort: fetch_filtered"]:::size-sm
         RL["RateLimiter<br/>(TokenBucketRateLimiter)"]:::size-sm
         CB["CircuitBreakerGuard<br/>"]:::size-sm
         RETRY["Retry Logic<br/>"]:::size-sm
@@ -41,14 +52,14 @@ graph LR
     subgraph Transform["Transformation"]
         BT["BaseTransformer<br/>(Template Method)"]:::size-sm
         NORM["Normalization<br/>(text, units, dates)"]:::size-sm
-        HASH["Identity Service<br/>(entity_id + content_hash)"]:::size-sm
-        PII["PII Hasher<br/>(SHA256 + salt)"]:::size-sm
-        DQ_CHECK["DQ Thresholds<br/>Check"]:::size-sm
+        HASH["EntityIdentityGenerator<br/>(entity_id + content_hash)"]:::size-sm
+        PII["Optional PII Hasher<br/>(SHA256 + salt)"]:::size-sm
+        DQ_CHECK["Record validation<br/>and routing"]:::size-sm
     end
 
     subgraph Silver["Silver Layer (Normalized)"]
         SW["SilverWriter<br/>(Delta Lake)"]:::size-sm
-        DELTA_S["Delta Table<br/>(merge/upsert)"]:::size-sm
+        DELTA_S["Delta Table<br/>(configured write mode)"]:::size-sm
         SV["Silver Validator<br/>(Pandera)"]:::size-sm
         SMETA["_metadata.yaml<br/>"]:::size-sm
     end
@@ -66,7 +77,7 @@ graph LR
     end
 
     subgraph Quarantine["Quarantine"]
-        QM["QuarantineManager<br/>"]:::size-sm
+        QM["QuarantineRuntimeService<br/>"]:::size-sm
         QS["Quarantine Store<br/>"]:::size-sm
     end
 
@@ -79,14 +90,14 @@ graph LR
 
     %% Flow
     API1 & API2 & API3 & API4 & API5 & API6 & API7 -.-> DS
-    DS --> RL --> CB --> RETRY
+    DS --> RETRY --> RL --> CB
 
-    RETRY --> BW
+    CB --> BW
     BW --> BJSONL
     BW --> BMETA
     BW --> BAUDIT
 
-    BJSONL --> BT
+    BW -->|batch in memory| BT
     BT --> NORM --> HASH --> PII
     PII --> DQ_CHECK
 
@@ -96,8 +107,9 @@ graph LR
     SW --> SV --> DELTA_S
     SW --> SMETA
 
-    DELTA_S --> GFILT --> GMAP --> GV
+    DQ_CHECK -->|eligible| GFILT --> GMAP --> GV
     GV --> GW --> DELTA_G
+    SW -.->|Silver outcome and lineage| GW
     GW --> GMETA
 
     BJSONL --> DQ_B --> DQ_RPT

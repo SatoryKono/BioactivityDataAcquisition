@@ -2,12 +2,12 @@
 %% Config hierarchy (CompositeConfig → sub-configs) and execution state machine.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @view    composite-config
 %% @parent  08-composite-pipeline.mmd
-%% @nodes   13
+%% @nodes   16
 %%{init: {
   'flowchart': {
     'subGraphTitleMargin': { 'top': 12, 'bottom': 12 }
@@ -30,10 +30,10 @@ graph TB
     end
 
     subgraph FSM["State Machine"]
-        INIT["INIT"]:::size-sm
+        INIT["NOT_STARTED"]:::size-sm
         SEED_RUN["SEED_RUNNING"]:::size-sm
-        DEP_RUN["DEPS_RUNNING"]:::size-sm
-        ENR_RUN["ENRICHERS_RUNNING"]:::size-sm
+        DEP_RUN["DEPENDENCIES_RUNNING"]:::size-sm
+        ENR_RUN["ENRICHING"]:::size-sm
         MERGE_RUN["MERGING"]:::size-sm
         DONE["COMPLETED"]:::size-sm
         FAILED["FAILED"]:::size-sm
@@ -48,9 +48,10 @@ graph TB
 
     %% FSM transitions
     INIT --> SEED_RUN
-    SEED_RUN --> DEP_RUN
-    DEP_RUN --> ENR_RUN
-    ENR_RUN --> MERGE_RUN
+    SEED_RUN --> SC_DONE["SEED_COMPLETED"] --> DEP_RUN
+    SC_DONE --> ENR_RUN
+    DEP_RUN --> DC_DONE["DEPENDENCIES_COMPLETED"] --> ENR_RUN
+    ENR_RUN --> EC_DONE["ENRICHMENT_COMPLETED"] --> MERGE_RUN
     MERGE_RUN --> DONE
 
     %% Failure transitions
@@ -63,4 +64,4 @@ graph TB
     classDef fsm fill:#f1f5f9,stroke:#64748b
 
     class CC,SC,DC,EC,MC,NoteConfig config
-    class INIT,SEED_RUN,DEP_RUN,ENR_RUN,MERGE_RUN,DONE,FAILED fsm
+    class SC_DONE,DC_DONE,EC_DONE,INIT,SEED_RUN,DEP_RUN,ENR_RUN,MERGE_RUN,DONE,FAILED fsm

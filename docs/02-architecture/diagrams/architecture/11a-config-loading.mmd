@@ -2,7 +2,7 @@
 %% YAML files, config loaders, and infrastructure schemas (Pydantic validation).
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @view    config-loading
@@ -50,12 +50,10 @@ graph LR
     PC_YAML --> PCL
     PC_YAML --> DQCL
     PC_YAML --> FCL
-    COMP_YAML --> PCL
+    COMP_YAML --> CCL["load_composite_config"]
 
     %% Loaders inheritance
-    BCL -.->|"inherits"| PCL
-    BCL -.->|"inherits"| DQCL
-    BCL -.->|"inherits"| FCL
+    FCL -.->|"inherits"| BCL
 
     %% Loaders → Schemas (validation)
     PCL --> PYC
