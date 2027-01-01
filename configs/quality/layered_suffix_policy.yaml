@@ -37,6 +37,17 @@ canonical_family_registry:
         path: src/bioetl/application/composite/runner_pkg/runner.py
       - symbol: MergeService
         path: src/bioetl/application/composite/merger.py
+      - symbol: CompositeCheckpointService
+        path: src/bioetl/application/composite/checkpoint/service.py
+      - symbol: CompositePreflightValidationService
+        path: src/bioetl/application/composite/preflight_validator.py
+    compatibility_symbols: []
+  - family_id: provider_connector_adapters
+    canonical_symbols:
+      - symbol: PubMedAdapter
+        path: src/bioetl/infrastructure/adapters/pubmed/adapter.py
+      - symbol: SemanticScholarAdapter
+        path: src/bioetl/infrastructure/adapters/semanticscholar/adapter.py
     compatibility_symbols: []
   - family_id: lock_runtime_admin
     canonical_symbols:
@@ -229,21 +240,7 @@ family_freeze_rules:
       - src/bioetl/application/composite/
     match_regex: ^(?:CompositeCheckpointService|CompositePipelineRunner|CompositePreflightValidationService)$
     canonical_family_id: composite_execution
-    allowed_symbols:
-      - symbol: CompositeCheckpointService
-        path: src/bioetl/application/composite/checkpoint/service.py
-        issue: "#3443"
-        owner: "@bioetl-architecture"
-        expires_on: "2026-12-31"
-        removal_step: Remove freeze exception once composite canonical alias family rule is retired.
-        reason: Canonical composite checkpoint facade.
-      - symbol: CompositePreflightValidationService
-        path: src/bioetl/application/composite/preflight_validator.py
-        issue: "#3443"
-        owner: "@bioetl-architecture"
-        expires_on: "2026-12-31"
-        removal_step: Remove freeze exception once composite canonical alias family rule is retired.
-        reason: Canonical composite preflight validation facade.
+    allowed_symbols: []
 
   - rule_id: provider_connector_adapter_module_family
     description: >
@@ -254,18 +251,5 @@ family_freeze_rules:
       - src/bioetl/infrastructure/adapters/pubmed/
       - src/bioetl/infrastructure/adapters/semanticscholar/
     match_regex: ^(?:PubMedAdapter|SemanticScholarAdapter)$
-    allowed_symbols:
-      - symbol: PubMedAdapter
-        path: src/bioetl/infrastructure/adapters/pubmed/adapter.py
-        issue: "#3553"
-        owner: "@bioetl-architecture"
-        expires_on: "2026-12-31"
-        removal_step: Remove freeze exception once provider connector module naming ambiguity is retired.
-        reason: Canonical PubMed provider adapter owner module.
-      - symbol: SemanticScholarAdapter
-        path: src/bioetl/infrastructure/adapters/semanticscholar/adapter.py
-        issue: "#3553"
-        owner: "@bioetl-architecture"
-        expires_on: "2026-12-31"
-        removal_step: Remove freeze exception once provider connector module naming ambiguity is retired.
-        reason: Canonical Semantic Scholar provider adapter owner module.
+    canonical_family_id: provider_connector_adapters
+    allowed_symbols: []

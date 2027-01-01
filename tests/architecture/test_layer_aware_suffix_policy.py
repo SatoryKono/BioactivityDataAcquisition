@@ -84,6 +84,7 @@ def test_layer_aware_suffix_policy_registers_expected_rule_ids() -> None:
     assert {entry.family_id for entry in policy.canonical_family_registry} == {
         "pipeline_execution",
         "composite_execution",
+        "provider_connector_adapters",
         "lock_runtime_admin",
         "checkpoint_quarantine_runtime_admin",
         "column_ordering",
@@ -534,15 +535,8 @@ def test_composite_alias_family_is_frozen_to_owner_modules_only() -> None:
     family_rules = {rule.rule_id: rule for rule in policy.family_freeze_rules}
     rule = family_rules["composite_canonical_alias_family"]
 
-    temporary = {(item.symbol, item.path) for item in rule.allowed_symbols}
-    canonical = {(item.symbol, item.path) for item in rule.canonical_symbols}
-    assert canonical == {
-        (
-            "CompositePipelineRunner",
-            "src/bioetl/application/composite/runner_pkg/runner.py",
-        ),
-    }
-    assert temporary | canonical == {
+    assert not rule.allowed_symbols
+    assert {(item.symbol, item.path) for item in rule.canonical_symbols} == {
         (
             "CompositeCheckpointService",
             "src/bioetl/application/composite/checkpoint/service.py",
@@ -556,7 +550,6 @@ def test_composite_alias_family_is_frozen_to_owner_modules_only() -> None:
             "src/bioetl/application/composite/preflight_validator.py",
         ),
     }
-    assert temporary.isdisjoint(canonical)
 
 
 def test_family_freeze_rejects_unknown_canonical_family() -> None:
@@ -608,8 +601,9 @@ def test_family_freeze_rejects_canonical_reference_without_matching_owner(
     [
         ("src/bioetl/application/composite/runner_pkg/runner.py", True),
         ("src/bioetl/application/composite/runner_pkg/unregistered.py", False),
+        ("src/bioetl/application/composite/runner.py", False),
     ],
-    ids=["canonical-owner", "same-name-wrong-owner"],
+    ids=["canonical-owner", "same-name-wrong-owner", "same-file-name-wrong-package"],
 )
 def test_composite_runner_registration_is_bound_to_exact_owner(
     relative_path: str, registered: bool
@@ -665,6 +659,26 @@ def test_composite_runner_registration_is_bound_to_exact_owner(
             "ColumnOrderService",
             "src/bioetl/application/composite/column_service.py",
         ),
+        (
+            "composite_canonical_alias_family",
+            "CompositeCheckpointService",
+            "src/bioetl/application/composite/checkpoint/service.py",
+        ),
+        (
+            "composite_canonical_alias_family",
+            "CompositePreflightValidationService",
+            "src/bioetl/application/composite/preflight_validator.py",
+        ),
+        (
+            "provider_connector_adapter_module_family",
+            "PubMedAdapter",
+            "src/bioetl/infrastructure/adapters/pubmed/adapter.py",
+        ),
+        (
+            "provider_connector_adapter_module_family",
+            "SemanticScholarAdapter",
+            "src/bioetl/infrastructure/adapters/semanticscholar/adapter.py",
+        ),
     ],
 )
 def test_new_canonical_families_remain_bound_to_exact_owner(
@@ -694,7 +708,7 @@ def test_new_canonical_families_remain_bound_to_exact_owner(
         ),
         (
             "CompositeCheckpointService",
-            "src/bioetl/application/composite/checkpoint/service.py",
+            "src/bioetl/application/composite/checkpoint/temporary.py",
         ),
     ],
     ids=["canonical-also-temporary", "only-temporary"],
@@ -774,7 +788,8 @@ def test_provider_connector_adapter_family_is_owned_by_adapter_modules_only() ->
     family_rules = {rule.rule_id: rule for rule in policy.family_freeze_rules}
     rule = family_rules["provider_connector_adapter_module_family"]
 
-    allowed = {(item.symbol, item.path) for item in rule.allowed_symbols}
+    assert not rule.allowed_symbols
+    allowed = {(item.symbol, item.path) for item in rule.canonical_symbols}
     assert allowed == {
         (
             "PubMedAdapter",
