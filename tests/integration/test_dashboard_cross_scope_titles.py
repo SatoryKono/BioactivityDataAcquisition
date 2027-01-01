@@ -198,12 +198,11 @@ def test_cross_scope_links_have_required_tooltip_tokens():
                 )
 
 
-def _panels(uid: str):
-
+def _panels(uid: str, profile: str = "dashboards"):
     return {
         p["id"]: p
         for p in get_dashboard_panels(
-            load_dashboard(Path("grafana/dashboards") / f"{uid}.json")
+            load_dashboard(Path("grafana") / profile / f"{uid}.json")
         )
     }
 
@@ -212,12 +211,7 @@ def _panels(uid: str):
 def test_incident_banner_separates_selected_scope_from_global_suspects(
     profile: str,
 ) -> None:
-    panels = {
-        panel["id"]: panel
-        for panel in get_dashboard_panels(
-            load_dashboard(Path("grafana") / profile / "bioetl-incident-v1.json")
-        )
-    }
+    panels = _panels("bioetl-incident-v1", profile)
     banner = panels[9400]["options"]["content"]
     description = panels[9400]["description"]
     status = panels[9401]["description"]
@@ -239,17 +233,21 @@ def test_incident_banner_separates_selected_scope_from_global_suspects(
     assert "SELECTED SCOPE" in status
     assert "GLOBAL Ranked Suspects" in status
     assert "0=OK, 1=UNKNOWN, 2=WARN, 3=CRIT" in status
-    assert suspects.startswith("GLOBAL") or "GLOBAL /" in suspects
     assert (
         "VALID EMPTY is an empty suspect list, not proof of a healthy fleet."
         in suspects
     )
     if profile == "dashboards":
         assert "PERIOD END SNAPSHOT" in banner
+        assert suspects.startswith(
+            "TIME RANGE SNAPSHOT · Evaluated at the selected period end. GLOBAL · "
+        )
+        assert "CURRENT" not in suspects
         assert "Period End" in panels[9401]["title"]
         assert "${__to:date:YYYY-MM-DD HH}" in panels[9401]["title"]
     else:
         assert "CURRENT:" in banner
+        assert suspects.startswith("GLOBAL / CURRENT · ")
         assert "publication clock" in status
         assert panels[9401]["options"]["currentView"]["clockScope"] == "selected"
         assert panels[2010]["options"]["currentView"]["clockScope"] == "global"
@@ -262,12 +260,18 @@ def test_workflow_dashboard_provenance_banner_makes_scope_split_explicit() -> No
         "bioetl-provider-health-v2",
     ):
         assert not (Path("grafana/dashboards") / f"{uid}.json").exists()
-    incident = _panels("bioetl-incident-v1")
-    description = incident[9701]["description"]
-    assert "CURRENT" in description
-    assert "independent of Selected Run" in description
-    assert "Dashboard controls" in description
-    assert "top row" not in description.lower()
+    native = _panels("bioetl-incident-v1")[9701]
+    adaptive = _panels("bioetl-incident-v1", "dashboards-adaptive")[9701]
+    assert native["description"].startswith("TIME RANGE SNAPSHOT · ")
+    assert "CURRENT" not in native["description"]
+    assert "Period End" in native["title"]
+    assert adaptive["description"].startswith("CURRENT · ")
+    assert adaptive["options"]["currentView"]["clockScope"] == "selected"
+    for panel in (native, adaptive):
+        description = panel["description"]
+        assert "independent of Selected Run" in description
+        assert "Dashboard controls" in description
+        assert "top row" not in description.lower()
 
 
 def test_workflow_status_panel_repeats_selected_range_contract() -> None:

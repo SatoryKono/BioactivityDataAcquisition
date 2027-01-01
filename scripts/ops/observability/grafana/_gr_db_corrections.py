@@ -1000,14 +1000,19 @@ def _correct_runtime(uid: str, panels: dict[int, dict[str, Any]]) -> None:
 
 _BRONZE_PERCENTAGE_DISPLAY = "% of Bronze"
 _PROCESSED_RECORDS_NOVALUE = "UNKNOWN"
+_DQ_COUNT_GUIDANCE = (
+    "UNKNOWN means no verified count. A value may be missing. If the saved "
+    "totals do not balance, the report cannot supply missing counts. "
+    "Open stage details to compare inputs and outputs. Check reconciliation "
+    "in the saved report for this Run ID."
+)
 _PROCESSED_RECORDS_DESCRIPTION = (
     "SELECTED RUN · Saved accounting. SELECT RUN requests an exact run in Run Explorer. "
     "In is the saved stage input. Out and losses "
     "are record counts from the ledger outcomes. Percentages use the Bronze output "
     "as denominator. N/A means the Bronze count is zero or the outcome does not "
-    "apply. UNKNOWN means the value was not recorded. PARTIAL / QUERY ERROR "
-    "means evidence could not be read. Open recorded losses for "
-    "filtered, deduplicated and skipped records. Open stage details for the saved report. "
+    f"apply. {_DQ_COUNT_GUIDANCE} PARTIAL / QUERY ERROR means evidence could "
+    "not be read. Open recorded losses for filtered, deduplicated and skipped records. "
     "SELECTOR CONFLICT — correct selection in Run Explorer. For RUN NOT FOUND "
     "check the Run ID. For MANIFEST MISSING check saved evidence. "
     "Empty is a coverage gap: required saved evidence is missing, not a pass. "

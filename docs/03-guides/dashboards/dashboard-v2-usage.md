@@ -25,7 +25,7 @@ navigation contract in [the dashboard index](README.md) and
 3. Open Replay Readiness for the selected run's replay checks; UNKNOWN is not a pass.
 4. Open Data Quality for saved stage count in/count out/percentage. Missing
    denominators are N/A; skipped stages are omitted; recorded zeros are retained.
-5. Use Incident Workspace for CURRENT incidents, GLOBAL alerts and collapsed
+5. Use Incident Workspace for incident triage, GLOBAL alerts and collapsed
    fleet/range workflow diagnostics. This telemetry is not exact-run evidence.
 
 The header bus is on all five dashboards, numbered `1. Run Explorer`,
@@ -80,8 +80,9 @@ Operator triage updates (2026-09-07):
   evaluation age are separate neutral evidence indicators. Baseline PRESENT
   does not prove complete telemetry for the selected pipeline. Empty blockers
   means none observed; confirm telemetry before a health conclusion.
-- Incident Workspace ranks GLOBAL, CURRENT signals at query evaluation time
-  (the selected range end). Pipeline and Run ID do not filter the ranking or
+- Incident Workspace ranks GLOBAL signals at the selected period end in Native.
+  Adaptive uses an independent CURRENT clock for the same ranking.
+  Pipeline and Run ID do not filter the ranking or
   domain suspect details. Only positive signals are active suspects; a missing
   domain universe retains telemetry_gap / UNKNOWN. Rank reflects severity,
   with equal urgency for ties. Confidence remains UNVERIFIED until independent
@@ -753,7 +754,24 @@ Variable handoff policy for dashboard links remains strict and bounded:
   denominator = Bronze input in the same window. Sustained growth = filter /
   quarantine pressure, spike = incident. Next action: `Top Silver Reject
   Reasons` + `bioetl quarantine inspect` (CLI).
-- `runtime.id=16 (Monitor Active Blocker Count)`: CURRENT 15m count chip supporting `9101`; non-zero = active blocker count; `UNKNOWN` means missing current runtime status/blocker telemetry and must not be treated as OK. Next action: runtime blockers table + culprit stage panels, затем file logs under `reports/logs/` при необходимости (no Grafana Loki/Tempo UI).
+- `bioetl-incident-v1`, панель 237 (Monitor Worst Stage Lag). Для выбранных
+  Pipeline и Run Type каждый отсчёт показывает максимум по стадиям за 15 минут.
+  Карточка берёт последнее непустое значение в выбранном диапазоне.
+  При пропусках опроса оно может относиться к более раннему окну.
+  Даже 0 с описывает только полученные образцы. Откройте Inspect Stage Lag
+  (9105), сопоставьте конец графика с концом периода и проверьте пропуски
+  в Prometheus. Без наблюдений во всём диапазоне ожидается UNKNOWN.
+- `bioetl-incident-v1`, панель 16 (Monitor Active Blocker Count). Native
+  показывает активные сигналы на конец выбранного периода. В Adaptive
+  время расчёта обновляется независимо от диапазона дашборда. Фильтры
+  Pipeline и Run Type задают область подсчёта. У правил разные интервалы
+  наблюдения. Например, для `no_terminal_run` это 30 минут.
+  Один активный сигнал уже даёт CRIT по порогу счётчика. Панель 9101
+  показывает до трёх причин с указанием тяжести каждой. Причина может иметь
+  уровень `degraded`. При UNKNOWN проверьте покрытие метрик. Считать ноль
+  признаком нормы можно только при исправном статусе и полном покрытии.
+  Для разбора этапа откройте его диагностику и при необходимости локальные
+  журналы в `reports/logs/`.
 - `runtime.id=9102 (Monitor Coverage)`: evidence fields separate Endpoint
   (`SCRAPING` / `UNAVAILABLE`), expected stage signals, Monitoring quality
   (`OK` / `DEGRADED`) and Rule age in seconds. Rule age is the oldest

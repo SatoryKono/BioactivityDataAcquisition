@@ -180,7 +180,13 @@ def test_first_window_coverage_set_range_and_refresh_copy() -> None:
             assert "independent of the time range" in blob
             assert "Last 20 launches" in blob
         elif path.stem == "bioetl-incident-v1":
-            assert "CURRENT" in blob
+            assert "PERIOD END SNAPSHOT" in blob
+            assert "CURRENT" not in blob
+            adaptive = _first_window_blob(
+                _load(Path("grafana/dashboards-adaptive") / path.name)
+            )
+            assert "CURRENT:" in adaptive
+            assert "PERIOD END SNAPSHOT" not in adaptive
             assert "Run ID does not filter this card" in blob
             assert "not verified causes" in blob
         else:

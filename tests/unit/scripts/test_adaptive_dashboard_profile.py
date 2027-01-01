@@ -134,6 +134,7 @@ def test_collect_adaptive_profile_drift_reports_derived_json(
         ("bioetl-overview-v2", 9605),
         ("bioetl-overview-v2", 9606),
         ("bioetl-incident-v1", 22012),
+        ("bioetl-incident-v1", 16),
     ],
 )
 def test_historical_native_snapshot_and_independent_current_are_distinct(uid, panel_id):
@@ -171,10 +172,20 @@ def test_historical_native_snapshot_and_independent_current_are_distinct(uid, pa
             transform["options"].get("alias") == "Evaluated at"
             for transform in native["transformations"]
         )
+    elif panel_id == 16:
+        assert base_title == "Monitor Active Blocker Count"
+        assert not native.get("transformations")
+        assert "CURRENT" not in native["description"]
+        assert presentation["description"].startswith("CURRENT · ")
+        for copy in (native["description"], presentation["description"]):
+            assert "last 15 minutes" not in copy
+            assert "15m count" not in copy
+            assert "at evaluation time" in copy
+            assert "CRIT" in copy and "severity" in copy and "9101" in copy
     else:
         assert "Snapshot" in base_title
     queries = deepcopy(native["targets"])
-    transforms = deepcopy(native["transformations"])
+    transforms = [] if panel_id == 16 else deepcopy(native["transformations"])
     if panel_id == 9606:
         transforms = [
             transform
@@ -667,6 +678,14 @@ def test_all_native_period_clocks_and_adaptive_current_queries_match_scope() -> 
             _assert_current_queries(current_views[i], original, i)
             expected_scope = "global" if i in global_scope[uid] else "selected"
             assert current_views[i]["clockScope"] == expected_scope
+            assert first["description"].startswith("TIME RANGE SNAPSHOT · ")
+            assert "CURRENT" not in first["description"], (uid, i)
+            assert "CURRENT" in second["description"], (uid, i)
+            if i in global_scope[uid]:
+                assert "GLOBAL" in first["description"].upper()
+                assert "GLOBAL / CURRENT" in second["description"]
+            if uid == "bioetl-incident-v1" and i == 9401:
+                assert "SELECTED SCOPE" in first["description"]
             assert first["gridPos"] == second["gridPos"]
             assert [link["url"] for link in first.get("links", [])] == [
                 link["url"] for link in second.get("links", [])
@@ -711,3 +730,26 @@ def test_adaptive_incident_reserves_room_for_long_headers_and_alerts(
     assert props["custom.width"] >= floor
     assert props["custom.minWidth"] >= floor > measured_text
     assert source == original
+
+
+@pytest.mark.parametrize("folder", ["dashboards", "dashboards-adaptive"])
+def test_incident_lag_discloses_last_available_window_and_gaps(folder: str) -> None:
+    import re
+
+    from scripts.engineering.qa.dashboard_data_bearing import index_panels_by_id
+
+    path = _REPO_ROOT / "grafana" / folder / "bioetl-incident-v1.json"
+    panels = index_panels_by_id(json.loads(path.read_bytes())["panels"])
+    lag = panels[237]
+    target = lag["targets"][0]
+    assert not target.get("instant")
+    assert "max_over_time(bioetl_stage_lag_seconds" in target["expr"]
+    assert "[15m]" in target["expr"]
+    assert lag["options"]["reduceOptions"]["calcs"] == ["lastNotNull"]
+    copy = lag["description"].lower()
+    assert "last available" in copy and "15m" in copy
+    assert "gaps" in copy and re.search(r"\b0s\b", copy)
+    assert "no data" in copy and "unknown" in copy
+    link = next(link for link in lag["links"] if "viewPanel=9105&" in link["url"])
+    assert link["title"].lower() in copy and "9105" in copy
+    assert "bioetl_stage_lag_seconds" in panels[9105]["targets"][0]["expr"]
