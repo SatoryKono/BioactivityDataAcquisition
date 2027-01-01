@@ -2,54 +2,38 @@
 %% All type aliases, NewTypes, and enumerations.
 
 %% @version 1.1.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    classDiagram
 %% @level   Class / Interface
 %% @nodes   19
-%% @uniform-group newtype    nodes=RunID,EntityID,ContentHash,BatchID
-%% @uniform-group enum       nodes=RunType,HealthStatus,CircuitBreakerState,ExecutionContext,DriftLevel,MedallionLayer,LoadingStrategy,QuarantineRecordStatus,ShutdownReason,AggregationFunction,EnricherCardinality,MergeStrategy,ConflictResolution,CompositeState
-%% @uniform-group large_enum nodes=PublicationType
-%% @uniform-width group
 
-%% @uniform class width=224 groups=3 width_strategy=group
-%% @uniform-stats newtype      width=112 height=72 max_desc_lines=2
-%% @uniform-stats enum         width=224 height=184 max_desc_lines=8
-%% @uniform-stats large_enum   width=152 height=416 max_desc_lines=21
+%% Selected public surface. Parameter names in declaration order; defaults and multi-argument generic details omitted.
 classDiagram
     direction TB
     class RunID {
         <<NewType>>
         UUID
     }
-
     class EntityID {
         <<NewType>>
         str
     }
-
     class ContentHash {
         <<NewType>>
         str
     }
-
     class BatchID {
         <<NewType>>
         UUID
     }
-
     class RunType {
-        <<StrEnum>>
+        <<enumeration>>
         INCREMENTAL
         BACKFILL
         REBUILD
-
-
-
-
     }
-
     class PublicationType {
-        <<StrEnum>>
+        <<enumeration>>
         JOURNAL_ARTICLE
         BOOK
         DATASET
@@ -71,151 +55,92 @@ classDiagram
         PREPRINT
         OTHER
     }
-
     class HealthStatus {
-        <<StrEnum>>
+        <<enumeration>>
         HEALTHY
         DEGRADED
         UNHEALTHY
-
-
-
-
     }
-
     class CircuitBreakerState {
-        <<StrEnum>>
+        <<enumeration>>
         CLOSED
         OPEN
         HALF_OPEN
-
-
-
-
     }
-
     class ExecutionContext {
-        <<StrEnum>>
+        <<enumeration>>
         ISOLATED
         ENRICHER
         DEPENDENCY
-
-
-
-
     }
-
     class DriftLevel {
-        <<StrEnum>>
+        <<enumeration>>
         INFO
         CRITICAL
-
-
-
-
-
     }
-
-    class MedallionLayer {
-        <<StrEnum>>
+    class Layer {
+        <<enumeration>>
         BRONZE
         SILVER
         GOLD
-
-
-
-
     }
-
     class LoadingStrategy {
-        <<StrEnum>>
+        <<enumeration>>
         FULL_SCAN_ONLY
-
-
-
-
-
-
     }
-
     class QuarantineRecordStatus {
-        <<Enum>>
-        QUARANTINED
-        REPLAYED
-        PURGED
-
-
-
-
+        <<enumeration>>
+        NEW
+        IGNORED
+        REPROCESSED
     }
-
     class ShutdownReason {
-        <<StrEnum>>
-        SIGINT
-        SIGTERM
+        <<enumeration>>
+        SIGNAL_SIGTERM
+        SIGNAL_SIGINT
         LOCK_LOST
-        MEMORY_PRESSURE
-        DQ_THRESHOLD
-
-
+        DQ_THRESHOLD_EXCEEDED
+        TIMEOUT
+        USER_REQUESTED
+        UNKNOWN
     }
-
     class AggregationFunction {
-        <<StrEnum>>
-        FIRST
-        LAST
-        COLLECT
+        <<enumeration>>
+        COLLECT_LIST
+        COLLECT_SET
         COUNT
-
-
-
+        FIRST
+        CONCAT_STR
     }
-
     class EnricherCardinality {
-        <<StrEnum>>
+        <<enumeration>>
         ONE_TO_ONE
-        ONE_TO_MANY
-
-
-
-
-
+        MANY_TO_ONE
     }
-
     class MergeStrategy {
-        <<StrEnum>>
-        LEFT_JOIN
-        OUTER_JOIN
-
-
-
-
-
+        <<enumeration>>
+        LEFT_OUTER
+        INNER
+        UNION
     }
-
     class ConflictResolution {
-        <<StrEnum>>
-        SEED_WINS
-        ENRICHER_WINS
-        LATEST_WINS
-
-
-
-
+        <<enumeration>>
+        SEED_PRIORITY
+        ENRICHER_PRIORITY
+        LATEST_TIMESTAMP
+        EXPLICIT_RULES
+        COALESCE
     }
-
-    class CompositeState {
-        <<StrEnum>>
-        INIT
+    class CompositePipelineState {
+        <<enumeration>>
+        NOT_STARTED
         SEED_RUNNING
-        DEPS_RUNNING
-        ENRICHERS_RUNNING
+        SEED_COMPLETED
+        DEPENDENCIES_RUNNING
+        DEPENDENCIES_COMPLETED
+        ENRICHING
+        ENRICHMENT_COMPLETED
         MERGING
         COMPLETED
         FAILED
     }
-
-    note for RunID "Pipeline run identifier"
-    note for EntityID "Business key for entities"
-    note for ContentHash "SHA256 hash for change detection"
-    note for BatchID "Batch processing identifier"

@@ -2,7 +2,7 @@
 %% Runner orchestration: seed → deps → enrichers (parallel) → merge, with checkpointing and cross-validation.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @view    composite-execution
@@ -25,19 +25,19 @@ graph TB
     end
 
     subgraph Preflight["Preflight"]
-        CPV["PreflightValidator"]:::size-sm
+        CPV["CompositePreflightValidationService"]:::size-sm
     end
 
     subgraph Execution["Execution Components"]
         SEED["Seed Pipeline"]:::size-sm
 
         subgraph DepsBlock["Dependencies (Sequential)"]
-            DEP_COORD["DependencyCoordinator"]:::size-sm
+            DEP_COORD["DependencyCoordinatorService"]:::size-sm
             DEP1["Dependency 1"]:::size-sm
         end
 
         subgraph EnrichBlock["Enrichers (Parallel Fan-Out)"]
-            ENR_COORD["EnrichmentCoordinator"]:::size-sm
+            ENR_COORD["EnrichmentCoordinatorService"]:::size-sm
             ENR1["Enricher 1"]:::size-sm
             ENR2["Enricher 2"]:::size-sm
             ENR3["Enricher 3"]:::size-sm
@@ -46,7 +46,7 @@ graph TB
 
         subgraph MergeBlock["Merge Phase"]
             MS["MergeService"]:::size-sm
-            DEDUP["EnricherDeduplicator"]:::size-sm
+            DEDUP["EnricherDeduplicatorService"]:::size-sm
             AGG["EnricherAggregator"]:::size-sm
             REN["ColumnRenamer"]:::size-sm
             ORD["ColumnOrderService"]:::size-sm
@@ -90,7 +90,10 @@ graph TB
     ENR4 --> ER
 
     %% Merge pipeline
-    MS --> DEDUP --> AGG --> REN --> ORD
+    MS --> DEDUP
+    MS --> AGG
+    MS --> REN
+    MS --> ORD
     MS --> MR
 
     %% Final result

@@ -2,244 +2,130 @@
 %% Domain entities, aggregate roots, and their relationships.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    classDiagram
 %% @level   Class / Interface
 %% @nodes   13
-%% @uniform class width=168 height=240 max_title_len=16 max_desc_lines=14
 
+%% Selected public surface. Parameter names in declaration order; defaults and multi-argument generic details omitted.
 classDiagram
     direction TB
     class BaseEntity {
-        <<frozen dataclass>>
         +entity_id: EntityID
         +content_hash: ContentHash
         +run_id: RunID
         +run_type: RunType
         +ingestion_ts: datetime
-        +_index: int
-        +source_batch_id: BatchID | None
-        +_dq_warn: bool
-        +_dq_error: bool
-        +\_\_post_init\_\_()
-
-
-
+        +source_batch_id: BatchID or None
     }
-
     class Bioactivity {
-        <<frozen dataclass>>
         +activity_id: str
         +molecule_id: str
-        +target_id: str | None
-        +assay_id: str | None
-        +canonical_smiles: str | None
-        +standard_type: str | None
-        +standard_value: float | None
-        +standard_units: str | None
-        +pchembl_value: float | None
-        +publication_doi: str | None
-        +_state: BioactivityState
-        +from_raw(): Bioactivity
-        +with_state(state): Bioactivity
+        +target_id: str or None
+        +assay_id: str or None
+        +state: BioactivityState
+        +from_raw(*,raw_data,run_id,run_type,ingestion_ts,index,source_batch_id): Bioactivity
+        +with_state(new_state): Bioactivity
     }
-
     class BioactivityState {
-        <<StrEnum>>
+        <<enumeration>>
         RAW
         NORMALIZED
         VALIDATED
-
-
-
-
-
-
-
-
-
-
     }
-
-    class PublicationBase {
-        <<frozen dataclass>>
-        +doi: str | None
-        +pmid: str | None
-        +title: str | None
-        +authors: list~str~
-        +journal: str | None
-        +year: int | None
-        +publication_type: PublicationType
-        +abstract_text: str | None
-
-
-
-
-
+    class PublicationEntityBase {
+        +doi: str or None
+        +pmid: str or None
+        +title: str or None
+        +authors: str or None
+        +journal: str or None
+        +publication_type: str or None
+        +pmc_id: str or None
+        +publication_doi: str or None
     }
-
     class Batch {
-        <<Aggregate Root>>
-        -_batch_id: BatchID
-        -_status: BatchStatus
-        -_records: list~BatchRecord~
-        -_invalid_records: list~BatchRecord~
-        +create(batch_id): Batch
-        +add_record(record): None
-        +seal(): None
-        +collect_events(): list~DomainEvent~
-
-
-
-
-
+        +create(run_id, start_index, *, created_at, metadata): Batch
+        +open_with_id(*, batch_id, run_id, records, start_index, created_at, metadata): Batch
+        +seal(sealed_at): None
+        +seal_with_counts(*, record_count, valid_count, quarantined_count, sealed_at): None
+        +mark_writing(): None
+        +mark_committed(layer, committed_at): None
+        +mark_failed(layer, error, error_type, *, failed_at): None
     }
-
     class BatchRecord {
-        <<frozen dataclass>>
         +index: int
-        +entity_id: EntityID | None
-        +content_hash: ContentHash | None
-        +data: dict
+        +entity_id: EntityID or None
+        +content_hash: ContentHash or None
+        +data: BronzeRecord
         +is_valid: bool
-        +error: str | None
-        +error_code: str | None
-        +with_validation_error(msg, code): BatchRecord
-
-
-
-
-
+        +error: str or None
+        +error_code: str or None
+        +with_validation_error(error, error_code): BatchRecord
     }
-
     class BatchStatus {
-        <<StrEnum>>
+        <<enumeration>>
         OPEN
         SEALED
         WRITING
         COMMITTED
         FAILED
-
-
-
-
-
-
-
-
     }
-
     class PipelineRun {
-        <<Aggregate Root>>
-        -_run_id: RunID
-        -_state: PipelineRunState
-        -_stages: dict~str, StageResult~
-        +start_stage(name): None
-        +complete_stage(name, result): None
-        +fail_stage(name, error): None
-
-
-
-
-
-
-
+        +record_stage_start(stage, started_at): None
+        +record_stage_success(stage,result,records_processed,*,started_at,completed_at): None
+        +record_stage_failure(stage, error, error_type, *, started_at, completed_at): None
+        +start(started_at): None
+        +complete(completed_at): None
+        +fail(error, error_type, *, failed_at): None
+        +shutdown(shutdown_at): None
+        +run_id: RunID
     }
-
     class StageResult {
-        <<frozen dataclass>>
         +stage: str
         +status: StageStatus
         +started_at: datetime
-        +completed_at: datetime | None
-        +result: Any
-        +error: str | None
+        +completed_at: datetime or None
+        +result: object
+        +error: str or None
         +records_processed: int
-        +duration_seconds: float
-
-
-
-
-
+        +duration_seconds: float or None
     }
-
     class PipelineRunState {
-        <<StrEnum>>
+        <<enumeration>>
         PENDING
         RUNNING
         COMPLETED
         FAILED
         SHUTDOWN
-
-
-
-
-
-
-
-
     }
-
     class StageStatus {
-        <<StrEnum>>
+        <<enumeration>>
         PENDING
         RUNNING
         SUCCESS
         FAILED
         SKIPPED
-
-
-
-
-
-
-
-
     }
-
     class QuarantineEntry {
-        <<dataclass>>
-        +payload_hash: str
-        +pipeline: str
+        +payload_hash: ContentHash
         +error_code: str
         +created_at: datetime
-        +status: QuarantineRecordStatus
-
-
-
-
-
-
-
-
+        +status: QuarantineStatus
+        +start_review(): None
+        +mark_ignored(reason, resolved_by, *, resolved_at): None
+        +mark_reprocessed(new_record_id, resolved_by, *, resolved_at): None
+        +mark_expired(*, expired_at): None
     }
-
     class DomainEvent {
-        <<base class>>
-        +event_id: UUID
+        +event_id: str
         +occurred_at: datetime
-
-
-
-
-
-
-
-
-
-
-
     }
-
     BaseEntity <|-- Bioactivity
-    BaseEntity <|-- PublicationBase
-
+    BaseEntity <|-- PublicationEntityBase
     Bioactivity --> BioactivityState
-
     Batch *-- BatchRecord : contains
     Batch --> BatchStatus
     Batch --> DomainEvent : collects
-
     PipelineRun *-- StageResult : tracks
     PipelineRun --> PipelineRunState
     StageResult --> StageStatus

@@ -2,7 +2,7 @@
 %% Template Method base class, ChEMBL provider transformers, and extractor root.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @view    transformer-base-chembl
@@ -29,21 +29,21 @@ graph TB
         BCT["BaseChemblTransformer"]:::size-sm
         AT["ActivityTransformer"]:::size-sm
         AST["AssayTransformer"]:::size-sm
-        APT["ApprovedProductTransformer"]:::size-sm
-        MT["MechanismTransformer"]:::size-sm
+        APT["AssayParametersTransformer"]:::size-sm
+        MT["MoleculeTransformer"]:::size-sm
         TGT["TargetTransformer"]:::size-sm
         TCT["TargetComponentTransformer"]:::size-sm
-        PT["ProteinTransformer"]:::size-sm
-        PTT["ProteinTargetTransformer"]:::size-sm
-        PST["ProteinStructureTransformer"]:::size-sm
-        TIT["TargetInteractionTransformer"]:::size-sm
+        PT["ProteinClassTransformer"]:::size-sm
+        PTT["TargetProteinClassificationTransformer"]:::size-sm
+        PST["PublicationTransformer"]:::size-sm
+        TIT["PublicationTermTransformer"]:::size-sm
         CLT["CellLineTransformer"]:::size-sm
-        PCT["PharmacokineticsTransformer"]:::size-sm
-        SFT["StructuralFormulaTransformer"]:::size-sm
-        CRT["CrossReferenceTransformer"]:::size-sm
+        PCT["CompoundRecordTransformer"]:::size-sm
+        SFT["SubcellularFractionTransformer"]:::size-sm
+        CRT["TissueTransformer"]:::size-sm
     end
 
-    subgraph Extractors["Extractor Root"]
+    subgraph Extractors["PubMed Extractor Root"]
         BFE["BaseFieldExtractor ABC"]:::size-sm
     end
 

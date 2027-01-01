@@ -30051,6 +30051,34 @@
       "commit_policy": null,
       "declared_class": null,
       "declared_status": null,
+      "diagram_kind": "diagram_governance",
+      "duplicate_group": null,
+      "duplicate_resolution": null,
+      "extension": ".json",
+      "freshness": "current",
+      "generated_route": null,
+      "generated_route_exception": null,
+      "generator": null,
+      "github_issue_number": null,
+      "github_issue_url": null,
+      "inbound_links": 0,
+      "lifecycle": null,
+      "outbound_links": 0,
+      "owner": "BioETL Team",
+      "path": "docs/02-architecture/diagrams/governance/review-15530.json",
+      "recommended_action": "keep",
+      "root_doc_kind": null,
+      "section": "02-architecture",
+      "status": "Active",
+      "surface_family": "active",
+      "tracking_state": "tracked"
+    },
+    {
+      "canonical_successor": null,
+      "catalog_lifecycle": null,
+      "commit_policy": null,
+      "declared_class": null,
+      "declared_status": null,
       "diagram_kind": "diagram_support",
       "duplicate_group": null,
       "duplicate_resolution": null,
@@ -121841,13 +121869,13 @@
     "by_recommended_action": {
       "archive-after-migration": 492,
       "generate-automatically": 1078,
-      "keep": 2750
+      "keep": 2751
     },
     "by_section": {
       ".github": 6,
       "00-project": 282,
       "01-requirements": 6,
-      "02-architecture": 1010,
+      "02-architecture": 1011,
       "03-data-model": 2,
       "03-guides": 133,
       "04-reference": 353,
@@ -121870,21 +121898,21 @@
       "security": 2
     },
     "by_status": {
-      "Active": 808,
+      "Active": 809,
       "Archived": 1554,
       "Canonical": 85,
       "Generated": 1078,
       "Working": 795
     },
     "by_surface_family": {
-      "active": 808,
+      "active": 809,
       "archive": 1554,
       "canonical": 85,
       "generated": 1078,
       "working": 795
     },
     "by_tracking_state": {
-      "tracked": 4320
+      "tracked": 4321
     },
     "docs_reports_local_count": 101,
     "duplicate_group_count": 80,
@@ -121897,8 +121925,8 @@
     },
     "scan_error_count": 0,
     "scan_errors": [],
-    "total_doc_like": 4320,
+    "total_doc_like": 4321,
     "total_doc_like_ignored_local": 0,
-    "total_doc_like_tracked": 4320
+    "total_doc_like_tracked": 4321
   }
 }

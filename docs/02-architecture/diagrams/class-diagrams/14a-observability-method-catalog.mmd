@@ -2,78 +2,77 @@
 %% Detailed method surface extracted from 14-observability L1 overview.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    classDiagram
 %% @level   Class / Interface
-%% @nodes   9
+%% @nodes   10
 
+%% Selected public surface. Parameter names in declaration order; defaults and multi-argument generic details omitted.
 classDiagram
     direction TB
-
     class LoggerPort {
         <<Protocol>>
-        +bind(**kwargs): LoggerPort
-        +info(msg, **fields): None
-        +warning(msg, **fields): None
-        +error(msg, **fields): None
-        +debug(msg, **fields): None
-        +exception(msg, **fields): None
+        +bind(**kwargs): Self
+        +info(_event, **kwargs): Any
+        +warning(_event, **kwargs): Any
+        +error(_event, **kwargs): Any
+        +debug(_event, **kwargs): Any
+        +exception(_event, **kwargs): Any
     }
-
     class UnifiedLogger {
-        +bind(**kwargs): LoggerPort
-        +info(msg, **fields): None
-        +warning(msg, **fields): None
-        +error(msg, **fields): None
-        +debug(msg, **fields): None
-        +exception(msg, **fields): None
+        +bind(**kwargs): Self
+        +info(_event, **kwargs): Any
+        +warning(_event, **kwargs): Any
+        +error(_event, **kwargs): Any
+        +debug(_event, **kwargs): Any
+        +exception(_event, **kwargs): Any
     }
-
     class MetricsPort {
         <<Protocol>>
         +observe_histogram(name, value, labels): None
-        +increment_counter(name, labels): None
+        +increment_counter(name, value, labels): None
         +set_gauge(name, value, labels): None
         +close(): None
     }
-
     class MetricsCollector {
+        +record_processed(layer, count, run_type): None
+        +record_error(error_code, stage): None
+    }
+    class PrometheusMetrics {
         +observe_histogram(name, value, labels): None
-        +increment_counter(name, labels): None
+        +increment_counter(name, value, labels): None
         +set_gauge(name, value, labels): None
         +close(): None
     }
-
-    class PrometheusMetrics {
-        +observe_histogram(): None
-        +increment_counter(): None
-        +set_gauge(): None
-    }
-
     class MetricsServerAdapter {
-        +start(): None
-        +stop(): None
+        +start(port, addr, *, started_at, fail_fast, retry_count, retry_delay): bool
+        +is_running(): bool
+        +get_runtime_status(): MetricsServerRuntimeStatus
+        +reset(): None
     }
-
     class TracingPort {
         <<Protocol>>
-        +get_tracer(name): Tracer
+        +get_tracer(name): TracerHandle
         +close(): None
+        +flush(): None
     }
-
     class OpenTelemetryTracer {
-        +get_tracer(name): Tracer
+        +get_tracer(name): _TracerAdapter
         +close(): None
+        +flush(): None
     }
-
     class NoOpTracing {
-        +get_tracer(name): NoOpTracer
+        +get_tracer(name): TracerHandle
+        +close(): None
+        +flush(): None
     }
-
+    class MetricsServerPort {
+        <<Protocol>>
+        +start(port, addr, *, started_at, fail_fast, retry_count, retry_delay): bool
+    }
     LoggerPort <|.. UnifiedLogger
-    MetricsPort <|.. MetricsCollector
+    MetricsCollector --> MetricsPort : records through
     MetricsPort <|.. PrometheusMetrics
     TracingPort <|.. OpenTelemetryTracer
     TracingPort <|.. NoOpTracing
-
-    note for LoggerPort "L2 detail for 14-observability"
+    MetricsServerPort <|.. MetricsServerAdapter

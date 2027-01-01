@@ -2,159 +2,144 @@
 %% Domain and application configuration hierarchy.
 
 %% @version 1.1.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    classDiagram
 %% @level   Class / Interface
 %% @nodes   14
-%% @uniform-group core      nodes=RuntimeConfig,PipelineConfig
-%% @uniform-group composite nodes=CompositeConfig,SeedConfig,DependencyConfig,EnricherConfig,MergeConfig
-%% @uniform-group support   nodes=RecordProcessorConfig,TableConfig,DQConfig,SilverFilterConfig,GoldFilterConfig,LockConfig,KeyNullabilityRule
 
-%% @uniform-width group
-%% @uniform class width=296 groups=3 width_strategy=group
-%% @uniform-stats core         width=296 height=344 max_desc_lines=17
-%% @uniform-stats composite    width=296 height=144 max_desc_lines=6
-%% @uniform-stats support      width=216 height=128 max_desc_lines=5
+%% Selected public surface. Parameter names in declaration order; defaults and multi-argument generic details omitted. Ellipsis marks trailing parameters.
 classDiagram
     direction LR
     class RuntimeConfig {
-        <<frozen dataclass>>
-        +run_type
-        +resume
-        +limit
-        +dry_run
-        +lock_ttl
-        +strict_validation
-        +skip_gold
-        +effective_lock_ttl
-        +... : Runtime flags
+        +effective_lock_ttl: int
+        +run_type: RunType
+        +resume: bool
+        +limit: int or None
+        +heartbeat_interval: int
+        +wait_for_lock: bool
+        +lock_wait_timeout: int
+        +lock_ttl: int or None
     }
-
     class PipelineConfig {
-        <<frozen dataclass>>
-        +pipeline_name
-        +provider
-        +entity_type
-        +table
-        +batch_size
-        +checkpoint_interval
-        +fields
-        +dq
-        +loading_strategy
-        +silver_filters
-        +gold_filters
-        +... : Schema and transform options
+        +pipeline_name: str
+        +provider: str
+        +entity_type: str
+        +table: TableConfig
+        +dq: DQConfig
+        +silver_filters: SilverFilterConfig or None
+        +gold_filters: GoldFilterConfig or None
+        +batch_size: int
     }
-
     class TableConfig {
-        <<dataclass>>
-        +silver_table
-        +gold_table
-
-
+        +primary_keys: tuple
+        +silver_table: str or None
+        +gold_table: str or None
+        +silver_write_mode: SilverWriteMode
+        +gold_write_mode: GoldWriteMode
+        +silver_idempotency_contract: IdempotencyContract or None
+        +gold_idempotency_contract: IdempotencyContract or None
+        +partition_cols: tuple
     }
-
     class DQConfig {
-        <<dataclass>>
-        +soft_error_threshold
-        +hard_error_threshold
-
-
+        +validate_thresholds(*, soft_fail_threshold, hard_fail_threshold): None
+        +soft_fail_threshold: float
+        +hard_fail_threshold: float
+        +strict_validation: bool
+        +field_validations: tuple
+        +cross_field_validations: tuple
+        +conditional_validations: tuple
+        +invalid_record_policy: Literal
     }
-
     class SilverFilterConfig {
-        <<dataclass>>
-        +source_path
-        +column_name
-
-
+        +from_base(other): Self
+        +should_include(record): bool
+        +evaluate(record): FilterDecision
+        +is_empty(): bool
+        +column_filters: tuple
+        +range_filters: tuple
+        +list_length_filters: tuple
+        +list_contains_filters: tuple
     }
-
     class GoldFilterConfig {
-        <<dataclass>>
-        +source_path
-        +column_name
-
-
+        +from_base(other): Self
+        +should_include(record): bool
+        +evaluate(record): FilterDecision
+        +is_empty(): bool
+        +column_filters: tuple
+        +range_filters: tuple
+        +list_length_filters: tuple
+        +list_contains_filters: tuple
     }
-
     class RecordProcessorConfig {
-        <<dataclass>>
-        +table_config
-        +silver_schema
-        +gold_schema
-        +dq_config
+        +pipeline_name: str
+        +provider: str
+        +entity_type: str
+        +dq_config: DQConfig or None
+        +table_config: TableConfig
     }
-
     class LockConfig {
-        <<dataclass>>
-        +timeout
-        +heartbeat_interval
-        +max_retries
-
+        +for_pipeline(provider, entity_type, run_type, …): LockConfig
+        +lock_key: str
+        +exclusive: bool
+        +lock_ttl: int
+        +wait_for_lock: bool
+        +wait_timeout: int
+        +heartbeat_interval: int
     }
-
     class CompositeConfig {
-        <<frozen dataclass>>
-        +name
-        +seed
-        +dependencies
-        +enrichers
-        +merge
+        +name: str
+        +seed: SeedConfig
+        +dependencies: tuple
+        +enrichers: tuple
+        +merge: MergeConfig
     }
-
     class SeedConfig {
-        <<frozen dataclass>>
-        +pipeline
-        +output_keys
-        +silver_table
-        +limit
-
+        +pipeline: str
+        +output_keys: tuple
+        +silver_table: str
+        +limit: int or None
     }
-
     class DependencyConfig {
-        <<frozen dataclass>>
-        +pipeline
-        +depends_on
-
-
-
+        +primary_join_key: str
+        +uses_seed_keys: bool
+        +effective_filter_fields: tuple
+        +is_multi_field_filter: bool
+        +pipeline: str
+        +join_keys: tuple
+        +required: bool
+        +timeout_seconds: int
     }
-
     class EnricherConfig {
-        <<frozen dataclass>>
-        +pipeline
-        +primary_key
-        +enricher_cardinality
-
-
+        +primary_join_key: str
+        +has_fallback_keys: bool
+        +is_many_to_one: bool
+        +pipeline: str
+        +join_keys: tuple
+        +required: bool
+        +filter_condition: str or None
+        +timeout_seconds: int
     }
-
     class MergeConfig {
-        <<frozen dataclass>>
-        +merge_strategy
-        +conflict_resolution
-
-
-
+        +get_field_priority(field_name): tuple or None
+        +allows_normalization_compatibility_override(field_name): bool
+        +strategy: MergeStrategy
+        +conflict_resolution: ConflictResolution
+        +output_silver_path: str
+        +output_gold_path: str
+        +sort_by_silver: tuple
+        +sort_by_gold: tuple
     }
-
     class KeyNullabilityRule {
-        <<dataclass>>
-        +table_name
-        +key_columns
-        +allow_nulls
-
+        +field: str
+        +key_type: Literal
+        +nullable: bool
     }
-
     PipelineConfig *-- TableConfig
     PipelineConfig *-- DQConfig
     PipelineConfig *-- SilverFilterConfig
     PipelineConfig *-- GoldFilterConfig
-
     RecordProcessorConfig *-- TableConfig
     RecordProcessorConfig *-- DQConfig
-
     CompositeConfig *-- SeedConfig
     CompositeConfig *-- DependencyConfig
     CompositeConfig *-- EnricherConfig

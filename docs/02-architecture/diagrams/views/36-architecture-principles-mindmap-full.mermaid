@@ -2,20 +2,20 @@
 %% Parent source: docs/02-architecture/diagrams/foundation/36-architecture-principles-mindmap.mmd
 %% Full reference diagram retained after decomposition.
 %% Title: Architecture Principles Mind Map
-%% Covers: RULES.md §1 (Architecture), all ADRs
+%% Covers: RULES.md §1 (Architecture), ADR-010
 %% Rank: 11 (Score 8.38) — Single overview of all architectural principles
-%% Updated: 2026-07-31
+%% Updated: 2027-01-01
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    mindmap
 %% @level   Mixed (System / Component / Class)
-
-%%{init: {'theme': 'neutral', 'themeVariables': {'fontFamily': 'Inter, system-ui', 'lineWidth': '2'}}}%%
+%% @nodes   1
+%%{init: {'theme': 'base', 'themeVariables': {'lineWidth': '2'}}}%%
 mindmap
     root((BioETL<br/>Architecture))
         Hexagonal Architecture
-            24 Domain Ports
+            Domain Ports
                 DataSourcePort
                 BronzeStoragePort / SilverStoragePort / GoldStoragePort / MergedStoragePort
                 LockPort
@@ -23,13 +23,13 @@ mindmap
                 LoggerPort
                 TracingPort
             Infrastructure Adapters
-                7 Provider Adapters
+                Seven source providers
                 Storage Writers
                 MemoryLock
                 PrometheusMetrics
             Structural Subtyping
                 Protocol classes
-                No explicit inheritance
+                Structural typing supported
                 runtime_checkable
         Five-Layer Architecture
             Interfaces
@@ -42,7 +42,7 @@ mindmap
             Application
                 PipelineRunner
                 BatchExecutor
-                23 Transformers
+                Transformers
             Domain
                 Ports
                 Entities
@@ -56,21 +56,21 @@ mindmap
             Bronze
                 JSONL plus zstd
                 Append only
-                90 days retention
+                Retention policy
             Silver
                 Delta Lake
                 Merge Upsert
-                Permanent
+                Configured write mode
             Gold
                 Delta Parquet
-                SCD Type 2
+                Configured GoldWriteMode
                 Strict validation
         DDD Aggregates
             PipelineRun
-                States: PENDING RUNNING COMPLETED FAILED
+                States: PENDING RUNNING COMPLETED FAILED SHUTDOWN
                 Domain Events
             Batch
-                States: OPEN SEALED WRITING COMMITTED
+                States: OPEN SEALED WRITING COMMITTED FAILED
             QuarantineEntry
                 States: NEW UNDER_REVIEW IGNORED REPROCESSED EXPIRED
         Composition Root
@@ -85,12 +85,12 @@ mindmap
             Local Checkpoints
             ADR-010
         Resilience Patterns
-            Circuit Breaker 5 failures
+            Circuit breaker with configured threshold
             Token Bucket rate limiting
             Exponential Backoff
-            Deterministic Jitter MD5
+            Retry budget
         Data Quality
             Pandera Schemas
-            5 percent soft threshold
-            20 percent hard threshold
+            Configured soft threshold
+            Configured hard threshold
             Quarantine routing

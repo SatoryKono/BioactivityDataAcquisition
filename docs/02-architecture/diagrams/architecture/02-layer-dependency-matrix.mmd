@@ -2,7 +2,7 @@
 %% Enforced import boundaries between architectural layers.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @nodes   5
@@ -29,7 +29,7 @@ graph LR
 
     subgraph Layers["Architectural Layers"]
         direction TB
-        DOMAIN["domain<br/>(pure business logic,<br/>no I/O, no frameworks)"]:::size-md
+        DOMAIN["domain<br/>(pure business logic,<br/>no infrastructure I/O)"]:::size-md
         APP["application<br/>(use cases, orchestration,<br/>transformers)"]:::size-md
         INFRA["infrastructure<br/>(adapters, storage,<br/>observability)"]:::size-md
         COMP["composition<br/>(DI wiring, factories,<br/>bootstrap)"]:::size-md
@@ -39,7 +39,6 @@ graph LR
     %% Allowed dependencies (solid arrows)
     IFACE -->|"imports"| COMP
     IFACE -->|"imports"| APP
-    IFACE -->|"imports"| INFRA
     IFACE -->|"imports"| DOMAIN
 
     COMP -->|"imports"| INFRA

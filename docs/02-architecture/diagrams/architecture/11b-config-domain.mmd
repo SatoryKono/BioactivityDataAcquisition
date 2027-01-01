@@ -2,7 +2,7 @@
 %% Domain config objects, composite config, application config, and infrastructure settings.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @view    config-domain
@@ -24,7 +24,7 @@ graph TB
     subgraph InfraSchemas["Infrastructure Schemas"]
         APC["ApiConfig"]:::size-sm
         SRC["SourceConfig"]:::size-sm
-        CBC["CircuitBreakerConfig"]:::size-sm
+        SRC --> APC
         PCP["PipelineContractPolicy"]:::size-sm
     end
 
@@ -34,7 +34,8 @@ graph TB
         DQC["DQConfig"]:::size-sm
         SFC["SilverFilterConfig"]:::size-sm
         GFC["GoldFilterConfig"]:::size-sm
-        RPC["RecordProcessorConfig"]:::size-sm
+        CBC["CircuitBreakerConfig"]:::size-sm
+        RT["RuntimeConfig"]:::size-sm
     end
 
     subgraph CompositeConfig["Composite Domain Config"]
@@ -42,7 +43,7 @@ graph TB
     end
 
     subgraph AppConfig["Application Config"]
-        RT["RuntimeConfig"]:::size-sm
+        RPC["RecordProcessorConfig"]:::size-sm
         LC["LockConfig"]:::size-sm
     end
 
@@ -57,10 +58,11 @@ graph TB
     PIPE --> DQC
     PIPE --> SFC
     PIPE --> GFC
-    PIPE --> RPC
+    RPC --> TC
+    RPC --> DQC
 
     %% Application config
-    RT --> LC
+    RT -.->|lock settings| LC
 
     classDef schema fill:#ffe4e6,stroke:#dc2626
     classDef domain fill:#f5f3ff,stroke:#7c3aed,stroke-width:2px

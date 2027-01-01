@@ -2,7 +2,7 @@
 %% Covers domain contracts and core application services that depend on them.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @view    domain-app
@@ -55,3 +55,5 @@ graph TB
 
     class PORTS,ENTITIES,VO,CFG,DOM_SVC,TYPES,EXCEPTIONS,SCHEMAS domain
     class CORE,SERVICES,COMPOSITE,PIPELINES,OBSERVER app
+
+    CORE -.-> OBSERVER

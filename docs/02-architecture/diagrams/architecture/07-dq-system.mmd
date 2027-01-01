@@ -2,7 +2,7 @@
 %% Shows DQ monitoring, analysis, and reporting across all medallion layers.
 
 %% @version 1.1.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @nodes   22
@@ -34,39 +34,39 @@ graph TB
 
     %% ── Application Services ──────────────────────────────
     subgraph AppServices["Application Services"]
-        DQS["DataQualityService<br/>--------<br/>+ evaluate(context, executor)"]
-        DQRS["DQReportService<br/>--------<br/>+ generate_reports(context)"]
+        DQS["DataQualityService<br/>evaluate(metrics)"]
+        DQRS["DQReportService<br/>generate_reports: DQReportResult"]
     end
 
     %% ── Application DQ Analyzers + Anomaly ────────────────
-    subgraph AppDQ["Application DQ Analysis"]
-        BDA["BronzeDQAnalyzer<br/>analyze + completeness<br/>format checks"]
-        SDA["SilverDQAnalyzer<br/>analyze + nullability<br/>schema checks"]
-        GDA["GoldDQAnalyzer<br/>analyze + pk uniqueness<br/>schema validation"]
+    subgraph AppDQ["DQ analysis and infrastructure detection"]
+        BDA["BronzeDQAnalyzer<br/>analyze: BronzeDQReport"]
+        SDA["SilverDQAnalyzer<br/>analyze: SilverDQReport"]
+        GDA["GoldDQAnalyzer<br/>analyze: GoldDQReport"]
         AD["AnomalyDetector"]
         ZSD["ZScoreDetector<br/>(DetectorStrategy)"]
-        AN["Anomaly<br/>━━━━━━━━━━━━━━━━━<br/>type: AnomalyType<br/>severity: AnomalySeverity<br/>metric_name: str"]
+        AN["DQAnomaly<br/>anomaly_type, severity, metric_name"]
     end
 
     %% ── Pipeline Integration (application layer) ──────────
     subgraph Pipeline["Pipeline Integration"]
-        BT["BatchTransformer<br/>--------<br/>_check_dq_thresholds()"]
-        QM["QuarantineManager<br/>--------<br/>Quarantines failed records"]
-        EC["ErrorClassifier<br/>--------<br/>recoverable vs fatal"]
+        BT["BatchTransformer<br/>transform_batch"]
+        QM["QuarantineRuntimeService"]
+        EC["ErrorClassifier<br/>classify: ErrorType"]
     end
 
     %% ── Domain Value Objects ──────────────────────────────
     subgraph DomainTypes["Domain Value Objects"]
-        DQMetrics["DQMetrics<br/>━━━━━━━━━━━━━━━━━<br/>null_rate: float<br/>duplicate_rate: float<br/>schema_violations: int"]
-        DQResult["DQResult<br/>━━━━━━━━━━━━━━━━━<br/>passed: bool<br/>error_rate: float<br/>metrics: DQMetrics"]
-        DQReport["DQReport<br/>━━━━━━━━━━━━━━━━━<br/>layer: MedallionLayer<br/>table_name: str<br/>results: DQResult"]
-        DQConfig["DQConfig<br/>━━━━━━━━━━━━━━━━━<br/>soft_error_threshold: float<br/>hard_error_threshold: float<br/>"]
+        DQMetrics["BatchDQMetrics<br/>total_records, error_records"]
+        DQResult["DQResult<br/>status, error_rate, anomalies"]
+        DQReport["BronzeDQReport / SilverDQReport<br/>GoldDQReport"]
+        DQConfig["DQConfig<br/>soft_fail_threshold, hard_fail_threshold"]
     end
 
     %% ── Infrastructure Implementations ────────────────────
     subgraph InfraImpl["Infrastructure Implementations"]
-        DQCL["DQConfigLoader<br/>(YAML -> DQConfig)"]
-        DQRW["DQReportWriter<br/>(JSON reports)"]
+        DQCL["DQConfigLoader<br/>load"]
+        DQRW["DQReportWriter<br/>layer-specific reports"]
     end
 
     %% ── Port implementations (DI / implements) ────────────
@@ -84,14 +84,14 @@ graph TB
     DQRS --> DQRW
 
     %% ── Anomaly detection ─────────────────────────────────
-    DQS --> AD
+    DQM -.->|optional detector| AD
     AD --> ZSD
     AD --> AN
 
     %% ── Pipeline integration ──────────────────────────────
     BT --> QM
     BT --> EC
-    BT --> DQConfig
+    DQS --> DQMetrics
 
     %% ── Config loading ────────────────────────────────────
     DQCL --> DQConfig
@@ -99,9 +99,9 @@ graph TB
     %% ── Reports and metrics (data flow) ───────────────────
     DQRS --> DQReport
     DQS --> DQResult
-    BDA --> DQMetrics
-    SDA --> DQMetrics
-    GDA --> DQMetrics
+    BDA --> DQReport
+    SDA --> DQReport
+    GDA --> DQReport
 
     %% alignment hint: medallion layer order
     BDA ~~~ SDA ~~~ GDA

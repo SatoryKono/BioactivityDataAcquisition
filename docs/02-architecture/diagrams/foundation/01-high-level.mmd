@@ -1,12 +1,11 @@
 %% Title: High-Level System Architecture
 %% Covers: RULES.md §1.1 (Five-Layer Architecture)
-%% Components: CLI, Bootstrap, PipelineFactory, PipelineRunner, BatchExecutor, BaseTransformer, BaseHttpAdapter, BronzeStoragePort, SilverStoragePort, GoldStoragePort
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   Mixed (System / Component / Class)
-%% @nodes   20
+%% @nodes   17
 %%{init: {
   'flowchart': {
     'subGraphTitleMargin': { 'top': 12, 'bottom': 12 }
@@ -18,75 +17,20 @@
     'edgeRouting': 'ORTHOGONAL'
   }
 }}%%
-%% @uniform width=120 height=72 max_title_len=12 max_desc_lines=2
 flowchart TD
-    subgraph Sources["External Data Sources"]
-        A1["ChEMBL API"]
-        A2["PubChem API"]
-        A3["UniProt API"]
-        A4["PubMed API"]
-        A5["CrossRef API"]
-        A6["OpenAlex API"]
-        A7["Semantic Scholar API"]
-    end
-
-    subgraph Interfaces["Interfaces Layer"]
-        CLI["CLI (Click)<br/>"]
-    end
-
-    subgraph Composition["Composition Layer"]
-        Boot[bootstrap_pipeline<br/>]
-        Factory[PipelineFactory<br/>]
-    end
-
-    subgraph Application["Application Layer"]
-        Runner[PipelineRunner<br/>]
-        Executor[BatchExecutor<br/>]
-        Trans[BaseTransformer<br/>]
-    end
-
-    subgraph Infrastructure["Infrastructure Layer"]
-        Adapters[Provider Adapters<br/>7 APIs + ID mapping]
-        Storage[Storage Writers<br/>]
-    end
-
-    subgraph Lake["Data Lake — Local Storage"]
-        Bronze["Bronze Layer<br/>(JSONL + zstd)"]
-        Silver["Silver Layer<br/>(Delta Lake)"]
-        Gold["Gold Layer<br/>(Delta Lake)"]
-        Quarantine["Quarantine<br/>(Failed records)"]
-    end
-
-    Sources --> Adapters
-    CLI --> Boot
-    Boot --> Factory
-    Factory --> Runner
-    Runner --> Executor
-    Executor --> Trans
-    Trans --> Adapters
-    Storage --> Bronze
-    Storage --> Silver
-    Storage --> Gold
-    Trans -.->|DQ failure| Quarantine
-    Executor --> Storage
-
-    %% Styling — Medallion color scheme per diagramming policy §4.3
-    classDef source fill:#eff6ff,stroke:#2563eb,color:#212121
-    classDef iface fill:#eff6ff,stroke:#2563eb,color:#212121
-    classDef comp fill:#fff7ed,stroke:#f59e0b,color:#212121
-    classDef app fill:#f0fdf4,stroke:#16a34a,color:#212121
-    classDef infra fill:#fff1f2,stroke:#dc2626,color:#212121
-    classDef bronze fill:#fff7ed,stroke:#f59e0b,color:#212121
-    classDef silver fill:#f1f5f9,stroke:#475569,color:#212121
-    classDef gold fill:#fefce8,stroke:#ca8a04,color:#212121
-    classDef quarantine fill:#ffe4e6,stroke:#dc2626,color:#212121
-
-    class A1,A2,A3,A4,A5,A6,A7 source
-    class CLI iface
-    class Boot,Factory comp
-    class Runner,Executor,Trans app
-    class Adapters,Storage infra
-    class Bronze bronze
-    class Silver silver
-    class Gold gold
-    class Quarantine quarantine
+    CLI[Click CLI] --> Boot[bootstrap_pipeline_runner]
+    Boot --> Factory[GenericPipelineFactory]
+    Factory -.-> Runner[PipelineRunner]
+    Runner --> Exec[BatchExecutor]
+    Chem[ChEMBL and PubChem] --> Sources[Provider adapters]
+    Pub[PubMed and CrossRef] --> Sources
+    Works[Semantic Scholar and OpenAlex] --> Sources
+    Protein[UniProt] --> Sources
+    Sources -->|DataSourcePort| Exec
+    Exec --> Batch[BatchProcessingService]
+    Batch --> B[Bronze JSONL + zstd]
+    B -->|After append| T[BaseTransformer implementations]
+    T -->|Rejected| Q[Quarantine]
+    T -->|Accepted| W[BatchWriter]
+    W --> S[Silver Delta]
+    S -->|Eligible rows| G[Gold output]

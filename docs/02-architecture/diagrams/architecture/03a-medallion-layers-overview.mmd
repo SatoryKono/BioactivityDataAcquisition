@@ -2,7 +2,7 @@
 %% Compact decomposition view for 03-medallion-data-flow.mmd (layer-level semantics)
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @nodes   12
@@ -40,11 +40,11 @@ flowchart LR
 
     Sources --> Bronze
     Bronze --> Normalize
-    Normalize --> Silver
-    Silver --> DQ
-    DQ --> Gold
+    DQ --> Silver
+    Normalize --> DQ
+    Silver -->|eligible Gold rows| Gold
     DQ -.->|"failed records"| Quarantine
-    Silver --> Enrich
+    Silver -->|composite| Enrich
     Enrich --> Gold
     Gold --> Exports
 

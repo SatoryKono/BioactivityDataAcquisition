@@ -2,7 +2,7 @@
 %% Covers 5 architectural layers, external systems, and main dependency directions.
 
 %% @version 1.2.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @view    overview-rounded
@@ -51,8 +51,8 @@ graph TB
     OTEL["OpenTelemetry"]:::size-sm
     ExternalAPIs -.-> ADAPTERS
     FS -.-> STORAGE
-    PROM -.-> OBS_INFRA
-    OTEL -.-> OBS_INFRA
+    PROM -.->|scrape| OBS_INFRA
+    OBS_INFRA -.->|export| OTEL
     CLI --> BOOTSTRAP
     ORCH --> BOOTSTRAP
     BOOTSTRAP --> CORE

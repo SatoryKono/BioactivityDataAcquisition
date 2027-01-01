@@ -2,105 +2,101 @@
 %% Runner, coordinators, merge service, and FSM.
 
 %% @version 1.1.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    classDiagram
 %% @level   Class / Interface
 %% @nodes   14
 
-%% @uniform class width=264 height=156 max_title_len=27 max_desc_lines=6
+%% Selected public surface. Parameter names in declaration order; defaults and multi-argument generic details omitted. Ellipsis marks trailing parameters.
 classDiagram
     direction LR
     class CompositePipelineRunner {
-        -_config
-        -_runtime
-        -_seed_runner
-        -_enrichment_coordinator
-        -_dependency_coordinator
-        -_merge_service
-        +run()
-        +... : checkpoint and validation flow
+        +run(): CompositeResult
+        +manifest_id: str or None
+        +run_id: str
+        +config: CompositeConfig
     }
-
     class CompositeRuntimeConfig {
-        <<dataclass>>
-        +resume
-        +dry_run
-        +enrich_only
-        +cached_bronze
+        +resume: bool
+        +dry_run: bool
+        +enrich_only: tuple or None
+        +required_only: bool
+        +force_enricher: str or None
+        +seed_limit: int or None
+        +use_cached_bronze: bool
+        +cached_bronze_path: str or None
     }
-
-    class EnrichmentCoordinator {
-        +logger
-        +dq_config
-        +max_concurrency
-        +run_enrichers(keys, enrichers)
+    class EnrichmentCoordinatorService {
+        +run_enrichers(keys, enrichers, completed, runner_factory): dict
     }
-
-    class DependencyCoordinator {
-        -_logger
-        -_delta_reader
-        +run_dependencies(keys, deps)
+    class DependencyCoordinatorService {
+        +run_dependencies(keys, dependencies, completed, …): dict
     }
-
     class MergeService {
-        -_deduplicator
-        -_aggregator
-        -_renamer
-        -_orderer
-        +merge(seed_table, enrichers, results)
+        +merge(seed_table, enrichers, enrichment_results, …): MergeResult
+        +execute_request(request): MergeResult
+        +bind_post_join_target_classification(stage): None
     }
-
     class EnricherAggregator {
-        +aggregate(df, config, enricher_name)
+        +aggregate(df, config, enricher_name): pl.DataFrame
     }
-
-    class EnricherDeduplicator {
-        +deduplicate(df, config)
+    class EnricherDeduplicatorService {
+        +deduplicate(enricher_df, join_keys, enricher_name): pl.DataFrame
     }
-
     class ColumnRenamer {
-        +rename_columns(df, rename_map)
+        +rename_dataframe(df, pipeline, *, exclude_join_keys, field_aliases): pl.DataFrame
+        +build_rename_map(columns,pipeline,*,exclude_join_keys,field_aliases): dict
+        +SYSTEM_PREFIXES: Final
+        +IDENTITY_COLUMNS: Final
+        +JOIN_KEY_COLUMNS: Final
     }
-
     class ColumnOrderService {
-        +order_column_names(columns)
+        +order_column_names(columns): list~str~
+        +get_enricher_prefix(enricher_pipeline): str
+        +order_columns(df): pl.DataFrame
+        +get_ordered_columns(columns): list~str~
+        +group_columns(columns): dict
+        +collect_field_columns(field, enrichers, available_columns, seed_pipeline): list~str~
+        +order_columns_by_priority(field, columns, priorities, seed_pipeline): list~str~
+        +filter_compatible_columns(df, field, ordered_cols, can_coalesce): tuple
     }
-
     class KeyExtractorService {
-        +extract_keys(df, key_column)
+        +extract(silver_table, keys): pl.DataFrame
     }
-
     class CompositeCheckpointService {
-        +save_state(stage, data)
-        +load_state()
-        +get_completed_stages()
+        +expected_effective_config_hash: str
+        +expected_effective_config_artifact_id: str
+        +expected_execution_fingerprint: str
+        +expected_dq_contract_compatibility_hash: str
+        +expected_input_snapshot_fingerprint: str
+        +expected_contract_ref: str
+        +expected_contract_version: str
+        +expected_manifest_id: str
     }
-
     class CompositePreflightValidationService {
-        +validate(config)
+        +validate(config, *, fail_on_error): PreflightValidationResult
+        +log_resolved_field_sources(result, composite_name): None
+        +get_expected_normalization_profile_hash(source_profiles): str
     }
-
-    class FSMStateHelper {
-        +transition(current, event)
-        +is_terminal(state)
+    class FSMStateHelperService {
+        +log_fsm_transition(from_state, to_state, stage, **extra): None
+        +validate_fsm_transition(from_state, to_state, allow_resume): bool
+        +handle_resume_from_failed(state, *, clock): CompositeCheckpointState
+        +log_resume_context(state): None
     }
-
     class EnrichmentCrossValidator {
-        +validate(results)
+        +validate(merged_df, enricher_pipelines, …): tuple
     }
-
-    CompositePipelineRunner *-- EnrichmentCoordinator
-    CompositePipelineRunner *-- DependencyCoordinator
+    CompositePipelineRunner *-- EnrichmentCoordinatorService
+    CompositePipelineRunner *-- DependencyCoordinatorService
     CompositePipelineRunner *-- MergeService
     CompositePipelineRunner *-- CompositeCheckpointService
     CompositePipelineRunner *-- CompositePreflightValidationService
     CompositePipelineRunner o-- CompositeRuntimeConfig
-
-    MergeService *-- EnricherDeduplicator
+    MergeService *-- EnricherDeduplicatorService
     MergeService *-- EnricherAggregator
     MergeService *-- ColumnRenamer
     MergeService *-- ColumnOrderService
-
-    CompositePipelineRunner --> FSMStateHelper
+    CompositePipelineRunner --> FSMStateHelperService
     CompositePipelineRunner --> EnrichmentCrossValidator
     CompositePipelineRunner --> KeyExtractorService

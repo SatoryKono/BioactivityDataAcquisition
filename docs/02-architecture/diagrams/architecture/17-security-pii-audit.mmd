@@ -2,7 +2,7 @@
 %% Shows how PII is handled and audit trail is maintained.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @nodes   16
@@ -22,30 +22,30 @@
 }}%%
 graph TB
     subgraph Ports["Domain Ports"]
-        PHP["PiiHasherPort<br/>(Protocol)<br/>--------<br/>+ hash(value: str) -> str"]:::size-md
-        AP["AuditPort<br/>(Protocol)<br/>--------<br/>+ log_write(entry)<br/>+ get_entries(filters)"]:::size-md
+        PHP["PiiHasherPort<br/>hash_value, hash_list, get_salt_id"]:::size-md
+        AP["AuditPort<br/>log_write, get_entries, log_event, aclose"]:::size-md
     end
 
     subgraph DomainTypes["Domain Types"]
-        AE["AuditEntry (frozen)<br/>run_id + timestamp + layer<br/>table + operation<br/>records_count + metadata"]:::size-md
+        AE["AuditEntry<br/>run_id, timestamp, layer, table_name<br/>operation, records_count, metadata"]:::size-md
         AL["AuditLayer<br/>--------<br/>BRONZE / SILVER / GOLD"]:::size-sm
         AO["AuditOperation<br/>--------<br/>WRITE / MERGE / APPEND<br/>DELETE / OVERWRITE"]:::size-sm
     end
 
     subgraph PIIFlow["PII Hashing Flow"]
         RAW_PII["Raw PII Data<br/>(names, emails, affiliations)"]:::size-md
-        HASH_FN["SHA256(lowercase(value) + salt)"]:::size-sm
+        HASH_FN["NFKC, lowercase, strip<br/>SHA256 of normalized value + salt"]:::size-sm
         HASHED["Hashed PII<br/>(SHA256 digest)"]:::size-sm
         RAW_PII --> HASH_FN --> HASHED
     end
 
     subgraph InfraPII["Infrastructure: PII Hasher"]
-        SPH["Sha256PiiHasher<br/>--------<br/>+ hash(value) -> str"]:::size-md
+        SPH["Sha256PiiHasher<br/>hash_value: str or None"]:::size-md
         SC["SaltConfig (frozen)<br/>current_salt + next_salt<br/>rotation_active"]:::size-md
     end
 
     subgraph InfraAudit["Infrastructure: Audit"]
-        FAA["FileAuditAdapter<br/>--------<br/>base_path, logger<br/>+ log_write(entry)<br/>+ get_entries(filters)"]:::size-md
+        FAA["FileAuditAdapter<br/>log_write, get_entries"]:::size-md
         JSONL["audit_YYYY-MM-DD.jsonl<br/>(daily append-only file)"]:::size-sm
     end
 

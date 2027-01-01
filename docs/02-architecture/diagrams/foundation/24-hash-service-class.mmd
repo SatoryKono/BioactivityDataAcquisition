@@ -1,86 +1,71 @@
 %% Title: ContentHashPolicyGroup Class Diagram
-%% Covers: RULES.md §2.4 (Deduplication via content_hash)
-%% Updated: 2026-07-31
-%% Components: ContentHashPolicyGroup, SHA256, canonical JSON, normalization rules
+%% Updated: 2027-01-01
 
 %% @version 1.0.0
-%% @date    2026-02-24
+%% @date    2027-01-01
 %% @type    classDiagram
 %% @level   Mixed (System / Component / Class)
-%% @nodes   5
+%% @nodes   7
 %%{init: {'theme': 'base', 'themeVariables': {'lineWidth': '2'}}}%%
-%% @uniform class width=184 height=198 max_title_len=18 max_desc_lines=9
+%% Selected public surface. Parameter names in declaration order; defaults and multi-argument generic details omitted. Ellipsis marks trailing parameters.
 classDiagram
     direction TB
-
     class ContentHashPolicyGroup {
-        <<Utility>>
-        +PRECISION: int = 10
-        +EXCLUDED_PREFIXES: tuple = ("_",)
-        +compute(provider: str, data: dict) ContentHash
-        +compute_batch(provider: str, records: list~dict~) list~ContentHash~
-        -_filter_hashable(data: dict) dict
-        -_normalize(data: dict) dict
-        -_normalize_value(value: Any) Any
-        -_canonical_json(data: dict) str
+        +for_version(version): ContentHashVersionPolicy or None
+        +active_policy: ContentHashVersionPolicy
+        +versions: tuple
+        +is_multi_version: bool
+        +requires_projected_hashes: bool
+        +active_version: str
+        +policies: tuple
+        +affects_hash: bool
     }
-
-    class NormalizationRules {
-        <<Value Object>>
-        +nan_replacement: None
-        +inf_replacement: None
-        +float_precision: int = 10
-        +date_format: str = "YYYY-MM-DD"
-        +string_transform: str = "strip"
-
-
-
+    class NormalizationRulesPolicy {
+        +doi_fields: frozenset~str~
+        +pmid_fields: frozenset~str~
+        +date_fields: frozenset~str~
+        +title_fields: frozenset~str~
+        +abstract_fields: frozenset~str~
+        +oa_status_fields: frozenset~str~
+        +passthrough_fields: frozenset~str~
     }
-
     class ContentHash {
         <<NewType>>
-        +value: str
-        +__len__() int
-        +__eq__(other) bool
-
-
-
-
-
+        str
     }
-
     class BaseTransformer {
-        #compute_content_hash(provider: str, data: dict) ContentHash
-        #serialize_json(value: Any) str
-
-
-
-
-
-
-
+        <<Abstract>>
+        +compute_content_hash(business_data, *, exclude_none): ContentHash
+        +serialize_json(value): ScalarValue
+        +hash_pii_value(value): str or None
+        +hash_pii_list(values): list~str~ or None
+        +validate_value_object(vo_class, value, *, as_string): str or int or None
+        +validate_value_objects(vo_class, values, *, as_string): list~str or int~ or None
+        +transform_for_gold(_context, silver_record): GoldRecord
+        +compute_entity_id(source_id, record): EntityID
     }
-
-    %% Relationships
-    ContentHashPolicyGroup --> NormalizationRules : uses
-    ContentHashPolicyGroup --> ContentHash : returns
-    BaseTransformer --> ContentHashPolicyGroup : delegates to
-
-    note for ContentHashPolicyGroup "Content hash pipeline<br/>filter internal fields<br/>normalize values<br/>canonical JSON + sha256"
-
-    note for NormalizationRules "Normalization examples<br/>float round(10)<br/>NaN -> null<br/>trim strings<br/>datetime -> ISO date"
-
-    %% Implementation flow
-    class HashFlow {
-        <<flowchart>>
-        1_Input: provider + raw_data
-        2_Filter: remove underscore prefixed keys
-        3_Normalize: apply value rules
-        4_Serialize: canonical JSON
-        5_Hash: SHA256
-        6_Output: ContentHash 64 hex chars
-
-
+    class RecordNormalizationHashSupportMixin {
+        +compute_content_hash(record, *, contract_version): str
+        +compute_content_hashes_by_version(record): dict
+        +content_hash_policy_by_version: ContentHashPolicyByVersion or None
+        +content_hash_policy_authoritative: bool
+        +content_hash_include_fields: frozenset~str~
+        +content_hash_exclude_fields: frozenset~str~
+        +profile: _NormalizationProfileLike or None
+        +provider: str
     }
-
-    ContentHashPolicyGroup --> HashFlow : implements
+    class ContentHashVersionPolicy {
+        +version: str
+        +include_fields: frozenset~str~
+        +exclude_fields: frozenset~str~
+        +datetime_policy: str
+    }
+    class EntityIdentityGenerator {
+        +has_explicit_content_hash_policy(): bool
+        +compute_entity_id(provider, entity_type, source_id, record): EntityID
+        +compute_content_hash(provider, record, …): ContentHash
+    }
+    ContentHashPolicyGroup --> ContentHashVersionPolicy
+    RecordNormalizationHashSupportMixin --> ContentHashPolicyGroup
+    EntityIdentityGenerator ..> ContentHash
+    BaseTransformer ..> EntityIdentityGenerator : identity service

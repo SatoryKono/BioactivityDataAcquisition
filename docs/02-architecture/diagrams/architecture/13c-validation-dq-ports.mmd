@@ -2,7 +2,7 @@
 %% Ports for ensuring data correctness and quality reporting.
 
 %% @version 1.0.0
-%% @date    2026-07-31
+%% @date    2027-01-01
 %% @type    flowchart
 %% @level   System / Component
 %% @nodes   20
@@ -24,9 +24,9 @@ graph LR
     subgraph Domain["Domain Ports"]
         SVP["SilverValidatorPort"]:::size-md
         GVP["GoldValidatorPort"]:::size-md
-        BDQP["BronzeDQ<br/>AnalyzerPort"]:::size-md
-        SDQP["SilverDQ<br/>AnalyzerPort"]:::size-md
-        GDQP["GoldDQ<br/>AnalyzerPort"]:::size-md
+        BDQP["BronzeDQAnalyzerPort"]:::size-md
+        SDQP["SilverDQAnalyzerPort"]:::size-md
+        GDQP["GoldDQAnalyzerPort"]:::size-md
         DQRWP["DQReportWriterPort"]:::size-md
         QRP["QuarantinePort"]:::size-md
     end
@@ -35,7 +35,7 @@ graph LR
         PSV["PanderaSilverValidator"]:::size-md
         PGV["PanderaGoldValidator"]:::size-md
         DQRW_I["DQReportWriter"]:::size-md
-        UQ["UnifiedQuarantine"]:::size-md
+        UQ["UnifiedQuarantineAdapter"]:::size-md
     end
 
     subgraph Application["Application"]
