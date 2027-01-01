@@ -22,41 +22,25 @@ def materialize_v40_composite_lineage(df: pl.DataFrame) -> pl.DataFrame:
     values, so those anchors must be copied before the post-materialize hash
     check.
     """
+    sources = {
+        "taxonomy_id": ("chembl.target.taxonomy_id",),
+        "uniprot_accession": (
+            "uniprot.idmapping.uniprot_accession",
+            "uniprot.protein.accession",
+        ),
+    }
     updates: list[pl.Expr] = []
-    taxonomy = "chembl.target.taxonomy_id"
-    if taxonomy in df.columns:
-        source = pl.col(taxonomy)
-        if "taxonomy_id" in df.columns:
-            updates.append(
-                pl.when(pl.col("taxonomy_id").is_null())
-                .then(source)
-                .otherwise(pl.col("taxonomy_id"))
-                .alias("taxonomy_id")
-            )
-        else:
-            updates.append(source.alias("taxonomy_id"))
-    accession: pl.Expr | None = None
-    for name in (
-        "uniprot.idmapping.uniprot_accession",
-        "uniprot.protein.accession",
-    ):
-        if name not in df.columns:
+    for anchor, names in sources.items():
+        columns = [pl.col(name) for name in names if name in df.columns]
+        if not columns:
             continue
-        column = pl.col(name)
-        accession = column if accession is None else pl.coalesce(accession, column)
-    if accession is not None:
-        if "uniprot_accession" in df.columns:
-            updates.append(
-                pl.when(pl.col("uniprot_accession").is_null())
-                .then(accession)
-                .otherwise(pl.col("uniprot_accession"))
-                .alias("uniprot_accession")
+        source = columns[0] if len(columns) == 1 else pl.coalesce(columns)
+        if anchor in df.columns:
+            source = (
+                pl.when(pl.col(anchor).is_null()).then(source).otherwise(pl.col(anchor))
             )
-        else:
-            updates.append(accession.alias("uniprot_accession"))
-    if not updates:
-        return df
-    return df.with_columns(updates)
+        updates.append(source.alias(anchor))
+    return df.with_columns(updates) if updates else df
 
 
 _MAPPING = "uniprot_idmapping"
@@ -130,9 +114,13 @@ def _category(
         return str(status)
     if status != "found" or not isinstance(accession, str) or not accession.strip():
         return "unknown"
-    values = row[2:]
+    return _found_category(row[2:], proteins.get(accession))
+
+
+def _found_category(
+    values: tuple[object, ...], matches: set[tuple[object, ...]] | None
+) -> str:
     populated = any(value is not None for value in values)
-    matches = proteins.get(accession)
     if matches is None:
         return "unknown" if populated else "found_no_record"
     if matches != {values}:
@@ -186,18 +174,22 @@ def _measure(
     return groups
 
 
+def _dependency_statuses(results: Mapping[str, DependencyResult]) -> dict[str, str]:
+    return {
+        name: result.status.value
+        if (result := results.get(name)) and result.pipeline_name == name
+        else "missing"
+        for name in (_MAPPING, _PROTEIN)
+    }
+
+
 def target_protein_coverage(
     silver: pl.DataFrame,
     frames: Mapping[str, pl.DataFrame] | None,
     results: Mapping[str, DependencyResult] | None,
 ) -> tuple[dict[str, object], dict[str, list[str]]]:
     """Сверить проекции Silver и вернуть факты и группы ID для журнала."""
-    statuses = {
-        name: result.status.value
-        if (result := (results or {}).get(name)) and result.pipeline_name == name
-        else "missing"
-        for name in (_MAPPING, _PROTEIN)
-    }
+    statuses = _dependency_statuses(results or {})
     facts: dict[str, object] = {
         "version": "protein_coverage_v1",
         "layer": "silver",
@@ -230,8 +222,12 @@ def target_protein_coverage(
         )
         groups = {name: [] for name in _CATEGORIES}
         groups["unknown"] = scope
-    if not scope:
-        return facts, groups
+    if scope:
+        _summarize(facts, groups)
+    return facts, groups
+
+
+def _summarize(facts: dict[str, object], groups: dict[str, list[str]]) -> None:
     counts = {name: len(ids) for name, ids in groups.items()}
     facts["counts"] = counts
     if not counts["unknown"] and not counts["error"]:
@@ -243,4 +239,3 @@ def target_protein_coverage(
             numerator=counts["found_values"],
             denominator=found,
         )
-    return facts, groups

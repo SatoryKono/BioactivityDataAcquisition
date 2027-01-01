@@ -12,7 +12,7 @@ from bioetl.application.composite.merger_post_join import (
     log_target_protein_coverage,
 )
 from bioetl.application.composite.merger_post_join import finalize_post_join_context
-from bioetl.domain.composite.config import DependencyConfig, MergeConfig
+from bioetl.domain.composite import DependencyConfig, MergeConfig
 from bioetl.domain.composite.result import DependencyResult, DependencyStatus
 from bioetl.domain.composite.strategy import ConflictResolution, MergeStrategy
 from tests.unit.application.composite.merge_test_support import build_merge_service
