@@ -734,6 +734,8 @@ def test_adaptive_incident_reserves_room_for_long_headers_and_alerts(
 
 @pytest.mark.parametrize("folder", ["dashboards", "dashboards-adaptive"])
 def test_incident_lag_discloses_last_available_window_and_gaps(folder: str) -> None:
+    import re
+
     from scripts.engineering.qa.dashboard_data_bearing import index_panels_by_id
 
     path = _REPO_ROOT / "grafana" / folder / "bioetl-incident-v1.json"
@@ -746,7 +748,8 @@ def test_incident_lag_discloses_last_available_window_and_gaps(folder: str) -> N
     assert lag["options"]["reduceOptions"]["calcs"] == ["lastNotNull"]
     copy = lag["description"].lower()
     assert "last available" in copy and "15m" in copy
-    assert "gaps" in copy and "0s" in copy and "unknown" in copy
+    assert "gaps" in copy and re.search(r"\b0s\b", copy)
+    assert "no data" in copy and "unknown" in copy
     link = next(link for link in lag["links"] if "viewPanel=9105&" in link["url"])
     assert link["title"].lower() in copy and "9105" in copy
     assert "bioetl_stage_lag_seconds" in panels[9105]["targets"][0]["expr"]
