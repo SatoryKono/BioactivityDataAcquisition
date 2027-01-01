@@ -29,11 +29,11 @@ governance:
     rationale: Stabilizing architecture metrics through baseline ratcheting.
   coarse_budgets:
     expired_review_by_count:
-      current_count: 169
-      max_count: 169
+      current_count: 167
+      max_count: 167
       owner: '@bioetl-platform'
       linked_rf: CF-075
-      rationale: Ratchet to 169 after reviewing the three Grafana Router verification helpers on 2026-12-26.
+      rationale: Ratchet to 167 after reviewing 80 December lifecycle decisions against their consumers on 2027-01-01.
       ratchet_policy: Shrink only; existing debt is report-only, growth fails. Enforce after zero debt.
     ruff_error_count:
       max_count: 0
@@ -646,9 +646,9 @@ supporting_scripts_governance:
   inventory_source: configs/quality/scripts_inventory_manifest.json
   metrics:
     expired_review_by_count:
-      current_count: 169
-      max_count: 169
-      measured_on: '2026-12-26'
+      current_count: 167
+      max_count: 167
+      measured_on: '2027-01-01'
       owner: '@bioetl-platform'
       linked_issue: '#12078'
       ratchet_policy: Shrink only across all decisions; no mass review_by extension. Enforce after zero
@@ -1054,6 +1054,21 @@ quarterly_targets:
     class_method_count: 0
     god_object: 0
     domain_complexity: 0
+- quarter: 2027-Q1
+  max_total_exemptions: 0
+  min_integral_score: 77
+  group_budgets:
+    size_metrics: 0
+    complexity_metrics: 0
+    structural_debt: 0
+  registry_budgets:
+    file_size_limits: 0
+    function_complexity: 0
+    function_length: 0
+    class_size: 0
+    class_method_count: 0
+    god_object: 0
+    domain_complexity: 0
 owner_decomposition_targets:
 - quarter: 2026-Q1
   allocations:
@@ -1075,6 +1090,11 @@ owner_decomposition_targets:
     '@bioetl-architecture': 0
     '@bioetl-platform': 0
     '@bioetl-data-model': 0
+- quarter: 2027-Q1
+  allocations:
+    '@bioetl-architecture': 0
+    '@bioetl-platform': 0
+    '@bioetl-data-model': 0
 expiry_decomposition_targets:
 - quarter: 2026-Q1
   max_entries_expiring_in_quarter: 29
@@ -1083,6 +1103,8 @@ expiry_decomposition_targets:
 - quarter: 2026-Q3
   max_entries_expiring_in_quarter: 0
 - quarter: 2026-Q4
+  max_entries_expiring_in_quarter: 0
+- quarter: 2027-Q1
   max_entries_expiring_in_quarter: 0
 test_governance_debt_metrics:
   inventory_source: configs/quality/test_governance_audit.yaml
